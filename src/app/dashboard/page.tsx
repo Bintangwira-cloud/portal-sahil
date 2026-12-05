@@ -26,7 +26,7 @@ import { AdminLiveCharts, AdminLiveChartsProvider, AdminSidebarStackedFeed } fro
 import { MadingBoard } from "@/components/MadingBoard";
 import { MiniCalendar } from "@/components/MiniCalendar";
 import { getDb } from "@/lib/firebase";
-import { collection, query, where, getDocs } from "firebase/firestore";
+import { collection, query, where, getDocs, orderBy, limit } from "firebase/firestore";
 import { getEquivalentClasses, getScheduleSlots, HARI } from "@/lib/constants";
 import { compareScheduleSlots, getWIBDateString } from "@/lib/utils/date";
 import { AdminSMADisciplineAlert } from "@/components/AdminSMADisciplineAlert";
@@ -135,7 +135,7 @@ export default function DashboardHome() {
         }
 
         const localToday = getWIBDateString();
-        const snapKaldik = await getDocs(collection(db, "kaldik"));
+        const snapKaldik = await getDocs(query(collection(db, "kaldik"), orderBy("startDate", "desc"), limit(120)));
         const kaldikList = snapKaldik.docs.map((d) => ({ id: d.id, ...d.data() } as StudentCalendarKaldik));
         setCalendarKaldik(kaldikList);
         const holidayDoc = kaldikList.find((dt) => {

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { getDb } from "@/lib/firebase";
-import { collection, getDocs, query, where } from "firebase/firestore";
+import { collection, getDocs, query, where, limit } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
 import { FileText, Award, CheckCircle, Clock, BookOpen, FileArchive, ShieldCheck, ScrollText } from "lucide-react";
 import { Assignment, StudentAnswer, SDReportOverride, DiniyahReportOverride } from "@/types";
@@ -163,7 +163,7 @@ export default function RapotNilaiSiswa() {
 
         // 2. Fetch Assignments & Student Answers (Hanya Mapel Diniyah)
         const [aSnap, ansSnap] = await Promise.all([
-          getDocs(collection(db, "assignments")),
+          getDocs(query(collection(db, "assignments"), limit(300))),
           getDocs(query(collection(db, "student_answers"), where("studentId", "==", user.id)))
         ]);
         const answers = ansSnap.docs.map(d => ({ id: d.id, ...d.data() } as StudentAnswer));

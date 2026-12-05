@@ -1468,6 +1468,15 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ## 🛠️ RIWAYAT LOG TEKNIS PEMBARUAN (CHANGELOG)
 
+### [2026-12-06]
+#### Ditambahkan & Dioptimalkan (Added & Optimized)
+- **GitHub Pro CI Workflow & Optimasi Hemat Firebase + Render (`.github/workflows/ci.yml`, `.vercelignore`, `next.config.mjs`, `src/app/dashboard/layout.tsx`, `src/app/dashboard/page.tsx`, `src/components/GuruDashboardView.tsx`, `src/app/dashboard/siswa/rapot/page.tsx`)**:
+  - Menambahkan workflow GitHub Actions (`.github/workflows/ci.yml`) untuk menjalankan `npx tsc --noEmit` dan `npm run lint` secara otomatis pada setiap `push`/`pull_request` ke `main` agar error tertangkap sebelum memakan kuota build Vercel.
+  - Menambahkan `.vercelignore` untuk mengecualikan direktori non-runtime (`anti-slop/`, `scratch/`, `.agents/`, `.github/`, `*.md`, `*.pptx`) dari upload deployment Vercel.
+  - Mengaktifkan `experimental.optimizePackageImports` (`lucide-react`, `recharts`) serta `poweredByHeader: false` pada `next.config.mjs` untuk memperkecil bundle JS klien dan mempercepat render.
+  - Mengganti listener `onSnapshot` global pada `settings/keuangan` di `dashboard/layout.tsx` menjadi `getDoc` dengan cache `sessionStorage` ber-TTL 5 menit untuk menghemat koneksi realtime & pembacaan Firestore di seluruh halaman dashboard.
+  - Menambahkan batas `limit(...)` pada query Firestore di `dashboard/page.tsx` (`kaldik`), `GuruDashboardView.tsx` (`users`, `daily_progress`, `schedules`, `assignments`, `mutabaah_tahfizh`, `syllabi`), dan `siswa/rapot/page.tsx` (`assignments`).
+
 ### [2026-12-04]
 #### Ditambahkan (Added)
 - **Pernyataan / Acknowledgement Sebelum Mengerjakan Ujian (`src/types/index.ts`, `src/app/dashboard/guru/akademik/page.tsx`, `src/app/dashboard/siswa/tugas/[id]/page.tsx`)**:

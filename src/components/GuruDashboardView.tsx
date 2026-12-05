@@ -487,11 +487,11 @@ export function GuruDashboardView() {
           where("teacherId", "==", user.id),
           limit(150)
         )),
-        getDocs(query(collection(db, "users"), where("role", "in", ["siswa", "wali_murid"]))),
-        getDocs(query(collection(db, "daily_progress"), where("teacherId", "==", user.id))),
-        getDocs(collection(db, "schedules")),
-        getDocs(query(collection(db, "assignments"), where("teacherId", "==", user.id))),
-        getDocs(query(collection(db, "mutabaah_tahfizh"), where("teacherId", "==", user.id))),
+        getDocs(query(collection(db, "users"), where("role", "in", ["siswa", "wali_murid"]), limit(500))),
+        getDocs(query(collection(db, "daily_progress"), where("teacherId", "==", user.id), limit(200))),
+        getDocs(query(collection(db, "schedules"), limit(200))),
+        getDocs(query(collection(db, "assignments"), where("teacherId", "==", user.id), limit(200))),
+        getDocs(query(collection(db, "mutabaah_tahfizh"), where("teacherId", "==", user.id), limit(200))),
         getDocs(query(collection(db, "kaldik"), orderBy("startDate", "desc"), limit(150))),
       ]);
 
@@ -753,7 +753,7 @@ export function GuruDashboardView() {
 
       // 8. Process Syllabi for Journal Integration
       try {
-        const snapSyllabi = await getDocs(collection(db, "syllabi"));
+        const snapSyllabi = await getDocs(query(collection(db, "syllabi"), limit(100)));
         const syllList = snapSyllabi.docs.map((d) => ({ id: d.id, ...d.data() } as Syllabus));
         setAllSyllabi(syllList.length > 0 ? syllList : DEFAULT_SEED_SYLLABI);
       } catch (sErr) {

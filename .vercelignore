@@ -1,0 +1,8 @@
+# Exclude non-runtime & documentation files from Vercel deployments
+anti-slop/
+scratch/
+.agents/
+.github/
+*.md
+*.pptx
+.env*

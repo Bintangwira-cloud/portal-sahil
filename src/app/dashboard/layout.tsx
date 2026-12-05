@@ -24,7 +24,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { getDb } from "@/lib/firebase";
-import { collection, query, where, getDocs, doc, onSnapshot } from "firebase/firestore";
+import { collection, query, where, getDocs, doc, getDoc } from "firebase/firestore";
 import { getEquivalentClasses } from "@/lib/constants";
 import Image from "next/image";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -144,16 +144,44 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, []);
 
   useEffect(() => {
+    const CACHE_KEY = "sahil_keuangan_ui_flag_v1";
+    const CACHE_TTL_MS = 5 * 60 * 1000;
+    try {
+      const cached = sessionStorage.getItem(CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && Date.now() - Number(parsed.ts || 0) < CACHE_TTL_MS) {
+          setKeuanganEnabled(!!parsed.keuanganEnabled);
+          setBetaTesters(Array.isArray(parsed.betaTesters) ? parsed.betaTesters : []);
+          return;
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
     const db = getDb();
     if (!db) return;
-    const unsub = onSnapshot(doc(db, "settings", "keuangan"), (docSnap) => {
-      if (docSnap.exists()) {
+    let cancelled = false;
+    getDoc(doc(db, "settings", "keuangan"))
+      .then((docSnap) => {
+        if (cancelled || !docSnap.exists()) return;
         const data = docSnap.data();
-        setKeuanganEnabled(!!data.keuanganEnabled);
-        setBetaTesters(data.betaTesters || []);
-      }
-    });
-    return () => unsub();
+        const enabled = !!data.keuanganEnabled;
+        const testers = Array.isArray(data.betaTesters) ? data.betaTesters : [];
+        setKeuanganEnabled(enabled);
+        setBetaTesters(testers);
+        try {
+          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), keuanganEnabled: enabled, betaTesters: testers }));
+        } catch {
+          // Ignore storage errors
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
