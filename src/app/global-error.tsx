@@ -16,8 +16,8 @@ export default function GlobalError({
 
   return (
     <html lang="id">
-      <body className="min-h-screen bg-[#FBFAF7] flex items-center justify-center p-4 font-sans antialiased text-[#172B3A]">
-        <div className="max-w-md w-full bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#DDE3E8] text-center">
+      <body className="min-h-screen bg-[#EDF1F6] flex items-center justify-center p-4 font-sans antialiased text-[#172B3A]">
+        <div className="max-w-md w-full bg-[#F6F8FC] rounded-3xl p-6 sm:p-8 shadow-[10px_10px_24px_rgba(7,54,75,0.09),-10px_-10px_24px_rgba(255,255,255,0.92)] border border-[#DCE3EC] text-center">
           <div className="w-12 h-12 bg-[#FFDAD6] text-[#BA1A1A] rounded-xl flex items-center justify-center mx-auto mb-4">
             <AlertOctagon className="w-6 h-6" strokeWidth={1.5} />
           </div>
