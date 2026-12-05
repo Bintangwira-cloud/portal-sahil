@@ -1470,6 +1470,8 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-06]
 #### Ditambahkan & Dioptimalkan (Added & Optimized)
+- **Redesign Halaman Login Soft-UI Hybrid (`src/app/page.tsx`)**:
+  - Memperbarui halaman login dengan pendekatan **Soft-UI Hybrid** sesuai pedoman `antislop-ui`: latar `#EDF1F6`, kartu login *raised* dengan *dual soft shadow* terukur (`R-12`), input *recessed* berborder jelas untuk kontras & anti-zoom iOS (`text-base sm:text-sm`), tombol CTA solid **MTI Navy** (`#07364B`, `R-01`), serta panel akses cepat **Kajian & Dauroh** dan **Ikhtibar Bahasa Arab** di layar desktop.
 - **GitHub Pro CI Workflow & Optimasi Hemat Firebase + Render (`.github/workflows/ci.yml`, `.vercelignore`, `next.config.mjs`, `src/app/dashboard/layout.tsx`, `src/app/dashboard/page.tsx`, `src/components/GuruDashboardView.tsx`, `src/app/dashboard/siswa/rapot/page.tsx`)**:
   - Menambahkan workflow GitHub Actions (`.github/workflows/ci.yml`) untuk menjalankan `npx tsc --noEmit` dan `npm run lint` secara otomatis pada setiap `push`/`pull_request` ke `main` agar error tertangkap sebelum memakan kuota build Vercel.
   - Menambahkan `.vercelignore` untuk mengecualikan direktori non-runtime (`anti-slop/`, `scratch/`, `.agents/`, `.github/`, `*.md`, `*.pptx`) dari upload deployment Vercel.
