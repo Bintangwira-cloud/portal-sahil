@@ -1470,6 +1470,9 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-06]
 #### Ditambahkan & Dioptimalkan (Added & Optimized)
+- **Token Soft-UI Hybrid Seluruh Dashboard (`src/app/globals.css`, `src/app/dashboard/layout.tsx`)**:
+  - Memperbarui token warna latar (`#EDF1F6`), kartu permukaan (`#F6F8FC`), input/kontainer (`#EBF0F5`), dan elevasi *dual soft shadow* (`--shadow-m3-1`..`3`, `--shadow-bento`) pada mode terang tanpa mengubah mode gelap maupun aturan `@media print` A4.
+  - Menyelaraskan header mobile dashboard (`layout.tsx`) dengan nuansa Soft-UI Hybrid agar konsisten dengan halaman login.
 - **Redesign Halaman Login Soft-UI Hybrid (`src/app/page.tsx`)**:
   - Memperbarui halaman login dengan pendekatan **Soft-UI Hybrid** sesuai pedoman `antislop-ui`: latar `#EDF1F6`, kartu login *raised* dengan *dual soft shadow* terukur (`R-12`), input *recessed* berborder jelas untuk kontras & anti-zoom iOS (`text-base sm:text-sm`), tombol CTA solid **MTI Navy** (`#07364B`, `R-01`), serta panel akses cepat **Kajian & Dauroh** dan **Ikhtibar Bahasa Arab** di layar desktop.
 - **GitHub Pro CI Workflow & Optimasi Hemat Firebase + Render (`.github/workflows/ci.yml`, `.vercelignore`, `next.config.mjs`, `src/app/dashboard/layout.tsx`, `src/app/dashboard/page.tsx`, `src/components/GuruDashboardView.tsx`, `src/app/dashboard/siswa/rapot/page.tsx`)**:

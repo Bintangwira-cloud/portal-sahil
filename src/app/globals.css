@@ -19,13 +19,13 @@
   --color-tertiary-container: #FFF0C2;
   --color-on-tertiary-container: #261A00;
 
-  --color-background: #FBFAF7;          /* Academic Calm Warm Neutral */
-  --color-surface: #FFFFFF;             /* Crisp Card Surface */
-  --color-surface-container-low: #F6F7F8;
+  --color-background: #EDF1F6;          /* Soft-UI Hybrid Neutral Canvas */
+  --color-surface: #F6F8FC;             /* Soft-UI Raised Card Surface */
+  --color-surface-container-low: #EBF0F5;
   --color-on-surface: #172B3A;          /* High-contrast deep navy charcoal */
   --color-on-surface-variant: #586979;  /* Muted slate text */
-  --color-outline: #DDE3E8;             /* Clean hairline border */
-  --color-outline-variant: #EDF1F4;
+  --color-outline: #DCE3EC;             /* Clean hairline border */
+  --color-outline-variant: #E7ECF2;
 
   --color-error: #BA1A1A;
   --color-on-error: #FFFFFF;
@@ -36,9 +36,9 @@
   --color-sidebar-dark: #052635;
 
   /* Backwards compatibility aliases */
-  --color-neutral: #FBFAF7;
-  --color-surface-subtle: #F6F7F8;
-  --color-border-natural: #DDE3E8;
+  --color-neutral: #EDF1F6;
+  --color-surface-subtle: #EBF0F5;
+  --color-border-natural: #DCE3EC;
 
   /* Motion curve */
   --ease-academic: cubic-bezier(0.22, 1, 0.36, 1);
@@ -56,16 +56,16 @@
   --radius-bento-lg: 20px;
   --radius-bento-xl: 24px;
 
-  /* Restrained M3 Elevation Tokens */
-  --shadow-m3-1: 0 1px 2px rgba(7, 54, 75, 0.05);
-  --shadow-m3-2: 0 4px 12px rgba(7, 54, 75, 0.06);
-  --shadow-m3-3: 0 8px 24px rgba(7, 54, 75, 0.08);
+  /* Soft-UI Hybrid Elevation Tokens (Light) */
+  --shadow-m3-1: 4px 4px 12px rgba(7, 54, 75, 0.06), -4px -4px 12px rgba(255, 255, 255, 0.85);
+  --shadow-m3-2: 6px 6px 16px rgba(7, 54, 75, 0.08), -6px -6px 16px rgba(255, 255, 255, 0.9);
+  --shadow-m3-3: 10px 10px 24px rgba(7, 54, 75, 0.1), -8px -8px 20px rgba(255, 255, 255, 0.9);
 
-  --shadow-bento: 0 1px 2px rgba(7, 54, 75, 0.05);
-  --shadow-bento-hover: 0 4px 12px rgba(7, 54, 75, 0.08);
+  --shadow-bento: 4px 4px 12px rgba(7, 54, 75, 0.06), -4px -4px 12px rgba(255, 255, 255, 0.85);
+  --shadow-bento-hover: 6px 6px 16px rgba(7, 54, 75, 0.09), -6px -6px 16px rgba(255, 255, 255, 0.92);
   --shadow-floating-nav: 0 8px 24px rgba(7, 54, 75, 0.16);
-  --shadow-pill-active: 0 1px 3px rgba(7, 54, 75, 0.1);
-  --shadow-card-deck: 0 2px 8px rgba(7, 54, 75, 0.05);
+  --shadow-pill-active: 2px 2px 6px rgba(7, 54, 75, 0.1), -2px -2px 6px rgba(255, 255, 255, 0.85);
+  --shadow-card-deck: 4px 4px 12px rgba(7, 54, 75, 0.06), -4px -4px 12px rgba(255, 255, 255, 0.85);
 }
 
 .dark {

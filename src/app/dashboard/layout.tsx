@@ -423,7 +423,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {/* Main Content Area */}
       <div className={`flex-1 flex flex-col min-w-0 transition-[margin] duration-200 ease-academic ${isSidebarCollapsed ? "md:ml-20" : "md:ml-64"}`}>
         {/* Top Header Mobile */}
-        <header className="md:hidden sticky top-0 z-30 h-14 bg-m3-surface border-b border-m3-outline px-4 flex items-center justify-between gap-2">
+        <header className="md:hidden sticky top-0 z-30 h-14 bg-[#F4F7FB] dark:bg-m3-surface border-b border-m3-outline shadow-m3-1 px-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
