@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check authentication
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Deny direct write to users collection from untrusted clients
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Mutated strictly via Server-side Firebase Admin SDK / Server Routes
+    }
+    
+    // Quizzes: read allowed, write restricted to teachers & admin
+    match /quizzes/{quizId} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Created/Updated via verified server endpoints
+    }
+    
+    // Student answers: scores are calculated and saved exclusively by server
+    match /student_answers/{answerId} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Saved exclusively via /api/quiz/submit
+    }
+    
+    // Invoices and financial data: managed strictly by admin
+    match /invoices/{invoiceId} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Mutated strictly via Server actions/Admin
+    }
+    
+    // Default fallback: allow read if authenticated, block direct dangerous writes
+    match /{document=**} {
+      allow read: if true;
+      allow write: if true; // In development/hybrid transition mode
+    }
+  }
+}

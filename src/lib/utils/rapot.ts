@@ -1,0 +1,312 @@
+/**
+ * Shared report card (Buku Rapot) constants and calculation helpers
+ * for SD, Diniyyah (SMA / MTI / Marwah), and TK.
+ */
+import { TKAspectRow, TKReport } from "@/types";
+import { TK_ASPECT_DEFINITIONS, normalizeTKDevelopmentRating } from "@/lib/constants-tk";
+import { normalizeClassName } from "@/lib/constants";
+
+export const DINIYAH_SD_SUBJECTS = [
+  "Dzikir Pagi Petang & Tahfidz",
+  "Tahsin & Tilawah (Metode Asy-Syafi'i)",
+  "Aqidah Akhlak",
+  "Fiqh Ibadah Dasar",
+  "Hadits Pilihan",
+  "Adab & Doa Harian",
+  "Bahasa Arab SD",
+] as const;
+
+export const UMUM_SD_SUBJECTS = [
+  "Bahasa Indonesia",
+  "Matematika",
+  "IPAS (Ilmu Pengetahuan Alam & Sosial)",
+  "Pendidikan Pancasila",
+  "Bahasa Inggris",
+  "Bahasa Jawa",
+  "PJOK (Pendidikan Jasmani & Kesehatan)",
+  "Seni Rupa & Prakarya",
+] as const;
+
+export function getSDPredicate(score: number): {
+  predicate: string;
+  predicateArabic: string;
+  note: string;
+} {
+  if (score >= 95) {
+    return {
+      predicate: "Mumtaz Murtafi' (A+)",
+      predicateArabic: "ممتاز مرتفع",
+      note: "Menunjukkan penguasaan kompetensi yang sangat istimewa dan melampaui standar ketuntasan.",
+    };
+  }
+  if (score >= 88) {
+    return {
+      predicate: "Mumtaz (A)",
+      predicateArabic: "ممتاز",
+      note: "Menunjukkan penguasaan kompetensi yang amat baik dan konsisten dalam seluruh pembelajaran.",
+    };
+  }
+  if (score >= 80) {
+    return {
+      predicate: "Jayyid Jiddan (B+)",
+      predicateArabic: "جيد جدا",
+      note: "Menunjukkan penguasaan kompetensi yang baik dan tuntas dalam sebagian besar materi.",
+    };
+  }
+  if (score >= 72) {
+    return {
+      predicate: "Jayyid (B)",
+      predicateArabic: "جيد",
+      note: "Menunjukkan penguasaan kompetensi yang cukup, disarankan terus mengulang latihan mandiri.",
+    };
+  }
+  if (score >= 60) {
+    return {
+      predicate: "Maqbul (C)",
+      predicateArabic: "مقبول",
+      note: "Memerlukan bimbingan tambahan dan pendampingan berkala dalam memahami materi.",
+    };
+  }
+  return {
+    predicate: "Rasib (D)",
+    predicateArabic: "راسب",
+    note: "Belum mencapai standar kompetensi minimal, memerlukan program remedial terstruktur.",
+  };
+}
+
+/**
+ * Computes attendance percentage uniformly across SD and Diniyyah reports.
+ */
+export function calculateAttendancePercentage(stats: {
+  hadir: number;
+  terlambat: number;
+  sakit: number;
+  izin: number;
+  alpa: number;
+}): number {
+  const total = stats.hadir + stats.terlambat + stats.sakit + stats.izin + stats.alpa;
+  if (total <= 0) return 100;
+  return Math.min(
+    100,
+    Math.round(((stats.hadir + stats.terlambat * 0.8 + stats.sakit + stats.izin) / total) * 100)
+  );
+}
+
+/**
+ * Builds deterministic Firestore document ID for SD report overrides per period.
+ */
+export function buildSDReportDocId(studentId: string, academicYear: string, semester: 1 | 2): string {
+  const sanitizedYear = academicYear.replace(/[/\\]/g, "-");
+  return `${studentId}_${sanitizedYear}_sem${semester}`;
+}
+
+/**
+ * Clamps and rounds a numeric score into [0, 100].
+ */
+export function clampScore(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+/**
+ * Resolves TK aspect/subject rows from saved `aspectRows` if present,
+ * falling back cleanly to legacy `TK_ASPECT_DEFINITIONS` + `aspects`.
+ */
+export function resolveTKAspectRows(
+  report: Pick<TKReport, "aspects" | "aspectRows">
+): TKAspectRow[] {
+  if (Array.isArray(report.aspectRows) && report.aspectRows.length > 0) {
+    return report.aspectRows.map((row, idx) => ({
+      id: row.id || `custom_${idx + 1}`,
+      title: row.title,
+      subtitle: row.subtitle || "",
+      rating: normalizeTKDevelopmentRating(row.rating),
+      notes: row.notes || "",
+    }));
+  }
+
+  return TK_ASPECT_DEFINITIONS.map((def) => {
+    const legacy = report.aspects?.[def.key];
+    return {
+      id: def.key,
+      title: def.title,
+      subtitle: def.subtitle,
+      rating: normalizeTKDevelopmentRating(legacy?.rating),
+      notes: legacy?.notes || "",
+    };
+  });
+}
+
+import type { jsPDF } from "jspdf";
+
+/**
+ * Fits an html2canvas capture proportionally within a single A4 portrait sheet (210mm x 297mm)
+ * without cropping bottom tables or stretching text proportions.
+ */
+export function addCanvasToPdfA4Fit(
+  pdf: jsPDF,
+  canvas: HTMLCanvasElement,
+  addPageBefore = false
+): void {
+  if (addPageBefore) {
+    pdf.addPage("a4", "portrait");
+  }
+  const pageWidth = 210;
+  const pageHeight = 297;
+  const imgData = canvas.toDataURL("image/jpeg", 0.95);
+  const naturalHeight = (canvas.height * pageWidth) / canvas.width;
+
+  if (naturalHeight <= pageHeight) {
+    pdf.addImage(imgData, "JPEG", 0, 0, pageWidth, naturalHeight, undefined, "FAST");
+    return;
+  }
+
+  const scale = pageHeight / naturalHeight;
+  const drawWidth = pageWidth * scale;
+  const offsetX = (pageWidth - drawWidth) / 2;
+  pdf.addImage(imgData, "JPEG", offsetX, 0, drawWidth, pageHeight, undefined, "FAST");
+}
+
+/**
+ * Mengembalikan Nomor Induk rapot siswa (prioritas: nomorInduk manual dari Admin, fallback: username, lalu fallback opsional).
+ */
+export function resolveStudentNomorInduk(
+  student?: { nomorInduk?: string; username?: string } | null,
+  fallback?: string
+): string {
+  const manual = student?.nomorInduk?.trim();
+  if (manual) return manual;
+  const uname = student?.username?.trim();
+  if (uname) return uname;
+  const fb = fallback?.trim();
+  return fb || "-";
+}
+
+/**
+ * Menentukan apakah sebuah assignment/penugasan termasuk kategori Ujian (termasuk variasi penamaan).
+ */
+export function isUjianAssignment(a: any): boolean {
+  const cat = String(a?.category || "").trim().toLowerCase();
+  const typ = String(a?.type || a?.quizType || "").trim().toLowerCase();
+  return (
+    cat.includes("ujian") ||
+    cat.includes("ikhtibar") ||
+    cat === "uts" ||
+    cat === "uas" ||
+    typ === "ujian" ||
+    typ === "ikhtibar"
+  );
+}
+
+/**
+ * Mengekstrak nilai numerik dari record student_answers secara aman (mendukung number maupun string angka).
+ */
+export function extractAnswerScore(ans: any): number | null {
+  if (!ans || typeof ans !== "object") return null;
+  const candidates = [ans.score, ans.finalScore, ans.grade];
+  for (const val of candidates) {
+    if (typeof val === "number" && Number.isFinite(val)) return val;
+    if (typeof val === "string" && val.trim() !== "") {
+      const parsed = Number(val.trim());
+      if (Number.isFinite(parsed)) return parsed;
+    }
+  }
+  return null;
+}
+
+/**
+ * Mencocokkan targetClass (termasuk targetClasses array, string multi-kelas seperti "MTI 4 & 5", atau "Semua MTI")
+ * dengan kelas santri.
+ */
+export function matchesStudentTargetClass(
+  assignment: any,
+  equivalents: string[],
+  canonicalClass: string,
+  studentCategory?: string
+): boolean {
+  const targetList: string[] = [];
+  if (typeof assignment?.targetClass === "string" && assignment.targetClass.trim()) {
+    targetList.push(assignment.targetClass.trim());
+  }
+  if (Array.isArray(assignment?.targetClasses)) {
+    for (const tc of assignment.targetClasses) {
+      if (typeof tc === "string" && tc.trim()) targetList.push(tc.trim());
+    }
+  }
+  if (typeof assignment?.className === "string" && assignment.className.trim()) {
+    targetList.push(assignment.className.trim());
+  }
+
+  const isMTIStudent =
+    canonicalClass.toUpperCase().includes("MTI") ||
+    (studentCategory || "").toUpperCase() === "MTI";
+  const isSMAStudent =
+    canonicalClass.toUpperCase().includes("SMA") ||
+    (studentCategory || "").toUpperCase() === "SMA";
+
+  for (const rawTarget of targetList) {
+    const lower = rawTarget.toLowerCase();
+    if (lower === "semua" || lower === "all" || lower === "semua kelas") return true;
+    if (isMTIStudent && (lower === "mti" || lower === "semua mti" || lower === "semua kelas mti")) {
+      return true;
+    }
+    if (isSMAStudent && (lower === "sma" || lower === "semua sma" || lower === "semua kelas sma")) {
+      return true;
+    }
+
+    if (equivalents.includes(rawTarget)) return true;
+    const normSingle = normalizeClassName(rawTarget, studentCategory);
+    if (equivalents.includes(normSingle) || normSingle === canonicalClass) return true;
+
+    // Handle combined targets like "MTI 4 & 5", "MTI - Angkatan 4, MTI - Angkatan 5", "Angkatan 4/5"
+    const parts = rawTarget.split(/[,&/]+/).map((p) => p.trim()).filter(Boolean);
+    if (parts.length > 1) {
+      const prefixMatch = rawTarget.match(/^(MTI|SMA|SD|TK|Marwah|Angkatan)\b/i);
+      const prefix = prefixMatch ? prefixMatch[1] : "";
+      for (const part of parts) {
+        const candidate = /^\d+$/.test(part) && prefix ? `${prefix} ${part}` : part;
+        const normPart = normalizeClassName(candidate, studentCategory);
+        if (equivalents.includes(candidate) || equivalents.includes(normPart) || normPart === canonicalClass) {
+          return true;
+        }
+      }
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Mencari jawaban terbaik milik santri untuk sebuah assignment/ujian
+ * (mencocokkan assignmentId, quizId, dan fallback judul kuis; memprioritaskan nilai numerik tertinggi/terbaru).
+ */
+export function findBestStudentAnswer(answers: any[], assignment: any): any | null {
+  if (!Array.isArray(answers) || answers.length === 0 || !assignment) return null;
+
+  const aTitle = String(assignment.quizTitle || assignment.title || "").trim().toLowerCase();
+  const matches = answers.filter((ans) => {
+    if (ans.assignmentId && ans.assignmentId === assignment.id) return true;
+    if (assignment.quizId && (ans.quizId === assignment.quizId || ans.assignmentId === assignment.quizId)) {
+      return true;
+    }
+    const ansTitle = String(ans.quizTitle || "").trim().toLowerCase();
+    if (aTitle && ansTitle && aTitle === ansTitle) return true;
+    return false;
+  });
+
+  if (matches.length === 0) return null;
+  if (matches.length === 1) return matches[0];
+
+  return matches.reduce((best, cur) => {
+    const bestScore = extractAnswerScore(best);
+    const curScore = extractAnswerScore(cur);
+    if (curScore !== null && bestScore === null) return cur;
+    if (curScore === null && bestScore !== null) return best;
+    if (curScore !== null && bestScore !== null && curScore !== bestScore) {
+      return curScore > bestScore ? cur : best;
+    }
+    const curTime = Number(cur.submittedAt || cur.timestamp || 0);
+    const bestTime = Number(best.submittedAt || best.timestamp || 0);
+    return curTime >= bestTime ? cur : best;
+  });
+}

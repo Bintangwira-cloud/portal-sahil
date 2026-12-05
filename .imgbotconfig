@@ -1,0 +1,8 @@
+{
+  "schedule": "daily",
+  "aggressiveCompression": "true",
+  "ignoredFiles": [
+    "node_modules/**/*",
+    ".next/**/*"
+  ]
+}

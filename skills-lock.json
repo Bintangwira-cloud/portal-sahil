@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "graphify": {
+      "source": "graphify-labs/graphify",
+      "sourceType": "github",
+      "skillPath": "graphify/SKILL.md",
+      "computedHash": "91d57ecdc6cb9d04ef58c92ca355b18da2bf95266af00deffb7f2ba99907307d"
+    },
+    "impeccable": {
+      "source": "pbakaus/impeccable",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "computedHash": "1843581b293551c4731678a7c9ece079dcaa9b195c72d2101252ea576e234fc6"
+    }
+  }
+}

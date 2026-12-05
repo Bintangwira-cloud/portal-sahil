@@ -1,0 +1,1720 @@
+"use client";
+
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import Link from "next/link";
+import { getDb } from "@/lib/firebase";
+import { collection, getDocs, query, where } from "firebase/firestore";
+import { useAuth } from "@/context/AuthContext";
+import {
+  FileText,
+  Search,
+  Printer,
+  Download,
+  Award,
+  BookOpen,
+  GraduationCap,
+  Eye,
+  X,
+  UserCheck,
+  TrendingUp,
+  RefreshCw,
+  CalendarDays,
+  CheckCircle2,
+  ChevronRight,
+  Info,
+  Users,
+  Clock,
+  ShieldCheck,
+  AlertCircle,
+  Edit3
+} from "lucide-react";
+import * as XLSX from "xlsx";
+import {
+  KELAS_SD,
+  getEquivalentClasses,
+  normalizeClassName
+} from "@/lib/constants";
+import { getWIBDateString } from "@/lib/utils/date";
+import {
+  DINIYAH_SD_SUBJECTS,
+  UMUM_SD_SUBJECTS,
+  getSDPredicate,
+  calculateAttendancePercentage,
+  addCanvasToPdfA4Fit,
+  resolveStudentNomorInduk
+} from "@/lib/utils/rapot";
+import { getSDReportsByPeriodAction, getRapotKopSettingsAction } from "@/app/actions/rapot-actions";
+import { SDReportOverride, RapotKopSettings } from "@/types";
+import { resolveRapotKopUnit } from "@/lib/utils/rapot-kop";
+import RapotJenjangNav from "@/components/RapotJenjangNav";
+import { RapotKopHeader } from "@/components/RapotKopHeader";
+import { RapotKopEditorModal } from "@/components/RapotKopEditorModal";
+import { RapotPrintIdentityEditor } from "@/components/RapotPrintIdentityEditor";
+import { ResponsiveA4Preview } from "@/components/ResponsiveA4Preview";
+import SDReportEditorModal, { SDReportEditorInitialData } from "@/components/SDReportEditorModal";
+
+// ============================================================================
+// TYPES
+// ============================================================================
+interface StudentItem {
+  id: string;
+  name: string;
+  username: string;
+  nomorInduk?: string;
+  className: string;
+  category: string;
+  gender?: string;
+  birthDate?: string;
+  address?: string;
+}
+
+interface SDGradeRow {
+  subject: string;
+  group: "A" | "B"; // A = Diniyyah, B = Umum
+  tugasAvg: number;
+  tugasCount: number;
+  ujianAvg: number;
+  ujianCount: number;
+  finalScore: number;
+  predicate: string;
+  achievementNote: string;
+}
+
+interface SDStudentReportSummary {
+  student: StudentItem;
+  kehadiranScore: number;
+  attStats: {
+    hadir: number;
+    terlambat: number;
+    sakit: number;
+    izin: number;
+    alpa: number;
+    total: number;
+  };
+  tugasAvg: number;
+  ujianAvg: number;
+  rataRataUmum: number;
+  predicate: string;
+  predicateArabic: string;
+  ranking: number;
+  grades: SDGradeRow[];
+  hasManualOverride: boolean;
+  override?: SDReportOverride | null;
+}
+
+export default function RapotSDPage() {
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Raw Data
+  const [students, setStudents] = useState<StudentItem[]>([]);
+  const [allAttendance, setAllAttendance] = useState<any[]>([]);
+  const [allLeaves, setAllLeaves] = useState<any[]>([]);
+  const [allAssignments, setAllAssignments] = useState<any[]>([]);
+  const [allAnswers, setAllAnswers] = useState<any[]>([]);
+  const [sdOverridesMap, setSdOverridesMap] = useState<Record<string, SDReportOverride>>({});
+
+  // Filter & Search
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedClass, setSelectedClass] = useState<string>("all");
+  const [selectedSemester, setSelectedSemester] = useState<1 | 2>(1);
+  const [academicYear, setAcademicYear] = useState("2024/2025");
+  const [sortBy, setSortBy] = useState<"name" | "grade_desc" | "grade_asc" | "att_asc">("grade_desc");
+
+  // Modals State
+  const [selectedStudentReport, setSelectedStudentReport] = useState<SDStudentReportSummary | null>(null);
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
+  const [isDownloadingPDF, setIsDownloadingPDF] = useState(false);
+  const [isEditorModalOpen, setIsEditorModalOpen] = useState(false);
+  const [editorInitialData, setEditorInitialData] = useState<SDReportEditorInitialData | null>(null);
+  const [kopSettings, setKopSettings] = useState<RapotKopSettings | null>(null);
+  const [isKopModalOpen, setIsKopModalOpen] = useState(false);
+
+  useEffect(() => {
+    getRapotKopSettingsAction().then((res) => {
+      if (res.success && res.data) setKopSettings(res.data);
+    });
+  }, []);
+
+  // Printable Editable Meta
+  const [printDatePlace, setPrintDatePlace] = useState("Semarang, 20 Desember 2024");
+  const [printWaliKelasName, setPrintWaliKelasName] = useState("Ustadz Muhammad Rizqi, S.Pd");
+  const [printKepsekName, setPrintKepsekName] = useState("Ustadz Abu Hamzah, S.Pd.I");
+  const [printCatatanWali, setPrintCatatanWali] = useState(
+    "Alhamdulillah ananda menunjukkan semangat belajar dan adab yang baik di sekolah. Diharapkan terus istiqomah dalam muroja'ah tahfidz dan sholat berjamaah di rumah."
+  );
+
+  // ESC Listener & Scroll Lock
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (isKopModalOpen) return;
+        setIsPrintModalOpen(false);
+        setIsDetailModalOpen(false);
+      }
+    };
+    if (isPrintModalOpen || isDetailModalOpen) {
+      window.addEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "hidden";
+    }
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "unset";
+    };
+  }, [isPrintModalOpen, isDetailModalOpen, isKopModalOpen]);
+
+  const fetchOverrides = async (year: string, sem: 1 | 2) => {
+    try {
+      const res = await getSDReportsByPeriodAction(year, sem);
+      if (res.success && res.data) {
+        const map: Record<string, SDReportOverride> = {};
+        res.data.forEach((item) => {
+          map[item.studentId] = item;
+        });
+        setSdOverridesMap(map);
+      }
+    } catch (err) {
+      console.error("Gagal memuat override rapot SD:", err);
+    }
+  };
+
+  // Load Data
+  const fetchData = async () => {
+    setRefreshing(true);
+    const timeoutTimer = setTimeout(() => {
+      setLoading(false);
+      setRefreshing(false);
+    }, 6000);
+
+    try {
+      const db = getDb();
+      if (!db) {
+        clearTimeout(timeoutTimer);
+        setLoading(false);
+        setRefreshing(false);
+        return;
+      }
+
+      const usersRef = collection(db, "users");
+      const [usersSnap, attSnap, leaveSnap, aSnap, ansSnap, overridesRes] = await Promise.all([
+        getDocs(query(usersRef, where("role", "in", ["siswa", "wali_murid"]))),
+        getDocs(collection(db, "attendance")),
+        getDocs(collection(db, "leave_requests")),
+        getDocs(collection(db, "assignments")),
+        getDocs(collection(db, "student_answers")),
+        getSDReportsByPeriodAction(academicYear, selectedSemester)
+      ]);
+
+      const rawStudents: StudentItem[] = [];
+      usersSnap.forEach((docSnap) => {
+        const d = docSnap.data();
+        const cName = d.className || "";
+        const cat = d.category || "";
+
+        // Check if SD
+        const isSD = cat === "SD" || cName.toUpperCase().includes("SD") || KELAS_SD.includes(cName);
+        if (isSD) {
+          rawStudents.push({
+            id: docSnap.id,
+            name: d.name || "Santri SD",
+            username: d.username || docSnap.id,
+            nomorInduk: typeof d.nomorInduk === "string" ? d.nomorInduk : "",
+            className: d.className || "SD Kelas 1",
+            category: "SD",
+            gender: d.gender,
+            birthDate: d.birthDate,
+            address: d.address
+          });
+        }
+      });
+      setStudents(rawStudents);
+
+      setAllAttendance(attSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      setAllLeaves(
+        leaveSnap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((l: any) => l.status === "approved" || l.status === "disetujui")
+      );
+      setAllAssignments(aSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      setAllAnswers(ansSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+
+      if (overridesRes.success && overridesRes.data) {
+        const map: Record<string, SDReportOverride> = {};
+        overridesRes.data.forEach((item) => {
+          map[item.studentId] = item;
+        });
+        setSdOverridesMap(map);
+      }
+    } catch (err) {
+      console.error("Gagal memuat data rapot SD:", err);
+    } finally {
+      clearTimeout(timeoutTimer);
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    fetchOverrides(academicYear, selectedSemester);
+  }, [academicYear, selectedSemester]);
+
+  // Update default Wali Kelas when user profile is loaded
+  useEffect(() => {
+    if (user?.name && user.role === "wali_kelas") {
+      setPrintWaliKelasName(user.name);
+    }
+  }, [user]);
+
+  // ==========================================================================
+  // CALCULATE REPORT SUMMARIES PER SD STUDENT
+  // ==========================================================================
+  const reportsData = useMemo<SDStudentReportSummary[]>(() => {
+    if (students.length === 0) return [];
+
+    // Pre-group answers
+    const answersByStudent = new Map<string, any[]>();
+    allAnswers.forEach((ans) => {
+      const keys = new Set<string>();
+      if (ans.studentId) keys.add(ans.studentId);
+      if (ans.username) keys.add(ans.username);
+      if (ans.studentName) keys.add(ans.studentName.toLowerCase().trim());
+
+      keys.forEach((key) => {
+        if (!answersByStudent.has(key)) answersByStudent.set(key, []);
+        answersByStudent.get(key)!.push(ans);
+      });
+    });
+
+    // Pre-group attendance
+    const attByStudent = new Map<string, any[]>();
+    allAttendance.forEach((a) => {
+      const keys = new Set<string>();
+      if (a.studentId) keys.add(a.studentId);
+      if (a.username) keys.add(a.username);
+      if (a.studentName) keys.add(a.studentName.toLowerCase().trim());
+
+      keys.forEach((key) => {
+        if (!attByStudent.has(key)) attByStudent.set(key, []);
+        attByStudent.get(key)!.push(a);
+      });
+    });
+
+    // Pre-group leaves
+    const leavesByStudent = new Map<string, any[]>();
+    allLeaves.forEach((l) => {
+      const keys = new Set<string>();
+      if (l.studentId) keys.add(l.studentId);
+      if (l.username) keys.add(l.username);
+      if (l.studentName) keys.add(l.studentName.toLowerCase().trim());
+
+      keys.forEach((key) => {
+        if (!leavesByStudent.has(key)) leavesByStudent.set(key, []);
+        leavesByStudent.get(key)!.push(l);
+      });
+    });
+
+    const calculated: SDStudentReportSummary[] = students.map((student) => {
+      const studentClass = student.className || "SD Kelas 1";
+      const equivalents = getEquivalentClasses(studentClass);
+
+      // --- 1. Kehadiran ---
+      const attMap = new Map<string, any>();
+      (attByStudent.get(student.id) || []).forEach((a) => attMap.set(a.id || `${a.date}_${a.studentId}`, a));
+      (attByStudent.get(student.username) || []).forEach((a) => attMap.set(a.id || `${a.date}_${a.studentId}`, a));
+      (attByStudent.get(student.name.toLowerCase().trim()) || []).forEach((a) => attMap.set(a.id || `${a.date}_${a.studentId}`, a));
+      const myAtt = Array.from(attMap.values());
+
+      const leaveMap = new Map<string, any>();
+      (leavesByStudent.get(student.id) || []).forEach((l) => leaveMap.set(l.id || `${l.startDate}_${l.studentId}`, l));
+      (leavesByStudent.get(student.username) || []).forEach((l) => leaveMap.set(l.id || `${l.startDate}_${l.studentId}`, l));
+      (leavesByStudent.get(student.name.toLowerCase().trim()) || []).forEach((l) => leaveMap.set(l.id || `${l.startDate}_${l.studentId}`, l));
+      const myLeaves = Array.from(leaveMap.values());
+
+      let hadirCount = 0;
+      let terlambatCount = 0;
+      let alpaCount = 0;
+      let sakitCount = 0;
+      let izinCount = 0;
+
+      myAtt.forEach((a) => {
+        const s = (a.status || "").toLowerCase();
+        if (s === "hadir") hadirCount++;
+        else if (s === "terlambat") terlambatCount++;
+        else if (s === "alpa") alpaCount++;
+        else if (s === "sakit") sakitCount++;
+        else if (s === "izin") izinCount++;
+      });
+
+      myLeaves.forEach((l) => {
+        const reason = (l.reason || "").toLowerCase();
+        if (reason.includes("sakit")) sakitCount++;
+        else izinCount++;
+      });
+
+      const override = sdOverridesMap[student.id];
+
+      if (override?.attendanceOverride?.enabled) {
+        hadirCount = override.attendanceOverride.hadir;
+        terlambatCount = override.attendanceOverride.terlambat;
+        sakitCount = override.attendanceOverride.sakit;
+        izinCount = override.attendanceOverride.izin;
+        alpaCount = override.attendanceOverride.alpa;
+      }
+
+      const totalAttCount = hadirCount + terlambatCount + sakitCount + izinCount + alpaCount;
+      const calculatedAttScore = calculateAttendancePercentage({
+        hadir: hadirCount,
+        terlambat: terlambatCount,
+        sakit: sakitCount,
+        izin: izinCount,
+        alpa: alpaCount,
+      });
+
+      // --- 2. Assignments for student's class equivalents ---
+      const myClassAssignments = allAssignments.filter((a) => {
+        const target = a.targetClass || "";
+        return equivalents.includes(target) || equivalents.includes(normalizeClassName(target));
+      });
+
+      // Combine student answers
+      const ansMap = new Map<string, any>();
+      (answersByStudent.get(student.id) || []).forEach((ans) => ansMap.set(ans.id || ans.assignmentId, ans));
+      (answersByStudent.get(student.username) || []).forEach((ans) => ansMap.set(ans.id || ans.assignmentId, ans));
+      (answersByStudent.get(student.name.toLowerCase().trim()) || []).forEach((ans) => ansMap.set(ans.id || ans.assignmentId, ans));
+      const myAnswers = Array.from(ansMap.values());
+
+      // Subject group calculations for all SD subjects (use saved override subject list if present)
+      const grades: SDGradeRow[] = [];
+
+      let cumulativeTugasSum = 0;
+      let cumulativeTugasCount = 0;
+      let cumulativeUjianSum = 0;
+      let cumulativeUjianCount = 0;
+      let cumulativeFinalSum = 0;
+
+      const countSubjectCompletions = (subjectName: string) => {
+        const subjLower = subjectName.toLowerCase();
+        const matchingAssigns = myClassAssignments.filter((a) => {
+          const assignSubj = (a.subject || a.quizTitle || "").toLowerCase();
+          return assignSubj && (assignSubj.includes(subjLower) || subjLower.includes(assignSubj));
+        });
+        const tugasAssigns = matchingAssigns.filter((a) => a.category !== "Ujian");
+        const ujianAssigns = matchingAssigns.filter((a) => a.category === "Ujian");
+
+        let tugasSum = 0;
+        let tugasDone = 0;
+        tugasAssigns.forEach((t) => {
+          const ans = myAnswers.find((a) => a.assignmentId === t.id);
+          if (ans && typeof ans.score === "number") {
+            tugasSum += ans.score;
+            tugasDone++;
+          }
+        });
+
+        let ujianSum = 0;
+        let ujianDone = 0;
+        ujianAssigns.forEach((u) => {
+          const ans = myAnswers.find((a) => a.assignmentId === u.id);
+          if (ans && typeof ans.score === "number") {
+            ujianSum += ans.score;
+            ujianDone++;
+          }
+        });
+
+        return { tugasSum, tugasDone, ujianSum, ujianDone };
+      };
+
+      if (override && Array.isArray(override.grades) && override.grades.length > 0) {
+        override.grades.forEach((ovGrade) => {
+          const counts = countSubjectCompletions(ovGrade.subject);
+          const pred = getSDPredicate(ovGrade.finalScore);
+
+          cumulativeTugasSum += ovGrade.tugasAvg;
+          cumulativeTugasCount++;
+          cumulativeUjianSum += ovGrade.ujianAvg;
+          cumulativeUjianCount++;
+          cumulativeFinalSum += ovGrade.finalScore;
+
+          grades.push({
+            subject: ovGrade.subject,
+            group: ovGrade.group,
+            tugasAvg: ovGrade.tugasAvg,
+            tugasCount: counts.tugasDone,
+            ujianAvg: ovGrade.ujianAvg,
+            ujianCount: counts.ujianDone,
+            finalScore: ovGrade.finalScore,
+            predicate: pred.predicate,
+            achievementNote: ovGrade.achievementNote?.trim() || pred.note,
+          });
+        });
+      } else {
+        const allSDSubjectNames = [...DINIYAH_SD_SUBJECTS, ...UMUM_SD_SUBJECTS];
+        allSDSubjectNames.forEach((subj) => {
+          const isDiniyah = (DINIYAH_SD_SUBJECTS as readonly string[]).includes(subj);
+          const { tugasSum, tugasDone, ujianSum, ujianDone } = countSubjectCompletions(subj);
+
+          // Baseline score defaults if no assignment recorded yet
+          const tugasAvg = tugasDone > 0 ? Math.round(tugasSum / tugasDone) : 85;
+          const ujianAvg = ujianDone > 0 ? Math.round(ujianSum / ujianDone) : 85;
+          const finalScore = Math.round(tugasAvg * 0.4 + ujianAvg * 0.4 + calculatedAttScore * 0.2);
+          const pred = getSDPredicate(finalScore);
+
+          cumulativeTugasSum += tugasAvg;
+          cumulativeTugasCount++;
+          cumulativeUjianSum += ujianAvg;
+          cumulativeUjianCount++;
+          cumulativeFinalSum += finalScore;
+
+          grades.push({
+            subject: subj,
+            group: isDiniyah ? "A" : "B",
+            tugasAvg,
+            tugasCount: tugasDone,
+            ujianAvg,
+            ujianCount: ujianDone,
+            finalScore,
+            predicate: pred.predicate,
+            achievementNote: pred.note,
+          });
+        });
+      }
+
+      const rataRataTugas = cumulativeTugasCount > 0 ? Math.round(cumulativeTugasSum / cumulativeTugasCount) : 85;
+      const rataRataUjian = cumulativeUjianCount > 0 ? Math.round(cumulativeUjianSum / cumulativeUjianCount) : 85;
+      const rataRataUmum = grades.length > 0 ? Math.round(cumulativeFinalSum / grades.length) : 85;
+      const finalPred = getSDPredicate(rataRataUmum);
+
+      return {
+        student,
+        kehadiranScore: calculatedAttScore,
+        attStats: {
+          hadir: hadirCount,
+          terlambat: terlambatCount,
+          sakit: sakitCount,
+          izin: izinCount,
+          alpa: alpaCount,
+          total: totalAttCount
+        },
+        tugasAvg: rataRataTugas,
+        ujianAvg: rataRataUjian,
+        rataRataUmum,
+        predicate: finalPred.predicate,
+        predicateArabic: finalPred.predicateArabic,
+        ranking: 1,
+        grades,
+        hasManualOverride: Boolean(override),
+        override: override || null
+      };
+    });
+
+    // Compute Rankings per class
+    const classGroups = new Map<string, SDStudentReportSummary[]>();
+    calculated.forEach((item) => {
+      const cls = item.student.className || "SD Kelas 1";
+      if (!classGroups.has(cls)) classGroups.set(cls, []);
+      classGroups.get(cls)!.push(item);
+    });
+
+    classGroups.forEach((group) => {
+      group.sort((a, b) => b.rataRataUmum - a.rataRataUmum);
+      group.forEach((item, index) => {
+        item.ranking = index + 1;
+      });
+    });
+
+    return calculated;
+  }, [students, allAnswers, allAttendance, allLeaves, allAssignments, sdOverridesMap]);
+
+  // Filtered & Sorted Reports
+  const filteredReports = useMemo(() => {
+    let list = [...reportsData];
+
+    // Filter Class
+    if (selectedClass !== "all") {
+      list = list.filter((r) => r.student.className === selectedClass);
+    }
+
+    // Filter Search
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      list = list.filter(
+        (r) =>
+          r.student.name.toLowerCase().includes(q) ||
+          r.student.username.toLowerCase().includes(q) ||
+          (r.student.className || "").toLowerCase().includes(q)
+      );
+    }
+
+    // Sort By
+    list.sort((a, b) => {
+      if (sortBy === "name") return a.student.name.localeCompare(b.student.name);
+      if (sortBy === "grade_desc") return b.rataRataUmum - a.rataRataUmum;
+      if (sortBy === "grade_asc") return a.rataRataUmum - b.rataRataUmum;
+      if (sortBy === "att_asc") return a.kehadiranScore - b.kehadiranScore;
+      return 0;
+    });
+
+    return list;
+  }, [reportsData, selectedClass, searchQuery, sortBy]);
+
+  // Macro Statistics
+  const stats = useMemo(() => {
+    if (filteredReports.length === 0) {
+      return { totalSiswa: 0, avgSekolah: 0, avgKehadiran: 0, avgTugas: 0, avgUjian: 0, mumtazCount: 0 };
+    }
+    const count = filteredReports.length;
+    const sumGPA = filteredReports.reduce((acc, curr) => acc + curr.rataRataUmum, 0);
+    const sumAtt = filteredReports.reduce((acc, curr) => acc + curr.kehadiranScore, 0);
+    const sumTugas = filteredReports.reduce((acc, curr) => acc + curr.tugasAvg, 0);
+    const sumUjian = filteredReports.reduce((acc, curr) => acc + curr.ujianAvg, 0);
+    const mumtaz = filteredReports.filter((r) => r.rataRataUmum >= 88).length;
+
+    return {
+      totalSiswa: count,
+      avgSekolah: Number((sumGPA / count).toFixed(2)),
+      avgKehadiran: Math.round(sumAtt / count),
+      avgTugas: Math.round(sumTugas / count),
+      avgUjian: Math.round(sumUjian / count),
+      mumtazCount: mumtaz
+    };
+  }, [filteredReports]);
+
+  // Export to Excel
+  const handleExportExcel = () => {
+    if (filteredReports.length === 0) return alert("Tidak ada data santri SD untuk diekspor.");
+
+    const exportRows = filteredReports.map((r, index) => ({
+      No: index + 1,
+      NIS: resolveStudentNomorInduk(r.student),
+      "Nama Santri": r.student.name,
+      Kelas: r.student.className,
+      Jenjang: "Sekolah Dasar (SD)",
+      "Kehadiran (%)": r.kehadiranScore,
+      "Hadir (Hari)": r.attStats.hadir,
+      "Sakit (Hari)": r.attStats.sakit,
+      "Izin (Hari)": r.attStats.izin,
+      "Alpa (Hari)": r.attStats.alpa,
+      "Rata-rata Tugas": r.tugasAvg,
+      "Rata-rata Ujian": r.ujianAvg,
+      "Nilai Akhir Rapot": r.rataRataUmum,
+      Predikat: r.predicate,
+      "Predikat Arab": r.predicateArabic,
+      "Ranking Kelas": r.ranking
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(exportRows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Rekap Rapot SD Sahil");
+    XLSX.writeFile(wb, `Rekap_Rapot_SD_Sahil_${getWIBDateString()}.xlsx`);
+  };
+
+  // Open Detail Modal
+  const handleOpenDetail = (item: SDStudentReportSummary) => {
+    setSelectedStudentReport(item);
+    setIsDetailModalOpen(true);
+  };
+
+  // Open Editor Modal
+  const handleOpenEditor = (item: SDStudentReportSummary) => {
+    const defaultWali =
+      item.override?.printMeta?.waliKelasName ||
+      (user?.role === "wali_kelas" ? user.name : printWaliKelasName);
+    setEditorInitialData({
+      student: {
+        id: item.student.id,
+        name: item.student.name,
+        username: item.student.username,
+        className: item.student.className,
+      },
+      academicYear,
+      semester: selectedSemester,
+      hasManualOverride: item.hasManualOverride,
+      attStats: {
+        hadir: item.attStats.hadir,
+        terlambat: item.attStats.terlambat,
+        sakit: item.attStats.sakit,
+        izin: item.attStats.izin,
+        alpa: item.attStats.alpa,
+      },
+      grades: item.grades.map((g) => ({
+        subject: g.subject,
+        group: g.group,
+        tugasAvg: g.tugasAvg,
+        ujianAvg: g.ujianAvg,
+        finalScore: g.finalScore,
+        achievementNote: g.achievementNote,
+      })),
+      printMeta: {
+        datePlace: item.override?.printMeta?.datePlace || printDatePlace,
+        waliKelasName: defaultWali,
+        kepsekName: item.override?.printMeta?.kepsekName || printKepsekName,
+        catatanWali: item.override?.printMeta?.catatanWali || printCatatanWali,
+      },
+      existingOverride: item.override || null,
+    });
+    setIsEditorModalOpen(true);
+  };
+
+  // Open Print Modal
+  const handleOpenPrint = (item: SDStudentReportSummary) => {
+    setSelectedStudentReport(item);
+    const meta = item.override?.printMeta;
+    setPrintDatePlace(meta?.datePlace || "Semarang, 20 Desember 2024");
+    setPrintWaliKelasName(
+      meta?.waliKelasName || (user?.role === "wali_kelas" ? user.name : "Ustadz Muhammad Rizqi, S.Pd")
+    );
+    setPrintKepsekName(meta?.kepsekName || "Ustadz Abu Hamzah, S.Pd.I");
+    setPrintCatatanWali(
+      meta?.catatanWali ||
+        "Alhamdulillah ananda menunjukkan semangat belajar dan adab yang baik di sekolah. Diharapkan terus istiqomah dalam muroja'ah tahfidz dan sholat berjamaah di rumah."
+    );
+    setIsPrintModalOpen(true);
+  };
+
+  // Direct PDF Download for SD Report
+  const handleDirectDownloadPDF = async () => {
+    if (!selectedStudentReport) return;
+    setIsDownloadingPDF(true);
+    try {
+      const html2canvasModule = await import("html2canvas");
+      const html2canvas = html2canvasModule.default;
+      const { jsPDF } = await import("jspdf");
+
+      const sheetEl = document.getElementById("rapot-sd-print-sheet");
+      if (!sheetEl) {
+        alert("Elemen dokumen rapot tidak ditemukan di layar.");
+        return;
+      }
+
+      const canvas = await html2canvas(sheetEl, {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        backgroundColor: "#ffffff",
+      });
+
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+        compress: true,
+      });
+
+      addCanvasToPdfA4Fit(pdf, canvas);
+
+      const cleanName = (selectedStudentReport.student.name || "Santri_SD").replace(/[^a-zA-Z0-9_-]/g, "_");
+      pdf.save(`Rapot_SD_${cleanName}_Sem${selectedSemester}.pdf`);
+    } catch (err) {
+      console.error("Gagal mengunduh PDF rapot SD:", err);
+      alert("Gagal mengunduh PDF otomatis. Silakan gunakan tombol Cetak Dokumen (Ctrl+P).");
+    } finally {
+      setIsDownloadingPDF(false);
+    }
+  };
+
+  // Sync selectedStudentReport when reportsData refreshes after save
+  useEffect(() => {
+    if (!selectedStudentReport) return;
+    const updated = reportsData.find((r) => r.student.id === selectedStudentReport.student.id);
+    if (updated) {
+      setSelectedStudentReport(updated);
+    }
+  }, [reportsData]);
+
+  const isAuthorized = user && (user.role === "admin" || user.role === "guru" || user.role === "wali_kelas");
+  if (!isAuthorized) {
+    return (
+      <div className="p-8 text-center space-y-3">
+        <AlertCircle className="w-12 h-12 text-m3-error mx-auto" />
+        <h2 className="text-xl font-bold text-m3-onSurface">Akses Terbatas</h2>
+        <p className="text-m3-onSurfaceVariant text-sm">Halaman ini khusus untuk Pengurus, Guru, dan Wali Kelas SD Sahil.</p>
+        <Link href="/dashboard" className="inline-block px-4 py-2 bg-mti-navy text-white rounded-xl text-sm font-semibold">
+          Kembali ke Beranda
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 pb-20">
+      {/* ===================================================================== */}
+      {/* JENJANG SWITCHER (DINIYYAH / SD / TK)                                 */}
+      {/* ===================================================================== */}
+      <RapotJenjangNav
+        active="sd"
+        onEditKop={() => setIsKopModalOpen(true)}
+      />
+
+      {/* ===================================================================== */}
+      {/* HEADER UTAMA & LINK NAVIGASI CEPAT                                     */}
+      {/* ===================================================================== */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-mti-navy text-white p-6 sm:p-8 rounded-2xl shadow-m3-1 border border-m3-outline">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2">
+            <span className="px-3 py-1 bg-white/15 text-white border border-white/20 rounded-full text-xs font-semibold flex items-center gap-1.5">
+              <GraduationCap className="w-3.5 h-3.5" /> Rapot Akademik &amp; Karakter SD
+            </span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-3">
+            <BookOpen className="w-7 h-7 text-m3-tertiaryContainer shrink-0" />
+            Buku Rapot Sekolah Dasar (SD Sahabat Ilmu)
+          </h1>
+          <p className="text-white/80 text-xs sm:text-sm max-w-xl leading-relaxed">
+            Evaluasi terpadu muatan Diniyyah &amp; Kurikulum Nasional Diknas SD Sahabat Ilmu.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            onClick={fetchData}
+            disabled={refreshing}
+            className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition border border-white/15 cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
+            Segarkan Data
+          </button>
+          <button
+            onClick={handleExportExcel}
+            className="px-4 py-2.5 bg-m3-secondary hover:opacity-90 text-m3-onSecondary rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition shadow-m3-1 cursor-pointer"
+          >
+            <Download className="w-4 h-4" />
+            Ekspor Excel
+          </button>
+        </div>
+      </div>
+
+      {/* ===================================================================== */}
+      {/* METRIK STATISTIK SD                                                   */}
+      {/* ===================================================================== */}
+      <div className="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4">
+        <div className="bg-m3-surface p-4 sm:p-5 rounded-2xl border border-m3-outline shadow-m3-1">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold text-m3-onSurfaceVariant">Total Santri</span>
+            <div className="p-2 bg-m3-primaryContainer text-m3-onPrimaryContainer rounded-xl">
+              <GraduationCap className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.totalSiswa}</p>
+          <span className="text-[11px] text-m3-onSurfaceVariant mt-0.5 block">Kelas 1 - 6 SD</span>
+        </div>
+
+        <div className="bg-m3-surface p-4 sm:p-5 rounded-2xl border border-m3-outline shadow-m3-1">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold text-m3-onSurfaceVariant">Rata-rata Nilai</span>
+            <div className="p-2 bg-m3-tertiaryContainer text-m3-onTertiaryContainer rounded-xl">
+              <Award className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.avgSekolah}</p>
+          <span className="text-[11px] text-m3-secondary font-semibold mt-0.5 block">Kumulatif Gabungan</span>
+        </div>
+
+        <div className="bg-m3-surface p-4 sm:p-5 rounded-2xl border border-m3-outline shadow-m3-1">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold text-m3-onSurfaceVariant">Kehadiran</span>
+            <div className="p-2 bg-m3-secondaryContainer text-m3-onSecondaryContainer rounded-xl">
+              <UserCheck className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.avgKehadiran}%</p>
+          <span className="text-[11px] text-m3-onSurfaceVariant mt-0.5 block">Rata-rata presensi</span>
+        </div>
+
+        <div className="bg-m3-surface p-4 sm:p-5 rounded-2xl border border-m3-outline shadow-m3-1">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold text-m3-onSurfaceVariant">Nilai Tugas</span>
+            <div className="p-2 bg-m3-primaryContainer text-m3-onPrimaryContainer rounded-xl">
+              <BookOpen className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.avgTugas}</p>
+          <span className="text-[11px] text-m3-onSurfaceVariant mt-0.5 block">Tugas Harian</span>
+        </div>
+
+        <div className="bg-m3-surface p-4 sm:p-5 rounded-2xl border border-m3-outline shadow-m3-1">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold text-m3-onSurfaceVariant">Nilai Ujian</span>
+            <div className="p-2 bg-m3-primaryContainer text-m3-onPrimaryContainer rounded-xl">
+              <TrendingUp className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.avgUjian}</p>
+          <span className="text-[11px] text-m3-onSurfaceVariant mt-0.5 block">PTS &amp; PAS</span>
+        </div>
+
+        <div className="bg-m3-surface p-4 sm:p-5 rounded-2xl border border-m3-outline shadow-m3-1">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold text-m3-onSurfaceVariant">Mumtaz (A)</span>
+            <div className="p-2 bg-m3-secondaryContainer text-m3-onSecondaryContainer rounded-xl">
+              <Award className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.mumtazCount}</p>
+          <span className="text-[11px] text-m3-secondary font-semibold mt-0.5 block">Santri Berprestasi</span>
+        </div>
+      </div>
+
+      {/* ===================================================================== */}
+      {/* FILTER & PENCARIAN                                                    */}
+      {/* ===================================================================== */}
+      <div className="bg-m3-surface p-5 sm:p-6 rounded-2xl border border-m3-outline shadow-m3-1 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2">
+              <label className="text-xs font-semibold text-m3-onSurface">Kelas:</label>
+              <select
+                value={selectedClass}
+                onChange={(e) => setSelectedClass(e.target.value)}
+                className="px-3.5 py-2 text-base sm:text-xs font-semibold bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface focus:outline-none focus:border-m3-primary cursor-pointer"
+              >
+                <option value="all">Semua Kelas SD (1 - 6)</option>
+                {KELAS_SD.filter((k) => k !== "Lainnya").map((cls) => (
+                  <option key={cls} value={cls}>
+                    {cls}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <label className="text-xs font-semibold text-m3-onSurface">Semester:</label>
+              <select
+                value={selectedSemester}
+                onChange={(e) => setSelectedSemester(Number(e.target.value) as 1 | 2)}
+                className="px-3.5 py-2 text-base sm:text-xs font-semibold bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface focus:outline-none focus:border-m3-primary cursor-pointer"
+              >
+                <option value={1}>Semester 1 (Ganjil)</option>
+                <option value={2}>Semester 2 (Genap)</option>
+              </select>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <label className="text-xs font-semibold text-m3-onSurface">Tahun:</label>
+              <select
+                value={academicYear}
+                onChange={(e) => setAcademicYear(e.target.value)}
+                className="px-3.5 py-2 text-base sm:text-xs font-semibold bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface focus:outline-none focus:border-m3-primary cursor-pointer"
+              >
+                <option value="2024/2025">2024/2025</option>
+                <option value="2025/2026">2025/2026</option>
+                <option value="2026/2027">2026/2027</option>
+              </select>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <label className="text-xs font-semibold text-m3-onSurface">Urutkan:</label>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                className="px-3.5 py-2 text-base sm:text-xs font-semibold bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface focus:outline-none focus:border-m3-primary cursor-pointer"
+              >
+                <option value="grade_desc">Nilai Tertinggi (Ranking)</option>
+                <option value="grade_asc">Nilai Terendah</option>
+                <option value="name">Nama Santri (A-Z)</option>
+                <option value="att_asc">Kehadiran Rendah</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="relative w-full md:w-80">
+            <Search className="w-4 h-4 text-m3-onSurfaceVariant absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="Cari nama santri / NIS..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 text-base sm:text-xs font-medium bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface placeholder:text-m3-onSurfaceVariant focus:outline-none focus:border-m3-primary"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* ===================================================================== */}
+      {/* TABEL DATA SANTRI SD                                                  */}
+      {/* ===================================================================== */}
+      <div className="bg-m3-surface rounded-2xl border border-m3-outline shadow-m3-1 overflow-hidden">
+        <div className="p-4 sm:p-5 border-b border-m3-outline flex items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm sm:text-base font-bold text-m3-onSurface">
+              Daftar Nilai Rapot Santri SD
+            </h3>
+            <p className="text-xs text-m3-onSurfaceVariant mt-0.5 tabular-nums">
+              Menampilkan {filteredReports.length} santri terdaftar
+            </p>
+          </div>
+          <div className="text-xs bg-m3-primaryContainer text-m3-onPrimaryContainer font-semibold px-3 py-1.5 rounded-xl border border-m3-outline">
+            Kurikulum Terpadu SD Sahil
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="p-16 text-center">
+            <RefreshCw className="w-8 h-8 text-m3-primary animate-spin mx-auto mb-3" />
+            <p className="text-sm font-semibold text-m3-onSurface">
+              Memuat data santri dan nilai rapot SD...
+            </p>
+          </div>
+        ) : filteredReports.length === 0 ? (
+          <div className="p-16 text-center">
+            <GraduationCap className="w-12 h-12 text-m3-onSurfaceVariant/50 mx-auto mb-3" />
+            <h3 className="text-base font-bold text-m3-onSurface">
+              Tidak ada data santri SD ditemukan
+            </h3>
+            <p className="text-xs text-m3-onSurfaceVariant mt-1 max-w-md mx-auto">
+              Silakan periksa kembali filter kelas atau pastikan siswa di Manajemen User telah diatur dengan Kategori &quot;SD&quot; dan Kelas yang sesuai.
+            </p>
+          </div>
+        ) : (
+          <>
+            {/* Mobile & Tablet Card List (Zero Horizontal Scroll) */}
+            <div className="lg:hidden divide-y divide-m3-outline">
+              {filteredReports.map((report) => (
+                <div key={report.student.id} className="p-4 space-y-3 hover:bg-m3-surfaceLow/60 transition-colors">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-full bg-mti-navy text-white font-bold flex items-center justify-center shrink-0 text-sm">
+                        {report.student.name.charAt(0)}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-bold text-sm text-m3-onSurface truncate">{report.student.name}</span>
+                          {report.hasManualOverride && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-m3-tertiaryContainer text-m3-onTertiaryContainer">
+                              Diedit Manual
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-m3-onSurfaceVariant tabular-nums">
+                          NIS: {resolveStudentNomorInduk(report.student, report.student.id.slice(0, 8))} &bull; {report.student.className}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="text-right shrink-0">
+                      <span className="text-lg font-black text-m3-onSurface tabular-nums block leading-tight">
+                        {report.rataRataUmum}
+                      </span>
+                      <span className="text-[11px] font-semibold text-m3-secondary">
+                        Rank #{report.ranking} &bull; {report.predicate}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenPrint(report)}
+                      className="flex-1 min-h-[44px] px-3 py-2 bg-mti-navy hover:bg-mti-navy/90 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Printer className="w-3.5 h-3.5" /> Pratinjau &amp; Cetak
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEditor(report)}
+                      className="flex-1 min-h-[44px] px-3 py-2 bg-m3-tertiaryContainer hover:opacity-90 text-m3-onTertiaryContainer rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" /> Edit Nilai
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenDetail(report)}
+                      title="Lihat Rincian Nilai"
+                      aria-label={`Lihat rincian nilai ${report.student.name}`}
+                      className="min-w-[44px] min-h-[44px] p-2 rounded-xl bg-m3-surfaceLow hover:bg-m3-outline/20 text-m3-onSurface border border-m3-outline flex items-center justify-center cursor-pointer"
+                    >
+                      <Eye className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden lg:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-m3-outline bg-m3-surfaceLow text-[11px] font-semibold text-m3-onSurfaceVariant">
+                  <th className="py-3.5 px-4 text-center w-12">Rank</th>
+                  <th className="py-3.5 px-4">Santri</th>
+                  <th className="py-3.5 px-4">Kelas</th>
+                  <th className="py-3.5 px-4 text-center">Kehadiran</th>
+                  <th className="py-3.5 px-4 text-center">Tugas</th>
+                  <th className="py-3.5 px-4 text-center">Ujian</th>
+                  <th className="py-3.5 px-4 text-center">Nilai Rapot</th>
+                  <th className="py-3.5 px-4">Predikat</th>
+                  <th className="py-3.5 px-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-m3-outline font-medium text-m3-onSurface">
+                {filteredReports.map((report) => {
+                  const isTopRank = report.ranking <= 3;
+                  return (
+                    <tr
+                      key={report.student.id}
+                      className="hover:bg-m3-surfaceLow transition-colors"
+                    >
+                      <td className="py-3.5 px-4 text-center tabular-nums">
+                        <span
+                          className={`inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold ${
+                            report.ranking === 1
+                              ? "bg-m3-tertiaryContainer text-m3-onTertiaryContainer border border-m3-outline"
+                              : report.ranking === 2
+                              ? "bg-m3-surfaceLow text-m3-onSurface border border-m3-outline"
+                              : report.ranking === 3
+                              ? "bg-m3-primaryContainer text-m3-onPrimaryContainer"
+                              : "text-m3-onSurfaceVariant"
+                          }`}
+                        >
+                          {report.ranking}
+                        </span>
+                      </td>
+
+                      <td className="py-3.5 px-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-xl bg-mti-navy text-white font-bold text-xs flex items-center justify-center shrink-0">
+                            {report.student.name.charAt(0).toUpperCase()}
+                          </div>
+                          <div>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <p className="font-semibold text-m3-onSurface leading-tight">
+                                {report.student.name}
+                              </p>
+                              {report.hasManualOverride && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-m3-tertiaryContainer text-m3-onTertiaryContainer">
+                                  Diedit Manual
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-[11px] text-m3-onSurfaceVariant tabular-nums">
+                              NIS: {resolveStudentNomorInduk(report.student, report.student.id.slice(0, 8))}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td className="py-3.5 px-4">
+                        <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-m3-surfaceLow border border-m3-outline text-m3-onSurface">
+                          {report.student.className}
+                        </span>
+                      </td>
+
+                      <td className="py-3.5 px-4 text-center tabular-nums">
+                        <span
+                          className={`inline-block px-2 py-0.5 rounded-md text-xs font-semibold ${
+                            report.kehadiranScore >= 85
+                              ? "bg-m3-secondaryContainer text-m3-onSecondaryContainer"
+                              : "bg-m3-tertiaryContainer text-m3-onTertiaryContainer"
+                          }`}
+                        >
+                          {report.kehadiranScore}%
+                        </span>
+                      </td>
+
+                      <td className="py-3.5 px-4 text-center font-semibold text-m3-onSurfaceVariant tabular-nums">
+                        {report.tugasAvg}
+                      </td>
+
+                      <td className="py-3.5 px-4 text-center font-semibold text-m3-onSurfaceVariant tabular-nums">
+                        {report.ujianAvg}
+                      </td>
+
+                      <td className="py-3.5 px-4 text-center tabular-nums">
+                        <span className="text-sm font-bold text-m3-primary">
+                          {report.rataRataUmum}
+                        </span>
+                      </td>
+
+                      <td className="py-3.5 px-4">
+                        <div>
+                          <span className="text-xs font-semibold text-m3-onSurface block">
+                            {report.predicate}
+                          </span>
+                          <span className="text-[11px] font-semibold text-m3-secondary">
+                            {report.predicateArabic}
+                          </span>
+                        </div>
+                      </td>
+
+                      <td className="py-3.5 px-4 text-center">
+                        <div className="flex items-center justify-center gap-1.5">
+                          <button
+                            onClick={() => handleOpenDetail(report)}
+                            title="Lihat Rincian Nilai"
+                            aria-label={`Lihat rincian nilai ${report.student.name}`}
+                            className="min-w-[44px] min-h-[44px] p-2 rounded-xl bg-m3-surfaceLow hover:bg-m3-outline/20 text-m3-onSurface border border-m3-outline transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m3-primary"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleOpenEditor(report)}
+                            title="Edit Nilai & Rapot Manual"
+                            aria-label={`Edit nilai rapot ${report.student.name}`}
+                            className="min-w-[44px] min-h-[44px] p-2 rounded-xl bg-m3-tertiaryContainer hover:opacity-90 text-m3-onTertiaryContainer transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m3-tertiary"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleOpenPrint(report)}
+                            title="Cetak Format Rapor Resmi A4"
+                            aria-label={`Cetak rapor A4 ${report.student.name}`}
+                            className="min-w-[44px] min-h-[44px] p-2 rounded-xl bg-mti-navy hover:bg-mti-navy/90 text-white transition-colors cursor-pointer shadow-m3-1 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m3-primary"
+                          >
+                            <Printer className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          </>
+        )}
+      </div>
+
+      {/* ===================================================================== */}
+      {/* MODAL DETAIL RAPOT SD                                                 */}
+      {/* ===================================================================== */}
+      {isDetailModalOpen && selectedStudentReport && (
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/50 flex items-center justify-center p-3 md:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-detail-sd-title"
+          onClick={() => setIsDetailModalOpen(false)}
+        >
+          <div
+            className="bg-m3-surface w-full max-w-4xl max-h-[92vh] rounded-2xl border border-m3-outline shadow-m3-3 flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="px-6 py-4 border-b border-m3-outline flex items-center justify-between bg-m3-surfaceLow">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-mti-navy text-white">
+                  <BookOpen className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 id="modal-detail-sd-title" className="font-bold text-m3-onSurface text-base">
+                    Rincian Nilai Rapot SD - {selectedStudentReport.student.name}
+                  </h3>
+                  <p className="text-xs text-m3-onSurfaceVariant tabular-nums">
+                    Kelas: {selectedStudentReport.student.className} • NIS: {resolveStudentNomorInduk(selectedStudentReport.student)}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setIsDetailModalOpen(false)}
+                aria-label="Tutup rincian nilai SD"
+                className="min-w-[44px] min-h-[44px] p-2 rounded-xl text-m3-onSurfaceVariant hover:text-m3-onSurface hover:bg-m3-outline/20 transition-colors flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m3-primary"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Content */}
+            <div className="p-6 overflow-y-auto space-y-6">
+              {/* Macro stats */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="p-4 bg-m3-surfaceLow rounded-2xl border border-m3-outline">
+                  <span className="text-[11px] text-m3-onSurfaceVariant font-semibold block">Nilai Akhir</span>
+                  <span className="text-2xl font-bold text-m3-primary tabular-nums">
+                    {selectedStudentReport.rataRataUmum}
+                  </span>
+                  <span className="text-xs font-medium text-m3-onSurfaceVariant block mt-0.5">
+                    {selectedStudentReport.predicate}
+                  </span>
+                </div>
+                <div className="p-4 bg-m3-surfaceLow rounded-2xl border border-m3-outline">
+                  <span className="text-[11px] text-m3-onSurfaceVariant font-semibold block">Ranking Kelas</span>
+                  <span className="text-2xl font-bold text-m3-tertiary tabular-nums">
+                    #{selectedStudentReport.ranking}
+                  </span>
+                  <span className="text-xs text-m3-onSurfaceVariant block mt-0.5 tabular-nums">dari {filteredReports.length} santri</span>
+                </div>
+                <div className="p-4 bg-m3-surfaceLow rounded-2xl border border-m3-outline">
+                  <span className="text-[11px] text-m3-onSurfaceVariant font-semibold block">Kehadiran</span>
+                  <span className="text-2xl font-bold text-m3-secondary tabular-nums">
+                    {selectedStudentReport.kehadiranScore}%
+                  </span>
+                  <span className="text-xs text-m3-onSurfaceVariant block mt-0.5 tabular-nums">
+                    {selectedStudentReport.attStats.hadir} Hadir • {selectedStudentReport.attStats.sakit + selectedStudentReport.attStats.izin} Izin/Sakit
+                  </span>
+                </div>
+                <div className="p-4 bg-m3-surfaceLow rounded-2xl border border-m3-outline">
+                  <span className="text-[11px] text-m3-onSurfaceVariant font-semibold block">Rata Tugas / Ujian</span>
+                  <span className="text-2xl font-bold text-m3-primary tabular-nums">
+                    {selectedStudentReport.tugasAvg} / {selectedStudentReport.ujianAvg}
+                  </span>
+                  <span className="text-xs text-m3-onSurfaceVariant block mt-0.5">Bobot proporsional</span>
+                </div>
+              </div>
+
+              {/* Table of subjects */}
+              <div>
+                <h4 className="text-sm font-bold text-m3-onSurface mb-2 flex items-center gap-2">
+                  <Award className="w-4 h-4 text-m3-tertiary" />
+                  Kelompok A: Muatan Diniyyah &amp; Pembiasaan Islami
+                </h4>
+                <div className="rounded-2xl border border-m3-outline overflow-hidden">
+                  <table className="w-full text-xs">
+                    <thead className="bg-m3-surfaceLow text-m3-onSurfaceVariant font-semibold border-b border-m3-outline">
+                      <tr>
+                        <th className="p-3 text-left">Mata Pelajaran</th>
+                        <th className="p-3 text-center">Tugas</th>
+                        <th className="p-3 text-center">Ujian</th>
+                        <th className="p-3 text-center">Nilai Akhir</th>
+                        <th className="p-3 text-left">Predikat &amp; Catatan</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-m3-outline">
+                      {selectedStudentReport.grades
+                        .filter((g) => g.group === "A")
+                        .map((row, idx) => (
+                          <tr key={idx} className="hover:bg-m3-surfaceLow">
+                            <td className="p-3 font-semibold text-m3-onSurface">{row.subject}</td>
+                            <td className="p-3 text-center text-m3-onSurfaceVariant tabular-nums">{row.tugasAvg}</td>
+                            <td className="p-3 text-center text-m3-onSurfaceVariant tabular-nums">{row.ujianAvg}</td>
+                            <td className="p-3 text-center font-bold text-m3-primary tabular-nums">{row.finalScore}</td>
+                            <td className="p-3">
+                              <span className="font-semibold text-m3-onSurface">{row.predicate}</span>
+                              <p className="text-[11px] text-m3-onSurfaceVariant mt-0.5">{row.achievementNote}</p>
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-sm font-bold text-m3-onSurface mb-2 flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-m3-primary" />
+                  Kelompok B: Muatan Pelajaran Umum (Kurikulum Diknas)
+                </h4>
+                <div className="rounded-2xl border border-m3-outline overflow-hidden">
+                  <table className="w-full text-xs">
+                    <thead className="bg-m3-surfaceLow text-m3-onSurfaceVariant font-semibold border-b border-m3-outline">
+                      <tr>
+                        <th className="p-3 text-left">Mata Pelajaran</th>
+                        <th className="p-3 text-center">Tugas</th>
+                        <th className="p-3 text-center">Ujian</th>
+                        <th className="p-3 text-center">Nilai Akhir</th>
+                        <th className="p-3 text-left">Predikat &amp; Catatan</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-m3-outline">
+                      {selectedStudentReport.grades
+                        .filter((g) => g.group === "B")
+                        .map((row, idx) => (
+                          <tr key={idx} className="hover:bg-m3-surfaceLow">
+                            <td className="p-3 font-semibold text-m3-onSurface">{row.subject}</td>
+                            <td className="p-3 text-center text-m3-onSurfaceVariant tabular-nums">{row.tugasAvg}</td>
+                            <td className="p-3 text-center text-m3-onSurfaceVariant tabular-nums">{row.ujianAvg}</td>
+                            <td className="p-3 text-center font-bold text-m3-primary tabular-nums">{row.finalScore}</td>
+                            <td className="p-3">
+                              <span className="font-semibold text-m3-onSurface">{row.predicate}</span>
+                              <p className="text-[11px] text-m3-onSurfaceVariant mt-0.5">{row.achievementNote}</p>
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-4 border-t border-m3-outline flex justify-end gap-2 bg-m3-surfaceLow">
+              <button
+                onClick={() => setIsDetailModalOpen(false)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-m3-onSurface hover:bg-m3-outline/20 cursor-pointer"
+              >
+                Tutup
+              </button>
+              <button
+                onClick={() => {
+                  setIsDetailModalOpen(false);
+                  handleOpenEditor(selectedStudentReport);
+                }}
+                className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold bg-m3-tertiaryContainer hover:opacity-90 text-m3-onTertiaryContainer flex items-center gap-1.5 cursor-pointer"
+              >
+                <Edit3 className="w-4 h-4" />
+                Edit Nilai
+              </button>
+              <button
+                onClick={() => {
+                  setIsDetailModalOpen(false);
+                  handleOpenPrint(selectedStudentReport);
+                }}
+                className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold bg-mti-navy hover:bg-mti-navy/90 text-white flex items-center gap-1.5 shadow-m3-1 cursor-pointer"
+              >
+                <Printer className="w-4 h-4" />
+                Cetak Rapor A4
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ===================================================================== */}
+      {/* MODAL CETAK RAPOR RESMI A4 SD SAHIL                                   */}
+      {/* ===================================================================== */}
+      {isPrintModalOpen && selectedStudentReport && (
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 flex items-center justify-center p-2 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-print-sd-title"
+          onClick={() => setIsPrintModalOpen(false)}
+        >
+          <div
+            className="bg-m3-surface w-full max-w-4xl max-h-[96vh] rounded-2xl border border-m3-outline shadow-m3-3 flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Toolbar Print Control */}
+            <div className="px-6 py-3 border-b border-m3-outline flex flex-wrap items-center justify-between gap-3 bg-mti-navy text-white print:hidden">
+              <div className="flex items-center gap-2">
+                <Printer className="w-5 h-5 text-m3-tertiaryContainer" />
+                <div>
+                  <span id="modal-print-sd-title" className="font-semibold text-sm block">Pratinjau Cetak Rapor Resmi SD Sahabat Ilmu</span>
+                  <span className="text-[11px] text-white/75">
+                    {selectedStudentReport.student.name} ({selectedStudentReport.student.className})
+                  </span>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={() => {
+                    setIsPrintModalOpen(false);
+                    handleOpenEditor(selectedStudentReport);
+                  }}
+                  className="min-h-[44px] px-3.5 py-2 bg-m3-tertiaryContainer hover:opacity-90 text-m3-onTertiaryContainer rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Edit3 className="w-4 h-4" />
+                  Edit Nilai
+                </button>
+                <button
+                  onClick={handleDirectDownloadPDF}
+                  disabled={isDownloadingPDF}
+                  className="min-h-[44px] px-3.5 py-2 bg-m3-primary hover:opacity-90 disabled:opacity-60 text-m3-onPrimary rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  {isDownloadingPDF ? (
+                    <>
+                      <RefreshCw className="w-4 h-4 animate-spin" /> Mengunduh PDF...
+                    </>
+                  ) : (
+                    <>
+                      <Download className="w-4 h-4" /> Unduh PDF
+                    </>
+                  )}
+                </button>
+                <button
+                  onClick={() => window.print()}
+                  className="min-h-[44px] px-4 py-2 bg-m3-secondary hover:opacity-90 text-m3-onSecondary rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer"
+                >
+                  <Printer className="w-4 h-4" />
+                  Cetak (Ctrl+P)
+                </button>
+                <button
+                  onClick={() => setIsPrintModalOpen(false)}
+                  aria-label="Tutup pratinjau cetak rapor SD"
+                  className="min-w-[44px] min-h-[44px] p-2 rounded-xl text-white/75 hover:text-white hover:bg-white/10 flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Pengaturan Cepat Pengesahan & Catatan Sebelum Cetak */}
+            <div className="px-6 py-3 bg-m3-surfaceLow border-b border-m3-outline grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs print:hidden">
+              <div>
+                <label className="block text-[11px] font-semibold text-m3-onSurface mb-1">
+                  Tempat &amp; Tanggal TTD
+                </label>
+                <input
+                  type="text"
+                  value={printDatePlace}
+                  onChange={(e) => setPrintDatePlace(e.target.value)}
+                  className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-m3-onSurface mb-1">
+                  Nama Wali Kelas
+                </label>
+                <input
+                  type="text"
+                  value={printWaliKelasName}
+                  onChange={(e) => setPrintWaliKelasName(e.target.value)}
+                  className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-m3-onSurface mb-1">
+                  Nama Kepala Sekolah
+                </label>
+                <input
+                  type="text"
+                  value={printKepsekName}
+                  onChange={(e) => setPrintKepsekName(e.target.value)}
+                  className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
+                />
+              </div>
+              <div className="sm:col-span-3">
+                <label className="block text-[11px] font-semibold text-m3-onSurface mb-1">
+                  Catatan Wali Kelas
+                </label>
+                <input
+                  type="text"
+                  value={printCatatanWali}
+                  onChange={(e) => setPrintCatatanWali(e.target.value)}
+                  className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
+                />
+              </div>
+
+              <RapotPrintIdentityEditor
+                isAdmin={user?.role === "admin"}
+                student={{
+                  studentId: selectedStudentReport.student.id,
+                  name: selectedStudentReport.student.name,
+                  username: selectedStudentReport.student.username,
+                  nomorInduk: selectedStudentReport.student.nomorInduk || "",
+                  address: selectedStudentReport.student.address || "",
+                }}
+                onDraftChange={(draft) => {
+                  setSelectedStudentReport((prev) =>
+                    prev && prev.student.id === draft.studentId
+                      ? {
+                          ...prev,
+                          student: {
+                            ...prev.student,
+                            name: draft.name,
+                            nomorInduk: draft.nomorInduk,
+                            address: draft.address,
+                          },
+                        }
+                      : prev
+                  );
+                }}
+                onSaved={(saved) => {
+                  setStudents((prev) =>
+                    prev.map((s) =>
+                      s.id === saved.studentId
+                        ? { ...s, name: saved.name, nomorInduk: saved.nomorInduk, address: saved.address }
+                        : s
+                    )
+                  );
+                  setSelectedStudentReport((prev) =>
+                    prev && prev.student.id === saved.studentId
+                      ? {
+                          ...prev,
+                          student: {
+                            ...prev.student,
+                            name: saved.name,
+                            nomorInduk: saved.nomorInduk,
+                            address: saved.address,
+                          },
+                        }
+                      : prev
+                  );
+                }}
+              />
+            </div>
+
+            {/* Printable A4 Document Sheet */}
+            <div className="p-3 sm:p-6 overflow-y-auto bg-slate-100 dark:bg-slate-950 flex justify-center print:p-0 print:bg-white print:overflow-visible">
+              <ResponsiveA4Preview disableScale={isDownloadingPDF}>
+                <div id="printable-rapot-container" className="w-full max-w-[210mm] mx-auto print:w-[210mm]">
+                {(() => {
+                  const isCompactSD = selectedStudentReport.grades.length > 10;
+                  const groupARows = selectedStudentReport.grades.filter((g) => g.group === "A");
+                  const groupBRows = selectedStudentReport.grades.filter((g) => g.group === "B");
+                  const cellPad = isCompactSD ? "p-1.5" : "p-2";
+                  const tableText = isCompactSD ? "text-[10px]" : "text-[11px]";
+
+                  const sdKop = resolveRapotKopUnit(kopSettings, "sd");
+                  return (
+                    <div
+                      id="rapot-sd-print-sheet"
+                      className={`w-full max-w-[210mm] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl leading-relaxed print:shadow-none print:rounded-none print:p-[10mm] print:m-0 print:w-[210mm] ${
+                        isCompactSD ? "p-5 sm:p-7 space-y-3 text-[11px]" : "p-7 sm:p-9 space-y-4 text-xs"
+                      }`}
+                    >
+                      {/* Kop Surat Resmi */}
+                      <RapotKopHeader
+                        kop={sdKop}
+                        periodLine={`Tahun Ajaran ${academicYear} • Semester ${selectedSemester === 1 ? "Ganjil (1)" : "Genap (2)"}`}
+                        compact={isCompactSD}
+                      />
+
+                      {/* Identitas Santri */}
+                      <div className="grid grid-cols-2 gap-x-6 gap-y-1 p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[11px]">
+                        <div className="flex">
+                          <span className="w-28 text-slate-500 font-medium">Nama Santri</span>
+                          <span className="font-bold text-slate-900">: {selectedStudentReport.student.name}</span>
+                        </div>
+                        <div className="flex">
+                          <span className="w-28 text-slate-500 font-medium">Kelas</span>
+                          <span className="font-bold text-slate-900">: {selectedStudentReport.student.className}</span>
+                        </div>
+                        <div className="flex">
+                          <span className="w-28 text-slate-500 font-medium">Nomor Induk (NIS)</span>
+                          <span className="font-bold text-slate-900">: {resolveStudentNomorInduk(selectedStudentReport.student)}</span>
+                        </div>
+                        <div className="flex">
+                          <span className="w-28 text-slate-500 font-medium">Peringkat Kelas</span>
+                          <span className="font-bold text-slate-900">: #{selectedStudentReport.ranking}</span>
+                        </div>
+                      </div>
+
+                      {/* Tabel Capaian Hasil Belajar */}
+                      <div className={isCompactSD ? "space-y-2.5" : "space-y-3.5"}>
+                        {groupARows.length > 0 && (
+                          <div>
+                            <h4 className="text-[11px] font-black uppercase tracking-wide text-slate-800 mb-1">
+                              A. Muatan Kurikulum Diniyyah &amp; Pembiasaan Islami
+                            </h4>
+                            <table className={`w-full table-fixed border-collapse border border-slate-300 text-left ${tableText}`}>
+                              <thead>
+                                <tr className="bg-slate-100 text-slate-800 font-bold border-b border-slate-300">
+                                  <th className={`border border-slate-300 ${cellPad} text-center w-8`}>No</th>
+                                  <th className={`border border-slate-300 ${cellPad} w-[28%]`}>Mata Pelajaran</th>
+                                  <th className={`border border-slate-300 ${cellPad} text-center w-12`}>Nilai</th>
+                                  <th className={`border border-slate-300 ${cellPad} text-center w-24`}>Predikat</th>
+                                  <th className={`border border-slate-300 ${cellPad}`}>Capaian Kompetensi</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {groupARows.map((row, idx) => (
+                                  <tr key={`${row.subject}_${idx}`} className="border-b border-slate-300">
+                                    <td className={`border border-slate-300 ${cellPad} text-center font-medium`}>{idx + 1}</td>
+                                    <td className={`border border-slate-300 ${cellPad} font-bold break-words`}>{row.subject}</td>
+                                    <td className={`border border-slate-300 ${cellPad} text-center font-black tabular-nums`}>{row.finalScore}</td>
+                                    <td className={`border border-slate-300 ${cellPad} text-center font-semibold break-words`}>{row.predicate}</td>
+                                    <td className={`border border-slate-300 ${cellPad} text-[9.5px] leading-tight text-slate-600 break-words`}>
+                                      {row.achievementNote}
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+
+                        {groupBRows.length > 0 && (
+                          <div>
+                            <h4 className="text-[11px] font-black uppercase tracking-wide text-slate-800 mb-1">
+                              {groupARows.length > 0 ? "B." : "A."} Muatan Kurikulum Nasional (Diknas)
+                            </h4>
+                            <table className={`w-full table-fixed border-collapse border border-slate-300 text-left ${tableText}`}>
+                              <thead>
+                                <tr className="bg-slate-100 text-slate-800 font-bold border-b border-slate-300">
+                                  <th className={`border border-slate-300 ${cellPad} text-center w-8`}>No</th>
+                                  <th className={`border border-slate-300 ${cellPad} w-[28%]`}>Mata Pelajaran</th>
+                                  <th className={`border border-slate-300 ${cellPad} text-center w-12`}>Nilai</th>
+                                  <th className={`border border-slate-300 ${cellPad} text-center w-24`}>Predikat</th>
+                                  <th className={`border border-slate-300 ${cellPad}`}>Capaian Kompetensi</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {groupBRows.map((row, idx) => (
+                                  <tr key={`${row.subject}_${idx}`} className="border-b border-slate-300">
+                                    <td className={`border border-slate-300 ${cellPad} text-center font-medium`}>{idx + 1}</td>
+                                    <td className={`border border-slate-300 ${cellPad} font-bold break-words`}>{row.subject}</td>
+                                    <td className={`border border-slate-300 ${cellPad} text-center font-black tabular-nums`}>{row.finalScore}</td>
+                                    <td className={`border border-slate-300 ${cellPad} text-center font-semibold break-words`}>{row.predicate}</td>
+                                    <td className={`border border-slate-300 ${cellPad} text-[9.5px] leading-tight text-slate-600 break-words`}>
+                                      {row.achievementNote}
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Rekap Absensi & Catatan Wali Kelas */}
+                      <div className="grid grid-cols-2 gap-3 pt-1 print-avoid-break">
+                        <div className="border border-slate-300 p-2.5 rounded-lg space-y-1">
+                          <h5 className="font-black text-[11px] uppercase text-slate-800 border-b border-slate-200 pb-1">
+                            Rekap Kehadiran (Presensi)
+                          </h5>
+                          <div className="flex justify-between text-[11px] py-0.5">
+                            <span>Sakit</span>
+                            <span className="font-bold">{selectedStudentReport.attStats.sakit} hari</span>
+                          </div>
+                          <div className="flex justify-between text-[11px] py-0.5">
+                            <span>Izin</span>
+                            <span className="font-bold">{selectedStudentReport.attStats.izin} hari</span>
+                          </div>
+                          <div className="flex justify-between text-[11px] py-0.5">
+                            <span>Tanpa Keterangan (Alpa)</span>
+                            <span className="font-bold">{selectedStudentReport.attStats.alpa} hari</span>
+                          </div>
+                          <div className="flex justify-between text-[11px] font-bold pt-1 border-t border-slate-200 text-blue-700">
+                            <span>Persentase Kehadiran</span>
+                            <span>{selectedStudentReport.kehadiranScore}%</span>
+                          </div>
+                        </div>
+
+                        <div className="border border-slate-300 p-2.5 rounded-lg">
+                          <h5 className="font-black text-[11px] uppercase text-slate-800 border-b border-slate-200 pb-1">
+                            Catatan Wali Kelas &amp; Perkembangan Karakter
+                          </h5>
+                          <p className="text-[10.5px] text-slate-700 italic mt-1.5 leading-relaxed">
+                            &quot;{printCatatanWali}&quot;
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Kolom Tanda Tangan */}
+                      <div className={`grid grid-cols-3 text-center ${isCompactSD ? "pt-4" : "pt-6"} text-[11px] gap-4 print-avoid-break`}>
+                        <div>
+                          <p className={`text-slate-500 ${isCompactSD ? "mb-10" : "mb-12"}`}>Mengetahui,<br />Orang Tua / Wali Murid</p>
+                          <p className="font-bold underline text-slate-900">( ............................................ )</p>
+                        </div>
+
+                        <div>
+                          <p className={`text-slate-500 ${isCompactSD ? "mb-10" : "mb-12"}`}>Mengetahui,<br />{sdKop.principalTitle || "Kepala Sekolah SD Sahil"}</p>
+                          <p className="font-bold underline text-slate-900">({printKepsekName || sdKop.principalName || "Kepala Sekolah"})</p>
+                        </div>
+
+                        <div>
+                          <p className={`text-slate-500 ${isCompactSD ? "mb-10" : "mb-12"}`}>{printDatePlace}<br />Guru / Wali Kelas</p>
+                          <p className="font-bold underline text-slate-900">({printWaliKelasName})</p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+                </div>
+              </ResponsiveA4Preview>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Edit Manual Nilai & Rapot SD */}
+      <SDReportEditorModal
+        isOpen={isEditorModalOpen}
+        data={editorInitialData}
+        onClose={() => setIsEditorModalOpen(false)}
+        onSaved={() => fetchOverrides(academicYear, selectedSemester)}
+      />
+
+      <RapotKopEditorModal
+        isOpen={isKopModalOpen}
+        initialSettings={kopSettings}
+        defaultUnit="sd"
+        onClose={() => setIsKopModalOpen(false)}
+        onSaved={(updated) => setKopSettings(updated)}
+      />
+    </div>
+  );
+}

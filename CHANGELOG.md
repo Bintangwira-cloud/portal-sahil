@@ -1,0 +1,1920 @@
+# 📋 CHANGELOG & ARSIP PESAN SIAP SHARE
+**Portal Belajar Sahil (Sahabat Ilmu & Ma'had Ta'shil Ilmu)**
+
+Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf pesan siap share (WhatsApp broadcast)** untuk dibagikan kepada seluruh pengguna (Asatidzah, Santri, Wali Murid, dan Admin).
+
+---
+
+## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
+
+### 📌 [04 Desember 2026 - Rilis 9] Fitur Persetujuan (Acknowledgement) Ujian & Panduan Contoh Format Impor Soal Manual
+**Target Audiens**: Seluruh Asatidzah (Ustadz & Ustadzah) Portal Belajar Sahil  
+**Kategori**: Tata Tertib Ujian Online & Kemudahan Impor Naskah Soal
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, telah hadir pembaruan pada menu **Akademik Guru -> Buat Tugas / Ujian** untuk memudahkan pelaksanaan ujian online:
+
+✨ *1. PERNYATAAN / ACKNOWLEDGEMENT SEBELUM MENGERJAKAN UJIAN* ✨
+- Saat membuat atau mengedit kuis/ujian, kini tersedia kolom opsional **"Pernyataan / Acknowledgement Sebelum Mengerjakan"** yang isinya dapat ditulis bebas oleh ustadz/ustadzah (misalnya ikrar kejujuran atau tata tertib ujian).
+- Jika diisi, santri wajib membaca dan mencentang persetujuan terlebih dahulu sebelum soal dan timer ujian dimulai.
+- Jika dikosongkan, ujian langsung terbuka seperti biasa.
+
+✨ *2. CONTOH & TEMPLATE IMPOR NASKAH SOAL MANUAL (TANPA AI)* ✨
+- Pada mode **Impor Naskah (.txt / Copas)**, klik **"Lihat Contoh Format Notepad"** untuk melihat panduan format lengkap sekaligus menggunakan tombol:
+  - **"Pakai Contoh Ini"** (langsung mengisi contoh soal ke kotak teks), atau
+  - **"Unduh Template .txt"** (`template-soal-sahil.txt`).
+- Format yang dikenali otomatis oleh sistem:
+  - **Nomor Soal**: `1.`, `1)`, `No. 1`, `[1]`, atau angka Arab (`١.`, `٢.`).
+  - **Pilihan Ganda**: opsi `A.`–`E.` / `أ.`–`هـ.`, dengan `Kunci: C`, `Jawaban: C`, atau tanda bintang `*C.` di depan opsi benar.
+  - **Benar / Salah**: `Kunci: Benar` / `Salah` (`صح` / `خطأ`), atau penanda `(Benar / Salah)` / `( ✓ / ✗ )`.
+  - **Isian Singkat**: tulis soal tanpa opsi lalu `Kunci: jawaban singkat`.
+  - **Kunci Terpisah di Bawah**: boleh menuliskan seluruh soal dulu, lalu blok `Kunci Jawaban:` (atau `مفتاح الإجابة:`) berisi `1. C`, `2. Benar`, dst.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [03 Desember 2026 - Rilis 8] Pembaruan Beranda Asatidzah: Kartu Ringkas Geser & Kalender Mengajar Terintegrasi
+**Target Audiens**: Seluruh Asatidzah (Ustadz & Ustadzah) Portal Belajar Sahil  
+**Kategori**: Optimalisasi Mobile UI Beranda Guru & Kalender Jurnal Terintegrasi
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, tampilan **Beranda Asatidzah** kini telah diperbarui agar jauh lebih ringkas saat dibuka dari HP dan langsung menampilkan jadwal serta pengisian jurnal di halaman awal:
+
+✨ *APA YANG BARU DI BERANDA ASATIDZAH:* ✨
+
+1️⃣ **Kartu Info & Tombol Cepat Geser Samping (Swipeable)**
+   - 4 kotak ringkasan (*Jadwal Hari Ini, Jurnal KBM, Tugas & Ujian, Tahfidz*) dan 4 tombol cepat kini berjejer ringkas menyamping sehingga bisa langsung di-swipe di layar HP tanpa memenuhi layar.
+
+2️⃣ **Kalender Mengajar & Notifikasi Jurnal Terintegrasi (Satu Tampilan Lengkap)**
+   - Sama seperti beranda santri, tampilan utama beranda asatidzah kini langsung menampilkan **Kalender Mengajar & Jurnal** bulanan (menggantikan kotak pengingat terpisah di bawahnya).
+   - Notifikasi **"Sesi Jurnal Belum Diisi"** kini muncul langsung di bagian atas kalender lengkap dengan tombol **"Isi Sekarang"** dan pintasan tanggal untuk langsung melengkapi sesi yang tertinggal.
+   - Cukup **klik tanggal mana saja di kalender** untuk langsung melihat seluruh kebutuhan dalam satu tempat:
+     - **Agenda Kaldik Lembaga**: Info hari libur, ujian, rapot, maupun kegiatan lembaga pada tanggal tersebut dan daftar kegiatan bulan berjalan.
+     - **Jadwal & Isi Jurnal KBM**: Melihat daftar kelas & jam mengajar, lalu klik **"Isi Jurnal Sesi Ini"** atau **"Lihat / Edit Jurnal"** langsung dari tanggal yang dipilih.
+     - **Status Tugas Siswa**: Melihat apakah tugas sudah dibuat/jatuh tempo (**Sudah ada** + jumlah santri yang mengumpulkan, atau **Belum ada** + pintasan buat tugas baru).
+     - **Presensi & Mutabaah Tahfidz**: Status kehadiran ustadz/ustadzah serta pencatatan setoran tahfidz pada tanggal terpilih.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [03 Desember 2026 - Rilis 7] Lini Pendidikan Baru: Program Tahsina (Belajar Al-Qur'an Ibu-Ibu Usia Umum)
+**Target Audiens**: Ustadzah Pengajar Tahsina & Tim Admin Akademik  
+**Kategori**: Lini Pendidikan Baru, Daftar Absen & Jadwal Tahsina
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ustadzah Pengajar Tahsina & Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, lini pendidikan baru **Program Tahsina** (Belajar Al-Qur'an untuk Ibu-Ibu Usia Umum) kini sudah aktif di Portal Belajar Sahil beserta daftar nama peserta untuk keperluan absensi:
+
+✨ *RINGKASAN PENGATURAN TAHSINA:* ✨
+
+1️⃣ **2 Kelas & Jadwal Belajar**
+   - **Tahsina - Pra I'dad A**: Senin & Jumat (Sesi Pagi 09.00 - 10.30 WIB & Sesi Sore 15.30 - 17.00 WIB) — 10 peserta
+   - **Tahsina - Pra I'dad B**: Rabu & Kamis (Sesi Pagi 09.00 - 10.30 WIB & Sesi Sore 15.30 - 17.00 WIB) — 7 peserta
+
+2️⃣ **Akses Absen & Capaian Tahsin Harian (Ustadzah Azizah)**
+   - Login menggunakan akun:
+     - Username: `azizah.tahsina`
+     - Password: `azizah.tahsina` (disarankan diganti setelah login pertama)
+   - Di halaman utama dashboard guru tersedia tombol cepat **"Absen Pra I'dad A"** dan **"Absen Pra I'dad B"**, atau buka menu **Presensi -> Daftar Absen Siswa**.
+   - Setiap peserta sudah dilengkapi label **Sesi Pagi** atau **Sesi Sore**, serta kolom **Capaian Tahsin Harian** (Bacaan/Surat/Jilid, Jumlah Halaman, dan Nilai Tahsin) yang otomatis tersimpan dan ikut terekspor ke Excel.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [02 Desember 2026 - Rilis 6] Pembaruan Skala Capaian Rapot TK (BM, MM, M)
+**Target Audiens**: Ustadzah & Wali Kelas TK, Admin Akademik, & Wali Murid TK  
+**Kategori**: Penyesuaian Skala Penilaian Perkembangan TK
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ustadzah Pengajar TK & Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Skala capaian perkembangan pada **Buku Rapot TK** kini telah diperbarui menjadi 3 tingkatan:
+
+1️⃣ **BM** = Belum Muncul
+2️⃣ **MM** = Mulai Muncul
+3️⃣ **M** = Muncul
+
+Perubahan sudah berlaku di form input nilai ustadzah, pratinjau/cetak PDF rapot, serta tampilan rapot wali murid/santri TK. Data rapot lama otomatis menyesuaikan ke skala terbaru.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [02 Desember 2026 - Rilis 5] Pengaturan Nomor Induk (NIS) Rapot Manual Khusus Admin (Semua Jenjang)
+**Target Audiens**: Admin Akademik & Operator Data Santri (TK, SD, SMA, MTI)  
+**Kategori**: Pengaturan Nomor Induk Rapot Terpusat
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Tim Admin & Operator Akademik Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, kini Admin dapat mengisi dan mengubah **Nomor Induk (NIS)** yang tampil pada rapot seluruh santri (TK, SD, SMA, dan MTI) secara manual tanpa mengubah username login akun:
+
+✨ *PEMBARUAN NOMOR INDUK RAPOT:* ✨
+
+1️⃣ **Menu "Edit Nomor Induk" di Bar Navigasi & Pratinjau Rapot**
+   - Khusus akun **Admin**, tombol **"Edit Nomor Induk"** tersedia langsung di bar atas jenjang rapot (**Diniyyah SMA/MTI**, **SD**, dan **TK**) serta tombol **"Edit NIS"** di toolbar **Pratinjau Cetak Rapot**.
+   - Mendukung pencarian nama/kelas serta pengisian massal untuk banyak santri sekaligus dalam satu kali simpan.
+
+2️⃣ **Default Otomatis ke Username**
+   - Jika Nomor Induk manual belum diisi atau dikosongkan, rapot secara otomatis menampilkan **username** santri sebagai nilai default.
+   - Perubahan langsung tersinkron ke cetakan PDF/print maupun tampilan rapot di akun siswa.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [01 Desember 2026 - Rilis 4] Penyeragaman Format Cetak Rapot Monokrom SD (SMA, MTI, TK) & Editor Kop Sekolah Admin
+**Target Audiens**: Admin Akademik, Kepala Sekolah, & Wali Kelas (TK, SD, SMA, MTI)  
+**Kategori**: Standarisasi Desain Cetak Rapot & Pengaturan Identitas Sekolah Dinamis
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Segenap Pimpinan, Tim Admin, Wali Kelas, dan Asatidzah Pengajar (TK, SD, SMA, & MTI) Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, format cetak seluruh jenjang Buku Rapot kini telah diseragamkan dan lebih mudah dikelola:
+
+✨ *PEMBARUAN FORMAT RAPOT & KOP SEKOLAH:* ✨
+
+1️⃣ **Satu Tema Monokrom Formal Mengikuti Format SD**
+   - Seluruh rapot cetak & PDF untuk **SMA, MTI, dan TK** kini menggunakan format kop surat dan tabel monokrom yang bersih seperti **Rapot SD** (tanpa blok warna biru tua/hijau pada kop maupun ribbon judul).
+
+2️⃣ **Admin Dapat Mengedit Kop & Identitas Sekolah Langsung**
+   - Tersedia tombol **"Edit Kop Sekolah"** di halaman Rapot Admin/SD/TK (khusus akun Admin) untuk mengubah **Nama Yayasan, Nama Sekolah/Ma'had, Subjudul/SK, Alamat Lengkap, Kontak, Kota, Judul Dokumen, hingga Jabatan/Nama Pimpinan** untuk masing-masing jenjang (SD, TK, SMA, MTI) atau disamakan sekaligus ke seluruh jenjang.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [01 Desember 2026 - Rilis 3] Pembaruan Tampilan MTI Calm Academic (Material Design 3) di Seluruh Portal
+**Target Audiens**: Seluruh Pengguna (Admin, Asatidzah, Santri, & Wali Murid)  
+**Kategori**: Penyempurnaan Antarmuka, Aksesibilitas Keyboard & Mobile, serta Konsistensi Visual
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Segenap Pimpinan, Tim Admin, Asatidzah Pengajar, Santri, dan Wali Murid Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, seluruh halaman dan komponen Portal Belajar Sahil kini telah diperbarui dengan tampilan **MTI Calm Academic (Material Design 3)** agar lebih tenang, rapi, konsisten di mode terang maupun gelap, serta nyaman digunakan di HP maupun laptop:
+
+✨ *PEMBARUAN UTAMA:* ✨
+
+1️⃣ **Tampilan Akademik Lebih Rapi & Konsisten**
+   - Halaman Publik (`Login`, `Dauroh`, `Cek Sertifikat`, `Ikhtibar`), Dashboard Beranda, serta seluruh halaman **Admin, Guru, dan Santri/Wali Murid** kini menggunakan palet warna dan tipografi seragam yang nyaman dibaca dalam waktu lama.
+   - Angka nilai, tanggal, persentase kehadiran, dan nominal tagihan kini tertata sejajar (`tabular-nums`).
+
+2️⃣ **Lebih Nyaman di HP & Keyboard**
+   - Kolom input, dropdown, dan textarea tidak lagi memicu zoom otomatis di browser iPhone/Safari.
+   - Seluruh jendela popup/modal (termasuk Asisten Sahil, form jadwal, dan koreksi nilai) kini mendukung penutupan cepat dengan tombol `Escape`.
+   - Format cetak resmi rapot A4, kwitansi, dan template laporan WhatsApp tetap berjalan seperti biasa tanpa perubahan.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [01 Desember 2026 - Rilis 2] Edit Nama Mapel, Tambah/Hapus Mapel di Semua Jenjang Rapot & Auto-Fit Cetak A4
+**Target Audiens**: Admin Akademik, Kepala Sekolah, Wali Kelas (TK, SD, SMA & MTI)  
+**Kategori**: Fleksibilitas Kurikulum Rapot & Standarisasi Cetak A4 / PDF  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Segenap Pimpinan, Tim Admin, Wali Kelas, dan Asatidzah Pengajar (TK, SD, SMA, & MTI) Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, kini seluruh jenjang Buku Rapot telah diperbarui agar lebih fleksibel dan rapi saat dicetak:
+
+✨ *PEMBARUAN RAPOT SEMUA JENJANG & CETAK A4:* ✨
+
+1️⃣ **Edit Nama, Tambah & Hapus Mapel / Muatan di Semua Jenjang**
+   - **Diniyyah SMA & MTI (`/dashboard/admin/rapot`)**: Selain memilih dari katalog kitab, kini Admin bisa mengetik langsung **mapel & kitab baru secara manual**, mengedit nama pelajaran/kitab, atau menghapus baris mapel sesuai kebutuhan kelas.
+   - **SD Sahabat Ilmu (`/dashboard/guru/rapot-sd`)**: Sekarang dapat mengubah **nama mata pelajaran**, memindahkan kelompok (**A: Diniyyah** / **B: Umum**), menambahkan mapel baru (dari daftar SD atau ketik manual), serta menghapus mapel yang tidak dipakai di periode tersebut.
+   - **TK Islam (`/dashboard/guru/rapot-tk`)**: Kini dapat mengedit **judul aspek / muatan belajar**, menambahkan baris aspek atau mapel baru (misal Iqro / Tahfidz), dan menghapus baris yang tidak diperlukan pada tabel rapot.
+
+2️⃣ **Seluruh Tabel Rapot & PDF Otomatis Muat di Ukuran A4**
+   - Layout cetak A4 (`Ctrl+P` / tombol Cetak) dan **Unduh PDF** pada **Diniyyah, SD, dan TK** (termasuk halaman rapot siswa/wali murid) telah diseragamkan pada lebar kertas **A4 (`210mm x 297mm`)** dengan penyesuaian kepadatan baris otomatis, pembungkusan teks panjang (`break-words`), serta skala proporsional agar seluruh tabel dan tanda tangan tidak terpotong atau melebar keluar halaman.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [01 Desember 2026 - Rilis 1] Fitur Edit Manual Buku Rapot SD & Diniyyah (SMA / MTI)
+**Target Audiens**: Admin Akademik, Wali Kelas SD, & Asatidzah Pengajar  
+**Kategori**: Pengelolaan Nilai Rapot, Sinkronisasi Cetak A4/PDF, & Transparansi Wali Murid  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Segenap Tim Admin, Wali Kelas SD, dan Asatidzah Pengajar Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, kini telah hadir fitur **Edit Manual Buku Rapot** langsung untuk jenjang **SD Sahabat Ilmu** maupun **Diniyyah (SMA / MTI / Marwah)** tanpa perlu menumpuk data dari kuis offline:
+
+✨ *RINGKASAN FITUR BARU BUKU RAPOT:* ✨
+
+1️⃣ **Edit Manual Rapot SD (`/dashboard/guru/rapot-sd`)**
+   - Klik ikon **Edit** (kuning) pada baris siswa atau di dalam detail/pratinjau cetak.
+   - Admin dan Wali Kelas dapat mengubah nilai **Tugas**, **Ujian**, **Nilai Akhir**, serta **Catatan Capaian Kompetensi** untuk seluruh mapel Kelompok A (Diniyyah) dan Kelompok B (Umum).
+   - Mendukung hitung otomatis nilai akhir (40% Tugas + 40% Ujian + 20% Kehadiran) atau kunci angka manual per periode Tahun Ajaran dan Semester (1 / 2).
+   - Tersedia juga tab **Kehadiran & Catatan Wali** untuk menyesuaikan rekap Hadir, Terlambat, Sakit, Izin, Alpa, Catatan Wali Kelas, serta nama penandatangan cetak.
+
+2️⃣ **Edit Manual Rapot Diniyyah SMA & MTI (`/dashboard/admin/rapot`)**
+   - Klik ikon **Edit** pada baris santri atau di pratinjau cetak untuk mengedit nilai per kitab/mapel (bahkan menambah atau menghapus mapel khusus santri tersebut).
+   - Tab **Tahfidz Qur'an & Mutun** memungkinkan penyesuaian baris hafalan Al-Qur'an dan Mutun Ilmiyyah per santri.
+   - Tab **Kehadiran, Adab & Pengesahan** menyimpan angka kehadiran (termasuk rincian Izin dan Sakit yang kini tampil akurat di halaman 2 cetak A4), status Adab, Kedisiplinan, serta nama Pembina dan Mudir.
+
+3️⃣ **Langsung Tersinkron ke PDF, Excel, dan Akun Siswa / Wali Murid**
+   - Perubahan yang disimpan otomatis memperbarui peringkat kelas, ekspor Excel, pratinjau cetak A4 / unduh PDF, serta tampilan di menu **Rapot Belajar** siswa dan wali murid (`/dashboard/siswa/rapot`).
+   - Tersedia tombol **"Reset ke Nilai Sistem"** jika sewaktu-waktu ingin mengembalikan nilai ke kalkulasi otomatis awal.
+
+Semoga fitur ini mempermudah proses finalisasi rapot semester dengan lebih cepat, rapi, dan akurat. 🤲
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [27 November 2026 - Rilis 3] Absensi Fisik Santri MTI Langsung di Dalam Form Jurnal KBM (Tanpa Halaman Tambahan)
+**Target Audiens**: Asatidzah Pengajar MTI, Santri MTI, & Tim Admin  
+**Kategori**: Efisiensi Pengisian Jurnal & Triangulasi Kehadiran MTI  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah segenap Asatidzah Pengajar MTI yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, agar pengisian presensi kelas MTI semakin ringkas dan efisien tanpa perlu membuka halaman baru lagi, kini fitur **Absensi Kehadiran Fisik Santri MTI** telah disatukan **langsung di dalam Form Isi Jurnal KBM**:
+
+✨ *CARA PRAKTIS ABSEN SANTRI MTI SAAT ISI JURNAL:* ✨
+
+1️⃣ Buka menu **Isi Jurnal KBM** seperti biasa (baik dari Beranda Guru maupun halaman Akademik).
+2️⃣ Saat memilih kelas jenjang **MTI / Marwah**, kolom **"Absensi Fisik Santri MTI di Kelas (Triangulasi Real)"** akan langsung muncul otomatis di dalam form jurnal.
+3️⃣ Ustadz cukup klik cepat **"Set Semua Hadir di Kelas"** atau tandai santri yang tidak masuk (*Izin / Sakit / Alpa*), sekaligus bisa melihat langsung santri yang sudah mengisi absen mandiri/rekaman secara online.
+4️⃣ Jumlah santri hadir pada jurnal otomatis menyesuaikan, dan begitu klik **"Simpan Jurnal"**, Jurnal KBM dan Presensi Fisik Santri MTI tersimpan bersamaan dalam satu langkah.
+
+📌 *Catatan:* Fitur absensi mandiri santri maupun konfirmasi simak rekaman tetap aktif seperti biasa sehingga Ma'had memperoleh triangulasi data real antara santri yang datang ke kelas dan yang menyimak secara online.
+
+Semoga semakin memudahkan Ustadz dalam berkhidmah dan menjaga ketertiban administrasi Ma'had. 🤲
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [27 November 2026 - Rilis 2] Sistem Absensi Triangulasi Khusus MTI (Presensi Kelas oleh Ustadz Pengajar + Absen Mandiri Online Santri)
+**Target Audiens**: Asatidzah Pengajar MTI, Santri MTI, & Tim Admin  
+**Kategori**: Presensi MTI, Triangulasi Kehadiran Fisik vs Online, & Kemudahan Orang Tua/Santri Dewasa  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah segenap Asatidzah Pengajar & Santri Ma'had Ta'shil Ilmu (MTI) yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, kini telah resmi dirilis pembaruan sistem presensi khusus jenjang **MTI** dengan metode **Triangulasi Data Real** antara kehadiran fisik di kelas dan partisipasi online:
+
+✨ *FITUR BARU: ABSENSI MTI OLEH GURU PENGAJAR + TRIANGULASI ONLINE* ✨
+
+👨‍🏫 *1. Untuk Ustadz Pengajar MTI Hari Itu:*
+• Saat membuka *Beranda Guru*, Ustadz yang memiliki jadwal mengajar MTI pada hari tersebut akan melihat kartu pintasan **[Absen MTI - Angkatan ...]** untuk langsung membuka daftar hadir santri di kelas.
+• Bisa juga diakses melalui menu *Presensi Guru* > tab *Presensi Siswa* (https://portal-sahil.vercel.app/dashboard/guru/absen?tab=students).
+• Cukup klik cepat *"Set Semua Hadir di Kelas"* atau tandai santri satu per satu:
+  - 🏫 *Hadir di Kelas* (datang langsung secara fisik)
+  - 📝 *Izin* / 🩺 *Sakit*
+  - ❌ *Tidak di Kelas* (Alpa fisik)
+• Jika santri datang ke kelas namun lupa absen mandiri di HP, absensi dari Ustadz otomatis mencatat santri tersebut **Hadir** di rekap & rapot.
+
+🌐 *2. Untuk Santri MTI (Absen Mandiri / Online Tetap Aktif):*
+• Fitur absensi mandiri di menu *Presensi* (https://portal-sahil.vercel.app/dashboard/siswa/absen) dan konfirmasi simak rekaman di menu *Akademik* **TETAP AKTIF**.
+• Bagi santri MTI yang berhalangan datang fisik ke kelas namun menyimak pelajaran secara online, tetap diperbolehkan mengisi absen mandiri/rekaman dan tetap terhitung hadir.
+
+📊 *3. Triangulasi Data Real untuk Evaluasi Ma'had:*
+• Sistem kini memisahkan secara akurat tanpa saling menimpa:
+  - ✓✓ *Terverifikasi (Kelas + Mandiri)*: Hadir fisik di kelas dan mengisi absen mandiri.
+  - 🏫 *Hadir di Kelas*: Hadir fisik dicatat Ustadz (meski lupa klik di HP).
+  - 🌐 *Hadir Online / Simak Rekaman*: Tidak datang fisik di kelas, tetapi mengikuti pembelajaran secara online.
+
+Semoga semakin memudahkan Ustadz dan para santri MTI dalam berkhidmah dan menuntut ilmu syar'i. 🤲
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [27 November 2026] Pembersihan Total Repositori, Perbaikan Akurasi Notifikasi Jurnal Admin, & Sinkronisasi Tanggal WIB
+**Target Audiens**: Tim Admin & Pengurus Ma'had  
+**Kategori**: Optimasi Performa, Pembersihan Sistem, & Akurasi Pusat Tindakan Admin  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah segenap Tim Admin & Pengurus Ma'had yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, telah selesai dilakukan audit kesehatan mingguan sekaligus pembersihan dan perbaikan sistem pada Portal Belajar Sahil:
+
+✨ *PEMBARUAN HASIL AUDIT: BERSIH-BERSIH KODE & PERBAIKAN KOTAK TINDAKAN ADMIN* ✨
+
+1️⃣ 🧹 *Pembersihan Sampah Repositori & Paket Tak Terpakai*:
+   - Membersihkan puluhan skrip sementara/migrasi lama dan dependensi berat yang tidak terpakai (`three`) agar build dan deployment portal lebih ringan dan cepat.
+
+2️⃣ 🎯 *Kotak Tindakan & Lonceng Notifikasi Admin Lebih Akurat*:
+   - *Sadar Libur Kaldik (Umum & Per Jenjang)*: Jika hari ini libur umum atau libur khusus jenjang (mis. MTI), sesi tersebut tidak lagi muncul sebagai alarm "Jurnal Kosong".
+   - *Sadar Waktu Sesi*: Sesi KBM sore/malam (seperti MTI Ba'da Maghrib/Isya) tidak lagi ditandai kosong secara prematur di pagi hari sebelum waktunya tiba.
+   - *Sadar Izin/Sakit Ustadz*: Ustadz yang tercatat izin/sakit pada hari berjalan tidak ditandai lalai di daftar jurnal kosong.
+   - *Hemat Beban Database*: Menghilangkan polling ganda 60 detik antara Lonceng Notifikasi dan Kotak Tindakan Admin serta otomatis menjeda polling saat tab browser tidak aktif.
+
+3️⃣ 🕒 *Perbaikan Akurasi Penanggalan WIB (Asia/Jakarta)*:
+   - Memastikan seluruh pencatatan tanggal pada broadcast jurnal, asisten AI portal, dan bot WhatsApp menggunakan zona waktu WIB secara konsisten sehingga aman dari selisih hari pada rentang 00.00–07.00 WIB.
+
+Semoga sistem semakin ringan, akurat, dan nyaman digunakan. 🤲
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [20 November 2026] Fitur Input Nilai Manual Offline (Ujian & Tugas Tatap Muka) di Admin & Filter Libur Kaldik Berbasis Jenjang
+**Target Audiens**: Asatidzah & Tim Admin / Pengurus Akademik Ma'had  
+**Kategori**: Manajemen Nilai Rapot Diniyyah, Ujian Offline, & Akurasi Kalender Pendidikan  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah segenap Asatidzah & Pengurus Ma'had yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, telah dirilis fitur baru dan penyempurnaan sistem pada Portal Belajar Sahil:
+
+✨ *FITUR BARU: INPUT NILAI MANUAL OFFLINE (UJIAN & TUGAS TATAP MUKA) & FILTER LIBUR PER JENJANG* ✨
+
+📝 *1. Input Nilai Ujian & Tugas Offline (Tulis/Lisan) di Buku Rapot:*
+Kini Asatidzah dan Admin dapat langsung mencatat nilai hasil ujian tulis/lisan atau tugas mandiri/hafalan yang dilaksanakan secara langsung di kelas:
+• Buka menu *Buku Rapot Diniyyah* (https://portal-sahil.vercel.app/dashboard/admin/rapot)
+• Tekan tombol emas: *[+ Input Nilai Offline]*
+• Pilih kategori (*Ujian Offline* atau *Tugas Offline*), jenjang (SMA/MTI/Marwah/SD), kelas, dan mata pelajaran.
+• Roster santri kelas tersebut akan otomatis muncul. Admin/Ustadz cukup mengetikkan nilai angka (0–100) dan catatan/evaluasi.
+• Tersedia fitur *Isi Nilai Cepat (Batch Set)* untuk mengisi santri secara serentak, serta ringkasan live rata-rata kelas, nilai tertinggi, dan nilai terendah.
+• 📊 *Sinkronisasi Otomatis ke Rapot*: Nilai yang disimpan otomatis masuk ke kalkulasi komposit Buku Rapot Diniyyah santri (kehadiran 20% + tugas 30% + ujian 50%) dan langsung muncul di akun santri.
+• 📂 *Riwayat & Ekspor Excel*: Tersedia tab riwayat untuk mengedit nilai kapan saja atau mengunduh rekap per mata pelajaran ke file Excel (.xlsx).
+
+🎯 *2. Filter Libur Kaldik Lebih Cerdas Berbasis Jenjang (Target Level):*
+• Kalender pendidikan (Kaldik) yang diliburkan khusus untuk jenjang tertentu (contoh: *Libur karena hujan deras sore khusus sesi MTI*) kini *HANYA* meliburkan jenjang yang dituju.
+• Jenjang lain seperti SMA dan SD yang KBM-nya tetap berjalan normal di pagi/siang hari tidak akan ikut tertandai libur.
+• Bot WhatsApp resmi Sahil dan dashboard akademik kini otomatis menyaring pengingat KBM sesuai jenjang kelas masing-masing.
+
+Semoga fasilitas ini semakin mempermudah pencatatan prestasi dan evaluasi belajar santri. 🤲
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [16 November 2026] Desain Ulang Kotak Tindakan & Pengajuan Admin: Tampilan 1-Baris Slider & Swipe Hemat Tempat
+**Target Audiens**: Tim Admin & Pengurus Ma'had  
+**Kategori**: Tampilan UI Dashboard, Efisiensi Ruang Beranda, & Navigasi Tugas Admin  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah segenap Tim Admin & Pengurus yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, beranda dashboard admin kini telah diperbarui agar lebih rapi, lega, dan tidak memakan banyak tempat ke bawah:
+
+📱 *PEMBARUAN DASHBOARD ADMIN: KOTAK TINDAKAN 1-BARIS HORIZONTAL SLIDER* 📱
+Akses Dashboard: https://portal-sahil.vercel.app/dashboard
+
+✨ *Penyempurnaan Utama:*
+1️⃣ 🎠 *Desain 1-Baris Kompak (Single-Row Swipe)*:
+   - Kotak Tindakan & Pengajuan Admin kini terkunci maksimal 1 baris saja (~240px) meskipun terdapat puluhan tugas (izin santri, jurnal tertunda, helpdesk).
+   - Beranda tidak lagi molor ke bawah, sehingga modul ringkasan lainnya langsung terlihat di layar pertama.
+
+2️⃣ 👆 *Navigasi Sentuh di HP & Tombol Panah di Laptop*:
+   - Di smartphone/tablet: Cukup usap (swipe) ke samping dengan mulus (snap-to-card).
+   - Di komputer/laptop: Tersedia tombol panah navigasi kiri (<) dan kanan (>) di samping filter tab.
+
+3️⃣ ⚡ *Kartu Pintasan "Buka Semua" di Ujung Slider*:
+   - Di akhir baris kartu tersedia tombol pintasan langsung menuju layar penuh (https://portal-sahil.vercel.app/dashboard/admin/notifikasi) untuk meninjau seluruh tugas sekaligus.
+
+Semoga pembaruan ini semakin memudahkan ikhwah sekalian dalam menjalankan amanah harian. 🤲
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [15 November 2026] Fitur Generator Ringkasan Jurnal KBM Mingguan Siap Share Jumat Sore Khusus SMA & MTI
+**Target Audiens**: Grup WhatsApp Santri & Wali Murid Jenjang SMA & MTI  
+**Kategori**: Manajemen Arsip Pembelajaran, Laporan KBM Pekanan (Jumat Sore), & SOP Pengurus Sahil  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+📚 *RINGKASAN JURNAL KBM PEKAN INI: SMA KELAS 1* 📚
+🗓️ Periode: Senin, 10 Nov 2026 – Jumat, 14 Nov 2026
+🏫 Ma'had Ta'shil Ilmu & Sahabat Ilmu
+
+1️⃣ *Fiqih 01* (Ust. Ryan Abu Ahnaf)
+   📖 Topik: Kitabuth Thaharah – Syarat & Rukun Wudhu
+   📑 Rujukan: Hal. 24–28
+
+2️⃣ *Nahwu 01 / Al-Ajurrumiyyah* (Ust. Uwais Dzubyan, Lc.)
+   📖 Topik: Al-I'rob dan Tanda-Tanda Rofa'
+   📑 Rujukan: Hal. 15–18
+
+3️⃣ *Tahfidz Al-Qur'an* (Ust. Nur Udin)
+   📖 Topik: Setoran Surat Al-Mulk ayat 1–15 & Mutabaah Tajwid
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
+### 📌 [10 November 2026] Fitur Pengendalian Reminder Terlambat & Konfirmasi Maju Tausiyah SMA oleh Admin
+**Target Audiens**: Grup Admin Kesantrian, Wali Kelas SMA, & Pembina Kedisiplinan  
+**Kategori**: Manajemen Kedisiplinan SMA, Pengendalian Reminder Keterlambatan, & Konfirmasi Tuntutan Tausiyah  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah segenap Tim Admin Kesantrian, Wali Kelas SMA, dan Pembina yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, telah dirilis fitur kendali baru pada modul *Kedisiplinan & Penugasan Tausiyah Santri SMA*:
+
+🔕 *KENDALI PEMATIAN REMINDER KETERLAMBATAN & KONFIRMASI MAJU TAUSIYAH SANTRI SMA* 🔕
+Akses Modul: https://portal-sahil.vercel.app/dashboard/admin/data-kehadiran?tab=tausiyah
+
+Sebelumnya, santri yang terlambat > 2x dalam sepekan (≥ 3x) terus mendapatkan banner darurat merah berdenyut di portalnya meskipun santri tersebut sebenarnya sudah maju menunaikan kultum/tausiyah di Masjid Baitul Muhsinin.
+
+Kini Admin dan Tim Kesantrian memiliki wewenang penuh untuk mematikan peringatan tersebut secara langsung:
+
+🎯 *Keunggulan & Cara Kerja Fitur Baru:*
+1️⃣ 🔕 *Tombol 1-Klik "Matikan Reminder (Sudah Maju)"*:
+   - Pada kartu santri yang melebihi batas keterlambatan di menu Pusat Kedisiplinan SMA, tersedia tombol hijau tegas *"Matikan Reminder (Sudah Maju)"*.
+   - Admin dapat memasukkan tanggal santri tampil dan catatan evaluasi (misal: "Sudah kultum ba'da subuh di Masjid Baitul Muhsinin dengan lancar").
+2️⃣ 🌿 *Tampilan Portal Santri Berubah Damai & Mengapresiasi*:
+   - Begitu reminder dimatikan oleh Admin, banner merah darurat di portal santri (/dashboard, /absen, /jadwal, /akademik) seketika dinonaktifkan dan berubah menjadi kartu hijau apresiasi *"Tugas Tausiyah Tuntas ✓"* yang menentramkan.
+3️⃣ 🔄 *Fleksibilitas Pengaktifan Kembali (Undo/Re-enable)*:
+   - Jika admin salah klik atau santri perlu diingatkan kembali, admin dapat mengaktifkan reminder lagi kapan saja dengan tombol *"Aktifkan Lagi"*.
+4️⃣ 📊 *Sinkronisasi KPI & Filter Cepat*:
+   - Banner peringatan darurat Admin kini hanya menghitung santri yang remindernya masih aktif.
+   - Tersedia filter dropdown baru: *"🔔 Reminder Aktif (Belum Maju)"* dan *"🔕 Sudah Maju (Reminder Mati)"* untuk mempermudah pengecekan harian.
+
+Silakan akses menu Pusat Kedisiplinan & Tausiyah SMA di:
+👉 https://portal-sahil.vercel.app/dashboard/admin/data-kehadiran?tab=tausiyah
+
+Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan sinergi bersama dalam membina ketertiban para thalibul ilmi. 🤲
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [09 November 2026] Pembaruan Navigasi Desktop: Topbar Navigasi Header, Dropdown Profil, & Akses Logout Aman
+**Target Audiens**: Admin, Asatidzah, & Pengguna Desktop / Laptop  
+**Kategori**: Aksesibilitas Akun, Navigasi Desktop Topbar, Sesi Keamanan & Responsivitas Layar  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah segenap Asatidzah dan Pengurus/Admin yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, tim pengembang telah memperbarui kenyamanan navigasi dan manajemen akun Portal Belajar Sahil khususnya untuk pengguna desktop dan laptop:
+
+🖥️ *PEMBARUAN NAVIGASI & AKSES LOGOUT DESKTOP* 🖥️
+Akses Dashboard: https://portal-sahil.vercel.app/dashboard
+
+✨ *Penyempurnaan Utama:*
+1️⃣ 🧭 *Header Navigasi Atas (Desktop Topbar)*:
+   - Kini hadir bilah atas (topbar) di desktop yang menampilkan sapaan nama pengguna, badge status akun, tombol cepat Asisten AI 24 Jam, tombol install aplikasi, dan lonceng notifikasi admin.
+2️⃣ 👤 *Menu Dropdown Profil & Logout 1-Klik*:
+   - Di sudut kanan atas desktop, pengguna kini memiliki tombol avatar profil dengan dropdown menu lengkap.
+   - Tersedia tombol "Keluar dari Aplikasi" berwarna merah yang jelas, serta ikon logout cepat langsung di bilah header.
+3️⃣ 📐 *Sidebar Desktop Anti-Terpotong*:
+   - Tombol logout di bagian bawah bilah sisi (sidebar) kini telah diperbaiki agar tidak lagi terpotong atau tersembunyi pada layar laptop/desktop dengan resolusi sedang atau display scaling tinggi. Area daftar menu kini memiliki scrolling mandiri (independent scroll).
+4️⃣ ⚙️ *Akses Logout di Halaman Profil*:
+   - Ditambahkan tombol "Keluar dari Akun" di kartu utama profil dan tab Keamanan Akun (/dashboard/profil).
+5️⃣ 🔒 *Hard Session Reset*:
+   - Logout kini melakukan pembersihan sesi menyeluruh (hard session reload) sehingga cookie dan cache sesi keluar seketika dengan aman.
+
+Jazakumullahu khairan atas masukan yang diberikan untuk kenyamanan bersama. 🤲
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [06 November 2026] Pembaruan Modul Ikhtibar Syafahi AI: Mode Hiwar Mengalir Hands-Free & Respon Super Cepat 2 Detik
+**Target Audiens**: Grup Santri, Wali Murid, Asatidzah, & Pengurus Ma'had  
+**Kategori**: Optimasi Kecepatan Ujian Lisan, Suara Ustadz Fusha Alami, & Hands-Free Audio VAD  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah segenap Santri, Wali Murid, dan Asatidzah yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, menindaklanjuti uji coba dan masukan terkait modul ujian lisan bahasa Arab (*Ikhtibar Syafahi AI*), tim pengembang telah merilis pembaruan performa besar-besaran agar percakapan (hiwar) mengalir lancar dan alami:
+
+⚡ *PEMBARUAN IKHTIBAR SYAFAHI: HIWAR MENGALIR HANDS-FREE & RESPON KILAT* ⚡
+Akses Langsung: https://portal-sahil.vercel.app/ikhtibar
+
+🎯 *Penyempurnaan Utama:*
+1️⃣ 🎙️ *Percakapan Mengalir Bebas Tekan Tombol (Hands-Free)*:
+   - Cukup tekan tombol "Mulai Ujian" di awal sekali saja untuk memberikan izin mikrofon di HP.
+   - Setelah Ustadz selesai mengajukan soal atau memberi umpan balik, mikrofon santri akan otomatis aktif mendengarkan.
+   - Dilengkapi *Voice Activity Detection (VAD)*: Begitu santri selesai berbicara dan terdiam selama 1.5 detik, sistem otomatis mengirimkan rekaman suara ke penguji tanpa harus memencet tombol mic atau kirim!
+
+2️⃣ 🚀 *Respon AI Super Cepat (~1.5 - 2 Detik)*:
+   - Evaluasi ucapan lisan kini diproses secara *Single-Step Direct Multimodal* langsung oleh AI Gemini.
+   - Menghilangkan proses antrean lama sebelumnya (dari 15 detik terpangkas drastis menjadi hanya ~1.5 - 2 detik), sehingga suasana hiwar terasa hidup dan responsif selayaknya berbincang langsung dengan guru.
+
+3️⃣ 🔊 *Suara Ustadz Pria Saudi yang Jernih & Berwibawa*:
+   - Menggunakan mesin *Neural Voice Engine* beraksen Arab Saudi murni (Fusha) dengan nada baritone maskulin yang fasih dan alami di seluruh jenis browser smartphone (Android & iPhone).
+   - Dilengkapi sistem *Fast Failover* otomatis sehingga audio tidak akan pernah terputus atau membisu meskipun lalu lintas jaringan sedang padat.
+
+4️⃣ 📝 *Transkripsi Lisan Real-Time & Rapor Lengkap*:
+   - Setiap ucapan santri langsung ditampilkan di kolom jawaban agar santri mengetahui bahwa suaranya dipahami dengan baik oleh AI.
+   - Sesi diakhiri dengan lembar Rapor Ujian Lisan resmi (skor 0-100, predikat Mumtaz/Jayyid, dan tombol cetak PDF).
+
+Mari manfaatkan fitur ini untuk melatih keberanian dan kefasihan berbicara lisan bahasa Arab Fusha di sela waktu belajar antum. 🤲
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [06 November 2026] Peluncuran Modul Ikhtibar Syafahi AI (Ujian Lisan Bahasa Arab Interaktif Berbasis Suara)
+**Target Audiens**: Grup Santri, Wali Murid, Asatidzah, & Pengurus Ma'had  
+**Kategori**: Peluncuran Fitur Baru, Evaluasi Lisan Bahasa Arab, & AI Voice Examiner  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah segenap Santri, Wali Murid, dan Asatidzah yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, biidznillah wa karamih, kini telah hadir inovasi baru di Portal Belajar Sahil:
+
+🎙️ *PELUNCURAN RESMI: IKHTIBAR SYAFAHI AI (UJIAN LISAN BAHASA ARAB INTERAKTIF)* 🎙️
+Akses Langsung: https://portal-sahil.vercel.app/ikhtibar
+
+Sebuah modul pintar untuk menguji dan mengukur kemampuan berbicara lisan serta kefasihan bahasa Arab santri secara mandiri dan interaktif:
+
+✨ *FITUR & KEUNGGULAN UTAMA*:
+1. 🗣️ *Tanya Jawab Suara Lisan Dua Arah*: Ustadz AI (الْمُمْتَحِنُ) mengajukan soal dalam bahasa Arab Fusha berharakat lengkap melalui suara audio yang fasih. Santri menjawab langsung dengan menekan tombol mikrofon.
+2. 🎯 *Pilihan 3 Tingkat Kemampuan (Level)*:
+   - 🟢 *Mubtadi' (Dasar)*: Mufrodat harian, kalimat ringkas, isim isyarah, & dhamir.
+   - 🔵 *Mutawassith (Menengah)*: Kaidah fi'il & fa'il, membuat jumlah mufidah, dan percakapan ma'had.
+   - 🟣 *Mutaqaddim (Lanjutan)*: I'rab kalimat, kaidah Nahwu Al-Ajurumiyah, dan syarah matan diniyah.
+3. 📚 *Pilihan Fokus Bidang Ujian*: Mufrodat, Nahwu & Shorof, Hiwar/Kalam, Matan Diniyah (Ushul Tsalatsah), atau Ujian Campuran Komprehensif.
+4. 🧠 *Evaluasi Otomatis & Nasihat Edukatif*: Setiap jawaban santri langsung dinilai akurasi harakat dan maknanya, lengkap dengan umpan balik ramah dari penguji.
+5. 📜 *Rapor Hasil Ujian Digital (Shahadah Natijah)*: Menampilkan skor akhir (0-100), predikat resmi (Mumtaz, Jayyid Jiddan, dst.), rincian 4 pilar kompetensi, serta tombol simpan/cetak rapor PDF!
+6. 🌐 *Dukungan Subdomain*: Dapat diakses langsung via browser HP/laptop tanpa perlu menginstall aplikasi tambahan.
+
+Mari manfaatkan sarana ini untuk mengasah lisan dan kefasihan berbahasa Arab sebagai kunci memahami ilmu syar'i. 🤲
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [05 November 2026] Personalisasi Silabus Guru Berbasis Mapel Diampu & Restriksi Hak Akses Kurikulum Ma'had
+**Target Audiens**: Grup Asatidzah & Pengurus Ma'had  
+**Kategori**: Penyempurnaan Tampilan Portal Akademik Guru & Reorganisasi Kurikulum  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah segenap Asatidzah dan Pengurus Ma'had yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, guna memberikan pengalaman penggunaan yang lebih rapi, fokus, dan bebas distraksi pada Portal Belajar Sahil:
+
+✨ *PENYEMPURNAAN TAB SILABUS: KHUSUS MAPEL YANG DIAMPU ASATIDZAH* ✨
+
+Kini menu *Silabus Mapel* pada Dasbor Guru telah disesuaikan secara otomatis dan personal:
+1. 🎯 *Fokus Mata Pelajaran Sendiri*: Saat Ustadz membuka tab Silabus, sistem secara cerdas hanya memunculkan alur capaian dan bab kitab yang memang terjadwal diampu oleh Ustadz tersebut (tidak lagi tercampur dengan 46 silabus mapel lain se-ma'had).
+2. 📊 *Kartu Metrik Akurat*: Jumlah kartu di dasbor kini menampilkan `Mapel Diampu` milik ustadz yang bersangkutan secara presisi.
+3. 📝 *Isi Jurnal 1-Klik*: Setiap alokasi pertemuan silabus tetap dilengkapi tombol cepat untuk langsung mencatat Jurnal KBM dengan nomor bab dan materi terisi otomatis.
+4. 🔒 *Arsip Lengkap Khusus Admin & Siswa*: Akses pengawasan seluruh kurikulum 46 silabus ma'had kini dikunci khusus untuk Administrator Kurikulum & Siswa (guna melihat alur belajar berjenjang dari TK hingga MTI).
+
+Semoga pembaruan ini semakin memudahkan asatidzah dalam mengawal ketuntasan materi KBM santri. 🤲
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [05 November 2026] Integrasi Datadog Real User Monitoring (RUM) & Pemantauan Performa Portal Sahil
+**Target Audiens**: Grup Tim Pengurus / Administrator & Tim IT Ma'had  
+**Kategori**: Peningkatan Observabilitas, Pemantauan Error Otomatis, & Kestabilan Sistem  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah segenap Tim Pengurus dan Administrator Ma'had yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, guna menjamin kelancaran akses dan mendeteksi potensi kendala teknis (error/lemot) pada Portal Belajar Sahil secara proaktif dan real-time:
+
+🚀 *SISTEM PEMANTAUAN KESTABILAN (DATADOG REAL USER MONITORING - RUM) RESMI DIAKTIFKAN* 🚀
+
+Kini setiap sesi penggunaan Portal Belajar Sahil telah dilengkapi dengan sistem observabilitas cerdas:
+1. 🔍 *Deteksi Error & Crash Otomatis*: Segala kendala JavaScript atau kegagalan request jaringan akan langsung tercatat di dasbor pusat tanpa pengguna harus repot melapor secara manual.
+2. ⚡ *Pemantauan Kecepatan & Core Web Vitals*: Menganalisis waktu muat halaman pada berbagai jenis perangkat (ponsel/laptop) dan koneksi internet santri/asatidzah.
+3. 🔒 *Privasi 100% Terjaga (`mask-user-input`)*: Seluruh input sensitif (seperti password dan data pribadi) disamarkan secara ketat sesuai standar keamanan data.
+4. 👤 *Konteks Peran (Role-Aware)*: Memudahkan tim teknis mengetahui bila ada modul tertentu (seperti Rapot, Kuis, atau Jurnal) yang mengalami kendala pada level pengguna spesifik.
+
+Semoga pembaruan ini semakin meningkatkan kenyamanan, keandalan, dan barakah dalam seluruh aktivitas KBM di lingkungan Ma'had. 🤲
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [04 November 2026] Penonaktifan Sementara (Jeda) Pengingat Otomatis Jurnal KBM Asatidzah via WhatsApp Bot
+**Target Audiens**: Grup WhatsApp Pengurus / Administrator & Asatidzah Ma'had  
+**Kategori**: Penyesuaian Sistem Bot WhatsApp & Penjeda Sementara Pengingat Jurnal  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah segenap Asatidzah dan Pengurus Ma'had yang dirahmati Allah Ta'ala, 🌿
+
+Sehubungan dengan proses penyempurnaan standarisasi jam KBM dan integrasi jadwal pengajar, kami informasikan bahwa:
+
+⏸️ *PENGIRIMAN PENGINGAT OTOMATIS JURNAL KBM VIA WHATSAPP SEMENTARA DINONAKTIFKAN (MODE JEDA)*
+
+1. Bot WhatsApp Sahil untuk sementara waktu tidak akan mengirimkan pesan notifikasi penagihan jurnal otomatis harian (16:30 & 20:30 WIB) ke nomor asatidzah.
+2. Asatidzah tetap dapat mengisi Jurnal Pembelajaran KBM secara mandiri seperti biasa melalui Portal Belajar Sahil:
+   👉 https://portal-sahil.vercel.app/dashboard/guru/akademik?tab=jurnal
+3. Administrator tetap dapat memantau keterisian jurnal dan status KBM kapan saja melalui perintah bot:
+   👉 Ketik: *!cekjurnal*
+
+Insya Allah pengingat otomatis akan kembali diaktifkan setelah penyesuaian sistem operasional selesai.
+
+Jazakumullahu khayran wa barakallahu fiikum atas perhatian dan kerja samanya. 🤲
+```
+
+---
+
+### 📌 [04 November 2026] Fitur Pusat Tindakan & Notifikasi Admin (Action Center 1-Klik) & Formulir Pengajuan Ganti Jadwal / Muqorror Khatam Asatidzah
+**Target Audiens**: Grup Asatidzah & Pengurus / Administrator Ma'had  
+**Kategori**: Efisiensi Manajemen Operasional, Pusat Notifikasi 1-Klik, & Pengajuan Muqorror Khatam  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah segenap Asatidzah dan Pengurus Ma'had yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, guna mewujudkan manajemen ma'had yang semakin rapi, responsif, dan terpadu, kini telah resmi dirilis fitur baru:
+
+✨ *FITUR BARU: PUSAT TINDAKAN ADMIN (ACTION CENTER) & FORM PENGAJUAN MUQORROR KHATAM / GANTI JADWAL* ✨
+
+🎯 *1. Bagi Asatidzah (Pengajar):*
+Kini Asatidzah dapat mengajukan perubahan jadwal KBM atau melaporkan khatamnya materi pembelajaran secara praktis langsung dari web portal:
+• Buka menu *Jadwal* (https://portal-sahil.vercel.app/dashboard/guru/jadwal)
+• Tekan tombol hijau: *[+ Ajukan Ganti Jadwal / Muqorror]*
+• Pilih jenis pengajuan:
+  1️⃣ *Muqorror Khatam*: Jika kitab saat ini telah selesai dan Ustadz mengusulkan kitab baru/lanjutan.
+  2️⃣ *Ganti Hari/Jam*: Untuk perubahan jadwal rutin KBM.
+  3️⃣ *Inhal*: Untuk pengajuan jadwal kelas pengganti.
+Pengajuan Ustadz akan langsung masuk ke radar notifikasi Administrator untuk segera ditindaklanjuti.
+
+🎯 *2. Bagi Administrator:*
+Admin kini memiliki *Pusat Tindakan Terpadu (Action Center)* agar tidak ada lagi tugas operasional yang terlewat:
+• 🔔 *Lonceng Notifikasi Interaktif di Topbar*: Menampilkan angka riil tugas mendesak hari ini.
+• 🎯 *Widget Kotak Tindakan di Dashboard Utama*: Rangkuman to-do list harian (Izin Santri, Follow-up Jurnal Kosong, Pengajuan Muqorror Khatam, dan Tiket Helpdesk).
+• ⚡ *Tindakan 1-Klik Langsung*:
+  - Setujui / tolak perizinan santri secara instan.
+  - Chat langsung ke nomor WA Ustadz dengan draf pesan pengingat sopan yang sudah terisi otomatis.
+  - Setujui pengajuan muqorror baru dan langsung sesuaikan jadwal KBM.
+• 📱 *Halaman Penuh*: Akses riwayat lengkap di menu baru *Pusat Tindakan* (https://portal-sahil.vercel.app/dashboard/admin/notifikasi).
+
+Semoga kemudahan ini semakin memperlancar koordinasi dakwah dan pembelajaran di ma'had kita tercinta.
+
+Barakallahu fiikum wa jazakumullahu khayran.
+```
+
+---
+
+### 📌 [04 November 2026] Pembebasan Tagihan Jurnal KBM bagi Asatidzah yang Sedang Sakit / Izin & Pengalihan ke Tanggungan Administrator
+**Target Audiens**: Grup WhatsApp Asatidzah & Pengurus / Admin Portal Sahil  
+**Kategori**: Sinkronisasi Presensi Guru, Pembebasan Pengingat Jurnal, & Pengalihan Tanggungan Admin  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah dan segenap Asatidzah serta Pengurus yang dirahmati Allah Ta'ala, 🌿
+
+Melengkapi penyempurnaan sistem presensi dan pengingat KBM, alhamdulillah kini telah diaktifkan fitur baru:
+
+✨ *SINKRONISASI OTOMATIS: ASATIDZAH SAKIT / IZIN TIDAK DITAGIH JURNAL KBM* ✨
+
+1️⃣ 🚫 *Tidak Ada Tagihan Pengingat WhatsApp ke Ustadz yang Sedang Izin/Sakit*:
+• Asatidzah yang mengajukan izin atau sakit (baik melalui perintah WhatsApp *!izin* / *!sakit* maupun melalui Web Portal) secara otomatis *TIDAK AKAN DITAGIH* pengisian jurnal KBM untuk hari tersebut.
+• Bot WhatsApp resmi Sahil tidak akan mengirimkan pesan pengingat ke nomor pribadi Ustadz yang sedang berhalangan hadir agar Ustadz dapat fokus beristirahat atau menyelesaikan keperluannya.
+
+2️⃣ 📋 *Otomatis Dialihkan Menjadi Tanggungan Administrator / Badal*:
+• Seluruh sesi pembelajaran milik Ustadz yang sedang izin/sakit akan otomatis dicatat ke dalam rekap *Tanggungan Administrator / Guru Pengganti (Badal)* di sistem akademik.
+• Pihak Administrator / Pengurus KBM dapat memantau dan melengkapi jurnal atau mencatat penugasan pengganti dari ustadz yang bersangkutan.
+
+3️⃣ 📊 *Pengecekan Jurnal Mandiri (!jurnal)*:
+• Apabila Ustadz yang sedang berhalangan hadir mengetik perintah *!jurnal*, bot akan mengonfirmasi bahwa status izin/sakit antum telah tercatat dan seluruh sesi KBM telah dialihkan ke pengurus disertai doa tulus untuk kesembuhan atau kelancaran urusan antum.
+
+Semoga pembaruan ini memberikan ketenangan dan kemudahan bagi segenap Asatidzah yang sedang diuji dengan sakit atau keperluan mendesak.
+
+Jazakumullahu khayran wa barakallahu fiikum. 💐
+```
+
+---
+
+### 📌 [04 November 2026] Pembaruan Logika Pengingat Jurnal KBM: Penyesuaian Waktu Spesifik Sesi Siang vs Malam (MTI)
+**Target Audiens**: Grup WhatsApp Asatidzah & Pengajar Ma'had Ta'shil Ilmu / Sahabat Ilmu  
+**Kategori**: Perbaikan Filter Waktu (Time-Aware Reminder), Pengingat Dua Sesi (16:30 & 20:30 WIB)  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah dan segenap Asatidzah yang kami muliakan dan dirahmati Allah Ta'ala, 🌿
+
+Menindaklanjuti masukan dari asatidzah terkait sistem pengingat otomatis Jurnal KBM melalui WhatsApp Bot Sahil, alhamdulillah tim pengembang telah selesai memperbarui dan menyempurnakan logika penjadwalan pengingat:
+
+✨ *PENYEMPURNAAN SISTEM PENGINGAT JURNAL KBM BERBASIS WAKTU (TIME-AWARE)* ✨
+
+1️⃣ ⏰ *Pemisahan Jadwal Siang & Malam (MTI)*:
+• Sesi pembelajaran sore/malam seperti *MTI (19.45 WIB Ba'da Maghrib)* kini *TIDAK AKAN LAGI* dikirimkan pengingat pada sore hari (16:30 WIB).
+• Pengingat sore (pukul 16:30 WIB ba'da Ashar) kini hanya ditujukan khusus untuk sesi KBM siang (SMA, SD, TK) yang jam belajarnya telah selesai.
+
+2️⃣ 🌙 *Pengingat Sesi Malam Ba'da Isya (20:30 WIB)*:
+• Bagi Asatidzah pengampu kelas malam (MTI), pesan pengingat jurnal hanya akan dikirimkan pada jadwal malam (pukul 20:30 WIB ba'da Isya) setelah sesi pembelajaran selesai dilaksanakan.
+
+3️⃣ 📊 *Pengecekan Mandiri Lebih Akurat*:
+• Jika Ustadz mengetik perintah *!jurnal* di WhatsApp Bot sebelum sesi malam dimulai, bot akan mencatat bahwa sesi yang telah lewat sudah lengkap dan menginfokan jadwal sesi malam yang akan datang tanpa menandainya sebagai sesi yang tertinggal.
+
+Mohon maaf atas ketidaknyamanan dari pesan pengingat yang sempat masuk mendahului jam mengajar Ustadz sebelumnya. Masukan dari Asatidzah sangat membantu kami untuk terus menyempurnakan layanan.
+
+Jazakumullahu khayran wa barakallahu fiikum atas khidmah, kesabaran, dan bimbingan antum kepada para santri. 💐
+```
+
+---
+
+### 📌 [04 November 2026] Pemberitahuan Uji Coba Pengingat (Reminder) KBM via WhatsApp Bot Sahil & Permohonan Maaf Penyesuaian Nama Asatidzah
+**Target Audiens**: Grup WhatsApp Asatidzah & Pengajar Ma'had Ta'shil Ilmu / Sahabat Ilmu  
+**Kategori**: Sosialisasi Bot Pengingat KBM, Rekap Jurnal Harian, & Penyesuaian Database Asatidzah  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Izin menginfokan kepada segenap Asatidzah, bahwa barusan *Sahil WhatsApp Bot* telah mulai melakukan uji coba pengingat (reminder) otomatis rekap Jurnal KBM ke nomor pribadi Ustadz sekalian.
+
+Afwan dan mohon maaf sebesar-besarnya apabila penulisan nama, gelar, atau sapaan Ustadz di pesan bot masih belum sesuai, karena data nama di sistem portal saat ini masih dalam proses penyesuaian & perapian.
+
+Jika ada koreksi nama, nomor, atau jadwal yang kurang tepat, mohon berkenan menginfokan ke Admin agar segera kami perbaiki.
+
+Jazakumullahu khayran wa barakallahu fiikum atas kesabaran dan kerja samanya. 🙏
+```
+
+---
+
+### 📌 [03 November 2026] Fitur Auto-Forward Jurnal Pembelajaran KBM ke Grup WhatsApp Kelas via Sahil WhatsApp Bot
+**Target Audiens**: Grup Asatidzah, Admin Pengurus, dan Santri/Wali Murid  
+**Kategori**: Efisiensi Administrasi Guru, Otomasi Jurnal KBM, & Integrasi Baileys WhatsApp Bot  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah dan segenap Asatidzah serta Pengurus yang dirahmati Allah Ta'ala,
+
+Alhamdulillah, menanggapi usulan fitur dari asatidzah di lapangan mengenai efisiensi pelaporan jurnal KBM, kini telah resmi dirilis fitur baru:
+
+✨ *FITUR BARU: AUTO-FORWARD JURNAL KBM KE GRUP WHATSAPP KELAS* ✨
+
+Kini asatidzah tidak perlu lagi menyalin dan membagikan laporan jurnal secara manual satu per satu ke setiap grup WhatsApp kelas. Sistem Portal Belajar Sahil dan WhatsApp Bot Sahil (+62 815-3526-1109) telah terintegrasi penuh untuk meneruskan laporan pembelajaran secara otomatis!
+
+🎯 *Keunggulan Fitur:*
+1️⃣ ⚡ *Otomatis Terkirim Sekali Simpan*:
+Saat asatidzah mengisi dan menyimpan Jurnal Pembelajaran di Portal Belajar Sahil (Menu Akademik ➡️ Tab Jurnal Pembelajaran), laporan KBM otomatis diposting oleh WhatsApp Bot ke grup WhatsApp kelas terkait.
+
+2️⃣ 📋 *Format Laporan Islami, Rapi, & Lengkap*:
+Pesan otomatis memuat tanggal, kelas, mata pelajaran, materi/bab yang dipelajari, halaman/ayat, catatan/tugas, serta shortlink rekaman pembelajaran (YouTube/Drive).
+
+3️⃣ 📲 *Tombol Manual "Kirim ke Grup WA"*:
+Di setiap riwayat kartu jurnal pada web portal, tersedia tombol langsung [📲 Kirim WA] dan [Salin WA] untuk membagikan ulang kapan saja jika diperlukan.
+
+4️⃣ 🔗 *Cara Praktis Menautkan Grup WhatsApp Kelas (Khusus Guru/Admin)*:
+Cukup undang nomor Bot Sahil (*+62 815-3526-1109*) ke dalam grup WhatsApp kelas, lalu ketik perintah berikut di dalam obrolan grup:
+👉 `!linkgrup [Nama Kelas]`
+_Contoh:_
+• `!linkgrup MTI 1`
+• `!linkgrup SMA 2`
+• `!linkgrup MTI 5`
+Bot akan langsung mengonfirmasi bahwa grup kelas telah berhasil ditautkan ke database portal!
+
+📌 *Perintah Tambahan di Grup WA:*
+• `!listgrup` : Melihat daftar seluruh grup kelas yang sedang aktif terhubung.
+• `!unlinkgrup` : Melepas tautan grup jika ada pergantian kelas baru.
+
+Semoga inovasi ini mempermudah tugas administrasi asatidzah sehingga proses transfer ilmu kepada para santri dapat berlangsung lebih optimal.
+
+Barakallahu fiikum wa jazakumullahu khayran.
+```
+
+---
+
+### 📌 [03 November 2026] Pembaruan Dashboard Autentikasi QR Code WhatsApp Bot Sahil & Penanganan Sesi Otomatis
+**Target Audiens**: Admin Pengurus & Pemegang Nomor WhatsApp Bot Sahil  
+**Kategori**: Infrastruktur WhatsApp Bot, Keandalan Autentikasi QR Code, & Fitur Reset Mandiri  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah pengurus dan pengelola layanan WhatsApp Bot Sahil yang dirahmati Allah Ta'ala,
+
+Alhamdulillah, pembaruan sistem autentikasi WhatsApp Bot di cloud server Render telah selesai dirilis dan siap digunakan kembali:
+
+✨ *PEMBARUAN DASHBOARD QR CODE WHATSAPP BOT SAHIL* ✨
+
+Jika sebelumnya tampilan web bot sempat memuat tanpa henti (spinner terus berputar) akibat residu sesi lama yang belum terverifikasi, kini masalah tersebut telah dituntaskan sepenuhnya:
+
+🎯 *Pembaruan yang Telah Diterapkan:*
+1️⃣ 📱 *Tampilan QR Code Instan & Stabil*:
+Halaman dashboard kini memunculkan QR Code WhatsApp secara segar, tajam, dan langsung siap dipindai menggunakan kamera aplikasi WhatsApp di HP.
+
+2️⃣ 🔄 *Tombol Reset Sesi Mandiri*:
+Tersedia tombol baru *"QR Macet? Klik Reset & Minta QR Baru"* yang dapat diklik kapan saja untuk membersihkan residu sesi dan memunculkan QR Code segar dalam 2 detik tanpa perlu restart server manual.
+
+3️⃣ 🛡️ *Pembersihan Otomatis Residu Sesi (Auto-Purge)*:
+Sistem kini secara cerdas menolak dan menghapus token setengah jadi atau sesi kadaluwarsa dari database, sehingga bot tidak akan pernah lagi terjebak dalam putaran putus-sambung (bootloop).
+
+👉 *Langkah Menghubungkan WhatsApp Bot:*
+1. Buka tautan: https://sahil-wa-bot.onrender.com
+2. Buka aplikasi WhatsApp di HP pengurus
+3. Buka menu *Setelan* (Settings) ➡️ *Perangkat Tertaut* (Linked Devices)
+4. Tekan *Tautkan Perangkat* lalu sorot kamera ke QR Code di layar.
+
+Setelah terhubung, status akan langsung berubah menjadi hijau *"BOT AKTIF 24 JAM (ONLINE)"* dan bot siap melayani asatidzah serta santri secara otomatis.
+
+Jazakumullahu khayran wa barakallahu fiikum.
+```
+
+---
+
+### 📌 [03 November 2026] Aktivasi Mesin AI Multi-Domain Otonom (Autonomous Dynamic Tool Calling) di Seluruh Database Firestore Sahil
+**Target Audiens**: Grup Asatidzah, Pengurus / Admin, dan Seluruh Pengguna Portal Sahil  
+**Kategori**: Transformasi Mesin AI Cerdas, Dynamic RAG Multi-Domain, & Akses Data Akademik Real-Time  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah dan segenap Asatidzah serta Pengurus yang dirahmati Allah Ta'ala,
+
+Alhamdulillah, kini sistem asisten cerdas Sahil AI (baik di Web Portal Belajar maupun di WhatsApp Bot Sahil) telah diperbarui secara menyeluruh menjadi Mesin AI Multi-Domain Otonom (*Autonomous Dynamic Tool Calling*):
+
+✨ *FITUR BARU: SAHIL AI ASISTEN MULTI-DOMAIN REAL-TIME* ✨
+
+Sebelumnya asisten AI memerlukan penyesuaian kata kunci satu per satu secara manual. Kini AI telah terhubung secara otonom dan dinamis langsung ke seluruh dokumen resmi database Firestore dengan sistem keamanan berlapis (RBAC Server-Side):
+
+🎯 *Cakupan Data yang Dapat Ditanyakan Secara Alami:*
+1️⃣ 📊 *Kehadiran & Status Kedisiplinan*:
+• _"Siapa saja santri yang terlambat hari ini?"_
+• _"Cek kehadiran Dzulqarnain siswa SMA kelas 3 minggu ini"_
+(Menampilkan rekap jam hadir, total terlambat, dan analisis sisa toleransi keterlambatan santri SMA).
+
+2️⃣ 📖 *Jadwal KBM & Guru Pengampu*:
+• _"Jadwal KBM hari Kamis untuk Ustadz Ryan"_
+• _"Pelajaran apa saja di MTI besok?"_
+
+3️⃣ 📚 *Inventaris & Stok Kitab/Buku*:
+• _"Berapa stok kitab Jurumiyyah yang tersedia di gudang?"_
+• _"Cek stok buku Balaghah"_
+
+4️⃣ 💳 *Keuangan & Tagihan SPP Santri*:
+• _"Apakah ada tagihan SPP Dzulqarnain yang belum lunas?"_
+
+5️⃣ 📝 *Evaluasi, Tugas, & Kuis Aktif*:
+• _"Ada tugas atau evaluasi apa yang aktif untuk kelas MTI 1?"_
+
+6️⃣ 🏆 *Rekapitulasi Nilai Ujian Santri*:
+• _"Cek nilai kuis santri Dzulqarnain"_
+
+7️⃣ 📅 *Kalender Akademik (Kaldik) & Libur*:
+• _"Kapan jadwal libur semester menurut kalender akademik?"_
+
+8️⃣ ✍️ *Presensi & Jurnal Mengajar Asatidzah*:
+• _"Apakah hari ini ustadz sudah mengisi jurnal KBM?"_
+
+9️⃣ 📜 *Dauroh Ilmiah Bersertifikat*:
+• _"Info dauroh ilmiah yang sedang dibuka dan passing grade ujiannya"_
+
+🛡️ *Keamanan & Privasi Tingkat Tinggi (RBAC)*:
+• *Asatidzah & Admin*: Memiliki wewenang penuh mengecek rekap data sekolah, absensi, jurnal, SPP, dan inventaris.
+• *Santri*: Hanya dapat melihat data pribadinya (nilai pribadi, tagihan SPP sendiri, jadwal kelasnya).
+• *Tamu*: Hanya dapat mengakses informasi umum ma'had.
+
+Silakan manfaatkan kemudahan ini melalui Chat Web Portal maupun WhatsApp Bot Sahil:
+👉 https://portal-sahil.vercel.app
+
+Jazakumullahu khayran wa barakallahu fiikum atas sinergi bersama dalam memajukan Ma'had Ta'shil Ilmu & Sahabat Ilmu.
+```
+
+---
+
+### 📌 [03 November 2026] Aktivasi Fitur Cek Kehadiran & Status Kedisiplinan Santri Real-Time Khusus Asatidzah & Admin
+**Target Audiens**: Grup Asatidzah, Wali Kelas, & Pengurus / Admin Portal Sahil  
+**Kategori**: Integrasi Database Real-Time (RAG), Akses Data Presensi Siswa Khusus Guru/Admin, & Ketertiban SOP Kedisiplinan SMA  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah, segenap Asatidzah dan Tim Pengurus yang dirahmati Allah Ta'ala,
+
+Menindaklanjuti masukan konstruktif dari Ustadz Ryan Abu Ahnaf terkait efisiensi pengecekan data di lapangan, alhamdulillah kini telah diaktifkan fitur pencarian data presensi santri secara langsung melalui asisten AI:
+
+✨ *FITUR PENGECEKAN KEHADIRAN & KEDISIPLINAN SANTRI REAL-TIME* ✨
+
+🎯 *Keunggulan & Cara Kerja Fitur:*
+1️⃣ 🔍 *Pencarian Langsung via Percakapan (RAG Database Live)*:
+Asatidzah dan Admin kini dapat langsung menanyakan status kehadiran santri tertentu di widget Chat Portal maupun via WhatsApp Bot Sahil tanpa perlu membuka menu manual.
+Contoh perintah:
+• _"Cekkan kehadiran Dzulqarnain siswa SMA kelas 3 minggu ini"_
+• _"Bagaimana absensi Dzulqornain pekan ini?"_
+• _"Status kedisiplinan Dzulqarnain SMA"_
+
+2️⃣ 📊 *Rincian Faktual & Transparan*:
+Sistem otomatis menyajikan:
+• Rincian hari & jam keterlambatan (misal: Senin 02 Nov pukul 09:27 WIB dan Selasa 03 Nov pukul 07:58 WIB).
+• Rekapitulasi jumlah hadir, terlambat, izin, sakit, dan alpa pekan ini.
+• Evaluasi SOP Kedisiplinan SMA (Batas toleransi maks 2x terlambat per pekan. Jika mencapai 2x, sistem memberikan peringatan kritis bahwa kuota telah habis sebelum kewajiban kultum/tausiyah di masjid).
+
+3️⃣ 🛡️ *Privasi & Keamanan Ketat (RBAC Berbasis Server)*:
+• *Asatidzah, Wali Kelas, & Admin*: Memiliki hak akses penuh memeriksa kehadiran seluruh santri.
+• *Santri*: Dibatasi ketat hanya dapat melihat data presensi dan tugas tausiyah milik pribadi (tidak dapat mengintip catatan santri lain).
+• *Tamu*: Wajib login terlebih dahulu ke portal untuk mengakses data akademik.
+
+Silakan dicoba langsung melalui widget obrolan di Web Portal maupun WhatsApp Bot Sahil:
+👉 https://portal-sahil.vercel.app
+
+Jazakumullahu khayran wa barakallahu fiikum atas sinergi bersama dalam memajukan ketertiban dakwah dan tarbiyah Ma'had Ta'shil Ilmu & Sahabat Ilmu.
+```
+
+---
+
+### 📌 [03 November 2026] Penjelasan Transparansi Jadwal Asatidzah & Konsolidasi Kelas Gabungan/Paralel KBM
+**Target Audiens**: Asatidzah, Admin Pengurus, & Civitas Ma'had  
+**Kategori**: Akurasi Data Jadwal, Konsolidasi Kelas Paralel MTI, & Keandalan Bot Sahil  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah dan segenap Asatidzah serta Pengurus yang dirahmati Allah Ta'ala,
+
+Menindaklanjuti audit data jadwal KBM dan sinkronisasi bot WhatsApp dengan database portal, kami ingin menyampaikan penjelasan resmi dan pembaruan teknis terkait pencatatan sesi mengajar:
+
+✨ *PENJELASAN DATA JADWAL & KONSOLIDASI KELAS GABUNGAN/PARALEL* ✨
+
+🎯 *Hasil Audit & Pembaruan Sistem:*
+1️⃣ 🔄 *Sinkronisasi Bot & Firebase 100% Valid*:
+Bot WhatsApp dan Portal AI membaca data langsung secara real-time dari dokumen koleksi jadwal resmi. Seluruh data yang ditampilkan bot merupakan cerminan langsung dari jadwal yang tersimpan di sistem akademik.
+
+2️⃣ 📚 *Konsolidasi Kelas Paralel / Gabungan MTI*:
+Bagi kajian yang bersifat gabungan lintas angkatan di waktu yang sama (seperti materi Tathbiq Qira'ah Kutub pada Kamis malam yang diikuti santri MTI Angkatan 1, 2, 3, dan 4 secara serentak), sistem bot kini secara cerdas mengelompokkannya menjadi *1 Sesi Gabungan*.
+Asatidzah tidak akan lagi menerima notifikasi atau catatan berganda untuk jam mengajar yang sama.
+
+3️⃣ 🧹 *Penertiban Slot Mata Pelajaran*:
+Pengurus dan Admin Akademik dapat meninjau serta menyesuaikan pembagian mata pelajaran secara fleksibel melalui menu Admin > Jadwal KBM di portal:
+👉 https://portal-sahil.vercel.app/dashboard/admin/jadwal
+
+4️⃣ 💬 *Akurasi Chat Asisten AI Web*:
+Parser jadwal pada Chatbot Web telah diselaraskan penuh dengan struktur database dokumen Firestore sehingga mampu menjawab jadwal harian asatidzah secara presisi.
+
+Jazakumullahu khayran wa barakallahu fiikum atas perhatian dan kerja samanya.
+```
+
+---
+
+### 📌 [03 November 2026] Kebijakan Transparansi AI (Anti-PHP) & Tiket Otomatis Permintaan Pengingat KBM
+**Target Audiens**: Asatidzah & Admin Pengurus Portal Sahil  
+**Kategori**: Standarisasi Respons AI (Anti-Overpromising), Integrasi Helpdesk, & Otomasi Pengingat  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah dan segenap Asatidzah yang dirahmati Allah Ta'ala,
+
+Guna menjaga ketertiban komunikasi dan mencegah kesalahpahaman informasi (*over-promising* / janji palsu asisten AI), kini sistem Sahil AI Assistant (baik di Web maupun di WhatsApp) telah diperbarui dengan standar:
+
+✨ KEBIJAKAN TRANSPARANSI ALUR & TIKET OTOMATIS PENGINGAT KBM ✨
+
+🎯 Pembaruan & Alur Kerja:
+1️⃣ 🚫 Kebijakan Anti-PHP (Kejujuran Sistem):
+Ketika asatidzah meminta diingatkan jadwal atau tugas berkala (contoh: "Tolong ingatkan saya setiap Jumat untuk buat soal evaluasi"), AI dilarang mengaku bisa menyetel alarm sendiri. AI akan secara jujur menjelaskan alur yang nyata dan mengarahkan asatidzah ke menu terkait.
+
+2️⃣ 🎫 Pembuatan Tiket Otomatis ke Pusat Masukan & Helpdesk:
+Setiap permohonan pengingat atau jadwal khusus otomatis tercatat sebagai tiket baru berkategori "Pengingat" di panel admin (Pusat Masukan & Helpdesk).
+
+3️⃣ 👨‍💼 Penjadwalan & Tindak Lanjut Pengurus:
+Tim Admin Pengurus meninjau tiket tersebut dan mendaftarkannya ke server pengingat WhatsApp resmi Sahil, sehingga pesan pengingat masuk tepat waktu ke nomor HP asatidzah setiap pekannya.
+
+4️⃣ 🖥️ Akses Mandiri:
+Asatidzah tetap dapat mengelola materi atau membuat soal secara mandiri kapan saja melalui menu Akademik (tab Tugas & Ujian) di:
+👉 https://portal-sahil.vercel.app/dashboard/guru/akademik?tab=tugas
+
+Jazakumullahu khayran wa barakallahu fiikum.
+```
+
+---
+
+### 📌 [03 November 2026] Pembaruan Tampilan Mobile & Kunci Dimensi Layar (Anti-Zoom & Bottom Sheet AI Chat)
+**Target Audiens**: Seluruh Pengguna Portal Belajar Sahil (Asatidzah, Santri, dan Wali Murid)  
+**Kategori**: Stabilitas Tampilan Mobile (UI/UX) & Asisten Chat Web 24 Jam  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah dan segenap keluarga besar Portal Belajar Sahil yang dirahmati Allah Ta'ala,
+
+Alhamdulillah, telah dilakukan pembaruan teknis pada tampilan web di perangkat HP (Mobile View) demi kenyamanan berinteraksi:
+
+✨ *PENGUNCIAN DIMENSI LAYAR HP & BOTTOM SHEET AI CHAT 24 JAM* ✨
+
+🎯 *Pembaruan yang Telah Diterapkan:*
+1️⃣ 📱 *Dimensi Layar Terkunci Rapi (Bebas Geser / Goyang)*:
+Sebelumnya ketika mengetik di form input atau membuka modul AI pada sebagian peramban HP (khususnya iPhone/Safari), layar dapat membesar (auto-zoom) atau bergeser ke samping. Kini seluruh dimensi viewport telah dikunci paten (*strict viewport lock & overflow isolation*), sehingga halaman web tidak akan melar atau bergeser sama sekali.
+
+2️⃣ 💬 *Jendela Chat AI Model Drawer (Bottom Sheet)*:
+Pada tampilan layar HP, tombol *Sahil AI 24 Jam* kini membuka jendela obrolan dalam bentuk laci bawah (*bottom sheet drawer*) yang halus dan terisolasi penuh dari halaman utama. Antum dapat bertanya jadwal, cara izin, atau materi tanpa mengganggu tampilan menu lain di belakangnya.
+
+3️⃣ 🎛️ *Navigasi Bawah Bebas Halangan*:
+Tombol bulat obrolan diposisikan secara pas di atas navbar bawah mobile, dan akan otomatis disembunyikan saat jendela chat dibuka agar layar tetap lapang dan bersih.
+
+4️⃣ 🖥️ *Akses Edit Profil di Laptop / PC*:
+Kini menu "Edit Profil" juga telah disematkan langsung pada bilah navigasi samping desktop, memudahkan pengguna komputer untuk memperbarui biodata atau nomor kontak.
+
+Silakan akses Portal Belajar Sahil di browser HP antum (cukup lakukan *refresh* / muat ulang jika tampilan sebelumnya masih tersimpan):
+👉 https://portal-sahil.vercel.app
+
+Jazakumullahu khayran wa barakallahu fiikum.
+```
+
+---
+
+### 📌 [03 November 2026] Peluncuran Pusat Masukan Pengguna (AI Helpdesk) & Fitur AI Cerdas Portal Sahil
+**Target Audiens**: Seluruh Pengguna (Asatidzah, Santri, Wali Murid, dan Admin)  
+**Kategori**: Modul AI Helpdesk, Pusat Bantuan, & Otomasi Akademik  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah, asatidzah, santri, dan para wali murid yang dirahmati Allah Ta'ala,
+
+Alhamdulillah, guna menghadirkan pelayanan ma'had yang responsif dan memudahkan komunikasi, kini Portal Belajar Sahil resmi meluncurkan pembaruan terpadu:
+
+✨ *PUSAT MASUKAN & AI HELPDESK RESMI PORTAL SAHIL* ✨
+
+Mulai hari ini, asatidzah, santri, dan wali santri dapat menyampaikan kendala teknis, pertanyaan akademik, maupun saran perbaikan langsung melalui chat WhatsApp resmi Sahil AI Bot (Aktif 24 Jam):
+
+🎯 *Manfaat & Cara Penggunaan:*
+1️⃣ 🤖 *Bantuan Otomatis Cerdas & Instan*:
+Jika antum menghadapi kendala teknis atau pertanyaan (misal: cara izin sakit, cara setor mutaba'ah, kendala rapot, cara isi jurnal kasyfu syubhat), Sahil AI Bot akan langsung memberikan petunjuk langkah demi langkah beserta link formulirnya.
+
+2️⃣ 📝 *Pencatatan Masukan & Keluhan Otomatis*:
+Setiap laporan kendala, bug, keluhan, atau ide perbaikan yang antum kirimkan akan otomatis dicatat ke sistem pusat pengembang (*Firestore database*) untuk segera dievaluasi dan disesuaikan kodenya.
+👉 Cukup ketik keluhan/saran antum di chat WA bot, atau gunakan format: *!keluhan [isi kendala]* / *!saran [ide usulan]*.
+
+3️⃣ 📊 *Pusat Masukan Admin (Web Dashboard)*:
+Tim pengurus dan admin ma'had kini memiliki menu *Pusat Masukan & Helpdesk* di dashboard web untuk memantau seluruh kendala pengguna secara real-time, meninjau status, serta menghubungi pengguna kembali via WhatsApp.
+
+4️⃣ ⏰ *Pengingat Jurnal KBM Asatidzah Terjadwal*:
+Pengingat mengajar harian otomatis setiap 16:30 & 20:30 WIB bagi sesi yang belum tercatat jurnalnya.
+
+Akses Menu Helpdesk Admin:
+👉 https://portal-sahil.vercel.app/dashboard/admin/feedback
+
+Jazakumullahu khayran wa barakallahu fiikum atas partisipasi aktif antum sekalian dalam menyempurnakan kualitas pembelajaran di Sahabat Ilmu & Ma'had Ta'shil Ilmu.
+```
+
+---
+
+### 📌 [03 November 2026] Pengingat Otomatis Jurnal KBM Harian Asatidzah via WhatsApp Bot (24 Jam)
+**Target Audiens**: Grup Asatidzah Pengampu KBM & Grup Pengurus / Admin Akademik  
+**Kategori**: Otomasi Akademik & Pengingat KBM WhatsApp Bot  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah dan segenap Asatidzah pengampu KBM yang dirahmati Allah Ta'ala,
+
+Alhamdulillah, guna mendukung ketertiban dokumentasi pembelajaran dan memudahkan asatidzah sekalian, kini *Sahil AI WhatsApp Bot* (Layanan Otomatis 24 Jam) telah dilengkapi fitur pengingat jurnal KBM:
+
+✨ *PENGINGAT OTOMATIS JURNAL KBM HARIAN ASATIDZAH* ✨
+
+🎯 *Cara Kerja & Manfaat Fitur Baru:*
+1️⃣ ⏰ *Jadwal Pengingat Terjadwal*:
+Sistem otomatis memeriksa jadwal KBM harian setiap Senin s.d. Jumat pada pukul 16:30 WIB (ba'da Ashar) dan 20:30 WIB (ba'da Isya).
+
+2️⃣ 🤖 *Pengingat Personal & Spesifik via WhatsApp*:
+Jika terdapat sesi mengajar hari ini yang belum tercatat jurnalnya di web portal, bot akan mengirimkan pesan pengingat personal ke WhatsApp Ustadz pengampu yang memuat:
+• Nama Kelas & Mata Pelajaran yang belum diisi
+• Jam/Waktu Sesi KBM
+• Tautan langsung 1-klik untuk membuka formulir jurnal di portal
+
+3️⃣ 🔍 *Fitur Cek Mandiri (!jurnal)*:
+Asatidzah dapat mengecek status kelengkapan jurnal pribadi kapan saja dengan mengirimkan pesan:
+👉 Ketik: *!jurnal* ke nomor WhatsApp Bot Sahil
+Bot akan langsung merespons apakah seluruh jurnal hari ini sudah lengkap atau masih ada sesi yang terlewat.
+
+4️⃣ 🛡️ *Panel Admin (!cekjurnal & !ingatkanjurnal)*:
+Admin / pengurus akademik dapat memantau rekap kepatuhan jurnal seluruh asatidzah dan memicu broadcast pengingat instan kapan saja.
+
+Tautan Portal Akademik:
+👉 https://portal-sahil.vercel.app/dashboard/guru/akademik?tab=jurnal
+
+Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan dedikasi asatidzah sekalian dalam mentarbiyah para santri.
+```
+
+---
+
+### 📌 [02 November 2026] Fitur Pintasan Cepat Pencatatan Jurnal Materi Kasyfu Syubhat (21 Sesi)
+**Target Audiens**: Grup WhatsApp Asatidzah Pengampu KBM  
+**Kategori**: Modul Akademik & Pencatatan Jurnal Mengajar  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah dan segenap Asatidzah pengampu KBM yang dirahmati Allah Ta'ala,
+
+Alhamdulillah, telah ditambahkan fitur baru pada sistem pencatatan jurnal KBM di Portal Belajar Sahil:
+
+✨ *FITUR SHORTCUT / PINTASAN PENCATATAN JURNAL KASYFU SYUBHAT* ✨
+
+Kini Asatidzah pengampu kitab *Kasyfu Asy-Syubuhat* dapat mencatat jurnal pembelajaran dengan jauh lebih cepat, rapi, dan terstruktur tanpa perlu mengetik judul materi secara manual:
+
+🎯 *Keunggulan Fitur Pintasan Baru:*
+1️⃣ ⚡ *1-Klik Buka Jurnal Kasyfu Syubhat*:
+Tombol pintasan cepat disematkan di menu utama Akademik dan Beranda Guru untuk langsung membuka formulir jurnal materi Kasyfu Syubhat.
+
+2️⃣ ⭐ *Deteksi Cerdas Sesi Berikutnya*:
+Sistem otomatis membaca riwayat sesi yang telah diajarkan sebelumnya dan memberikan rekomendasi tombol *"Isi Instan Sesi Ini"* untuk pertemuan berikutnya.
+
+3️⃣ 📖 *Auto-Fill Rujukan Kitab & Sub-Topik Lengkap*:
+Sekali klik pada salah satu dari 21 sesi pertemuan, sistem otomatis mengisi:
+• Judul Pertemuan & Materi Pembahasan
+• Nomor Halaman Rujukan Kitab (Hal. 583–665)
+• Ringkasan Pokok Bahasan & Sub-Topik Pembelajaran
+
+4️⃣ 🔍 *Pencarian Cepat & Filter Status Sesi*:
+Tersedia kolom pencarian topik (contoh: "syafaat", "rububiyyah", "istighatsah") serta filter sesi *Belum Terlaksana* vs *Sudah Tercatat*.
+
+Silakan coba fitur ini langsung melalui menu Guru:
+👉 https://portal-sahil.vercel.app/dashboard/guru/akademik
+
+Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan asatidzah sekalian dalam mentarbiyah santri.
+```
+
+---
+
+### 📌 [02 November 2026] Fitur Filter Bulanan & Rekap Jurnal KBM Fleksibel
+**Target Audiens**: Grup Asatidzah & Tim Admin Akademik  
+**Kategori**: Administrasi KBM & Monitoring Jurnal Mengajar  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah dan segenap Asatidzah serta Tim Admin Akademik yang dirahmati Allah Ta'ala,
+
+Alhamdulillah, telah dirilis fitur pembaruan pada modul *Jurnal KBM & Monitoring Mengajar* di Portal Belajar Sahil:
+
+✨ *FITUR FILTER BULANAN JURNAL KBM & MONITORING FLEKSIBEL* ✨
+
+Kini Asatidzah dan Tim Admin tidak lagi terbatas hanya melihat jurnal "Bulan Ini" atau "Minggu Ini" saja. Pengecekan rekap mengajar bulanan kini jauh lebih fleksibel:
+
+🎯 *Pembaruan di Menu Guru (Akademik):*
+1. 🗓️ *Pilihan Bulan Dinamis*: Asatidzah dapat langsung memilih bulan yang ingin dilihat (November 2026, Oktober 2026, September 2026, dst.) pada dropdown periode.
+2. 📆 *Pemilih Kalender Kustom*: Tersedia opsi "Pilih Bulan Kalender..." untuk mengecek riwayat jurnal pada bulan/tahun spesifik apa pun.
+3. 🏷️ *Badge Filter Aktif & Reset Cepat*: Menampilkan penanda bulan yang sedang aktif dan tombol 1-klik untuk mereset filter.
+
+🎯 *Pembaruan di Panel Admin (Dashboard & Arsip Pembelajaran):*
+1. 📊 *Monitoring Bulanan Fleksibel*: Widget kepatuhan jurnal di Beranda Admin kini memiliki sub-bar "Bulan Ini", "Bulan Lalu", serta pilihan bulan kustom. Sistem otomatis menghitung daftar asatidzah yang belum mengisi jurnal untuk bulan yang dipilih.
+2. 📑 *Filter Arsip & Ekspor Excel*: Menu Arsip Pembelajaran kini dilengkapi filter "Bulan KBM" sehingga riwayat materi dan ekspor laporan ke Excel dapat difilter per bulan secara rapi.
+
+Silakan akses melalui portal:
+• 👨‍🏫 Menu Akademik Guru: https://portal-sahil.vercel.app/dashboard/guru/akademik
+• 📊 Monitoring Admin: https://portal-sahil.vercel.app/dashboard/admin
+
+Jazakumullahu khayran wa barakallahu fiikum atas ketertiban dan dedikasi asatidzah dalam mendokumentasikan KBM.
+```
+
+---
+
+### 📌 [02 November 2026] Pembaruan Sinkronisasi Ringkasan Nilai & Pengerjaan Ujian di Menu Guru
+**Target Audiens**: Grup WhatsApp Asatidzah & Guru  
+**Kategori**: Modul Akademik & Penugasan Guru  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah dan segenap Asatidzah pengampu KBM yang dirahmati Allah Ta'ala,
+
+Alhamdulillah, telah dilakukan perbaikan dan optimalisasi pada sistem rekap nilai & kartu tugas di *Portal Belajar Sahil*:
+
+✨ *PEMBARUAN REKAP NILAI & KARTU PENUGASAN GURU* ✨
+1️⃣ *Sinkronisasi Data Pengerjaan Siswa 100% Akurat*:
+Sebelumnya pada kartu tugas/ujian di beranda guru dan menu akademik sempat menampilkan "0 Siswa" meskipun santri telah selesai mengerjakan, dikarenakan pembatasan pemuatan database global. Kini sistem telah dioptimalkan secara terarah (*targeted batch query*), sehingga total santri yang mengumpulkan dan rata-rata nilai kelas langsung terhitung akurat dan seketika pada kartu utama.
+
+2️⃣ *Status "DITUTUP" / "AKTIF" pada Tugas*:
+Tombol hijau *Buka Tugas* / *Tutup Tugas* pada kartu penugasan berfungsi untuk mengontrol akses pengerjaan santri:
+• Status *Aktif*: Santri dapat membuka dan mengerjakan ujian/tugas melalui portal.
+• Status *Ditutup*: Akses pengerjaan dikunci sementara setelah batas waktu pengerjaan berakhir. Asatidzah dapat membuka kembali akses kapan saja dengan 1-klik tombol *Buka Tugas*.
+
+Silakan cek rekap penugasan dan nilai santri melalui:
+👉 https://portal-sahil.vercel.app/dashboard/guru/akademik
+
+Jazakumullahu khayran wa barakallahu fiikum atas bimbingan dan khidmah asatidzah sekalian.
+```
+
+---
+
+### 📌 [02 November 2026] Peluncuran Bot Asisten WhatsApp Sahil 24 Jam & Sistem Perizinan Berjenjang
+**Target Audiens**: Seluruh Sivitas Akademika (Grup Santri MTI, Grup Orang Tua/Santri SMA, & Grup Asatidzah)  
+**Kategori**: Bot Otomasi WhatsApp, AI Assistant, & Layanan Perizinan Mandiri  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah dan segenap keluarga besar Sahabat Ilmu & Ma'had Ta'shil Ilmu (MTI),
+
+Alhamdulillah, kini telah hadir layanan resmi:
+🤖 *BOT ASISTEN WHATSAPP PORTAL SAHIL 24 JAM*
+
+Layanan ini dirancang untuk mempermudah ikhwah sekalian dalam mengakses informasi akademik, jadwal kajian/KBM, serta perizinan secara otomatis dan cepat langsung melalui WhatsApp.
+
+✨ *FITUR & CARA PENGGUNAAN:*
+
+1️⃣ *Tanya Jadwal KBM & Kajian (Didukung AI Cerdas)*
+Ketik pertanyaan secara wajar atau gunakan perintah singkat:
+• Contoh: `Besok selasa jadwal di mti apa ya?`
+• Atau ketik: `!jadwal`
+Bot akan langsung membaca database resmi Portal Sahil dan memberikan rincian mata pelajaran/kitab, waktu, dan ustadz pengampu.
+
+2️⃣ *Perizinan & Sakit Mandiri Berjenjang:*
+• 🎓 *Santri SMA*:
+  Ketik `!sakit [alasan]`. Untuk menjaga kedisiplinan santri formal, bot akan meminta foto Surat Dokter / Surat Izin tertulis dari Orang Tua. Begitu foto dikirimkan ke chat, sistem akan otomatis mencatat presensi Sakit ke database.
+• 📖 *Santri MTI*:
+  Ketik `!izin [alasan]` atau `!sakit [alasan]`. Langsung disetujui otomatis dan bot akan menyertakan tautan rekaman kajian agar materi thalabul ilmi tidak tertinggal.
+• 👨‍🏫 *Asatidzah*:
+  Ketik `!izin [alasan]`. Langsung disetujui tanpa verifikasi berbelit dan dicatat rapi ke rekap perizinan asatidzah.
+
+3️⃣ *Cek Status Kedisiplinan & Tausiyah (Khusus SMA)*
+Ketik: `!tausiyah`
+Untuk mengecek rekap keterlambatan pekan berjalan dan jadwal tugas tausiyah edukatif.
+
+4️⃣ *Menu Bantuan Lengkap*
+Ketik: `!menu` untuk melihat seluruh panduan perintah yang tersedia.
+
+🌐 Web Portal Belajar:
+👉 https://portal-sahil.vercel.app
+
+Jazakumullahu khayran wa barakallahu fiikum atas sinergi dan kerja sama segenap sivitas akademika Sahabat Ilmu.
+```
+
+---
+
+### 📌 [01 November 2026] Fitur Tombol Salin & Hubungi WhatsApp Tugas Tausiyah Santri SMA
+**Target Audiens**: Admin Kesantrian & Pengurus Kedisiplinan SMA  
+**Kategori**: Modul Kedisiplinan & Penugasan Edukatif Tausiyah  
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ikhwah fillah dan segenap Tim Admin Kesantrian SMA Sahabat Ilmu,
+
+Alhamdulillah, telah dirilis fitur baru pada modul *Kedisiplinan & Jadwal Tausiyah Santri SMA*:
+
+✨ *TOMBOL SALIN PESAN & HUBUNGI LANGSUNG VIA WHATSAPP KE SANTRI* ✨
+Kini admin dan pembina kedisiplinan dapat langsung menyalin draf pemberitahuan atau menghubungi santri via WhatsApp dengan 1 kali klik:
+
+🎯 *Fitur Utama:*
+1. 📋 *Tombol "Salin Pesan"*: Menyalin draf pesan notifikasi resmi santri ke clipboard secara instan, lengkap dengan rincian hari & jam keterlambatan (WIB), tanggal kultum, sesi sholat, tempat masjid, dan tema materi.
+2. 💬 *Tombol "Hubungi WA"*: Langsung membuka WhatsApp Web / Aplikasi WA (`wa.me`) dengan nomor santri dan pesan rapi yang sudah terisi otomatis tanpa perlu mengetik ulang.
+3. 📱 *Modal Simpan Nomor WA Cepat*: Jika santri belum memiliki nomor WA terdaftar di sistem, admin dapat langsung menginputnya; sistem akan otomatis menyimpan nomor ke profil santri dan seketika membuka chat WhatsApp.
+4. ⚡ *Aksi Cepat di Modal Penjadwalan*: Tombol salin dan buka WA juga tersedia langsung di dalam formulir penjadwalan tausiyah.
+5. 🛡️ *Pesan Peringatan Dini (1-2x Terlambat)*: Santri dalam pemantauan juga dapat dikirimi pesan pengingat persuasif terkait sisa kuota keterlambatan sebelum terkena konsekuensi tausiyah.
+
+Silakan akses modul melalui tautan:
+👉 https://portal-sahil.vercel.app/dashboard/admin/data-kehadiran?tab=tausiyah
+
+Jazakumullahu khayran wa barakallahu fiikum atas ikhtiar bersama dalam membimbing kedisiplinan santri.
+```
+
+---
+
+### 📌 [30 Oktober 2026] Fitur Impor Naskah Soal Notepad (.txt / Copas) Tanpa AI
+**Target Audiens**: Grup WhatsApp Asatidzah & Guru  
+**Kategori**: Modul Akademik & Evaluasi KBM  
+
+```text
+Assalamu'alaikum warahmatullah wabarakatuh,
+
+Ikhwah fillah dan segenap Asatidzah yang dirahmati Allah Ta'ala,
+
+Alhamdulillah, telah dirilis pembaruan fitur pada menu *Akademik & Penugasan* di Web Portal Belajar Sahil:
+
+✨ *FITUR BARU: IMPOR NASKAH SOAL NOTEPAD (TANPA AI)* ✨
+Kini ustadz yang telah menyusun soal sendiri di Notepad/Word tidak perlu lagi menyalin satu per satu ke form kuis. Cukup unggah file `.txt` atau langsung tempel (copas) seluruh teks soal, sistem akan otomatis memetakan nomor soal, pilihan ganda, dan kunci jawaban secara instan (100% presisi sesuai ketikan ustadz, tanpa campur tangan / diubah oleh AI).
+
+📌 *Cara Menggunakan:*
+1. Buka menu *Akademik* ➡️ klik *Buat Penugasan Baru*.
+2. Pilih tab hijau: *📥 Impor Naskah (.txt / Copas)*.
+3. Unggah file `.txt` atau langsung *Paste* teks soal dari Notepad.
+4. Klik *Masukkan Soal ke Lembar Ujian*.
+5. Tinjau sebentar soal & kunci jawaban yang sudah otomatis terpilih, lalu klik *Terbitkan ke Kelas*.
+
+📝 *Contoh Format Praktis di Notepad:*
+1. Siapakah nabi terakhir yang diutus Allah?
+A. Nabi Musa 'alaihissalam
+B. Nabi Isa 'alaihissalam
+C. Nabi Muhammad shallallahu 'alaihi wa sallam
+D. Nabi Ibrahim 'alaihissalam
+Kunci: C
+
+2. Rukun iman yang kelima adalah iman kepada hari akhir.
+Kunci: Benar
+
+*(Sistem juga mendukung pilihan A-B-C-D, huruf Arab أ-ب-ج-د, tanda bintang `*C. Opsi Benar`, atau format `Jawaban: C`)*
+
+Silakan dicoba melalui tautan:
+👉 https://portal-sahil.vercel.app/dashboard/guru/akademik
+
+Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan asatidzah sekalian dalam mendidik para thalibul ilmi.
+```
+
+---
+
+### 📌 [30 Oktober 2026] Pembaruan Tampilan Mobile: Navigasi Sliding Menu Akademik Guru
+**Target Audiens**: Grup WhatsApp Asatidzah & Guru  
+**Kategori**: Tampilan & Kenyamanan Penggunaan Mobile (UI/UX)  
+
+```text
+Assalamu'alaikum warahmatullah wabarakatuh,
+
+Ikhwah fillah dan segenap Asatidzah yang dirahmati Allah Ta'ala,
+
+Alhamdulillah, telah dilakukan pembaruan tampilan pada menu *Akademik Guru* di Web Portal Belajar Sahil:
+
+✨ *NAVIGASI SLIDING CARD LEBIH HEMAT RUANG PADA HP/TABLET* ✨
+Kini 5 kartu metrik utama di halaman Akademik (*Jurnal KBM, Silabus Mapel, Tugas & Ujian, Sesi Hari Ini, dan Bank Soal AI*) telah dirampingkan menjadi *sliding carousel* horizontal pada layar HP:
+- 📱 Menghemat ruang layar vertikal hingga ~280px (tidak perlu lagi scroll panjang untuk melihat jadwal atau jurnal KBM).
+- 👆 Cukup geser (swipe) ke samping dengan jari atau gunakan tombol panah `<` / `>` untuk berpindah kartu.
+- 🎯 Mengetuk salah satu kartu akan otomatis memposisikan kartu tepat di tengah layar secara halus.
+- 💻 Pada layar laptop / PC, tampilan tetap menggunakan 5 kolom lengkap yang rapi dan elegan.
+
+Silakan akses langsung melalui browser HP antum:
+👉 https://portal-sahil.vercel.app/dashboard/guru/akademik
+
+Jazakumullahu khayran wa barakallahu fiikum atas khidmah asatidzah sekalian.
+```
+
+---
+
+### 📌 [30 Oktober 2026] Pengingat Jadwal KBM & Tugas Santri (Format Langsung Edit)
+**Target Audiens**: Grup WhatsApp Kelas Santri / Wali Murid  
+**Kategori**: Notifikasi Operasional & KBM  
+
+```text
+Assalamu'alaikum ikhwah fillah,
+
+Pengingat jadwal KBM santri untuk hari ini/besok:
+
+📖 [Nama Mata Pelajaran / Kitab]
+⏰ Waktu: Sesuai jadwal sesi
+👨‍🏫 Pengampu: Asatidzah terdaftar
+
+📌 Catatan Penting:
+• Mohon hadir tepat waktu sebelum sesi KBM dimulai
+• Jangan lupa mengisi absensi di Web Portal Belajar:
+  👉 https://portal-sahil.vercel.app/dashboard/siswa/absen
+• Siapkan kitab kajian dan alat tulis
+
+Jazakumullahu khayran wa barakallahu fiikum.
+```
+
+---
+
+### 📌 [28 Oktober 2026] Pengingat Pengisian Jurnal Harian KBM Asatidzah
+**Target Audiens**: Jalur Pribadi (Japri) / Grup Asatidzah  
+**Kategori**: Administrasi KBM & Monitoring Jurnal  
+
+```text
+Assalamu'alaikum warahmatullah wabarakatuh Ustadz [Nama Ustadz],
+
+Mengingatkan kembali untuk berkenan mengisi Jurnal KBM harian di Portal Belajar Sahil:
+
+📚 Sesi Terdaftar: [Daftar Mata Pelajaran & Kelas]
+
+Link pengisian jurnal:
+👉 https://portal-sahil.vercel.app/dashboard/guru/jurnal
+
+Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
+```
+
+---
+
+## 🛠️ RIWAYAT LOG TEKNIS PEMBARUAN (CHANGELOG)
+
+### [2026-12-04]
+#### Ditambahkan (Added)
+- **Pernyataan / Acknowledgement Sebelum Mengerjakan Ujian (`src/types/index.ts`, `src/app/dashboard/guru/akademik/page.tsx`, `src/app/dashboard/siswa/tugas/[id]/page.tsx`)**:
+  - Menambahkan field opsional `acknowledgementText?: string` pada interface `Assignment`.
+  - Menambahkan input teks bebas *Pernyataan / Acknowledgement Sebelum Mengerjakan (Opsional)* pada form pembuatan tugas/ujian baru maupun modal edit soal/detail tugas di `guru/akademik/page.tsx`.
+  - Menambahkan layar gerbang persetujuan (*Acknowledgement Gate*) di `siswa/tugas/[id]/page.tsx` sebelum soal dan stopwatch ujian dimulai apabila `acknowledgementText` diisi oleh pengampu, lengkap dengan checkbox persetujuan wajib dan penyimpanan status `quiz_ack_*` di `localStorage` selama sesi berlangsung.
+- **Panduan & Template Contoh Impor Soal Manual (`src/app/dashboard/guru/akademik/page.tsx`)**:
+  - Memperluas panel *Lihat Contoh Format Notepad* di tab **Impor Naskah** dengan ringkasan format lengkap (`quiz-parser.ts`: nomor Latin/Arab, Pilgan + tanda `*`, Benar/Salah, Isian Singkat, serta Kunci Jawaban Terpisah di bagian bawah).
+  - Menambahkan tombol 1-klik **Pakai Contoh Ini** (memasukkan contoh soal siap-proses ke textarea) dan **Unduh Template .txt** (`template-soal-sahil.txt`).
+
+### [2026-12-03]
+#### Ditambahkan & Diperbaiki (Added & Changed)
+- **Beranda Asatidzah Compact Swipeable & Kalender Mengajar Terintegrasi (`src/components/GuruJournalCalendarWidget.tsx`, `src/components/GuruDashboardView.tsx`)**:
+  - Membuat komponen `GuruJournalCalendarWidget` bergaya M3 selaras dengan `StudentJournalCalendarWidget`, lengkap dengan banner notifikasi langsung di kalender (*Ada N sesi jurnal belum diisi* + pintasan tanggal + tombol cepat *Isi Sekarang*), pintasan *Hari Ini / Kemarin / Kemarin Lusa*, filter layer (*Semua, Jurnal, Tugas, Kaldik, Tahfidz, Presensi*), grid kalender bulanan berkode warna status presensi, libur, agenda lembaga, dan kelengkapan jurnal per tanggal, serta strip kegiatan lembaga bulan berjalan (`monthKaldikEvents`).
+  - Menghapus blok terpisah *Pengingat pengisian jurnal KBM* (`Section 4.5`), panel tab duplikat *Jadwal / Jurnal / Tugas*, serta kartu terpisah *Agenda Ma'had* pada `GuruDashboardView.tsx` karena seluruh fungsinya sudah terpusat di kalender utama (menyisakan kartu ringkas *Setoran tahfidz terbaru* di bawah kalender).
+  - Menyajikan satu panel terpadu untuk setiap tanggal kalender yang diklik: (1) **Agenda Kaldik Lembaga** lengkap dengan tipe, target jenjang, rentang tanggal, dan deskripsi; (2) **Jadwal Mengajar & Input Jurnal** dengan tombol langsung *Isi Jurnal Sesi Ini*, *Lihat / Edit Jurnal*, dan *Tulis Manual*; (3) **Status Tugas Siswa** yang diindeks baik pada tanggal pembuatan maupun deadline beserta status eksplisit *Sudah ada* (lengkap dengan rasio `submissionStats`) atau *Belum ada*; serta (4) **Setoran Tahfidz & Presensi Guru**.
+  - Mengubah 4 kartu KPI (`Bento KPI`) dan 4 tombol akses cepat pada `GuruDashboardView.tsx` menjadi strip geser horizontal *snap-scroll* di perangkat mobile (`flex md:grid`, `overflow-x-auto snap-x snap-mandatory`), sambil tetap menjaga layout grid 4 kolom di layar desktop (`md:grid-cols-4` / `sm:grid-cols-4`).
+  - Memperluas query `teacher_attendance` di `fetchDashboardData` (`where("teacherId", "==", user.id), limit(150)`) serta menaikkan query `kaldik` ke `orderBy("startDate", "desc"), limit(150)` dengan pemetaan `targetLevel` agar status kehadiran guru & agenda lembaga terpetakan akurat di kalender.
+- **Lini Pendidikan Baru `Tahsina` & Capaian Tahsin Harian (`src/types/index.ts`, `src/lib/constants.ts`, `src/app/actions/tahsina-actions.ts`, `src/app/dashboard/guru/absen/page.tsx`, `src/components/GuruDashboardView.tsx`, `src/app/dashboard/admin/data-kehadiran/page.tsx`, `src/app/dashboard/admin/akademik/page.tsx`, `src/app/api/seed-tahsina/route.ts`)**:
+  - Menambahkan kategori `Tahsina` ke `SchoolCategory`, `KATEGORI_SEKOLAH`, `STANDARDIZED_CLASSES` (`Tahsina - Pra I'dad A`, `Tahsina - Pra I'dad B`), `KELAS_TAHSINA`, `MATA_PELAJARAN_TAHSINA`, `normalizeClassName`, `getCategoryFromClassName`, dan `getScheduleSlots` (`Senin & Jumat` untuk Pra I'dad A; `Rabu & Kamis` untuk Pra I'dad B dengan sesi Pagi `09.00 - 10.30 WIB` dan Sore `15.30 - 17.00 WIB`).
+  - Memperbarui halaman absensi guru (`guru/absen/page.tsx`) serta menambahkan role khusus `pengajar_tahsina` (`types/index.ts`, `middleware.ts`, `jwt.ts`, `role.ts`, `dashboard/layout.tsx`, `dashboard/page.tsx`) agar pengajar Tahsina terpisah dari role guru lain, langsung melihat daftar absen & tombol pilih kelas **Pra I'dad A** / **Pra I'dad B** (tanpa dropdown kelas SMA/SD/MTI/TK), menampilkan label sesi Pagi/Sore, serta mengisi **Capaian Tahsin Harian** (`Bacaan/Materi`, `Jumlah Halaman`, `Nilai Tahsin`) yang tersimpan ke `tahsina_progress` via Server Action `tahsina-actions.ts` (berotorisasi cookie JWT & Zod) dan ikut terekspor ke Excel.
+  - Menambahkan kartu akses cepat di `GuruDashboardView.tsx` untuk pengajar Tahsina serta dukungan kategori `Tahsina` di halaman admin (`data-kehadiran` & `akademik`).
+  - Menambahkan endpoint `/api/seed-tahsina` (khusus Admin/`CRON_SECRET`, password di-hash dengan `bcrypt`) dan mengimpor 17 peserta Tahsina, akun pengajar **Ustadzah Azizah** (`azizah.tahsina`), serta 4 jadwal kelas ke Firestore.
+
+### [2026-12-01]
+#### Ditambahkan & Diperbaiki (Added, Changed & Fixed)
+- **Penyeragaman Format Rapot Monokrom SD (SMA, MTI, TK) & Pengaturan Kop Sekolah Admin (`src/types/index.ts`, `src/lib/utils/rapot-kop.ts`, `src/lib/validations/rapot.ts`, `src/app/actions/rapot-actions.ts`, `src/components/RapotKopHeader.tsx`, `src/components/RapotKopEditorModal.tsx`, `src/app/dashboard/admin/rapot/page.tsx`, `src/app/dashboard/guru/rapot-sd/page.tsx`, `src/app/dashboard/guru/rapot-tk/page.tsx`, `src/components/TKStudentReportView.tsx`)**:
+  - Menghapus blok kop berwarna (`#162238`, `#0A223E` ribbon, aksen hijau TK) pada cetakan rapot SMA, MTI, dan TK, lalu menyeragamkan seluruhnya ke komponen bersama `RapotKopHeader` bergaya monokrom formal SD.
+  - Menambahkan skema Zod `rapotKopSettingsSchema`, Server Actions `getRapotKopSettingsAction` / `saveRapotKopSettingsAction` (`settings/rapot_kop`, khusus Admin untuk simpan), serta modal `RapotKopEditorModal` dengan tab **SD, TK/PAUD, SMA, MTI** dan tombol **"Samakan Yayasan & Alamat ke Semua"**.
+- **Audit & Penyeragaman UI `MTI Calm Academic` (Material Design 3) Seluruh Portal (`src/app/**`, `src/components/**`, `anti-slop/audit-003-2026-12-01.md`)**:
+  - Menyeragamkan halaman publik (`/`, `/dauroh`, `/dauroh/sertifikat`, `/dauroh/ujian/[id]`, `/ikhtibar`, `/preview`), shell dashboard & profil, halaman Admin, halaman Guru (`absen`, `akademik`, `jadwal`, `mutabaah`, `tugas/[id]`, `rapot-sd`, `rapot-tk`), halaman Siswa/Wali Murid (`absen`, `akademik`, `dauroh`, `jadwal`, `jurnal`, `kaldik`, `keuangan`, `mutabaah`, `rapot`, `tugas`, `tugas/[id]`), serta komponen bersama (`PortalAIChatWidget`, `MtiJournalAttendanceSection`, `ScheduleChangeRequestModal`, `SubmissionCorrectionModal`, `GuruSyllabusTab`, `KasyfuSyubhatJournalShortcut`, `SiswaSyllabusView`, `DiniyahReportEditorModal`, `SDReportEditorModal`, `SDStudentReportView`, `TKStudentReportView`, `RapotJenjangNav`, dan widget dashboard/kaldik/WhatsApp share) ke sistem token M3 (`bg-m3-*`, `text-m3-*`, `border-m3-outline`, `shadow-m3-*`, `bg-mti-navy`).
+  - Menghapus elemen UI slop (ikon dekoratif `Sparkles`/`Flame`, gradien berlebih, `backdrop-blur-*`, animasi `animate-pulse`/`animate-in`, `font-black` berlebih, `uppercase tracking-*`, `active:scale-*`, `rounded-3xl`, serta emoji UI non-template) sambil menjaga 100% keutuhan container cetak resmi (`#printable-invoice`, `#printable-receipt`, `#printable-rapot-container`, `#rapot-sd-print-sheet`, TK print view), teks Arab `.font-arabic`, dan template broadcast WhatsApp.
+  - Menambahkan dukungan `role="dialog"`, `aria-modal="true"`, penutupan tombol `Escape`, `isAnimationActive={false}` pada grafik Recharts, `tabular-nums` pada angka/tanggal/nominal, serta pencegahan auto-zoom iOS Safari (`text-base sm:text-xs` / `sm:text-sm`) pada seluruh input/select/textarea.
+- **Edit Nama, Tambah & Hapus Mapel Seluruh Jenjang + Standarisasi Cetak A4 (`src/lib/utils/rapot.ts`, `src/app/globals.css`, `src/components/SDReportEditorModal.tsx`, `src/components/DiniyahReportEditorModal.tsx`, `src/app/dashboard/guru/rapot-sd/page.tsx`, `src/app/dashboard/admin/rapot/page.tsx`, `src/app/dashboard/guru/rapot-tk/page.tsx`, `src/components/SDStudentReportView.tsx`, `src/components/TKStudentReportView.tsx`)**:
+  - **SD (`SDReportEditorModal.tsx`, `rapot-sd/page.tsx`)**: Menambahkan input edit nama mata pelajaran, pengubah kelompok (`A` / `B`), panel tambah mapel (dari preset default SD atau ketik manual), dan tombol hapus mapel (`Trash2`) dengan validasi unik di form & Zod. Memperbarui kalkulasi `reportsData` di `rapot-sd` agar merender `override.grades` secara langsung sehingga penambahan, penggantian nama, pindah kelompok, maupun penghapusan mapel langsung tercermin di tabel, detail, Excel, cetak A4, dan PDF.
+  - **Diniyyah (`DiniyahReportEditorModal.tsx`, `admin/rapot/page.tsx`)**: Menambahkan opsi input nama pelajaran & nama kitab manual di luar daftar katalog pada panel tambah mapel.
+  - **TK (`types/index.ts`, `tk-report-actions.ts`, `rapot-tk/page.tsx`, `TKStudentReportView.tsx`)**: Menambahkan field opsional `aspectRows?: TKAspectRow[]` + helper `resolveTKAspectRows()` (kompatibel penuh dengan dokumen TK lama), sehingga pengajar TK dapat mengedit judul/sub-judul aspek atau muatan pelajaran, menambahkan baris baru, dan menghapus baris yang tidak diperlukan, sekaligus langsung tampil pada tampilan wali murid.
+  - **Cetak & Ekspor PDF Ukuran A4 (`globals.css`, `addCanvasToPdfA4Fit`)**: Menambahkan fungsi bersama `addCanvasToPdfA4Fit` untuk penskalaan proporsional A4 (`210mm x 297mm`) pada unduh PDF langsung di SD, Diniyyah (Halaman 1 & 2), dan TK. Memperbarui aturan `@media print` serta layout `#printable-rapot-container` (`table-fixed`, `break-words`, `print-avoid-break`, kepadatan adaptif saat baris banyak, serta `print:block` pada tabel desktop di `SDStudentReportView`) termasuk memperbaiki container cetak SD & TK yang sebelumnya tidak tertarget oleh `@media print`.
+- **Skema, Validasi & Server Actions Edit Buku Rapot Manual (`src/types/index.ts`, `src/lib/utils/rapot.ts`, `src/lib/validations/rapot.ts`, `src/app/actions/rapot-actions.ts`)**:
+  - Menambahkan tipe data `SDReportOverride` dan `DiniyahReportOverride` beserta struktur nilai per mapel, override kehadiran, baris tahfidz Al-Qur'an & Mutun, serta metadata penandatanganan cetak.
+  - Membuat modul utilitas bersama `rapot.ts` (`DINIYAH_SD_SUBJECTS`, `UMUM_SD_SUBJECTS`, `getSDPredicate`, `calculateAttendancePercentage`, `buildSDReportDocId`, `clampScore`) dan validasi skema Zod (`sdReportOverrideSchema`, `diniyahReportOverrideSchema`).
+  - Menambahkan Server Actions berotorisasi cookie JWT (`AUTH_COOKIE_NAME` via `verifySessionToken`) dan Firestore server (`getServerDb()`) untuk membaca, menyimpan, dan mereset dokumen override di koleksi `sd_reports` dan `diniyah_reports` (`saveSDReportOverrideAction`, `resetSDReportOverrideAction`, `saveDiniyahReportOverrideAction`, `resetDiniyahReportOverrideAction`, serta `getStudentManualReportAction`).
+- **Editor & Integrasi Halaman Rapot SD (`src/components/SDReportEditorModal.tsx`, `src/app/dashboard/guru/rapot-sd/page.tsx`)**:
+  - Menambahkan `SDReportEditorModal` dengan tab Nilai Mapel (Kelompok A Diniyyah & Kelompok B Umum, hitung otomatis 40% Tugas + 40% Ujian + 20% Kehadiran atau edit manual, catatan kompetensi per mapel), tab Kehadiran & Catatan Wali, serta tombol Simpan dan Reset ke Nilai Sistem.
+  - Mengintegrasikan filter periode `academicYear` + `selectedSemester`, lencana `Diedit Manual`, tombol aksi edit pada tabel/detail/pratinjau cetak, kontrol cepat pengesahan sebelum cetak, serta tombol unduh PDF langsung via `html2canvas` & `jsPDF`.
+- **Editor & Integrasi Halaman Rapot Diniyyah Admin (`src/components/DiniyahReportEditorModal.tsx`, `src/app/dashboard/admin/rapot/page.tsx`)**:
+  - Menambahkan `DiniyahReportEditorModal` dengan 3 tab: Nilai Kitab (edit, tambah, hapus mapel), Tahfidz Qur'an & Mutun (edit, tambah, hapus baris), serta Kehadiran, Adab & Pengesahan.
+  - Menyinkronkan override ke peringkat kelas, ekspor Excel, pratinjau cetak 2 halaman A4, serta memperbaiki tampilan `1. Izin` dan `2. Sakit` di halaman 2 cetak rapot agar membaca angka nyata `attStats.izin` dan `attStats.sakit`.
+- **Sinkronisasi Tampilan Siswa & Wali Murid (`src/components/SDStudentReportView.tsx`, `src/app/dashboard/siswa/rapot/page.tsx`)**:
+  - Menambahkan `SDStudentReportView` bagi akun jenjang SD (`wali_murid`) untuk melihat daftar nilai Kelompok A & B, rekap kehadiran, catatan wali kelas, pemilih periode jika lebih dari satu semester tersedia, dan opsi cetak.
+  - Memperbarui tampilan Rapot Belajar Diniyyah siswa agar membaca override nilai, kehadiran, baris Tahfidz Qur'an/Mutun, dan keterangan pembina/adab dari `diniyah_reports`.
+
+### [2026-11-27]
+#### Ditambahkan & Diperbaiki (Added & Changed)
+- **Integrasi Langsung Absensi Fisik MTI di Dalam Form Jurnal KBM (`src/components/MtiJournalAttendanceSection.tsx`, `src/components/GuruDashboardView.tsx`, `src/app/dashboard/guru/akademik/page.tsx`)**:
+  - Menambahkan komponen `MtiJournalAttendanceSection` yang otomatis muncul di modal pembuatan dan pengeditan Jurnal KBM saat kelas yang dipilih adalah jenjang MTI / Marwah.
+  - Menyediakan tombol aksi cepat (`Set Semua Hadir di Kelas`, `Sisa → Alpa Fisik`), kolom pencarian santri, catatan izin/sakit inline, pratinjau status triangulasi real-time (kehadiran fisik vs absen mandiri/rekaman online), serta sinkronisasi otomatis kolom `attendanceCount` di form jurnal.
+  - Menambahkan parameter opsional `viaJournal` pada Server Action `saveMtiTeacherAttendanceAction` (`src/app/actions/mti-attendance-actions.ts`) dan `offlineMarkedSource: "jurnal_kbm"` agar guru pengajar/badal yang mengisi jurnal KBM dapat langsung menyimpan absensi fisik tanpa memblokir sesi susulan atau badal dan tetap mempertahankan data `selfStatus` / `hadir_rekaman` santri.
+  - Menghapus banner pintasan terpisah yang sebelumnya mengarahkan guru ke halaman `/dashboard/guru/absen` dari Beranda Guru agar alur pengisian terpusat di Jurnal KBM.
+
+### [2026-11-09]
+#### Diperbaiki & Ditambahkan (Fixed & Added)
+- **Aksesibilitas Logout Desktop & Topbar Navigasi Header (`portal-sahil/src/app/dashboard/layout.tsx`)**:
+  - **Penambahan Bilah Atas Desktop (Desktop Header Topbar)**: Menambahkan topbar sticky dengan backdrop-blur pada tampilan desktop (`hidden md:flex`), menampilkan sapaan nama pengguna, badge peran/role, tombol Asisten AI, tombol unduh/install PWA, lonceng notifikasi admin, sakelar tema (ThemeToggle), dan menu profil dropdown.
+  - **Menu Profil Dropdown & Logout 1-Klik**: Menghadirkan tombol avatar profil di sudut kanan atas dengan dropdown menu berisi informasi pengguna, tautan ke pengaturan profil, dan tombol *"Keluar dari Aplikasi"* berwarna merah yang kontras dan jelas, ditambah ikon logout cepat langsung di bilah header.
+  - **Perbaikan Sidebar Desktop Overflow Cut-Off**: Memperbaiki container `renderDesktopMenu` dengan `min-h-0` dan `overflow-y-auto` mandiri serta menetapkan `shrink-0` dan `p-3.5` pada container bawah sidebar. Tombol logout di sidebar kini tidak akan pernah terpotong atau terdorong ke luar layar pada laptop beresolusi sedang (1366x768 atau display scaling 125%/150%).
+- **Hard Session Reset & RFC-Compliant Cookie Clearance (`portal-sahil/src/context/AuthContext.tsx`, `portal-sahil/src/app/api/auth/logout/route.ts`)**:
+  - Mengganti navigasi klien `router.push("/")` pada fungsi `logout` dengan `window.location.href = "/"` untuk memastikan hard reload, mereset state React sepenuhnya, dan memaksa middleware memverifikasi status unauthenticated dari awal.
+  - Menambahkan atribut `maxAge: 0` pada endpoint `/api/auth/logout` untuk pembersihan cookie seketika sesuai spesifikasi RFC 6265.
+- **Akses Logout di Halaman Pengaturan Profil (`portal-sahil/src/app/dashboard/profil/page.tsx`)**:
+  - Menambahkan tombol *"Keluar dari Akun"* di kartu header profil dan di tab Keamanan Akun sebagai opsi logout alternatif yang mudah dijangkau.
+
+
+### [2026-11-06]
+#### Dioptimalkan & Dipercepat (Optimized & Accelerated)
+- **Single-Step Direct Multimodal Audio Evaluation & Latensi Pangkas 85% (`portal-sahil/src/app/actions/ikhtibar-actions.ts`, `portal-sahil/src/app/ikhtibar/page.tsx`)**:
+  - **Pangkas Latensi dari 15s Menjadi ~1.5 - 2 Detik**: Mengeliminasi alur dua tahap lambat (STT Gemini terpisah ➡️ hitung mundur 2s ➡️ Evaluasi Gemini terpisah). Server Action `submitIkhtibarAnswerAction` kini menerima audio buffer base64 santri secara langsung.
+  - **Evaluasi Multimodal Sekali Panggilan (Single Roundtrip)**: Model AI `gemini-2.5-flash` langsung mendengarkan audio rekaman santri, mentranskripsikannya ke bahasa Arab Fusha berharakat, menilai kebenaran nahwu/harakat, menghitung skor, dan menyusun dialog percakapan Ustadz berikutnya dalam 1 kali panggilan komprehensif.
+  - **Pembersihan Model AI Fiktif**: Menghapus looping retries ke model fiktif yang sebelumnya memicu timeout 30+ detik; kini distandarisasi menggunakan model resmi Google: `gemini-2.5-flash`, `gemini-2.0-flash`, dan `gemini-1.5-flash`.
+
+- **Fast Failover Microsoft Edge Neural TTS & Eliminasi Rate-Limit 429 (`portal-sahil/src/app/api/tts/route.ts`)**:
+  - **Timeout Ketat 2.5 Detik**: Memberikan `AbortController` pada pemanggilan Gemini TTS agar jika kuota rate-limit 429 terjadi, sistem tidak menggantung.
+  - **Failover Instan (< 50ms) ke Edge Neural TTS (`ar-SA-HamedNeural`)**: Audio seketika dialihkan ke model neural suara pria Ustadz Saudi berwibawa dari Microsoft Edge yang terbukti stabil, jernih, dan berkecepatan tinggi (~1.4 detik total) tanpa kendala 429.
+
+- **Redesain Antarmuka Voice-First Hiwar Orb & Eliminasi Kotak Teks (`portal-sahil/src/app/ikhtibar/page.tsx`)**:
+  - **Eliminasi Kotak Input Ketik yang Tidak Praktis**: Menghilangkan textarea ketik jawaban dan tombol kirim manual yang membebani layar, mengubah alur ujian menjadi murni percakapan suara lisan (*voice-call experience*) selayaknya panggilan telepon dua arah.
+  - **Bola Suara Akustik Berdenyut & Equalizer Hidup (Acoustic Calling Orb)**: Menyematkan avatar bola suara interaktif dengan cincin riak gelombang akustik (*pulsing concentric ripples*):
+    - *Mode Ustadz Berbicara*: Berpendar biru/cyan dengan gelombang suara saat audio ustadz melantunkan soal/umpan balik (*اِسْتَمِعْ إِلَى الْأُسْتَاذِ*).
+    - *Mode Santri Berbicara*: Berpendar hijau emerald dengan cincin riak membesar dan bouncing equalizer bars saat mendengarkan ucapan santri (*تَفَضَّلْ بِالْكَلَامِ*), lengkap dengan timer lisan real-time.
+    - *Mode Evaluasi AI*: Animasi shimmering halo amber saat AI multimodal Gemini menganalisis audio (~1.5 detik).
+  - **Subtitel Lisan Real-Time & Fallback Tersembunyi**: Menampilkan transkripsi lafazh Arab ucapan santri dalam balon subtitel rapi di bawah bola suara, serta menyematkan opsi teks tersembunyi yang hanya muncul jika mic fisik pengguna rusak.
+
+- **Persistent Audio Stream & Voice Activity Detection (VAD) Hands-Free (`portal-sahil/src/app/ikhtibar/page.tsx`)**:
+  - **Solusi Restriksi Keamanan Browser Mobile**: Browser mobile (Chrome Android & Safari iOS) memblokir pemanggilan `getUserMedia()` di dalam timer asinkron jika tidak dipicu gesture klik pengguna. Sistem kini meminta izin mic saat santri menekan "Mulai Ujian" di awal dan menjaga track stream audio tetap aktif sepanjang sesi hiwar tanpa mematikan perangkat (`track.stop()`).
+  - **VAD Jeda Hening 1.5 Detik**: Menghubungkan Web Audio `AnalyserNode` ke stream aktif untuk mendeteksi volume vokal santri secara real-time. Begitu santri selesai berbicara dan terdiam selama 1.5 detik, perekam otomatis berhenti dan langsung mengirim rekaman suara tanpa santri harus menekan tombol mic atau tombol kirim secara manual.
+
+#### Diperbaiki (Fixed)
+- **Integrasi Dual-Engine MediaRecorder & Gemini Multimodal Speech-to-Text (STT) Bahasa Arab (`portal-sahil/src/app/actions/ikhtibar-actions.ts`, `portal-sahil/src/app/ikhtibar/page.tsx`)**:
+  - **Mengatasi Kendala Jawaban Tidak Ter-register di HP**: Pada browser Android di Indonesia, Google Speech Services seringkali belum mengunduh modul pengenalan suara bahasa Arab (`ar-SA`) sehingga rekaman browser lokal gagal memunculkan teks di kotak jawaban.
+  - **Multimodal AI Speech-to-Text (`transcribeStudentAudioAction`)**: Merekam suara santri langsung via `MediaRecorder` ke audio buffer base64, lalu secara otomatis mentranskripsikannya menggunakan model AI multimodal Google Gemini Flash (`gemini-2.5-flash`). Model mengenali lafazh bahasa Arab Fusha berharakat, tajweed, dan aksen Indonesia dengan akurasi tinggi, lalu mengisi kotak jawaban secara otomatis dalam hitungan detik.
+  - **Indikator Audio Visual & Timer Real-time**: Menambahkan animasi bouncing equalizer wave bars dan timer perekaman real-time (`00:05`) saat mikrofon aktif, sehingga santri memiliki kejelasan visual bahwa suaranya sedang ditangkap oleh sistem.
+  - **Penyempurnaan Penangkapan Suara Lisan Santri (Anti-Timeout Mobile Microphone)**: Mengaktifkan continuous listening dan mekanisme pengunci niat bicara (`isListeningIntentRef`) guna mencegah mikrofon mati sendiri di ponsel.
+
+#### Ditambahkan (Added)
+- **Mode Hiwar Mengalir (Semi-Otomatis Percakapan 2-Arah Hands-Free) (`portal-sahil/src/app/ikhtibar/page.tsx`, `portal-sahil/src/app/actions/ikhtibar-actions.ts`)**:
+  - **Auto-Listen Berkelanjutan**: Sistem secara otomatis mengaktifkan mikrofon santri setelah Ustadz selesai membacakan pertanyaan/dialog (tanpa perlu santri repot memencet tombol mic secara manual berulang-ulang).
+  - **Auto-Submit Countdown (2 Detik)**: Setelah santri selesai berbicara dan AI Gemini mentranskripsikan audio ke teks bahasa Arab, sistem menampilkan hitungan mundur 2 detik untuk mengirim jawaban ke Ustadz secara otomatis, lengkap dengan opsi `[Edit Teks]` jika santri ingin merevisi.
+  - **Dialog Menyambung Alami (Conversational Flow)**: Pertanyaan Ustadz berikutnya digenerate secara kontekstual dari jawaban santri sebelumnya, lalu umpan balik dan pertanyaan berikutnya disuarakan dalam satu tarikan nafas audio alami, menghadirkan atmosfer percakapan Arab (Hiwar) yang hidup dan interaktif.
+  - **Opsi Toggle Cepat**: Dilengkapi sakelar `[Hiwar Mengalir: AKTIF ⚡ / MANUAL ✋]` yang dapat dinyalakan/dimatikan sewaktu-waktu sesuai kenyamanan santri/penguji.
+
+- **Official Google Gemini Native Audio TTS Ustadz Pria (`/api/tts`, `src/app/ikhtibar/page.tsx`)**:
+  - **Native Gemini Speech Generation**: Mengintegrasikan model resmi `gemini-2.5-flash-preview-tts` dan `gemini-3.1-flash-tts-preview` dengan persona suara maskulin berwibawa (`Charon`).
+  - **PCM-to-WAV 24kHz Streaming**: Audio mentah (raw 16-bit 24kHz PCM) dikonversi secara in-memory menjadi format standar WAV audio container yang kompatibel 100% dengan browser smartphone (Android & iPhone).
+  - **Kualitas Suara Super Natural**: Suara penutur asli bahasa Arab Fusha yang luwes, hidup, dan jernih, langsung dari mesin kecerdasan Google Gemini tanpa bergantung pada TTS lokal HP.
+  - **Fallback Cerdas**: Dilengkapi failover otomatis ke Edge TTS (`ar-SA-HamedNeural`) jika terjadi kendala jaringan.
+
+- **Modul Ikhtibar Syafahi AI (Ujian Lisan Bahasa Arab Mandiri Berbasis Suara) (`portal-sahil/src/app/ikhtibar/page.tsx`, `portal-sahil/src/app/actions/ikhtibar-actions.ts`, `portal-sahil/src/middleware.ts`)**:
+  - **Ujian Lisan Interaktif 2-Arah**: Mengembangkan modul ujian lisan khusus untuk menilai kemampuan bahasa Arab santri (Mufrodat, Qawa'id Nahwu & Shorof, Hiwar/Kalam, dan Pemahaman Kitab).
+  - **AI Voice Examiner Berbasis Gemini 3.5 Flash**: Mengimplementasikan persona Ustadz Penguji AI berwibawa yang mengajukan soal dalam bahasa Arab Fusha berharakat lengkap, mengevaluasi akurasi lafazh/makna jawaban lisan santri, dan memberikan koreksi ramah serta skor dinamis per butir soal.
+  - **Speech-to-Text & Text-to-Speech Tanpa Biaya (Zero Cost)**: Mengintegrasikan Web Speech Recognition (`ar-SA`) untuk merekam ucapan santri di browser HP/laptop dan Web Speech Synthesis untuk melafalkan suara penguji Fusha secara instan tanpa biaya API pihak ketiga berbayar.
+  - **Dukungan Subdomain Rewrite di Middleware**: Middleware mengenali request host subdomain (seperti `ikhtibar.portal-sahil.vercel.app`, `tes-lisan.*`, atau `arab.*`) dan secara otomatis me-rewrite ke `/ikhtibar`.
+  - **Rapor Natijah Digital & Sertifikat PDF**: Menghasilkan lembar evaluasi digital lengkap dengan radar 4 parameter kemampuan, predikat resmi (Mumtaz, Jayyid Jiddan, dst.), rekomendasi perbaikan, serta pencatatan riwayat ke Firestore `ikhtibar_syafahi_records`.
+  - **Mode Uji Coba Terbatas (Pilot Test)**: Tautan publik di halaman depan login sengaja disembunyikan agar modul ini dapat diuji coba secara privat oleh Asatidzah terlebih dahulu melalui direct link (`/ikhtibar`) sebelum diumumkan ke santri umum.
+
+### [2026-11-05]
+#### Ditambahkan (Added)
+- **Integrasi Datadog Real User Monitoring (RUM) & Session Telemetry (`portal-sahil/src/components/DatadogRumProvider.tsx`, `portal-sahil/src/app/layout.tsx`, `portal-sahil/package.json`)**:
+  - Mengintegrasikan `@datadog/browser-rum` (v7.16.2) langsung di lapisan klien Next.js 14 App Router tanpa ketergantungan pada Vercel Log Drain berbayar (100% kompatibel dengan Free Tier Vercel).
+  - Mengonfigurasi kredensial RUM Datadog resmi (Application ID: `375b86dc-ea99-457d-acb2-8a03fca5708c`, Client Token: `pub345e179e874b4ed83eaef167b6f6f0b6`, Remote Config ID: `0ec1012a-312e-4b4a-ba5d-07731dd3b6ae`, Site: `us5.datadoghq.com`, Service: `portal-sahil`, Version: `1.0.0`).
+  - Mengaktifkan pelacakan sumber daya jaringan (`trackResources: true`), interaksi klik pengguna (`trackUserInteractions: true`), pendeteksi tugas berat (`trackLongTasks: true`), serta Session Replay Recording (`datadogRum.startSessionReplayRecording()`) dengan sampling rate yang efisien (20%).
+  - Menerapkan perlindungan privasi ketat (`defaultPrivacyLevel: 'mask-user-input'`) guna menyamarkan input sensitif seperti formulir password.
+  - Sinkronisasi identitas pengguna terautentikasi (`datadogRum.setUser`) berbasis role (`admin`, `guru`, `siswa`) dan reset konteks saat logout (`datadogRum.clearUser`) untuk isolasi diagnosa bug per role.
+
+#### Dioptimalkan (Optimized)
+- **Personalisasi Tab Silabus Berbasis Mapel Diampu Guru & Restriksi Hak Akses Admin (`portal-sahil/src/components/syllabus/GuruSyllabusTab.tsx`, `portal-sahil/src/app/dashboard/guru/akademik/page.tsx`, `portal-sahil/src/types/index.ts`)**:
+  - **Filter Otomatis Berbasis Jadwal Guru**: Menghilangkan tampilan 46 silabus global yang membingungkan bagi guru bidang studi/kitab. Tab Silabus kini secara otomatis memfilter dan menampilkan HANYA mata pelajaran dan kelas yang diampu oleh ustadz yang bersangkutan (`myTaughtCombinations`).
+  - **Restriksi Hak Akses Kurikulum Ma'had**: Tampilan katalog lengkap seluruh 46 silabus ma'had kini dikunci khusus untuk Admin (dapat di-toggle oleh admin atau diakses di menu Arsip Pembelajaran Admin). Guru biasa hanya melihat mapel miliknya dengan antarmuka yang bersih dan terfokus.
+  - **Penyesuaian Kartu Bento Metrik**: Kartu di beranda akademik guru kini menampilkan `{X} Mapel Diampu` (bukan `46 Silabus`) dan subjudul kontekstual.
+- **Modular Tab-Based Lazy Loading & Penghapusan Full-Table Scan Users di Halaman Guru Akademik (`portal-sahil/src/app/dashboard/guru/akademik/page.tsx`, `portal-sahil/src/app/actions/user-actions.ts`)**:
+  - **Pangkas 147 Network Request Menjadi 3 Request Saja**: Mengisolasi pemuatan awal data agar hanya mengambil `daily_progress` guru, `schedules`, dan `syllabi`. Mengubah initial load time dari ~5.89 detik menjadi < 0.5 detik.
+  - **Lazy Loading untuk Tab Penugasan & Buat Kuis**: Tab Tugas baru di-fetch saat tab diklik atau setelah 2.5 detik idle time di latar belakang; buku perpustakaan baru dimuat saat tab Buat Kuis aktif.
+  - **Server-First Cached Student Aggregation (`getClassStudentCountsAction`)**: Menghentikan query full-table scan pada koleksi `users` di sisi klien sesuai pedoman `AGENTS.md` nomor 4. Jumlah santri per kelas kini dihitung di sisi server dengan caching in-memory 5 menit, menghasilkan penghematan bandwidth dan pemuatan instan.
+
+### [2026-11-04]
+#### Ditambahkan (Added)
+- **Pusat Tindakan & Notifikasi Terpadu Admin (Admin Action Center & Live Notification Bell) (`portal-sahil/src/app/actions/action-center-actions.ts`, `portal-sahil/src/components/AdminNotificationBell.tsx`, `portal-sahil/src/components/AdminActionCenterWidget.tsx`, `portal-sahil/src/app/dashboard/admin/notifikasi/page.tsx`)**:
+  - **Server-First Action Item Aggregator (`fetchAdminActionItemsAction`)**: Mengagregasikan seluruh tugas tertunda lintas modul (perizinan santri `leave_requests` status pending, pengajuan jadwal/muqorror `schedule_requests` status pending, jurnal KBM hari ini yang belum dilaporkan berdasarkan sinkronisasi jadwal vs `daily_progress`, dan tiket masukan `user_feedback` status baru).
+  - **Live Topbar Notification Bell (`AdminNotificationBell`)**: Komponen lonceng interaktif dengan badge counter dinamis di header mobile & desktop admin, filter tab instan (Semua, Izin, Jurnal, Muqorror, Helpdesk), tombol tindakan 1-klik (Approve/Reject Izin, Send formatted WA reminder, Approve schedule, Mark reviewed).
+  - **Admin Action Center Bento Widget (`AdminActionCenterWidget`)**: Widget tugas terpusat di beranda dashboard admin (`/dashboard`) yang langsung menyajikan agenda penting yang harus ditindaklanjuti admin setiap hari, lengkap dengan status 100% aman (empty state Islami) saat semua tugas tuntas.
+  - **Halaman Penuh Pusat Tindakan (`/dashboard/admin/notifikasi`)**: Layar penuh dengan metrik bento kartu ringkasan, pencarian instan (nama santri, guru, mapel, kelas), dan navigasi terpadu.
+- **Formulir & Skema Pengajuan Pergantian Jadwal / Muqorror Khatam Asatidzah (`portal-sahil/src/components/ScheduleChangeRequestModal.tsx`, `portal-sahil/src/app/dashboard/guru/jadwal/page.tsx`, `portal-sahil/src/app/actions/action-center-actions.ts`)**:
+  - Modal pengajuan khusus bagi Asatidzah untuk melaporkan muqorror khatam/usai dengan usulan kitab baru, pergantian hari/jam, atau kelas inhal.
+  - Integrasi tombol aksi cepat `[+ Ajukan Ganti Jadwal / Muqorror]` pada menu Jadwal Guru.
+- **Sinkronisasi Presensi Izin & Sakit Asatidzah ke Jurnal KBM (`whatsapp-bot/src/services/firestore-service.ts`, `whatsapp-bot/src/services/scheduler.ts`, `whatsapp-bot/src/handlers/command-handler.ts`)**:
+  - **Pembebasan Penagihan Otomatis**: Asatidzah yang tercatat sakit atau izin pada hari KBM otomatis dibebaskan dari penagihan Jurnal KBM harian (`unfilledSlots = []`), sehingga bot tidak lagi mengirimkan pesan WhatsApp pengingat kepada mereka.
+  - **Pengalihan Tanggungan ke Administrator / Badal**: Seluruh sesi KBM milik guru yang sedang izin/sakit dipindahkan ke `leaveSlots` (*Tanggungan Administrator / Guru Pengganti*) agar pengurus dapat mengurus mutaba'ah atau mencatat tugas pengganti.
+  - **Dual-Write Presensi Guru di WhatsApp Bot (`recordUserLeave`)**: Saat ustadz mengajukan izin/sakit via WhatsApp, sistem secara atomik mencatat dokumen ke `teacher_leave_requests` dan `teacher_attendance` agar status di portal web guru dan portal web admin langsung sinkron seketika.
+  - **Tampilan Khusus Monitoring Admin (`!cekjurnal`)**: Menambahkan seksi `📋 TANGGUNGAN ADMINISTRATOR / BADAL (USTADZ SAKIT/IZIN)` yang menampilkan nama ustadz, alasan izin/sakit, guru pengganti (jika ada), serta daftar mata pelajaran yang perlu diisi oleh pengurus.
+  - **Respons Santun & Doa Kesembuhan (`!jurnal`)**: Saat guru yang sedang sakit/izin memeriksa status jurnal pribadi di WhatsApp Bot, bot secara takzim mengonfirmasi bahwa sesi telah dialihkan ke administrator dan memanjatkan doa kesembuhan (*Syafakallahu syifaa-an 'aajilan*) atau kelancaran urusan.
+
+#### Diperbaiki (Fixed)
+- **Time-Aware Slot Filtering untuk Pengingat Jurnal KBM (`whatsapp-bot/src/services/firestore-service.ts`, `whatsapp-bot/src/services/scheduler.ts`, `whatsapp-bot/src/handlers/command-handler.ts`)**:
+  - **Pencegahan Pengingat Prematur (Early Reminder Guard)**: Menyelesaikan kendala di mana pengingat rekap jurnal dikirimkan pada pukul 16:30 WIB (Ashar) untuk kelas malam yang belum dimulai (seperti MTI Angkatan 2 dengan mata pelajaran Tafsir 02 pada pukul 19:45 WIB).
+  - **Fungsi Deterministic `parseSlotTimeRange` & `isSlotTimePassedOrOngoing`**: Membaca format waktu slot KBM (misal `19.45 WIB`, `Ba'da Maghrib`, `s0..s6`, `sd_1..sd_9`) dan membandingkannya terhadap waktu saat ini (Asia/Jakarta WIB).
+  - **Dua Sesi Pengingat Terpisah (Two-Tier Cron Strategy)**:
+    - Sesi Sore (*16:30 WIB*): Khusus menagih sesi pembelajaran siang (SMA, SD, TK) yang telah selesai dilaksanakan. Sesi malam MTI otomatis dikecualikan.
+    - Sesi Malam (*20:30 WIB*): Menagih sesi pembelajaran malam (MTI) yang telah usai ba'da Isya, sekaligus rekapitulasi penutupan harian bagi asatidzah yang belum mengisi.
+  - **Penyempurnaan Perintah `!cekjurnal` & `!jurnal`**:
+    - Admin dapat melihat pembagian jelas antara *Sesi Telah Selesai (Belum Diisi)* vs *Sesi Mendatang Hari Ini (Belum Dimulai)*.
+    - Asatidzah yang memeriksa jurnal pribadinya sebelum jam KBM malam dimulai mendapatkan konfirmasi bahwa seluruh sesi yang telah selesai sudah lengkap terisi, disertai daftar sesi mendatang tanpa penandaan keliru sebagai sesi tertinggal.
+  - **Penyelesaian Tiket Helpdesk**: Tiket layanan `user_feedback/CMIpeNhDGc7IksdGOvsk` atas nama Ust. Bintang Wira Dharma, B.A telah diselesaikan (`status: "selesai"`).
+
+#### Diubah (Changed)
+- **Penonaktifan Sementara (Jeda) Pengingat Otomatis Jurnal KBM WhatsApp Bot (`whatsapp-bot/src/services/scheduler.ts`, `whatsapp-bot/src/handlers/command-handler.ts`, `whatsapp-bot/.env.example`)**:
+  - **Environment Variable Guard (`ENABLE_JURNAL_REMINDER`)**: Pengingat jurnal KBM otomatis harian (cron 16:30 & 20:30 WIB) dinonaktifkan sementara secara default (`ENABLE_JURNAL_REMINDER=false`). Sistem dapat diaktifkan kembali sewaktu-waktu tanpa deploy ulang kode melalui konfigurasi environment variable / Doppler.
+  - **Pencegahan Pengiriman di Service Scheduler**: Fungsi `runGuruJournalReminderNow` menambahkan proteksi `shouldSend = options?.sendWA !== false && (isJurnalReminderActive || options?.forceSend === true);`, memastikan pesan WhatsApp pengingat tidak dikirimkan kecuali `ENABLE_JURNAL_REMINDER === "true"` atau parameter `forceSend: true` diberikan.
+  - **Pemberitahuan Status Jeda pada Perintah Admin (`!ingatkanjurnal`)**: Jika admin menjalankan perintah pengingat biasa, bot secara ramah menginformasikan bahwa sistem pengingat otomatis sedang dalam masa jeda sesuai arahan pengurus, menyarankan pengecekan via `!cekjurnal`, dan menyediakan perintah override `!ingatkanjurnal force [nama]` jika diperlukan pengiriman paksa manual.
+- **Aktivasi Uji Coba Pengingat Otomatis Jurnal KBM ke WhatsApp Asatidzah (`whatsapp-bot/src/services/scheduler.ts`)**:
+  - Mengaktifkan cron pengingat rekapitulasi jurnal KBM harian langsung ke nomor telepon terdaftar masing-masing asatidzah.
+  - Membuka kanal konfirmasi dan penyesuaian standarisasi nama asatidzah, gelar, dan nomor kontak di database Firestore.
+
+### [2026-11-03]
+#### Ditambahkan (Added)
+- **Auto-Forward Jurnal Pembelajaran KBM ke Grup WhatsApp Kelas via Sahil WhatsApp Bot (`whatsapp-bot/src/services/journal-broadcaster.ts`, `whatsapp-bot/src/services/firestore-service.ts`, `portal-sahil/src/app/api/journal/broadcast/route.ts`, `portal-sahil/src/app/dashboard/guru/akademik/page.tsx`)**:
+  - **Firestore Class Groups Mapping**: Pemetaan dinamis antara WhatsApp Group JID (`@g.us`) dengan kunci kelas standar (`class_groups` collection) dengan normalisasi string cerdas (`normalizeClassKey`) untuk SMA (1-3), MTI (1-5), SD, TK, dan kelas kustom.
+  - **WhatsApp Bot Group Commands**: Perintah `!linkgrup [nama_kelas]` (atau `!setgrup`), `!unlinkgrup`, dan `!listgrup` yang dapat dieksekusi oleh guru/admin langsung di dalam obrolan grup WhatsApp untuk menautkan JID grup secara instan.
+  - **Format Laporan Jurnal Islami**: Template pesan WhatsApp rapi yang menyajikan rincian KBM (tanggal WIB, kelas, mapel, ustadz pengampu, materi/bab, halaman/ayat, kehadiran siswa, kendala/solusi, serta shortlink rekaman kajian YouTube/Drive).
+  - **Secure Edge API Route (`/api/journal/broadcast`)**: Endpoint server Next.js dengan validasi JWT session cookie dan RBAC (`guru` & `admin`) yang meneruskan payload jurnal ke backend WhatsApp Bot Baileys.
+  - **Otomasi Form & Tombol Cepat Web Guru**: Checkbox toggle `[x] Otomatis teruskan laporan jurnal ke Grup WhatsApp Kelas` (default aktif) saat asatidzah menerbitkan jurnal di menu Akademik, serta tombol aksi manual `[Kirim ke Grup WA]` pada setiap kartu jurnal dan modal detail.
+- **Autonomous Dynamic Tool Calling & Multi-Domain RAG Engine (`portal-sahil/src/lib/server/ai-tools.ts`, `whatsapp-bot/src/services/ai-tools.ts`, `portal-sahil/src/app/api/chat/route.ts`, `whatsapp-bot/src/services/gemini.ts`)**:
+  - Membangun 9 typed AI Tool Function Declarations terpusat untuk Gemini 2.5 Flash: `getStudentAttendance`, `getKbmSchedule`, `getAssignmentsAndQuizzes`, `getStudentExamScores`, `getBillingAndSpp`, `getInventoryStock`, `getAcademicCalendar`, `getTeacherTeachingJournals`, `getDaurohInfo`.
+  - Mengimplementasikan `executeAITool` dengan penegakan RBAC di level server (`admin`, `guru`, `siswa`, `tamu`) dan targeted Firestore query tanpa scanning tabel menyeluruh.
+  - Mengubah arsitektur chat AI menjadi Two-Tier: Tier 1 Autonomous Dynamic Tool Calling (Gemini 2.5 Flash) dan Tier 2 Fallback Semantic Pre-fetch Dispatcher jika kuota API mengalami lonjakan/timeout.
+  - Menghilangkan ketergantungan pada pemetaan kata kunci manual (`if-else`) satu per satu: AI secara mandiri mengenali maksud pertanyaan dan memilih alat/koleksi database yang relevan.
+  - Sinkronisasi dua arah otomatis antara dialog chat dengan koleksi `user_feedback` untuk penangkapan saran, permintaan pengingat berkala, dan keluhan teknis.
+- **Konsolidasi Kelas Paralel/Gabungan KBM & Deduplikasi Sesi Mengajar (`whatsapp-bot/src/services/firestore-service.ts`)**:
+  - Penambahan mekanisme konsolidasi kelas paralel pada `getScheduleSummaryForDay`. Kajian atau pembelajaran yang diampu guru yang sama di jam yang sama pada banyak angkatan (contoh: *Tathbiq Qira'ah Kutub* MTI 1, 2, 3, 4 pada Kamis malam) kini otomatis dirangkum menjadi satu baris: `MTI Gabungan (Angk. 1, Angk. 2, Angk. 3, Angk. 4)`.
+  - Penambahan logika pengelompokan sesi paralel pada `getUnfilledJournalsForToday`: slot jadwal multi-kelas dengan slotKey, mata pelajaran, dan rentang waktu yang identik otomatis disatukan sehingga tidak lagi melipatgandakan beban target pengisian jurnal harian ustadz (dari 4 slot menjadi 1 slot sesi nyata).
+  - Peningkatan fleksibilitas `isJournalClassMatch` dengan dukungan pemisahan tanda koma multi-kelas sehingga pengisian 1 jurnal KBM pada kelas gabungan otomatis memenuhi kewajiban seluruh angkatan paralel.
+- **Penyelarasan Parser Jadwal Object Map pada AI Chat Web (`portal-sahil/src/app/api/chat/route.ts`)**:
+  - Perbaikan fungsi `getScheduleContext` pada API chat web portal agar mendukung pembacaan `data.slots` berbasis Object Map Firestore (menggantikan asumsi array lama).
+  - Penambahan filter nama pengampu cerdas (`filterTeacher`) yang otomatis mendeteksi nama ustadz dari query pengguna atau dari profil sesi guru yang sedang aktif login, sehingga asisten web menampilkan rincian jadwal KBM personal secara presisi.
+- **Sinkronisasi Tab Jadwal Guru & Konsolidasi Rute Terpadu (`src/app/dashboard/guru/jadwal/page.tsx`, `guru/kaldik`, `admin/rekap-absen`, `admin/tausiyah-sma`)**:
+  - Penambahan sinkronisasi `useSearchParams` pada menu Jadwal Asatidzah (`?tab=kaldik`, `?tab=direktori`, `?tab=guru`) sehingga tab dapat diakses langsung via link/URL.
+  - Pengalihan otomatis (*graceful redirect*) rute warisan lama (`/dashboard/guru/kaldik` -> `/dashboard/guru/jadwal?tab=kaldik`, `/dashboard/admin/rekap-absen` -> `/dashboard/admin/data-kehadiran`, dan `/dashboard/admin/tausiyah-sma` -> `/dashboard/admin/data-kehadiran?tab=tausiyah`) untuk menyatukan alur kerja admin dan mencegah duplikasi tabel.
+  - Penambahan tautan terpadu ke "Bank Materi E-Book" (`/dashboard/admin/bank-materi`) dari halaman Akademik Admin dan tautan "Arsip Nilai Lampau" (`/dashboard/admin/arsip-rapot`) dari halaman Buku Rapot Diniyyah.
+- **Penyusunan Master Dokumen Arsitektur & Tabel Alur Seluruh Sistem (`docs/ARSITEKTUR_DAN_ALUR_SISTEM_PORTAL_SAHIL.md`)**:
+  - Dokumentasi resmi 17 modul terintegrasi, diagram alur Mermaid KBM-to-Rapot, matriks multi-aktor RBAC, dan audit kepatuhan keamanan server untuk materi presentasi ke pimpinan Yayasan.
+- **Penguncian Dimensi Viewport & Anti Layout Shift Mobile (`src/app/layout.tsx`, `src/app/globals.css`, `src/app/dashboard/layout.tsx`)**:
+  - Konfigurasi `viewport` Next.js 14 dengan batasan ketat: `width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false`.
+  - Pembatasan CSS global: `html, body { width: 100%; max-width: 100vw; overflow-x: hidden; position: relative; -webkit-text-size-adjust: 100%; }` untuk mencegah layout melar ke samping dan mematikan auto-resize font pada Safari/Chrome mobile.
+  - Pembatasan overflow horizontal pada root dashboard container (`w-full max-w-[100vw] overflow-x-hidden`).
+- **Redesain Mobile AI Chat Widget menjadi Isolated Bottom Sheet (`src/components/PortalAIChatWidget.tsx`)**:
+  - Transformasi modal chat mobile dari floating fixed box menjadi Bottom Sheet Drawer (`fixed inset-0 z-[150] bg-black/60 backdrop-blur-xs flex flex-col justify-end`), dengan animasi slide-up halus (`h-[84vh] max-h-[84dvh] w-full rounded-t-3xl border-t`).
+  - Penguncian background scroll (`document.body.style.overflow = "hidden"`) saat modal chat terbuka di mobile.
+  - Penyesuaian ukuran font form input chat menjadi `text-base sm:text-xs` (16px pada mobile), secara permanen mengeliminasi perilaku auto-zoom iOS Safari saat pengguna menyentuh/fokus pada kotak input.
+  - Pemisahan floating trigger button (`fixed z-40 right-3.5 bottom-20 md:right-6 md:bottom-6`) yang otomatis disembunyikan saat modal obrolan aktif.
+- **Penyelarasan Akses Edit Profil Desktop (`src/app/dashboard/layout.tsx`)**:
+  - Penambahan menu navigasi Edit Profil pada sidebar desktop sehingga sejajar dengan aksesibilitas pada navigasi mobile tanpa mengubah struktur navbar.
+- **Halaman Pusat Masukan & AI Helpdesk Admin (`src/app/dashboard/admin/feedback/page.tsx` & `src/app/dashboard/layout.tsx`)**:
+  - Halaman terpadu admin untuk meninjau seluruh keluhan pengguna, kendala teknis, dan saran perbaikan yang dikirim via WhatsApp Bot.
+  - Bento card metrik ringkasan (Antrean Baru, Kendala/Keluhan, Saran/Ide Fitur, dan Selesai).
+  - Filter interaktif berbasis kategori (*Kendala*, *Keluhan*, *Saran*, *Pertanyaan*), status (*Baru*, *Ditinjau*, *Selesai*), dan pencarian instan.
+  - Tautan 1-klik hubungi pengguna kembali via WhatsApp resmi (`wa.me`) dan kontrol perubahan status laporan.
+  - Terintegrasi pada navigasi bilah samping utama Admin (`MENU_ITEMS`).
+- **Modul Deteksi & Pengingat Jurnal KBM Harian Asatidzah (`whatsapp-bot/src/services/firestore-service.ts`)**:
+  - Fungsi `getUnfilledJournalsForToday(targetDateStr, targetDayName)` untuk mendeteksi sesi KBM yang belum terisi jurnalnya pada tanggal terkait.
+  - Pengecekan otomatis kalender libur resmi (`kaldik`) agar tidak mengirimkan pengingat saat hari libur pondok.
+  - Normalisasi nama kelas (`normalizeClassName`) dan nama guru (`normalizeTeacherName`, `extractOfficialTeachers`) untuk pencocokan akurat jadwal multikelas.
+  - Algoritma pencocokan deterministik 1-ke-1 (`matchSlotsToJournals`) berbasis multi-pass (SlotId + Kelas, Kelas + Mata Pelajaran, dan Fallback Kelas) sehingga satu jurnal tidak dapat mengklaim lebih dari satu slot jadwal.
+  - Resolusi nomor telepon WhatsApp guru langsung dari koleksi `users` (`phone`, `whatsapp`, `noHp`).
+- **Targeting Pengingat Per Ustadz (`whatsapp-bot/src/services/scheduler.ts`)**:
+  - Penambahan parameter `teacherFilter` pada `runGuruJournalReminderNow({ sendWA, teacherFilter })` yang memungkinkan pengiriman pengingat terarah khusus ke satu ustadz tertentu (misal: "bintang" untuk Ust. Bintang Wira Dharma).
+- **Modul Pusat Bantuan AI & Pencatatan Feedback / Keluhan Pengguna (`whatsapp-bot/src/services/firestore-service.ts` & `command-handler.ts`)**:
+  - Koleksi Firestore `user_feedback` untuk mencatat keluhan pengguna, kendala teknis, saran perbaikan, dan pertanyaan secara terstruktur (*senderPhone*, *senderName*, *senderRole*, *category*, *message*, *aiResponse*, *status*).
+  - Klasifikasi otomatis teks pengguna (`detectFeedbackCategory`) menjadi kategori: *kendala_teknis*, *keluhan*, *saran*, atau *pertanyaan*.
+  - Penyampaian jawaban solutif dan instruktif langsung oleh Gemini AI beserta konfirmasi pencatatan laporan ke sistem antrean pengembang.
+  - Perintah `!keluhan [pesan]`, `!saran [pesan]`, `!lapor [pesan]`, dan perintah khusus admin `!rekapkeluhan` untuk meninjau masukan pengguna terbaru langsung dari WhatsApp.
+- **Endpoint Web Trigger & Pemantauan (`whatsapp-bot/src/index.ts`)**:
+  - Endpoint `GET /test-reminder?teacher=...` untuk memicu tes pengiriman pengingat jurnal guru melalui browser.
+  - Endpoint `GET /feedback-list` untuk memantau daftar feedback/keluhan pengguna via JSON.
+- **Scheduler Cron Otomatis 24 Jam (`whatsapp-bot/src/services/scheduler.ts`)**:
+  - Penjadwalan cron harian otomatis setiap Senin–Jumat pukul 16:30 WIB (ba'da Ashar) dan 20:30 WIB (ba'da Isya) melalui `CRON_JURNAL_REMINDER`.
+  - Proteksi anti-spam rate-limit WhatsApp (jeda acak 3.5–5.5 detik antar ustadz).
+- **Perintah Interaktif Bot Guru & Admin (`whatsapp-bot/src/handlers/command-handler.ts`)**:
+  - Perintah `!jurnal` untuk pengecekan mandiri status kelengkapan jurnal harian oleh Asatidzah.
+  - Perintah `!cekjurnal [nama]` bagi Admin untuk memantau rekap sesi KBM yang belum tercatat (seluruh guru atau spesifik per nama).
+  - Perintah `!ingatkanjurnal [nama]` bagi Admin untuk memicu pengiriman notifikasi pengingat WhatsApp secara instan (seluruh guru atau spesifik per nama).
+
+#### Diperbaiki (Fixed)
+- **Eliminasi Infinite Spinner & Stabilisasi Pembuatan QR Code WhatsApp Bot (`whatsapp-bot/src/services/whatsapp.ts`, `session-store.ts`, `index.ts`)**:
+  - Menyelesaikan akar masalah layar dashboard web `https://sahil-wa-bot.onrender.com` yang terus memutar *"Menyiapkan QR Code WhatsApp..."* dengan status `CLOSED`.
+  - Akar masalah: Pemulihan file sesi lama (`creds.json`) dari Firestore yang belum terdaftar (`registered: false`) namun memiliki sisa ID parsial (`me`), menyebabkan Baileys mengira perangkat telah tertaut dan menolak menghasilkan QR Code baru dari WhatsApp.
+  - Penambahan proteksi ketat pada `restoreSessionFromFirestore` & `backupSessionToFirestore`: Firestore hanya diperbolehkan menyimpan dan memulihkan sesi yang telah berstatus `registered === true`. Sesi setengah jadi atau kadaluwarsa otomatis ditolak.
+  - Penambahan auto-purge direktori sesi lokal saat terjadi penutupan koneksi 401 (`DisconnectReason.loggedOut`) atau saat bot belum terdaftar, sehingga Baileys selalu memulai dalam keadaan bersih dan segera memicu penerimaan QR Code segar.
+  - Penambahan endpoint web `/reset` dan tombol antarmuka *"QR Macet? Klik Reset & Minta QR Baru"* yang memungkinkan admin melakukan reset total sesi hanya dengan satu klik dari peramban.
+- **Perbaikan Kontras Warna Mode Gelap (Dark Mode) AI Chat Widget (`src/components/PortalAIChatWidget.tsx`)**:
+  - Memperbaiki kotak pesan AI yang sebelumnya menggunakan warna `bg-slate-850` (yang menghasilkan latar belakang putih/terang tidak disengaja di dark mode) menjadi `bg-slate-800` terstandarisasi dengan kontras teks tajam dan konsisten.
+- **Pencegahan Janji Palsu (Anti-PHP) Fitur Otomasi Pengingat AI (`src/lib/server/ai-tools.ts`, `whatsapp-bot/src/services/gemini.ts`)**:
+  - Menanamkan instruksi pembatas (*guardrail*) pada prompt AI agar tidak memberikan janji otomatisasi berkala mandiri jika fitur belum memiliki scheduler aktif di backend.
+  - AI secara otomatis menerbitkan tiket permintaan pengingat berkala ke koleksi Firestore `user_feedback` dengan kategori `permintaan_pengingat` untuk ditindaklanjuti admin.
+- **Penjadwalan Pengingat Evaluasi MTI 1 Ust. Uwais Dzubyan (`whatsapp-bot/src/services/scheduler.ts`)**:
+  - Mengaktifkan cron job terjadwal otomatis setiap hari Jumat pukul 08:30 WIB (`30 8 * * 5`) untuk mengingatkan Ust. Uwais Dzubyan, Lc. dalam menyusun soal evaluasi pekanan kelas MTI 1 di Portal Sahil.
+
+### [2026-11-16]
+#### Diperbaiki (Fixed)
+- **Eliminasi Kebocoran Jurnal Lintas Jenjang pada Ringkasan KBM Mingguan (`src/components/AdminWeeklyJournalWhatsAppShare.tsx`, `src/lib/constants.ts`)**:
+  - **Akar Masalah**: Penggunaan alias kelas heuristik `getEquivalentClasses()` untuk SMA Kelas 3 mencantumkan `"Angkatan 3 (Kelas 9)"`. Saat dinormalisasi melalui `normalizeClassName()`, string tersebut otomatis terpetakan menjadi `"MTI - Angkatan 3"`, sehingga seluruh jurnal dari kelas MTI Angkatan 3 (seperti *Aqidah 04 / Kasyfu Syubhat*, *Tafsir Al-Humazah wa Qishar Mufashal*, dan *Tathbiq Qira'ah Kutub*) bocor masuk ke ringkasan SMA Kelas 3.
+  - **Solusi Sesuai AGENTS.md Rule 6**: Mengganti string matching heuristik dengan **ID Terstruktur Baku (`getClassId`)** dan isolasi ketat antar jenjang (`selectedCategory === "SMA"` tidak akan pernah mencocokkan dokumen MTI, begitu pula sebaliknya).
+  - Menghapus entri alias rancu `"Angkatan 1 (Kelas 7)"`, `"Angkatan 2 (Kelas 8)"`, dan `"Angkatan 3 (Kelas 9)"` dari daftar ekuivalen SMA di `constants.ts`.
+
+#### Dioptimalkan & Desain Ulang UI (UI Redesign & Compact Layout)
+- **Desain Ulang Kotak Tindakan & Pengajuan Admin Jadi Slider Horizontal 1-Baris (`src/components/AdminActionCenterWidget.tsx`)**:
+  - Mengubah layout grid vertikal multi-baris (yang sebelumnya memakan banyak tempat hingga belasan baris kartu) menjadi **1 baris horizontal kompak (*single-row horizontal carousel*)**.
+  - Menyediakan navigasi tombol geser panah kiri/kanan (`<` dan `>`) pada toolbar filter dengan deteksi scroll dinamis (`canScrollLeft`, `canScrollRight`).
+  - Mendukung gestur sentuh / *swipe horizontal* alami di layar HP/tablet dengan CSS `snap-x snap-mandatory` dan lebar kartu adaptif (`280px` s/d `350px`).
+  - Menyematkan kartu indikator *"Buka Layar Penuh"* di ujung slider untuk akses instan ke seluruh daftar tugas di `/dashboard/admin/notifikasi` tanpa mengotori halaman beranda admin.
+
+### [2026-11-15]
+#### Ditambahkan (Added)
+- **Komponen Generator Ringkasan Jurnal KBM Mingguan Siap Share (`src/components/AdminWeeklyJournalWhatsAppShare.tsx`)**:
+  - Menyediakan generator ringkasan KBM mingguan otomatis (Senin s/d Jumat) khusus untuk jenjang **SMA** (`SMA Kelas 1`, `SMA Kelas 2`, `SMA Kelas 3`) dan **MTI** (`MTI - Angkatan 1`, `MTI - Angkatan 2`, dst.).
+  - Otomatis merangkum seluruh catatan mengajar dari koleksi Firestore `daily_progress` dalam rentang pekan kalender KBM WIB (`getWIBWeekInfo`).
+  - Mengelompokkan materi secara otomatis per mata pelajaran, nama asatidzah pengampu, topik/bab pembahasan, dan rujukan halaman/ayat kitab.
+  - Memformat draf pesan WhatsApp yang ringkas, padat, to-the-point, dan bebas basa-basi sesuai instruksi pimpinan ma'had.
+  - Dilengkapi fitur interaktif:
+    - Navigasi pekan KBM (`< Pekan Lalu`, `Pekan Depan >`, dan `Pekan Ini`).
+    - Tab Switcher Jenjang (SMA vs MTI) dan selector chip kelas.
+    - Editable Textarea untuk modifikasi catatan khusus wali kelas/admin sebelum dibagikan.
+    - Tombol aksi 1-klik: *Salin Ringkasan WA* (dengan feedback status tersalin) dan *Bagikan ke WhatsApp* (`wa.me/?text=...`).
+    - Tracking checklist kelas yang sudah di-share dalam sesi admin aktif.
+- **Integrasi di Tab Jurnal Mengajar Admin (`src/app/dashboard/admin/arsip-pembelajaran/page.tsx`)**:
+  - Menyematkan komponen `AdminWeeklyJournalWhatsAppShare` di bagian paling atas tab *Jurnal KBM* (`activeTab === "jurnal"`) sebagai SOP resmi pembagian laporan KBM setiap Jumat sore.
+
+#### Diperbaiki & Dioptimalkan (Fixed & Optimized)
+- **Pemulihan Tipografi Modern Sans-serif & Pencegahan Fallback Serif (`src/app/layout.tsx`, `src/app/globals.css`, `tailwind.config.ts`)**:
+  - Menyematkan variabel CSS font Google (`--font-noto-sans`, `--font-noto-arabic`) langsung ke root elemen `<html className="...">` serta menerapkan kelas langsung `notoSans.className` ke `<body>`.
+  - Menambahkan konfigurasi `display: "swap"` eksplisit pada `Noto_Sans` dan `Noto_Sans_Arabic` untuk eliminasi FOIT (Flash of Invisible Text) dan kestabilan hashing font server-client.
+  - Memperkaya fallback font stack di `tailwind.config.ts` dan `src/app/globals.css` dengan system font sans-serif modern (`ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`) agar saat web font belum tuntas dimuat atau terhalang koneksi, tampilan tidak pernah jatuh (*fallback*) ke font serif / Times New Roman.
+- **Mitigasi Rate Limit AI Studio & Rotasi Model Gemini (`src/app/actions/ikhtibar-actions.ts`, `src/app/api/chat/route.ts`, `src/app/api/tts/route.ts`)**:
+  - Mengalihkan prioritas utama model ujian lisan bahasa Arab (*Ikhtibar Lisan*) dan AI Chat dari `gemini-2.5-flash` (limit ketat 5 RPM) ke **`gemini-3.5-flash-lite`** (kuota **15 RPM**, 3x lebih lega) dengan rantai fallback otomatis multi-model (`gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.8-flash`, `gemini-3-flash`, `gemini-2.5-flash`).
+  - Menambahkan multi-model TTS fallback dan *in-memory cooldown* 60 detik pada rute `/api/tts` sehingga jika kuota audio Google AI Studio (3 RPM) tercapai, sistem secara cerdas langsung mengalihkan audio santri ke Microsoft Edge Neural TTS (`ar-SA-HamedNeural`) tanpa menimbulkan status error 429 atau kuota habis.
+
+### [2026-11-10]
+#### Ditambahkan (Added)
+- **Fitur Pematian Reminder Terlambat & Konfirmasi Maju Tausiyah SMA oleh Admin (`src/app/actions/tausiyah-actions.ts`)**:
+  - Menambahkan Server Action aman `toggleTausiyahReminderAction` dengan skema validasi Zod `toggleReminderSchema`.
+  - Memungkinkan Admin mematikan pengingat keterlambatan (`reminderDismissed: true`, `status: "completed"`) bagi santri SMA yang telah maju kultum/tausiyah di Masjid Baitul Muhsinin, baik yang sudah terjadwal maupun yang maju langsung.
+  - Menyimpan metadata penuntasan: `completedAt` (timestamp), `scheduledDate` (tanggal maju), `notes` (catatan evaluasi admin), dan `reminderDismissedBy` (identitas admin).
+  - Menyediakan fungsionalitas pengaktifan kembali (*re-enable/undo*) jika reminder perlu diaktifkan lagi sewaktu-waktu.
+- **Pembaruan Evaluasi Status Kedisiplinan SMA (`src/lib/utils/sma-discipline.ts` & `src/types/index.ts`)**:
+  - Penambahan level status kedisiplinan baru `"completed"` pada interface `SMALateDisciplineStatus` dan field `reminderDismissed` pada `TausiyahAssignment`.
+  - Fungsi `evaluateSMALateStatus(lateCount, reminderDismissed)` kini menghasilkan status apresiatif berbadge hijau emerald *"Sudah Maju Tausiyah (Tuntas)"* dan pesan damai bahwa pengingat telah dinonaktifkan oleh Admin, menghilangkan seluruh warna merah darurat.
+- **Pembaruan Widget Kedisiplinan Portal Santri (`src/components/SMADisciplineWidget.tsx`)**:
+  - Jika santri telah ditandai tuntas oleh Admin (`reminderDismissed: true`), banner darurat merah berdenyut seketika dinonaktifkan di seluruh rute santri (`/dashboard`, `/dashboard/siswa/absen`, `/dashboard/siswa/jadwal`, `/dashboard/siswa/akademik`).
+  - Menampilkan kartu hijau emerald apresiasi *"Tugas Tausiyah Tuntas ✓"* dengan ucapan *Baarakallahu fiik*.
+- **Pusat Kendali Reminder Tausiyah Admin (`src/components/AdminTausiyahManager.tsx`)**:
+  - Tombol aksi utama *"🔕 Matikan Reminder (Sudah Maju)"* dengan modal dialog konfirmasi input tanggal tampil dan catatan admin.
+  - Tombol *"🔔 Aktifkan Lagi"* jika admin membutuhkan pembatalan status.
+  - Filter status baru: *"🔔 Reminder Aktif (Belum Maju)"* dan *"🔕 Sudah Maju (Reminder Mati)"*.
+  - KPI Card 5 memuat counter rincian *"Reminder Aktif"* vs *"Dimatikan"*.
+- **Sinkronisasi Banner Alert Admin (`src/components/AdminSMADisciplineAlert.tsx`)**:
+  - Banner peringatan di dashboard admin kini menghitung santri yang remindernya masih aktif (`activeReminderCount`). Jika seluruh santri yang terlambat sudah maju tausiyah, banner darurat otomatis tersembunyi.
+
+### [2026-11-02]
+#### Ditambahkan (Added)
+- **Komponen Tombol Mengambang (Floating Action Button) WhatsApp Bot 24 Jam (`src/components/WhatsAppBotFloatingButton.tsx`)**:
+  - Tombol aksi mengambang berdesain modern dengan gradasi hijau WhatsApp, badge `24h`, dan indikator live pulse online.
+  - Terpasang rapi di seluruh halaman Dashboard (`src/app/dashboard/layout.tsx`) dan Halaman Login / Landing Page (`src/app/page.tsx`).
+  - Dilengkapi popover bantuan interaktif di desktop dan penempatan ergonomis di mobile (`bottom-20 right-4`) yang berada aman di atas bottom navigation bar tanpa tumpang tindih.
+  - Membuka obrolan WhatsApp resmi bot Sahil dengan salam pembuka otomatis via `https://wa.me/...`.
+- **Komponen Pintasan Cepat Jurnal Materi Kasyfu Syubhat (`src/components/syllabus/KasyfuSyubhatJournalShortcut.tsx`)**:
+  - Komponen interaktif dedicated untuk pencatatan jurnal KBM kitab *Kasyfu Asy-Syubuhat* (21 Sesi Silabus, Al-Imam Muhammad bin Abdul Wahhab).
+  - Dilengkapi fitur pendeteksi cerdas sesi berikutnya (*Next Untaught Session Recommendation*) yang otomatis membaca riwayat jurnal ustadz untuk mengarahkan ke pertemuan selanjutnya dengan 1 tombol *"Isi Instan Sesi Ini"*.
+  - Menampilkan progress bar penyelesaian silabus (misal: 4/21 Sesi Tercatat, 19%), pencarian materi instan (keyword judul, nomor pertemuan, ayat/halaman, atau sub-topik), dan filter status (Semua / Belum / Sudah).
+  - Grid interaktif 21 sesi pertemuan dengan status visual (*Tercatat*, *Berikutnya*, *Belum*) yang mengotomatiskan pengisian:
+    - Judul Materi / Bab Pembahasan (`Pertemuan X: [Judul]`)
+    - Halaman Rujukan Kitab (`Hal. 583–665`)
+    - Catatan KBM & Rincian Sub-Topik Pembahasan
+    - Nomor Pertemuan (`meetingNo`) & Integrasi ID Silabus
+- **Integrasi Tombol Pintasan Jurnal Kasyfu Syubhat di Menu Guru (`src/app/dashboard/guru/akademik/page.tsx` & `src/components/GuruDashboardView.tsx`)**:
+  - Menyematkan tombol aksi cepat *"⚡ Jurnal Kasyfu Syubhat"* di header utama Akademik Guru untuk akses 1-klik tanpa melalui navigasi berbelit.
+  - Menyematkan chip pintasan *"⚡ Kasyfu Syubhat (21 Sesi)"* pada baris jadwal cepat di modal formulir jurnal guru.
+  - Menampilkan panel interaktif silabus secara otomatis saat mata pelajaran yang dipilih adalah *Aqidah 04 / Kasyfu Syubhat*, serta memberikan prompt saran buka pintasan saat guru membuka form jurnal mapel lain.
+
+- **Filter Jurnal KBM Bulanan Fleksibel Guru (`src/app/dashboard/guru/akademik/page.tsx`)**:
+  - Menggantikan batasan filter kaku ("Bulan Ini / Minggu Ini") dengan dropdown bulan dinamis yang otomatis merangkum bulan-bulan aktif semester berjalan (November 2026, Oktober 2026, September 2026, dst.) dan seluruh bulan riwayat jurnal di Firestore.
+  - Opsi pemilihan bulan kustom menggunakan date picker kalender (`<input type="month">`) untuk fleksibilitas pengecekan tahun dan bulan apa pun.
+  - Badge indikator visual bulan aktif beserta tombol *Reset Filter* 1-klik untuk memudahkan guru kembali ke tampilan default.
+  - Dukungan deep-linking via URL query parameter `?period=...` untuk navigasi langsung dari modul lain.
+- **Filter Bulan KBM & Ekspor Excel di Arsip Pembelajaran Admin (`src/app/dashboard/admin/arsip-pembelajaran/page.tsx`)**:
+  - Menambahkan dropdown "Bulan KBM" pada toolbar 6-kolom (Jenjang, Kelas, Asatidzah, Bulan KBM, Tanggal Spesifik, Cari Materi).
+  - Ekspor laporan Excel kini secara otomatis menyaring data jurnal sesuai bulan yang dipilih sehingga arsip per bulan dapat diunduh terpisah.
+- **Monitoring Kepatuhan Jurnal Bulanan di Beranda Admin (`src/components/AdminLiveCharts.tsx`)**:
+  - Mengubah tab monitoring jurnal dari "Bulan Ini" kaku menjadi "Bulanan" dinamis dengan sub-bar navigasi: *Bulan Ini*, *Bulan Lalu*, dan pemilih bulan kustom semester berjalan.
+  - Perhitungan otomatis kepatuhan asatidzah dan deteksi sesi KBM yang belum terisi jurnal untuk bulan apa pun yang dipilih (dari tanggal 1 hingga akhir bulan terkait).
+- **Utilitas Standarisasi Format Bulan Indonesia (`src/lib/utils/date.ts`)**:
+  - Menambahkan helper `formatIndonesianMonthYear()` yang aman mengonversi string `YYYY-MM`, `YYYY-MM-DD`, atau Date object ke format bahasa Indonesia baku (misal: "November 2026", "Oktober 2026") dalam zona waktu Asia/Jakarta (WIB).
+- **Modul Server Daemon WhatsApp Bot Otonom 24 Jam (`whatsapp-bot/`)**:
+  - Arsitektur mandiri berbasis Node.js TypeScript (`@whiskeysockets/baileys` v6) siap di-deploy 24/7 di VPS (Oracle Cloud Always Free / PM2 / Docker).
+  - Autentikasi multi-device dengan QR terminal atau Pairing Code dan auto-reconnect saat jaringan drop.
+  - Sesi tersimpan persisten di direktori `./session` tanpa perlu scan ulang setelah restart.
+- **Simulasi Perilaku Manusiawi & Anti-Ban WhatsApp (`src/handlers/command-handler.ts` & `src/services/whatsapp.ts`)**:
+  - State presence `composing` ("Sedang mengetik...") aktif sebelum bot mengirim pesan.
+  - Jitter delay acak 1.5–3.5 detik untuk balasan chat dan 2.5–4.5 detik untuk pengiriman broadcast agar aktivitas bot tidak terdeteksi sebagai robot spam oleh server WhatsApp.
+- **Sistem Perizinan & Sakit Berjenjang Berbasis Peran (`src/handlers/command-handler.ts`)**:
+  - **Santri SMA**: Mencegah izin asal-asalan. Saat mengajukan izin sakit (`!sakit`), bot menahan pengajuan dan meminta santri mengirimkan foto Surat Dokter atau Surat Tertulis Orang Tua. Begitu foto/media dilampirkan, bot otomatis memverifikasi dan mencatat status `sakit` di database Firestore.
+  - **Santri MTI**: Perizinan (`!izin` / `!sakit`) langsung disetujui otomatis tanpa syarat rumit, dan bot seketika mengirimkan link jurnal rekaman kajian (`/dashboard/siswa/jurnal`) agar santri dapat menyimak rekaman materi.
+  - **Asatidzah**: Perizinan asatidzah langsung disetujui dan dicatat ke koleksi `teacher_leave_requests` disertai doa kesembuhan / kemudahan urusan.
+- **Integrasi Gemini 2.5 Flash RAG dengan Firestore (`src/services/gemini.ts` & `src/services/firestore-service.ts`)**:
+  - Mengatasi migrasi model v1beta dari `gemini-1.5-flash` ke `gemini-2.5-flash` dengan rantai fallback cerdas (`gemini-flash-latest`, `gemini-2.5-flash-lite`, `gemini-pro-latest`).
+  - Menjawab pertanyaan jadwal santri/guru dalam bahasa natural dengan menarik data resmi Firestore `schedules` secara real-time.
+- **Cron Job Otomatis Tausiyah Kedisiplinan SMA (`src/services/scheduler.ts`)**:
+  - Penjadwalan cron 24 jam setiap Senin–Jumat pukul 07:35 WIB untuk mendeteksi santri SMA yang telah terlambat $\ge 3\times$ dan mengirimkan pesan tugas tausiyah ringkas.
+
+#### Diperbaiki (Fixed)
+- **Targeted Batch Query Rekap Nilai & Pengumpulan Tugas (`src/app/dashboard/guru/akademik/page.tsx` & `src/components/GuruDashboardView.tsx`)**:
+  - Menghilangkan query `limit(300)` yang memotong dokumen `student_answers` di database global sehingga kuis yang memiliki ID berawalan abjad 'u' ke atas (termasuk tugas SMA Kelas 2) tidak lagi terpotong.
+  - Menerapkan *targeted chunked in-query* (`where("assignmentId", "in", chunk)`) dalam kelompok maksimal 30 ID tugas ustadz, 100% akurat tanpa scan database berlebih (mematuhi aturan AGENTS.md rule 4).
+  - Mengoptimalkan modal *"Rincian & Nilai"* agar tidak lagi mengunduh seluruh koleksi jawaban siswa, melainkan secara spesifik mengambil dokumen jawaban dari penugasan terkait saja.
+
+### [2026-11-01]
+#### Ditambahkan (Added)
+- **Asisten Cerdas Web Portal AI Chat Bot 24 Jam (`src/components/PortalAIChatWidget.tsx` & `src/app/api/chat/route.ts`)**:
+  - Menyediakan widget obrolan interaktif (Interactive Chat Drawer) langsung di dalam peramban web portal dengan dukungan Google Gemini AI 2.5 Flash.
+  - Endpoint API aman berbasis Edge/Serverless (`/api/chat`) dengan verifikasi JWT cookie (`AUTH_COOKIE_NAME`) untuk mengotentikasi pengguna dan menginjeksi konteks identitas (nama, role, kelas).
+  - Integrasi pencarian jadwal dinamis dari Firestore (`schedules`) untuk merespon pertanyaan jadwal KBM harian secara presisi.
+  - Mengintegrasikan tombol pintas cerdas (*Quick Prompt Chips*), riwayat sesi chat, animasi mengetik, format teks kaya (Markdown bold/links), tombol minimize/reset, serta pintasan langsung ke WhatsApp resmi.
+  - Penempatan ergonomis (`bottom-20 right-4` di mobile, `bottom-6 right-6` di desktop) yang dipastikan tidak menghalangi navigation bottom bar pada layar ponsel.
+- **Tombol Salin Pesan & Hubungi WhatsApp Konsekuensi Tausiyah (`src/components/AdminTausiyahManager.tsx`)**:
+  - Tombol aksi *"Salin Pesan"* dengan status umpan balik instan (*"Tersalin!"*) untuk menyalin pesan pemberitahuan ke clipboard.
+  - Tombol aksi *"Hubungi WA"* berwarna hijau khas WhatsApp dengan launcher direct link `https://wa.me/<cleanPhone>?text=<encodedMessage>`.
+  - Generator pesan otomatis `generateTausiyahWAMessage()` dengan redaksi ringkas, padat, dan to the point (tanpa kalimat berbunga-bunga/bertele-tele).
+  - Dukungan pesan untuk santri dengan tugas terjadwal (hari/tanggal, waktu sesi, tempat, materi, dan durasi 7-10 menit).
+  - Dukungan pesan untuk santri berstatus *Perlu Jadwal* (konfirmasi jadwal segera ke pembina kesantrian).
+  - Dukungan pesan persuasif peringatan dini untuk santri dalam pemantauan (1 atau 2 kali terlambat, sisa kuota sebelum penugasan).
+- **Proyeksi Data Kontak Santri (`src/app/actions/tausiyah-actions.ts` & `src/types/index.ts`)**:
+  - Penambahan field `phone` dan `parentPhone` pada interface `SMALateDisciplineStatus`.
+  - Query pemetaan nomor telepon santri (`student.phone || student.whatsapp || student.noHp`) dari koleksi Firestore `users`.
+- **Modal Input & Penyimpanan Cepat Nomor WhatsApp Santri**:
+  - Dialog prompt nomor WhatsApp apabila data kontak santri belum tersimpan di Firestore.
+  - Menyimpan nomor secara server-side ke dokumen user via `updateUserPhoneAction` lalu seketika membuka obrolan WhatsApp.
+  - Pembaruan state in-memory secara real-time tanpa perlu me-reload seluruh halaman.
+- **Aksi Cepat di Modal Penjadwalan Tausiyah**:
+  - Tombol *"Salin Pesan WA"* dan *"Hubungi WA"* disematkan di footer modal form penjadwalan agar admin dapat langsung meneruskan jadwal ke santri begitu selesai mengisi form.
+
+### [2026-10-30]
+#### Ditambahkan (Added)
+- **Modul Utilitas Parser Deterministic (`src/lib/utils/quiz-parser.ts`)**:
+  - Algoritma ekstraksi otomatis butir soal dari teks/Notepad tanpa memanggil API AI.
+  - Mendukung ekstraksi nomor soal latin (`1.`, `1)`, `No. 1`) dan nomor Arab (`١.`, `٢.`).
+  - Mendukung pilihan ganda Latin (`A.`, `B.`, `C.`, `D.`) dan pilihan Arab (`أ.`, `ب.`, `ج.`, `د.`).
+  - Mendukung deteksi kunci jawaban dari baris `Kunci: X`, `Jawaban: X`, maupun tanda bintang `*A.`.
+  - Mendukung soal Benar/Salah (`Kunci: Benar` / `Kunci: Salah`) dan Isian Singkat.
+- **Tiga Tab Mode Pembuatan Soal di Dashboard Guru (`src/app/dashboard/guru/akademik/page.tsx`)**:
+  - `📥 Impor Naskah (.txt / Copas)`: 100% deterministik, 0 detik, tanpa AI halusinasi.
+  - `📚 Dari Kitab Kurikulum`: Pembuatan soal baru otomatis berbasis AI dari buku kurikulum.
+  - `✨ Dari Rangkuman Materi`: Pembuatan soal baru dari artikel teks/rangkuman kajian.
+- **Smart Exam Detection Banner**: Mendeteksi jika ustadz keliru mengunggah naskah soal jadi ke mode materi bacaan, dan menawarkan tombol 1-klik untuk langsung mengimpor tanpa diacak AI.
+
+#### Diperbaiki (Fixed)
+- **Navigasi Bawah 5 Menu Penuh Mobile (`src/app/dashboard/layout.tsx`)**:
+  - Mengubah ambang batas bottom navigation dari `<= 4` menjadi `<= 5` sehingga seluruh 5 menu utama ustadz (*Beranda, Akademik, Jadwal, Presensi Guru, Buku Rapot*) langsung tampil utuh di layar HP tanpa tombol *"Lainnya"*.
+  - Menghilangkan redundansi tombol *Edit Profil* di menu sheet bawah karena sudah tersedia secara baku pada avatar header atas.
+  - Merapikan urutan navigasi ustadz menjadi alur ergonomis: Beranda ➡️ Akademik ➡️ Jadwal ➡️ Presensi ➡️ Rapot.
+- **Horizontal Sliding Navigation Menu Guru (`src/app/dashboard/guru/akademik/page.tsx`)**:
+  - Mengubah susunan 5 kartu navigasi metrik akademik (Jurnal KBM, Silabus Mapel, Tugas & Ujian, Sesi Hari Ini, Bank Soal AI) dari sebelumnya grid 2-kolom yang boros baris vertikal menjadi *horizontal sliding carousel* bersnap-scroll di mobile/tablet (`lg:hidden`).
+  - Menghemat tinggi tampilan mobile dari ~380px menjadi hanya ~105px (hemat ~280px vertikal).
+  - Menambahkan kontrol navigasi tombol geser cepat `<` dan `>` serta auto-centering kartu saat diklik.
+  - Mempertahankan grid 5 kolom presisi pada layar desktop (`lg:grid lg:grid-cols-5`).
+- **Mobile Stacking Bento Dashboard Admin (`src/components/AdminLiveCharts.tsx`)**:
+  - Mengubah susunan 3 kartu bento (Presensi, Kas SPP, Asatidzah) menjadi Segmented Tab Switcher di mobile view (`lg:hidden`).
+  - Memangkas tinggi scroll layar HP dari ~700px menjadi ~250px sehingga widget Jurnal Harian langsung terlihat.
+- **Penanganan Text & Badge Overlapping**:
+  - Mencegah badge *"8 Ustadz Belum Mengisi"* bertabrakan dengan tombol filter waktu pada resolusi layar laptop/tablet.
+  - Memperbaiki judul *"Tren Kedisiplinan"* di mobile agar tidak terpotong elipsis (`...`).
+  - Menambahkan jarak (`gap-2`) antara label Pending dan Goal pada kartu Kas Masuk SPP.
+- **Direct Editable WhatsApp Bubble**:
+  - Mengubah pratinjau pesan WhatsApp pada `AdminScheduleWhatsAppShare.tsx` dan `AdminAssignmentWhatsAppShare.tsx` menjadi `<textarea>` yang dapat langsung diketik dan diedit.
+  - Menghapus kolom input catatan terpisah yang sebelumnya memboroskan ruang kolom.
+  - Menambahkan tombol *"Reset Draf"* untuk mengembalikan teks ke template standar otomatis.
+
+---
+
+### [2026-10-28]
+#### Ditambahkan (Added)
+- **WhatsApp Reminder Generator untuk Jadwal KBM & Tugas Santri**:
+  - Pembuatan draf pesan WhatsApp terjadwal per kelas dengan format baku Sahil.
+  - Integrasi link absensi santri dan pengumpulan tugas.
+  - Tombol aksi cepat: *Salin Teks* dan *Bagikan Langsung ke WhatsApp*.

@@ -1,0 +1,451 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* MTI CALM ACADEMIC: MATERIAL DESIGN 3 CORE TOKENS (LIGHT) */
+  --color-primary: #07364B;             /* MTI Navy */
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #D8EAF2;
+  --color-on-primary-container: #10394D;
+
+  --color-secondary: #006B36;           /* MTI Green */
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #D6F5E1;
+  --color-on-secondary-container: #00210C;
+
+  --color-tertiary: #785900;            /* MTI Gold */
+  --color-on-tertiary: #FFFFFF;
+  --color-tertiary-container: #FFF0C2;
+  --color-on-tertiary-container: #261A00;
+
+  --color-background: #FBFAF7;          /* Academic Calm Warm Neutral */
+  --color-surface: #FFFFFF;             /* Crisp Card Surface */
+  --color-surface-container-low: #F6F7F8;
+  --color-on-surface: #172B3A;          /* High-contrast deep navy charcoal */
+  --color-on-surface-variant: #586979;  /* Muted slate text */
+  --color-outline: #DDE3E8;             /* Clean hairline border */
+  --color-outline-variant: #EDF1F4;
+
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFDAD6;
+  --color-on-error-container: #410002;
+
+  --color-sidebar: #07364B;
+  --color-sidebar-dark: #052635;
+
+  /* Backwards compatibility aliases */
+  --color-neutral: #FBFAF7;
+  --color-surface-subtle: #F6F7F8;
+  --color-border-natural: #DDE3E8;
+
+  /* Motion curve */
+  --ease-academic: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* M3 Curvature Tokens */
+  --radius-m3-sm: 8px;
+  --radius-m3-md: 12px;
+  --radius-m3-card: 16px;
+  --radius-m3-large: 24px;
+  --radius-m3-full: 9999px;
+
+  /* Legacy radius aliases */
+  --radius-bento-sm: 12px;
+  --radius-bento-md: 16px;
+  --radius-bento-lg: 20px;
+  --radius-bento-xl: 24px;
+
+  /* Restrained M3 Elevation Tokens */
+  --shadow-m3-1: 0 1px 2px rgba(7, 54, 75, 0.05);
+  --shadow-m3-2: 0 4px 12px rgba(7, 54, 75, 0.06);
+  --shadow-m3-3: 0 8px 24px rgba(7, 54, 75, 0.08);
+
+  --shadow-bento: 0 1px 2px rgba(7, 54, 75, 0.05);
+  --shadow-bento-hover: 0 4px 12px rgba(7, 54, 75, 0.08);
+  --shadow-floating-nav: 0 8px 24px rgba(7, 54, 75, 0.16);
+  --shadow-pill-active: 0 1px 3px rgba(7, 54, 75, 0.1);
+  --shadow-card-deck: 0 2px 8px rgba(7, 54, 75, 0.05);
+}
+
+.dark {
+  /* MTI CALM ACADEMIC: MATERIAL DESIGN 3 CORE TOKENS (DARK) */
+  --color-primary: #90CEE9;
+  --color-on-primary: #003549;
+  --color-primary-container: #004D68;
+  --color-on-primary-container: #BDE7FF;
+
+  --color-secondary: #70DB98;
+  --color-on-secondary: #003919;
+  --color-secondary-container: #005327;
+  --color-on-secondary-container: #8FF7B2;
+
+  --color-tertiary: #ECC254;
+  --color-on-tertiary: #3F2E00;
+  --color-tertiary-container: #5B4300;
+  --color-on-tertiary-container: #FFE088;
+
+  --color-background: #0B1120;
+  --color-surface: #111C24;
+  --color-surface-container-low: #17232D;
+  --color-on-surface: #E1E8EE;
+  --color-on-surface-variant: #8B9BAA;
+  --color-outline: #2A3A48;
+  --color-outline-variant: #1E2B35;
+
+  --color-error: #FFB4AB;
+  --color-on-error: #690005;
+  --color-error-container: #93000A;
+  --color-on-error-container: #FFDAD6;
+
+  --color-sidebar: #0B141D;
+  --color-sidebar-dark: #080E14;
+
+  --color-neutral: #0B1120;
+  --color-surface-subtle: #17232D;
+  --color-border-natural: #2A3A48;
+
+  --shadow-m3-1: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-m3-2: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-m3-3: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-bento: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-bento-hover: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-floating-nav: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+html,
+body {
+  font-family: var(--font-noto-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  position: relative;
+  -webkit-text-size-adjust: 100%;
+  color: var(--color-on-surface);
+  background: var(--color-background);
+}
+
+@layer base {
+  h1 {
+    font-size: 1.875rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  body {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.font-arabic {
+  letter-spacing: 0 !important;
+  font-style: normal !important;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .display-text {
+    font-size: 3.5rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .label-text {
+    font-size: 0.75rem;
+    letter-spacing: 0.01em;
+  }
+  .pb-safe {
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .ease-academic {
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .shadow-bento {
+    box-shadow: var(--shadow-bento);
+  }
+  .shadow-bento-hover {
+    box-shadow: var(--shadow-bento-hover);
+  }
+  .shadow-floating {
+    box-shadow: var(--shadow-floating-nav);
+  }
+  .shadow-card-deck {
+    box-shadow: var(--shadow-card-deck);
+  }
+
+  /* Unified MTI Calm Academic background helpers */
+  .bg-intelly-canvas { background-color: var(--color-background); }
+  .bg-intelly-surface { background-color: var(--color-surface); }
+  .bg-intelly-subtle { background-color: var(--color-surface-container-low); }
+  .bg-intelly-border { background-color: var(--color-outline); }
+  .bg-intelly-dark { background-color: #07364B; }
+  .bg-intelly-darkNav { background-color: #052635; }
+  .bg-intelly-yellow { background-color: var(--color-tertiary-container); }
+  .bg-intelly-yellowDark { background-color: var(--color-tertiary); }
+  .bg-intelly-blue { background-color: var(--color-primary-container); }
+  .bg-intelly-blueDark { background-color: var(--color-primary); }
+  .bg-intelly-pink { background-color: var(--color-error-container); }
+  .bg-intelly-pinkDark { background-color: var(--color-error); }
+  .bg-intelly-green { background-color: var(--color-secondary-container); }
+  .bg-intelly-greenDark { background-color: var(--color-secondary); }
+  .bg-intelly-terracotta { background-color: #B83B1C; }
+  .bg-intelly-terracottaDark { background-color: #93000A; }
+  .bg-intelly-lavender { background-color: var(--color-primary-container); }
+  .bg-intelly-lavenderDark { background-color: var(--color-primary); }
+  .bg-intelly-seafoam { background-color: var(--color-secondary-container); }
+  .bg-intelly-seafoamDark { background-color: var(--color-secondary); }
+
+  /* Unified MTI Calm Academic text helpers */
+  .text-intelly-dark { color: var(--color-on-surface); }
+  .text-intelly-muted { color: var(--color-on-surface-variant); }
+  .text-intelly-terracotta { color: #B83B1C; }
+  .text-intelly-terracottaDark { color: #93000A; }
+  .text-intelly-yellowDark { color: var(--color-tertiary); }
+  .text-intelly-blueDark { color: var(--color-primary); }
+  .text-intelly-greenDark { color: var(--color-secondary); }
+  .text-intelly-pinkDark { color: var(--color-error); }
+  .text-intelly-lavenderDark { color: var(--color-primary); }
+  .text-intelly-seafoamDark { color: var(--color-secondary); }
+
+  /* Explicit Border & Radius Utilities */
+  .border-intelly-border { border-color: var(--color-outline); }
+  .rounded-bento-sm { border-radius: var(--radius-bento-sm); }
+  .rounded-bento-md { border-radius: var(--radius-bento-md); }
+  .rounded-bento-lg { border-radius: var(--radius-bento-lg); }
+  .rounded-bento-xl { border-radius: var(--radius-bento-xl); }
+}
+
+/* Dark mode semantic adapters aligned to MTI Calm Academic */
+.dark .bg-intelly-canvas,
+.dark .bg-intelly-bg {
+  background-color: var(--color-background);
+}
+
+.dark .bg-intelly-surface {
+  background-color: var(--color-surface);
+}
+
+.dark .bg-intelly-subtle {
+  background-color: var(--color-surface-container-low);
+}
+
+.dark .border-intelly-border {
+  border-color: var(--color-outline);
+}
+
+.dark .text-intelly-dark,
+.dark .text-intelly-textMain {
+  color: var(--color-on-surface);
+}
+
+.dark .text-intelly-muted,
+.dark .text-intelly-textMuted {
+  color: var(--color-on-surface-variant);
+}
+
+/* Dark Tonal Container Cards */
+.dark .bg-intelly-cardYellow {
+  background-color: #3A2A00;
+  color: #FFE088;
+}
+
+.dark .bg-intelly-cardBlue {
+  background-color: #003549;
+  color: #BDE7FF;
+}
+
+.dark .bg-intelly-cardPink {
+  background-color: #5C1118;
+  color: #FFDAD6;
+}
+
+.dark .bg-intelly-cardGreen {
+  background-color: #003919;
+  color: #8FF7B2;
+}
+
+/* Form inputs & dropdowns in dark mode */
+.dark input[type="text"],
+.dark input[type="password"],
+.dark input[type="email"],
+.dark input[type="number"],
+.dark input[type="date"],
+.dark select,
+.dark textarea {
+  background-color: #17232D;
+  color: #E1E8EE;
+  border-color: #2A3A48;
+}
+
+.dark input:focus,
+.dark select:focus,
+.dark textarea:focus {
+  background-color: #111C24;
+  border-color: #90CEE9;
+}
+
+.dark option {
+  background-color: #111C24;
+  color: #E1E8EE;
+}
+
+/* Modal overlays & dialogs in dark mode */
+.dark .bg-slate-900\/60,
+.dark .bg-slate-900\/40 {
+  background-color: rgba(5, 10, 18, 0.78);
+}
+
+/* Smooth custom scrollbars for desktop & responsive tables */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(88, 105, 121, 0.3);
+  border-radius: 9999px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(88, 105, 121, 0.5);
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(139, 155, 170, 0.35);
+}
+.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 155, 170, 0.55);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Print media styles: isolate invoice, receipt & rapot diniyah */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #printable-invoice,
+  #printable-invoice *,
+  #printable-receipt,
+  #printable-receipt *,
+  #printable-rapot-container,
+  #printable-rapot-container * {
+    visibility: visible !important;
+  }
+
+  #printable-invoice,
+  #printable-receipt {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 28px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    border: none !important;
+    z-index: 9999999 !important;
+  }
+
+  #printable-rapot-container {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 210mm !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    border: none !important;
+    z-index: 9999999 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    box-sizing: border-box !important;
+  }
+
+  #printable-rapot-container table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  #printable-rapot-container tr,
+  #printable-rapot-container .print-avoid-break {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  #rapot-diniyah-page-1 {
+    page-break-after: always !important;
+    break-after: page !important;
+    min-height: 297mm !important;
+    box-sizing: border-box !important;
+  }
+
+  #rapot-diniyah-page-2 {
+    page-break-before: always !important;
+    break-before: page !important;
+    min-height: 297mm !important;
+    box-sizing: border-box !important;
+  }
+
+  #rapot-sd-print-sheet,
+  #rapot-tk-print-sheet {
+    width: 210mm !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  #printable-invoice *,
+  #printable-receipt * {
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    background-color: transparent !important;
+  }
+
+  #printable-invoice thead th,
+  #printable-receipt thead th {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+
+  #printable-invoice tfoot td,
+  #printable-receipt tfoot td {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+  }
+
+  .no-print,
+  button,
+  nav,
+  aside,
+  #print-modal-backdrop > button {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}
