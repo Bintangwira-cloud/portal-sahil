@@ -85,32 +85,32 @@
   --color-tertiary-container: #5B4300;
   --color-on-tertiary-container: #FFE088;
 
-  --color-background: #0B1120;
-  --color-surface: #111C24;
-  --color-surface-container-low: #17232D;
+  --color-background: #0F1722;
+  --color-surface: #15202E;
+  --color-surface-container-low: #0C131D;
   --color-on-surface: #E1E8EE;
-  --color-on-surface-variant: #8B9BAA;
-  --color-outline: #2A3A48;
-  --color-outline-variant: #1E2B35;
+  --color-on-surface-variant: #93A5B8;
+  --color-outline: #263547;
+  --color-outline-variant: #1C2938;
 
   --color-error: #FFB4AB;
   --color-on-error: #690005;
   --color-error-container: #93000A;
   --color-on-error-container: #FFDAD6;
 
-  --color-sidebar: #0B141D;
-  --color-sidebar-dark: #080E14;
+  --color-sidebar: #0F1722;
+  --color-sidebar-dark: #0A1018;
 
-  --color-neutral: #0B1120;
-  --color-surface-subtle: #17232D;
-  --color-border-natural: #2A3A48;
+  --color-neutral: #0F1722;
+  --color-surface-subtle: #0C131D;
+  --color-border-natural: #263547;
 
-  --shadow-m3-1: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-m3-2: 0 4px 12px rgba(0, 0, 0, 0.35);
-  --shadow-m3-3: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --shadow-bento: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-bento-hover: 0 4px 12px rgba(0, 0, 0, 0.35);
-  --shadow-floating-nav: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-m3-1: 5px 5px 14px rgba(4, 8, 15, 0.58), -4px -4px 12px rgba(36, 54, 76, 0.34);
+  --shadow-m3-2: 8px 8px 20px rgba(4, 8, 15, 0.65), -6px -6px 16px rgba(36, 54, 76, 0.38);
+  --shadow-m3-3: 12px 12px 28px rgba(4, 8, 15, 0.72), -8px -8px 20px rgba(36, 54, 76, 0.42);
+  --shadow-bento: 5px 5px 14px rgba(4, 8, 15, 0.58), -4px -4px 12px rgba(36, 54, 76, 0.34);
+  --shadow-bento-hover: 8px 8px 20px rgba(4, 8, 15, 0.68), -6px -6px 16px rgba(36, 54, 76, 0.4);
+  --shadow-floating-nav: 0 8px 24px rgba(0, 0, 0, 0.55);
 }
 
 html,
@@ -146,21 +146,45 @@ body {
   font-style: normal !important;
 }
 
-/* Soft-UI Hybrid: soften harsh outer card borders in light mode while keeping input borders crisp */
+/* Soft-UI Hybrid: soften harsh outer card borders while keeping input borders crisp */
 :root:not(.dark) .shadow-m3-1.border-m3-outline,
 :root:not(.dark) .shadow-m3-2.border-m3-outline,
 :root:not(.dark) .shadow-bento.border-m3-outline {
   border-color: rgba(255, 255, 255, 0.88);
 }
 
-/* Soft-UI Hybrid: Global tactile buttons, recessed inputs, dimensional highlights & charts (light mode, non-print) */
+.dark .shadow-m3-1.border-m3-outline,
+.dark .shadow-m3-2.border-m3-outline,
+.dark .shadow-bento.border-m3-outline {
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Soft-UI Hybrid: Global tactile buttons with brand gradients, recessed inputs, dimensional highlights & charts */
 @media screen {
+  /* Light Mode: Brand-toned soft gradients on buttons (R-01 compliant) */
   :root:not(.dark) button.bg-mti-navy,
   :root:not(.dark) a.bg-mti-navy {
-    box-shadow: 0 6px 14px rgba(7, 54, 75, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    background-image: linear-gradient(145deg, #0D4E6C 0%, #07364B 58%, #042433 100%);
+    box-shadow: 0 6px 14px rgba(7, 54, 75, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  :root:not(.dark) button.bg-mti-navy:hover:not(:disabled),
+  :root:not(.dark) a.bg-mti-navy:hover {
+    background-image: linear-gradient(145deg, #105A7C 0%, #09415A 60%, #052C3E 100%);
   }
   :root:not(.dark) button.bg-mti-navy:active:not(:disabled),
   :root:not(.dark) a.bg-mti-navy:active {
+    box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.3);
+  }
+
+  :root:not(.dark) button.bg-m3-secondary,
+  :root:not(.dark) a.bg-m3-secondary,
+  :root:not(.dark) button[class*="bg-[#006B36]"] {
+    background-image: linear-gradient(145deg, #008543 0%, #006B36 60%, #005228 100%);
+    box-shadow: 0 6px 14px rgba(0, 107, 54, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  :root:not(.dark) button.bg-m3-secondary:active:not(:disabled),
+  :root:not(.dark) a.bg-m3-secondary:active,
+  :root:not(.dark) button[class*="bg-[#006B36]"]:active:not(:disabled) {
     box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.28);
   }
 
@@ -168,14 +192,30 @@ body {
   :root:not(.dark) button.bg-m3-surfaceLow,
   :root:not(.dark) a.bg-m3-surface,
   :root:not(.dark) a.bg-m3-surfaceLow {
-    border-color: rgba(255, 255, 255, 0.9);
-    box-shadow: 4px 4px 10px rgba(7, 54, 75, 0.06), -4px -4px 10px rgba(255, 255, 255, 0.88);
+    background-image: linear-gradient(145deg, #FFFFFF 0%, #EDF2F8 100%);
+    border-color: rgba(255, 255, 255, 0.92);
+    box-shadow: 4px 4px 10px rgba(7, 54, 75, 0.07), -4px -4px 10px rgba(255, 255, 255, 0.9);
+  }
+  :root:not(.dark) button.bg-m3-surface:hover:not(:disabled),
+  :root:not(.dark) button.bg-m3-surfaceLow:hover:not(:disabled),
+  :root:not(.dark) a.bg-m3-surface:hover,
+  :root:not(.dark) a.bg-m3-surfaceLow:hover {
+    background-image: linear-gradient(145deg, #FFFFFF 0%, #F4F7FB 100%);
   }
   :root:not(.dark) button.bg-m3-surface:active:not(:disabled),
   :root:not(.dark) button.bg-m3-surfaceLow:active:not(:disabled),
   :root:not(.dark) a.bg-m3-surface:active,
   :root:not(.dark) a.bg-m3-surfaceLow:active {
-    box-shadow: inset 2px 2px 5px rgba(7, 54, 75, 0.08), inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+    background-image: linear-gradient(145deg, #E8EEF5 0%, #F6F8FC 100%);
+    box-shadow: inset 2px 2px 5px rgba(7, 54, 75, 0.09), inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+  }
+
+  :root:not(.dark) button.bg-m3-primaryContainer,
+  :root:not(.dark) button.bg-m3-secondaryContainer,
+  :root:not(.dark) button.bg-m3-tertiaryContainer,
+  :root:not(.dark) button.bg-m3-errorContainer {
+    background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 100%);
+    box-shadow: 3px 3px 8px rgba(7, 54, 75, 0.06), -2px -2px 6px rgba(255, 255, 255, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   }
 
   :root:not(.dark) .bg-m3-primaryContainer,
@@ -193,6 +233,50 @@ body {
 
   :root:not(.dark) .recharts-wrapper {
     filter: drop-shadow(0 3px 6px rgba(7, 54, 75, 0.08));
+  }
+
+  /* Dark Mode: Dark Neumorphism surfaces, buttons, recessed inputs & subtle brand gradients */
+  .dark button.bg-mti-navy,
+  .dark a.bg-mti-navy,
+  .dark button.bg-m3-primary {
+    background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.1) 0%, rgba(0, 0, 0, 0.14) 100%);
+    box-shadow: 4px 4px 12px rgba(4, 8, 15, 0.6), -3px -3px 10px rgba(36, 54, 76, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  }
+  .dark button.bg-mti-navy:active:not(:disabled),
+  .dark button.bg-m3-primary:active:not(:disabled) {
+    box-shadow: inset 3px 3px 8px rgba(4, 8, 15, 0.65);
+  }
+
+  .dark button.bg-m3-secondary,
+  .dark button[class*="bg-[#006B36]"] {
+    background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.1) 0%, rgba(0, 0, 0, 0.18) 100%);
+    box-shadow: 4px 4px 12px rgba(4, 8, 15, 0.6), -3px -3px 10px rgba(36, 54, 76, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  }
+
+  .dark button.bg-m3-surface,
+  .dark button.bg-m3-surfaceLow,
+  .dark a.bg-m3-surface,
+  .dark a.bg-m3-surfaceLow {
+    background-image: linear-gradient(145deg, #192636 0%, #111A26 100%);
+    border-color: rgba(255, 255, 255, 0.06);
+    box-shadow: 4px 4px 10px rgba(4, 8, 15, 0.55), -3px -3px 8px rgba(36, 54, 76, 0.32);
+  }
+  .dark button.bg-m3-surface:active:not(:disabled),
+  .dark button.bg-m3-surfaceLow:active:not(:disabled),
+  .dark a.bg-m3-surface:active,
+  .dark a.bg-m3-surfaceLow:active {
+    background-image: linear-gradient(145deg, #0E1621 0%, #15202E 100%);
+    box-shadow: inset 2px 2px 6px rgba(4, 8, 15, 0.65), inset -2px -2px 5px rgba(36, 54, 76, 0.25);
+  }
+
+  .dark input:not([type="checkbox"]):not([type="radio"]):not(.no-soft-input),
+  .dark select:not(.no-soft-input),
+  .dark textarea:not(.no-soft-input) {
+    box-shadow: inset 2px 2px 6px rgba(4, 8, 15, 0.6), inset -2px -2px 5px rgba(36, 54, 76, 0.25);
+  }
+
+  .dark .recharts-wrapper {
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
   }
 }
 
