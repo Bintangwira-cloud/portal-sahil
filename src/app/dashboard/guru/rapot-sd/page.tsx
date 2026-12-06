@@ -861,74 +861,90 @@ export default function RapotSDPage() {
       {/* ===================================================================== */}
       {/* FILTER & PENCARIAN                                                    */}
       {/* ===================================================================== */}
-      <div className="bg-m3-surface p-5 sm:p-6 rounded-2xl border border-m3-outline shadow-m3-1 space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2">
-              <label className="text-xs font-semibold text-m3-onSurface">Kelas:</label>
-              <select
-                value={selectedClass}
-                onChange={(e) => setSelectedClass(e.target.value)}
-                className="px-3.5 py-2 text-base sm:text-xs font-semibold bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface focus:outline-none focus:border-m3-primary cursor-pointer"
-              >
-                <option value="all">Semua Kelas SD (1 - 6)</option>
-                {KELAS_SD.filter((k) => k !== "Lainnya").map((cls) => (
-                  <option key={cls} value={cls}>
-                    {cls}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <label className="text-xs font-semibold text-m3-onSurface">Semester:</label>
-              <select
-                value={selectedSemester}
-                onChange={(e) => setSelectedSemester(Number(e.target.value) as 1 | 2)}
-                className="px-3.5 py-2 text-base sm:text-xs font-semibold bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface focus:outline-none focus:border-m3-primary cursor-pointer"
-              >
-                <option value={1}>Semester 1 (Ganjil)</option>
-                <option value={2}>Semester 2 (Genap)</option>
-              </select>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <label className="text-xs font-semibold text-m3-onSurface">Tahun:</label>
-              <select
-                value={academicYear}
-                onChange={(e) => setAcademicYear(e.target.value)}
-                className="px-3.5 py-2 text-base sm:text-xs font-semibold bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface focus:outline-none focus:border-m3-primary cursor-pointer"
-              >
-                <option value="2024/2025">2024/2025</option>
-                <option value="2025/2026">2025/2026</option>
-                <option value="2026/2027">2026/2027</option>
-              </select>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <label className="text-xs font-semibold text-m3-onSurface">Urutkan:</label>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
-                className="px-3.5 py-2 text-base sm:text-xs font-semibold bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface focus:outline-none focus:border-m3-primary cursor-pointer"
-              >
-                <option value="grade_desc">Nilai Tertinggi (Ranking)</option>
-                <option value="grade_asc">Nilai Terendah</option>
-                <option value="name">Nama Santri (A-Z)</option>
-                <option value="att_asc">Kehadiran Rendah</option>
-              </select>
-            </div>
+      <div className="bg-m3-surface p-4 sm:p-5 rounded-2xl border border-m3-outline shadow-m3-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
+          <div className="lg:col-span-2">
+            <label htmlFor="rapot-sd-kelas" className="block text-[11px] font-medium text-m3-onSurfaceVariant mb-1.5">
+              Kelas
+            </label>
+            <select
+              id="rapot-sd-kelas"
+              value={selectedClass}
+              onChange={(e) => setSelectedClass(e.target.value)}
+              className="w-full min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-base sm:text-xs font-medium bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-primary/30 focus-visible:border-m3-primary transition-colors cursor-pointer"
+            >
+              <option value="all">Semua Kelas SD (1 - 6)</option>
+              {KELAS_SD.filter((k) => k !== "Lainnya").map((cls) => (
+                <option key={cls} value={cls}>
+                  {cls}
+                </option>
+              ))}
+            </select>
           </div>
 
-          <div className="relative w-full md:w-80">
-            <Search className="w-4 h-4 text-m3-onSurfaceVariant absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Cari nama santri / NIS..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 text-base sm:text-xs font-medium bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface placeholder:text-m3-onSurfaceVariant focus:outline-none focus:border-m3-primary"
-            />
+          <div className="lg:col-span-2">
+            <label htmlFor="rapot-sd-semester" className="block text-[11px] font-medium text-m3-onSurfaceVariant mb-1.5">
+              Semester
+            </label>
+            <select
+              id="rapot-sd-semester"
+              value={selectedSemester}
+              onChange={(e) => setSelectedSemester(Number(e.target.value) as 1 | 2)}
+              className="w-full min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-base sm:text-xs font-medium bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-primary/30 focus-visible:border-m3-primary transition-colors cursor-pointer"
+            >
+              <option value={1}>Semester 1 (Ganjil)</option>
+              <option value={2}>Semester 2 (Genap)</option>
+            </select>
+          </div>
+
+          <div className="lg:col-span-2">
+            <label htmlFor="rapot-sd-tahun" className="block text-[11px] font-medium text-m3-onSurfaceVariant mb-1.5">
+              Tahun Ajaran
+            </label>
+            <select
+              id="rapot-sd-tahun"
+              value={academicYear}
+              onChange={(e) => setAcademicYear(e.target.value)}
+              className="w-full min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-base sm:text-xs font-medium bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-primary/30 focus-visible:border-m3-primary transition-colors cursor-pointer"
+            >
+              <option value="2024/2025">2024/2025</option>
+              <option value="2025/2026">2025/2026</option>
+              <option value="2026/2027">2026/2027</option>
+            </select>
+          </div>
+
+          <div className="lg:col-span-3">
+            <label htmlFor="rapot-sd-urutkan" className="block text-[11px] font-medium text-m3-onSurfaceVariant mb-1.5">
+              Urutkan
+            </label>
+            <select
+              id="rapot-sd-urutkan"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as any)}
+              className="w-full min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-base sm:text-xs font-medium bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-primary/30 focus-visible:border-m3-primary transition-colors cursor-pointer"
+            >
+              <option value="grade_desc">Nilai Tertinggi (Ranking)</option>
+              <option value="grade_asc">Nilai Terendah</option>
+              <option value="name">Nama Santri (A-Z)</option>
+              <option value="att_asc">Kehadiran Rendah</option>
+            </select>
+          </div>
+
+          <div className="sm:col-span-2 lg:col-span-3">
+            <label htmlFor="rapot-sd-search" className="block text-[11px] font-medium text-m3-onSurfaceVariant mb-1.5">
+              Pencarian
+            </label>
+            <div className="relative">
+              <Search className="w-4 h-4 text-m3-onSurfaceVariant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                id="rapot-sd-search"
+                type="text"
+                placeholder="Cari nama santri / NIS..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full min-h-[44px] sm:min-h-[40px] pl-10 pr-4 py-2 text-base sm:text-xs font-medium bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface placeholder:text-m3-onSurfaceVariant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-primary/30 focus-visible:border-m3-primary transition-colors"
+              />
+            </div>
           </div>
         </div>
       </div>
