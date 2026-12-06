@@ -19,6 +19,8 @@ export interface SlidingSegmentedTabsProps<T extends string = string> {
   className?: string;
   pillClassName?: string;
   trackClassName?: string;
+  activeTextClassName?: string;
+  tabClassName?: string;
   ariaLabel?: string;
 }
 
@@ -29,6 +31,8 @@ export function SlidingSegmentedTabs<T extends string = string>({
   className = "",
   pillClassName = "bg-mti-navy dark:bg-[#1E3A4C] text-white shadow-[0_4px_12px_rgba(7,54,75,0.22)]",
   trackClassName = "bg-[#EBF0F5] dark:bg-m3-surface border border-white/85 dark:border-m3-outline shadow-[inset_2px_2px_5px_rgba(7,54,75,0.06),inset_-2px_-2px_5px_rgba(255,255,255,0.85)] dark:shadow-none",
+  activeTextClassName = "text-white",
+  tabClassName = "",
   ariaLabel = "Tab Navigasi"
 }: SlidingSegmentedTabsProps<T>) {
   const [currentActive, setCurrentActive] = useState<T>(activeId);
@@ -40,6 +44,7 @@ export function SlidingSegmentedTabs<T extends string = string>({
     ready: false
   });
   const [isAnimating, setIsAnimating] = useState(false);
+  const [isPressed, setIsPressed] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Record<string, HTMLElement | null>>({});
@@ -119,17 +124,16 @@ export function SlidingSegmentedTabs<T extends string = string>({
     >
       <div
         aria-hidden="true"
-        className={`absolute rounded-lg pointer-events-none z-0 ${effectivePillClass} ${
+        className={`absolute top-0 left-0 rounded-lg pointer-events-none z-0 motion-reduce:transition-none ${effectivePillClass} ${
           pillStyle.ready ? "opacity-100" : "opacity-0"
         }`}
         style={{
-          left: `${pillStyle.left}px`,
-          top: `${pillStyle.top}px`,
-          width: `${pillStyle.width}px`,
+          width: `${isPressed ? pillStyle.width + 6 : pillStyle.width}px`,
           height: `${pillStyle.height}px`,
+          transform: `translate3d(${isPressed ? pillStyle.left - 3 : pillStyle.left}px, ${pillStyle.top}px, 0)`,
           transition:
             isAnimating && hasMountedRef.current
-              ? "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), left 220ms cubic-bezier(0.22, 1, 0.36, 1), width 220ms cubic-bezier(0.22, 1, 0.36, 1), top 220ms cubic-bezier(0.22, 1, 0.36, 1), height 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms cubic-bezier(0.22, 1, 0.36, 1)"
+              ? "transform 300ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms cubic-bezier(0.22, 1, 0.36, 1), height 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms cubic-bezier(0.22, 1, 0.36, 1)"
               : "none"
         }}
       />
@@ -138,9 +142,9 @@ export function SlidingSegmentedTabs<T extends string = string>({
         const isActive = currentActive === tab.id;
         const Icon = tab.icon;
 
-        const sharedClass = `relative z-10 flex items-center gap-2 px-3.5 py-2 min-h-[36px] rounded-lg font-medium text-xs sm:text-sm whitespace-nowrap cursor-pointer select-none transition-colors duration-150 ease-academic ${
+        const sharedClass = `relative z-10 flex items-center justify-center gap-2 px-3.5 py-2 min-h-[36px] rounded-lg font-medium text-xs sm:text-sm whitespace-nowrap cursor-pointer select-none transition-colors duration-200 ease-academic ${tabClassName} ${
           isActive
-            ? "text-white"
+            ? activeTextClassName
             : "text-m3-onSurfaceVariant hover:text-m3-onSurface"
         }`;
 
@@ -148,13 +152,19 @@ export function SlidingSegmentedTabs<T extends string = string>({
           <>
             {Icon && (
               <Icon
-                className={`w-4 h-4 shrink-0 ${
-                  isActive ? "text-white" : "text-m3-onSurfaceVariant"
+                className={`w-4 h-4 shrink-0 transition-transform duration-300 ease-academic motion-reduce:transition-none ${
+                  isActive ? `-translate-y-0.5 ${activeTextClassName}` : "text-m3-onSurfaceVariant"
                 }`}
               />
             )}
-            <span>{tab.label}</span>
-            {tab.badge && <span className="ml-1 shrink-0">{tab.badge}</span>}
+            <span className={`transition-transform duration-300 ease-academic motion-reduce:transition-none ${isActive ? "-translate-y-0.5 font-semibold" : ""}`}>
+              {tab.label}
+            </span>
+            {tab.badge && (
+              <span className={`ml-1 shrink-0 transition-transform duration-300 ease-academic motion-reduce:transition-none ${isActive ? "-translate-y-0.5" : ""}`}>
+                {tab.badge}
+              </span>
+            )}
           </>
         );
 
@@ -168,6 +178,10 @@ export function SlidingSegmentedTabs<T extends string = string>({
               ref={(el) => {
                 tabRefs.current[tab.id] = el;
               }}
+              onPointerDown={() => setIsPressed(true)}
+              onPointerUp={() => setIsPressed(false)}
+              onPointerCancel={() => setIsPressed(false)}
+              onPointerLeave={() => setIsPressed(false)}
               onClick={(e) => handleSelect(tab, e.currentTarget)}
               className={sharedClass}
             >
@@ -185,6 +199,10 @@ export function SlidingSegmentedTabs<T extends string = string>({
             ref={(el) => {
               tabRefs.current[tab.id] = el;
             }}
+            onPointerDown={() => setIsPressed(true)}
+            onPointerUp={() => setIsPressed(false)}
+            onPointerCancel={() => setIsPressed(false)}
+            onPointerLeave={() => setIsPressed(false)}
             onClick={(e) => handleSelect(tab, e.currentTarget)}
             className={sharedClass}
           >

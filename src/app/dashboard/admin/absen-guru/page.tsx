@@ -14,6 +14,7 @@ import { getWIBDateString } from "@/lib/utils/date";
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts";
 import { normalizeTeacherName, normalizeClassName } from "@/lib/constants";
 import Link from "next/link";
+import { SlidingSegmentedTabs } from "@/components/ui/SlidingSegmentedTabs";
 
 /**
  * Structured teacher identity matcher.
@@ -527,52 +528,19 @@ export default function AdminAbsenGuru() {
           <div className="bg-m3-surface p-4 rounded-2xl shadow-m3-1 border border-m3-outline flex flex-col md:flex-row gap-4 items-center justify-between">
             
             {/* Quick Tabs */}
-            <div className="flex flex-wrap gap-1.5 w-full md:w-auto">
-              <button
-                type="button"
-                onClick={() => setActiveTab("ALL")}
-                className={`min-h-[40px] px-4 py-2 rounded-xl text-xs md:text-sm font-medium tabular-nums transition-colors cursor-pointer ${
-                  activeTab === "ALL" 
-                    ? "bg-mti-navy text-white shadow-m3-1" 
-                    : "bg-m3-surfaceLow text-m3-onSurfaceVariant hover:bg-m3-outlineVariant"
-                }`}
-              >
-                Sudah Absen ({dayAttendances.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("HADIR")}
-                className={`min-h-[40px] px-4 py-2 rounded-xl text-xs md:text-sm font-medium tabular-nums transition-colors cursor-pointer ${
-                  activeTab === "HADIR" 
-                    ? "bg-m3-secondary text-m3-onSecondary shadow-m3-1" 
-                    : "bg-m3-secondaryContainer/60 text-m3-onSecondaryContainer hover:bg-m3-secondaryContainer"
-                }`}
-              >
-                Hadir ({stats.hadirCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("IZIN")}
-                className={`min-h-[40px] px-4 py-2 rounded-xl text-xs md:text-sm font-medium tabular-nums transition-colors cursor-pointer ${
-                  activeTab === "IZIN" 
-                    ? "bg-m3-tertiary text-m3-onTertiary shadow-m3-1" 
-                    : "bg-m3-tertiaryContainer/60 text-m3-onTertiaryContainer hover:bg-m3-tertiaryContainer"
-                }`}
-              >
-                Izin / Sakit ({stats.izinCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("BELUM")}
-                className={`min-h-[40px] px-4 py-2 rounded-xl text-xs md:text-sm font-medium tabular-nums transition-colors cursor-pointer ${
-                  activeTab === "BELUM" 
-                    ? "bg-m3-error text-white shadow-m3-1" 
-                    : "bg-m3-errorContainer/60 text-m3-onErrorContainer hover:bg-m3-errorContainer"
-                }`}
-              >
-                Belum Absen ({stats.belumCount})
-              </button>
-            </div>
+            <SlidingSegmentedTabs<"ALL" | "HADIR" | "IZIN" | "BELUM">
+              ariaLabel="Filter Status Presensi Guru"
+              activeId={activeTab}
+              onChange={(id) => setActiveTab(id)}
+              className="w-full md:w-auto"
+              tabClassName="tabular-nums"
+              tabs={[
+                { id: "ALL", label: `Sudah Absen (${dayAttendances.length})` },
+                { id: "HADIR", label: `Hadir (${stats.hadirCount})`, pillClassName: "bg-m3-secondary text-m3-onSecondary shadow-m3-1" },
+                { id: "IZIN", label: `Izin / Sakit (${stats.izinCount})`, pillClassName: "bg-m3-tertiary text-m3-onTertiary shadow-m3-1" },
+                { id: "BELUM", label: `Belum Absen (${stats.belumCount})`, pillClassName: "bg-m3-error text-white shadow-m3-1" },
+              ]}
+            />
 
             {/* Filters */}
             <div className="flex flex-wrap gap-3 w-full md:w-auto">

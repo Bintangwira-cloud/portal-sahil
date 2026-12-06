@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { SlidingSegmentedTabs } from "@/components/ui/SlidingSegmentedTabs";
 import {
   ResponsiveContainer,
   PieChart,
@@ -3121,44 +3122,21 @@ export function AdminSidebarStackedFeed() {
         </div>
 
         {/* Segmented Switcher Controls */}
-        <div className="grid grid-cols-3 gap-1 bg-m3-surfaceLow p-1 rounded-xl border border-m3-outline text-center">
-          <button
-            type="button"
-            onClick={() => setActiveTab("log")}
-            className={`h-8 px-1 rounded-lg text-xs font-medium flex items-center justify-center gap-1 cursor-pointer ${
-              activeTab === "log"
-                ? "bg-mti-navy text-white"
-                : "text-m3-onSurfaceVariant hover:text-m3-onSurface"
-            }`}
-          >
-            <Clock className="w-3.5 h-3.5" strokeWidth={1.5} />
-            <span>Log</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("tap")}
-            className={`h-8 px-1 rounded-lg text-xs font-medium flex items-center justify-center gap-1 cursor-pointer ${
-              activeTab === "tap"
-                ? "bg-mti-navy text-white"
-                : "text-m3-onSurfaceVariant hover:text-m3-onSurface"
-            }`}
-          >
-            <BookOpen className="w-3.5 h-3.5" strokeWidth={1.5} />
-            <span>Tugas</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("ranking")}
-            className={`h-8 px-1 rounded-lg text-xs font-medium flex items-center justify-center gap-1 cursor-pointer ${
-              activeTab === "ranking"
-                ? "bg-mti-navy text-white"
-                : "text-m3-onSurfaceVariant hover:text-m3-onSurface"
-            }`}
-          >
-            <Trophy className="w-3.5 h-3.5" strokeWidth={1.5} />
-            <span>Peringkat</span>
-          </button>
-        </div>
+        <SlidingSegmentedTabs<"log" | "tap" | "ranking">
+          ariaLabel="Tab Aktivitas Live"
+          activeId={activeTab}
+          onChange={(id) => setActiveTab(id)}
+          className="w-full"
+          tabClassName="flex-1 px-2 py-1.5 min-h-[32px] text-xs"
+          trackClassName="bg-m3-surfaceLow border border-m3-outline"
+          pillClassName="bg-m3-surface shadow-m3-1 border border-m3-outline/70"
+          activeTextClassName="text-m3-onSurface"
+          tabs={[
+            { id: "log", label: "Log", icon: Clock },
+            { id: "tap", label: "Tugas", icon: BookOpen },
+            { id: "ranking", label: "Peringkat", icon: Trophy },
+          ]}
+        />
       </div>
 
       {/* Tab 1: Log Audit Terkini */}

@@ -56,6 +56,7 @@ export default function RapotJenjangNav({ active, onEditKop }: RapotJenjangNavPr
     ready: false
   });
   const [isAnimating, setIsAnimating] = useState(false);
+  const [isPressed, setIsPressed] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const flexRef = useRef<HTMLDivElement>(null);
@@ -133,15 +134,15 @@ export default function RapotJenjangNav({ active, onEditKop }: RapotJenjangNavPr
         {/* =================================================================== */}
         <div
           aria-hidden="true"
-          className={`absolute inset-y-0 rounded-xl bg-m3-surface shadow-m3-1 border border-m3-outline/70 pointer-events-none z-0 ${
+          className={`absolute inset-y-0 left-0 rounded-xl bg-m3-surface shadow-m3-1 border border-m3-outline/70 pointer-events-none z-0 motion-reduce:transition-none ${
             pillStyle.ready ? "opacity-100" : "opacity-0"
           }`}
           style={{
-            left: `${pillStyle.left}px`,
-            width: `${pillStyle.width}px`,
+            width: `${isPressed ? pillStyle.width + 6 : pillStyle.width}px`,
+            transform: `translate3d(${isPressed ? pillStyle.left - 3 : pillStyle.left}px, 0, 0)`,
             transition:
               isAnimating && hasMountedRef.current
-                ? "left 0.4s cubic-bezier(0.65, 0, 0.35, 1), width 0.4s cubic-bezier(0.65, 0, 0.35, 1)"
+                ? "transform 300ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms cubic-bezier(0.22, 1, 0.36, 1)"
                 : "none"
           }}
         />
@@ -158,6 +159,10 @@ export default function RapotJenjangNav({ active, onEditKop }: RapotJenjangNavPr
               ref={(el) => {
                 tabRefs.current[tab.id] = el;
               }}
+              onPointerDown={() => setIsPressed(true)}
+              onPointerUp={() => setIsPressed(false)}
+              onPointerCancel={() => setIsPressed(false)}
+              onPointerLeave={() => setIsPressed(false)}
               onClick={(e) => {
                 const target = e.currentTarget;
                 if (target) {
@@ -174,15 +179,15 @@ export default function RapotJenjangNav({ active, onEditKop }: RapotJenjangNavPr
             >
               {/* Icon Container with Crossfade Transition */}
               <div
-                className={`p-1.5 sm:p-2 rounded-lg shrink-0 transition-all duration-400 ease-[cubic-bezier(0.65,0,0.35,1)] ${
-                  isActive ? tab.activeIconBg : tab.inactiveIconBg
+                className={`p-1.5 sm:p-2 rounded-lg shrink-0 transition-all duration-300 ease-academic motion-reduce:transition-none ${
+                  isActive ? `-translate-y-0.5 ${tab.activeIconBg}` : tab.inactiveIconBg
                 }`}
               >
                 <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
               </div>
 
               {/* Title & Badge with Crossfade */}
-              <div className="flex items-center gap-1.5 sm:gap-2 truncate">
+              <div className={`flex items-center gap-1.5 sm:gap-2 truncate transition-transform duration-300 ease-academic motion-reduce:transition-none ${isActive ? "-translate-y-0.5" : ""}`}>
                 <span
                   className={`text-xs sm:text-sm font-bold truncate transition-colors duration-400 ease-[cubic-bezier(0.65,0,0.35,1)] ${
                     isActive
