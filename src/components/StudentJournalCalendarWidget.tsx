@@ -146,24 +146,24 @@ function getWeekdayName(dateStr: string): string {
 function getAttendanceCellStyle(status: string, isHoliday: boolean): string {
   const s = status.toLowerCase();
   if (isHoliday || s === "libur") {
-    return "bg-rose-50 border-rose-300 text-rose-900 dark:bg-rose-950/45 dark:border-rose-800 dark:text-rose-200";
+    return "bg-rose-50/80 border-white/90 text-rose-900 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-rose-950/45 dark:border-rose-800 dark:text-rose-200 dark:shadow-none";
   }
   if (s === "terlambat") {
-    return "bg-amber-50 border-amber-300 text-amber-900 dark:bg-amber-950/45 dark:border-amber-800 dark:text-amber-200";
+    return "bg-amber-50/80 border-white/90 text-amber-900 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-amber-950/45 dark:border-amber-800 dark:text-amber-200 dark:shadow-none";
   }
   if (s === "sakit") {
-    return "bg-blue-50 border-blue-300 text-blue-900 dark:bg-blue-950/45 dark:border-blue-800 dark:text-blue-200";
+    return "bg-blue-50/80 border-white/90 text-blue-900 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-blue-950/45 dark:border-blue-800 dark:text-blue-200 dark:shadow-none";
   }
   if (s === "izin") {
-    return "bg-indigo-50 border-indigo-300 text-indigo-900 dark:bg-indigo-950/45 dark:border-indigo-800 dark:text-indigo-200";
+    return "bg-indigo-50/80 border-white/90 text-indigo-900 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-indigo-950/45 dark:border-indigo-800 dark:text-indigo-200 dark:shadow-none";
   }
   if (s === "alpa") {
-    return "bg-m3-errorContainer border-m3-error/60 text-m3-onErrorContainer";
+    return "bg-m3-errorContainer border-white/90 text-m3-onErrorContainer shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:shadow-none";
   }
   if (s === "hadir" || s === "hadir_rekaman") {
-    return "bg-emerald-50/80 border-emerald-300 text-emerald-900 dark:bg-emerald-950/35 dark:border-emerald-800 dark:text-emerald-200";
+    return "bg-emerald-50/80 border-white/90 text-emerald-900 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-emerald-950/35 dark:border-emerald-800 dark:text-emerald-200 dark:shadow-none";
   }
-  return "";
+  return "bg-[#F6F8FC] border-white/90 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-m3-surface dark:border-m3-outline dark:shadow-none";
 }
 
 function getAttendanceBadgeInfo(status: string, isHoliday: boolean): { label: string; cls: string } {

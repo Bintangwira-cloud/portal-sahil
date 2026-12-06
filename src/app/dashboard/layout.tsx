@@ -301,7 +301,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <React.Fragment key={index}>
               {item.divider && (
                 <div className="my-2 px-2">
-                  <div className="h-px bg-white/10 w-full" />
+                  <div className="h-px bg-m3-outline/70 dark:bg-white/10 w-full" />
                 </div>
               )}
               <Link
@@ -311,12 +311,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   isSidebarCollapsed ? "justify-center" : "justify-between px-3"
                 } h-10 rounded-xl transition-colors duration-150 ease-academic group ${
                   isActive
-                    ? "bg-[#F4F7FB] text-mti-navy font-semibold shadow-[0_6px_14px_rgba(0,0,0,0.22)] dark:bg-white/15 dark:text-white dark:border dark:border-white/15"
-                    : "text-[#D8EAF2]/85 hover:bg-white/10 hover:text-white border border-transparent"
+                    ? "bg-white text-mti-navy font-semibold shadow-[4px_4px_12px_rgba(7,54,75,0.08),-4px_-4px_12px_rgba(255,255,255,0.95)] border border-white dark:bg-white/15 dark:text-white dark:border-white/15 dark:shadow-none"
+                    : "text-m3-onSurfaceVariant hover:text-mti-navy hover:bg-white/70 dark:text-[#D8EAF2]/85 dark:hover:bg-white/10 dark:hover:text-white border border-transparent"
                 }`}
               >
                 <div className={`flex items-center ${isSidebarCollapsed ? "justify-center" : "gap-2.5"} min-w-0`}>
-                  <span className={`w-5 flex items-center justify-center shrink-0 ${isActive ? "text-mti-navy dark:text-[#ECC254]" : "text-[#D8EAF2]/75 group-hover:text-white"}`}>
+                  <span className={`w-5 flex items-center justify-center shrink-0 ${isActive ? "text-mti-navy dark:text-[#ECC254]" : "text-m3-onSurfaceVariant group-hover:text-mti-navy dark:text-[#D8EAF2]/75 dark:group-hover:text-white"}`}>
                     {item.icon}
                   </span>
                   {!isSidebarCollapsed && (
@@ -326,7 +326,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   )}
                 </div>
                 {!isSidebarCollapsed && (item.href.includes("/akademik") || item.href.includes("/notifikasi")) && pendingTasks > 0 && (
-                  <span className={`text-xs font-mono tabular-nums font-semibold shrink-0 ${isActive ? "text-mti-navy dark:text-[#ECC254]" : "text-[#ECC254]"}`}>
+                  <span className={`text-xs font-mono tabular-nums font-semibold shrink-0 ${isActive ? "text-mti-navy dark:text-[#ECC254]" : "text-m3-primary dark:text-[#ECC254]"}`}>
                     {pendingTasks}
                   </span>
                 )}
@@ -339,7 +339,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         })}
 
         <div className="my-2 px-2">
-          <div className="h-px bg-white/10 w-full" />
+          <div className="h-px bg-m3-outline/70 dark:bg-white/10 w-full" />
         </div>
         <Link
           href="/dashboard/profil"
@@ -348,12 +348,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             isSidebarCollapsed ? "justify-center" : "justify-between px-3"
           } h-10 rounded-xl transition-colors duration-150 ease-academic group ${
             pathname === "/dashboard/profil"
-              ? "bg-[#F4F7FB] text-mti-navy font-semibold shadow-[0_6px_14px_rgba(0,0,0,0.22)] dark:bg-white/15 dark:text-white dark:border dark:border-white/15"
-              : "text-[#D8EAF2]/85 hover:bg-white/10 hover:text-white border border-transparent"
+              ? "bg-white text-mti-navy font-semibold shadow-[4px_4px_12px_rgba(7,54,75,0.08),-4px_-4px_12px_rgba(255,255,255,0.95)] border border-white dark:bg-white/15 dark:text-white dark:border-white/15 dark:shadow-none"
+              : "text-m3-onSurfaceVariant hover:text-mti-navy hover:bg-white/70 dark:text-[#D8EAF2]/85 dark:hover:bg-white/10 dark:hover:text-white border border-transparent"
           }`}
         >
           <div className={`flex items-center ${isSidebarCollapsed ? "justify-center" : "gap-2.5"}`}>
-            <span className={`w-5 flex items-center justify-center shrink-0 ${pathname === "/dashboard/profil" ? "text-mti-navy dark:text-[#ECC254]" : "text-[#D8EAF2]/75 group-hover:text-white"}`}>
+            <span className={`w-5 flex items-center justify-center shrink-0 ${pathname === "/dashboard/profil" ? "text-mti-navy dark:text-[#ECC254]" : "text-m3-onSurfaceVariant group-hover:text-mti-navy dark:text-[#D8EAF2]/75 dark:group-hover:text-white"}`}>
               <User className="h-4 w-4" strokeWidth={1.5} />
             </span>
             {!isSidebarCollapsed && <span className="text-sm">Profil &amp; Pengaturan</span>}
@@ -369,40 +369,40 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <aside
         className={`hidden md:flex ${
           isSidebarCollapsed ? "w-20" : "w-64"
-        } bg-mti-navy dark:bg-[#0B141D] flex-col fixed inset-y-0 left-0 z-20 text-white transition-[width] duration-200 ease-academic border-r border-white/10`}
+        } bg-[#F4F7FB] dark:bg-[#0B141D] flex-col fixed inset-y-0 left-0 z-20 text-m3-onSurface dark:text-white transition-[width] duration-200 ease-academic border-r border-white/90 dark:border-white/10 shadow-[6px_0_20px_rgba(7,54,75,0.06)] dark:shadow-none`}
       >
         <button
           type="button"
           onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
           aria-label={isSidebarCollapsed ? "Perluas sidebar" : "Perkecil sidebar"}
-          className="absolute -right-3.5 top-16 w-7 h-7 bg-white dark:bg-m3-surface text-m3-onSurface hover:bg-[#F4F7FB] dark:hover:bg-m3-surfaceLow rounded-full flex items-center justify-center border border-[#DCE3EC] dark:border-m3-outline z-30 cursor-pointer transition-colors duration-150 ease-academic !shadow-[0_4px_12px_rgba(7,54,75,0.22)]"
+          className="absolute -right-3.5 top-16 w-7 h-7 bg-white dark:bg-m3-surface text-m3-onSurface hover:bg-[#F4F7FB] dark:hover:bg-m3-surfaceLow rounded-full flex items-center justify-center border border-white dark:border-m3-outline z-30 cursor-pointer transition-colors duration-150 ease-academic shadow-[3px_3px_10px_rgba(7,54,75,0.12),-2px_-2px_8px_rgba(255,255,255,0.9)] dark:shadow-none"
         >
           <ChevronRight className={`w-4 h-4 transition-transform duration-200 ease-academic ${isSidebarCollapsed ? "" : "rotate-180"}`} strokeWidth={1.5} />
         </button>
 
         <Link
           href="/dashboard"
-          className={`px-4 py-5 flex items-center ${isSidebarCollapsed ? "justify-center" : "gap-3"} border-b border-white/10 shrink-0 hover:bg-white/5 transition-colors duration-150 ease-academic`}
+          className={`px-4 py-5 flex items-center ${isSidebarCollapsed ? "justify-center" : "gap-3"} border-b border-m3-outline/60 dark:border-white/10 shrink-0 hover:bg-white/50 dark:hover:bg-white/5 transition-colors duration-150 ease-academic`}
         >
           <Image src="/logo.png" alt="Logo MTI Sahabat Ilmu" width={36} height={36} className="w-9 h-9 object-contain shrink-0" />
           {!isSidebarCollapsed && (
             <div className="min-w-0">
-              <span className="text-sm font-semibold text-white leading-tight block truncate">Portal Belajar Sahil</span>
-              <span className="text-[11px] text-[#D8EAF2]/80 block truncate">Sahabat Ilmu &amp; MTI</span>
+              <span className="text-sm font-bold text-mti-navy dark:text-white leading-tight block truncate">Portal Belajar Sahil</span>
+              <span className="text-[11px] text-m3-onSurfaceVariant dark:text-[#D8EAF2]/80 block truncate">Sahabat Ilmu &amp; MTI</span>
             </div>
           )}
         </Link>
 
         {renderDesktopMenu()}
 
-        <div className={`p-3 mt-auto border-t border-white/10 shrink-0 space-y-1.5 ${isSidebarCollapsed ? "flex flex-col items-center" : ""}`}>
+        <div className={`p-3 mt-auto border-t border-m3-outline/60 dark:border-white/10 shrink-0 space-y-1.5 ${isSidebarCollapsed ? "flex flex-col items-center" : ""}`}>
           <ThemeToggle variant="button" isCollapsed={isSidebarCollapsed} />
 
           <button
             type="button"
             onClick={handleInstallClick}
             title={isSidebarCollapsed ? "Install Aplikasi" : undefined}
-            className={`flex items-center ${isSidebarCollapsed ? "justify-center" : "gap-2.5"} w-full h-9 px-3 text-xs font-medium text-[#D8EAF2] hover:text-white hover:bg-white/10 rounded-lg transition-colors duration-150 ease-academic cursor-pointer`}
+            className={`flex items-center ${isSidebarCollapsed ? "justify-center" : "gap-2.5"} w-full h-9 px-3 text-xs font-medium text-m3-onSurfaceVariant hover:text-mti-navy hover:bg-white/70 dark:text-[#D8EAF2] dark:hover:text-white dark:hover:bg-white/10 rounded-xl transition-colors duration-150 ease-academic cursor-pointer`}
           >
             <Download className="h-4 w-4 shrink-0" strokeWidth={1.5} />
             {!isSidebarCollapsed && <span>Pasang aplikasi</span>}
@@ -412,7 +412,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             type="button"
             onClick={logout}
             title={isSidebarCollapsed ? "Keluar dari akun" : undefined}
-            className={`flex items-center ${isSidebarCollapsed ? "justify-center" : "gap-2.5"} w-full h-9 px-3 text-xs font-medium text-[#FFB4AB] hover:text-white hover:bg-white/10 rounded-lg transition-colors duration-150 ease-academic cursor-pointer`}
+            className={`flex items-center ${isSidebarCollapsed ? "justify-center" : "gap-2.5"} w-full h-9 px-3 text-xs font-medium text-m3-error hover:bg-m3-errorContainer/50 dark:text-[#FFB4AB] dark:hover:text-white dark:hover:bg-white/10 rounded-xl transition-colors duration-150 ease-academic cursor-pointer`}
           >
             <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.5} />
             {!isSidebarCollapsed && <span>Keluar</span>}

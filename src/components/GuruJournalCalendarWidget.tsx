@@ -141,27 +141,27 @@ function getKaldikBadgeStyle(type: string): { label: string; badgeClass: string 
     return {
       label: "Libur",
       badgeClass:
-        "bg-rose-100 text-rose-900 border-rose-300 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-800",
+        "bg-rose-50/90 text-rose-900 border-white/90 shadow-[3px_3px_8px_rgba(7,54,75,0.06),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-800 dark:shadow-none",
     };
   }
   if (t === "ujian" || t.includes("ikhtibar") || t.includes("pts") || t.includes("pas")) {
     return {
       label: "Ujian",
       badgeClass:
-        "bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800",
+        "bg-amber-50/90 text-amber-900 border-white/90 shadow-[3px_3px_8px_rgba(7,54,75,0.06),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800 dark:shadow-none",
     };
   }
   if (t === "rapot" || t.includes("raport")) {
     return {
       label: "Rapot",
       badgeClass:
-        "bg-sky-100 text-sky-900 border-sky-300 dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-800",
+        "bg-sky-50/90 text-sky-900 border-white/90 shadow-[3px_3px_8px_rgba(7,54,75,0.06),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-800 dark:shadow-none",
     };
   }
   return {
     label: "Kegiatan",
     badgeClass:
-      "bg-indigo-100 text-indigo-900 border-indigo-300 dark:bg-indigo-950/60 dark:text-indigo-200 dark:border-indigo-800",
+      "bg-indigo-50/90 text-indigo-900 border-white/90 shadow-[3px_3px_8px_rgba(7,54,75,0.06),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-indigo-950/60 dark:text-indigo-200 dark:border-indigo-800 dark:shadow-none",
   };
 }
 
@@ -172,18 +172,18 @@ function getCellSurfaceStyle(
 ): string {
   const s = status.toLowerCase();
   if (isGeneralHoliday || s === "libur") {
-    return "bg-rose-50 border-rose-300 text-rose-900 dark:bg-rose-950/45 dark:border-rose-800 dark:text-rose-200";
+    return "bg-rose-50/80 border-white/90 text-rose-900 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-rose-950/45 dark:border-rose-800 dark:text-rose-200 dark:shadow-none";
   }
   if (s === "terlambat") {
-    return "bg-amber-50 border-amber-300 text-amber-900 dark:bg-amber-950/45 dark:border-amber-800 dark:text-amber-200";
+    return "bg-amber-50/80 border-white/90 text-amber-900 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-amber-950/45 dark:border-amber-800 dark:text-amber-200 dark:shadow-none";
   }
   if (s === "hadir") {
-    return "bg-emerald-50/80 border-emerald-300 text-emerald-900 dark:bg-emerald-950/35 dark:border-emerald-800 dark:text-emerald-200";
+    return "bg-emerald-50/80 border-white/90 text-emerald-900 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-emerald-950/35 dark:border-emerald-800 dark:text-emerald-200 dark:shadow-none";
   }
   if (hasNonHolidayKaldik) {
-    return "bg-indigo-50/70 border-indigo-300 text-indigo-900 dark:bg-indigo-950/35 dark:border-indigo-800 dark:text-indigo-200";
+    return "bg-indigo-50/80 border-white/90 text-indigo-900 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-indigo-950/35 dark:border-indigo-800 dark:text-indigo-200 dark:shadow-none";
   }
-  return "";
+  return "bg-[#F6F8FC] border-white/90 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-m3-surface dark:border-m3-outline dark:shadow-none";
 }
 
 export function GuruJournalCalendarWidget({

@@ -57,9 +57,9 @@ export function ThemeToggle({
         title={isDark ? "Beralih ke mode terang" : "Beralih ke mode malam"}
         className={`flex items-center ${
           isCollapsed ? "justify-center" : "gap-2.5"
-        } w-full h-9 px-3 text-sm font-medium rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors duration-150 ease-academic cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#90CEE9] ${className}`}
+        } w-full h-9 px-3 text-sm font-medium rounded-xl text-m3-onSurfaceVariant hover:text-mti-navy hover:bg-white/70 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/10 transition-colors duration-150 ease-academic cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-primary ${className}`}
       >
-        <span className="text-[#ECC254] shrink-0">
+        <span className="text-m3-tertiary dark:text-[#ECC254] shrink-0">
           {isDark ? <Sun className="w-4 h-4" strokeWidth={1.5} /> : <Moon className="w-4 h-4" strokeWidth={1.5} />}
         </span>
         {!isCollapsed && (

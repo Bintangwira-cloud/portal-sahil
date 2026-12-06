@@ -1860,38 +1860,38 @@ export function GuruDashboardView() {
   return (
     <div className="w-full flex flex-col gap-5">
       {/* ----------------------------------------------------------------- */}
-      {/* 1. HEADER ASATIDZAH & LIVE CLOCK                                   */}
+      {/* 1. HEADER ASATIDZAH & LIVE CLOCK (Soft-UI Light Card)             */}
       {/* ----------------------------------------------------------------- */}
-      <div className="bg-mti-navy rounded-2xl p-5 sm:p-6 lg:p-7 text-white border border-m3-outline/20 flex flex-col justify-between">
+      <div className="bg-m3-surface rounded-2xl p-5 sm:p-6 lg:p-7 text-m3-onSurface border border-m3-outline shadow-m3-1 flex flex-col justify-between">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center flex-wrap gap-2.5 mb-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/10 text-white border border-white/15">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-m3-primaryContainer text-m3-onPrimaryContainer">
                 Portal asatidzah
               </span>
-              <span className="text-xs font-medium text-white/80">
+              <span className="text-xs font-medium text-m3-onSurfaceVariant">
                 {todayWIBName}, {todayWIBDateStr}
               </span>
             </div>
 
-            <h2 className="text-xl sm:text-2xl font-semibold text-white">
+            <h2 className="text-xl sm:text-2xl font-bold text-mti-navy dark:text-white">
               {canonicalTeacher}
             </h2>
 
-            <p className="hidden sm:block text-xs sm:text-sm text-white/80 mt-1">
+            <p className="hidden sm:block text-xs sm:text-sm text-m3-onSurfaceVariant mt-1">
               Kelola jadwal KBM harian, jurnal pengajaran, tugas siswa, dan mutabaah tahfidz.
             </p>
           </div>
 
           {/* Desktop Clock & Attendance Card */}
-          <div className="hidden md:flex bg-white/10 rounded-xl p-4 border border-white/15 shrink-0 flex-col items-end justify-center text-right min-w-[205px]">
-            <div className="flex items-center gap-2 text-[#ECC254] font-medium text-sm mb-1.5 tabular-nums">
+          <div className="hidden md:flex bg-m3-surfaceLow rounded-2xl p-4 border border-m3-outline shrink-0 flex-col items-end justify-center text-right min-w-[205px]">
+            <div className="flex items-center gap-2 text-mti-navy dark:text-[#ECC254] font-semibold text-sm mb-1.5 tabular-nums">
               <Clock className="w-4 h-4" strokeWidth={1.5} />
               <LiveWIBClock />
             </div>
 
             {todayHoliday ? (
-              <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 border border-white/20 rounded-xl text-white text-xs font-medium">
+              <div className="flex items-center gap-1.5 px-3 py-1.5 bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface text-xs font-medium">
                 <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} />
                 <span>Libur: {todayHoliday.title.length > 20 ? todayHoliday.title.slice(0, 18) + "..." : todayHoliday.title}</span>
               </div>
@@ -1899,10 +1899,10 @@ export function GuruDashboardView() {
               <button
                 type="button"
                 onClick={() => setIsPresensiDetailOpen(true)}
-                className="flex items-center gap-1.5 h-9 px-3 bg-white/15 hover:bg-white/20 border border-white/20 rounded-xl text-white text-xs font-medium cursor-pointer"
+                className="flex items-center gap-1.5 h-9 px-3 bg-m3-surface hover:bg-white border border-m3-outline rounded-xl text-m3-onSurface text-xs font-medium cursor-pointer"
                 title="Lihat status presensi hari ini"
               >
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#70DB98]" strokeWidth={1.5} />
+                <CheckCircle2 className="w-3.5 h-3.5 text-m3-secondary" strokeWidth={1.5} />
                 <span>Hadir ({attendanceTime || "Hari Ini"})</span>
                 <Info className="w-3.5 h-3.5 opacity-80" strokeWidth={1.5} />
               </button>
@@ -1911,7 +1911,7 @@ export function GuruDashboardView() {
                 type="button"
                 onClick={handleFastAttendance}
                 disabled={markingAttendance}
-                className="w-full mt-1 h-9 px-4 bg-[#006B36] hover:opacity-95 text-white font-medium text-xs rounded-xl flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                className="w-full mt-1 h-9 px-4 bg-[#006B36] hover:opacity-95 text-white font-medium text-xs rounded-xl shadow-[0_6px_14px_rgba(0,107,54,0.22)] flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 {markingAttendance ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} />
@@ -1925,13 +1925,13 @@ export function GuruDashboardView() {
         </div>
 
         {/* Mobile Clock & Attendance Strip */}
-        <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-white/15 md:hidden">
-          <div className="flex items-center gap-1.5 text-[#ECC254] font-medium text-xs bg-white/10 px-2.5 py-1.5 rounded-xl tabular-nums">
+        <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-m3-outline/70 md:hidden">
+          <div className="flex items-center gap-1.5 text-mti-navy dark:text-[#ECC254] font-semibold text-xs bg-m3-surfaceLow px-2.5 py-1.5 rounded-xl border border-m3-outline tabular-nums">
             <Clock className="w-3.5 h-3.5" strokeWidth={1.5} />
             <LiveWIBClock />
           </div>
           {todayHoliday ? (
-            <div className="flex items-center gap-1.5 px-3 py-1 bg-white/10 border border-white/20 rounded-xl text-white text-xs font-medium">
+            <div className="flex items-center gap-1.5 px-3 py-1 bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface text-xs font-medium">
               <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>Libur: {todayHoliday.title.length > 15 ? todayHoliday.title.slice(0, 13) + "..." : todayHoliday.title}</span>
             </div>
@@ -1939,9 +1939,9 @@ export function GuruDashboardView() {
             <button
               type="button"
               onClick={() => setIsPresensiDetailOpen(true)}
-              className="flex items-center gap-1.5 h-9 px-3 bg-white/15 hover:bg-white/20 border border-white/20 rounded-xl text-white text-xs font-medium cursor-pointer"
+              className="flex items-center gap-1.5 h-9 px-3 bg-m3-surface hover:bg-white border border-m3-outline rounded-xl text-m3-onSurface text-xs font-medium cursor-pointer"
             >
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#70DB98]" strokeWidth={1.5} />
+              <CheckCircle2 className="w-3.5 h-3.5 text-m3-secondary" strokeWidth={1.5} />
               <span>Hadir ({attendanceTime || "Hari Ini"})</span>
             </button>
           ) : (
@@ -1949,7 +1949,7 @@ export function GuruDashboardView() {
               type="button"
               onClick={handleFastAttendance}
               disabled={markingAttendance}
-              className="h-9 px-3.5 bg-[#006B36] hover:opacity-95 text-white font-medium text-xs rounded-xl flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="h-9 px-3.5 bg-[#006B36] hover:opacity-95 text-white font-medium text-xs rounded-xl shadow-[0_6px_14px_rgba(0,107,54,0.22)] flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {markingAttendance ? <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} /> : <UserCheck className="w-3.5 h-3.5" strokeWidth={1.5} />}
               <span>Presensi masuk</span>
@@ -1958,11 +1958,11 @@ export function GuruDashboardView() {
         </div>
 
         {/* Hadith Footer (Desktop only) */}
-        <div className="hidden sm:flex mt-5 bg-white/5 rounded-xl p-3 border border-white/10 items-center justify-between gap-3">
-          <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
+        <div className="hidden sm:flex mt-5 bg-m3-surfaceLow rounded-xl p-3 border border-m3-outline/70 items-center justify-between gap-3">
+          <p className="text-xs sm:text-sm text-m3-onSurfaceVariant leading-relaxed">
             &quot;Sebaik-baik kalian adalah yang mempelajari Al-Qur&apos;an dan mengajarkannya.&quot;
           </p>
-          <span className="text-xs font-medium text-[#ECC254] shrink-0">
+          <span className="text-xs font-semibold text-m3-tertiary dark:text-[#ECC254] shrink-0">
             HR. Al-Bukhari
           </span>
         </div>
