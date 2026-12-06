@@ -309,14 +309,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 title={isSidebarCollapsed ? item.label : undefined}
                 className={`relative flex items-center ${
                   isSidebarCollapsed ? "justify-center" : "justify-between px-3"
-                } h-9 rounded-xl transition-colors duration-150 ease-academic group ${
+                } h-10 rounded-xl transition-colors duration-150 ease-academic group ${
                   isActive
-                    ? "bg-white/15 text-white font-medium border border-white/20 shadow-[inset_2px_2px_6px_rgba(0,0,0,0.22),0_1px_0_rgba(255,255,255,0.12)]"
+                    ? "bg-[#F4F7FB] text-mti-navy font-semibold shadow-[0_6px_14px_rgba(0,0,0,0.22)] dark:bg-white/15 dark:text-white dark:border dark:border-white/15"
                     : "text-[#D8EAF2]/85 hover:bg-white/10 hover:text-white border border-transparent"
                 }`}
               >
                 <div className={`flex items-center ${isSidebarCollapsed ? "justify-center" : "gap-2.5"} min-w-0`}>
-                  <span className={`w-5 flex items-center justify-center shrink-0 ${isActive ? "text-[#ECC254]" : "text-[#D8EAF2]/75 group-hover:text-white"}`}>
+                  <span className={`w-5 flex items-center justify-center shrink-0 ${isActive ? "text-mti-navy dark:text-[#ECC254]" : "text-[#D8EAF2]/75 group-hover:text-white"}`}>
                     {item.icon}
                   </span>
                   {!isSidebarCollapsed && (
@@ -326,7 +326,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   )}
                 </div>
                 {!isSidebarCollapsed && (item.href.includes("/akademik") || item.href.includes("/notifikasi")) && pendingTasks > 0 && (
-                  <span className="text-xs font-mono tabular-nums text-[#ECC254] font-medium shrink-0">
+                  <span className={`text-xs font-mono tabular-nums font-semibold shrink-0 ${isActive ? "text-mti-navy dark:text-[#ECC254]" : "text-[#ECC254]"}`}>
                     {pendingTasks}
                   </span>
                 )}
@@ -346,14 +346,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           title={isSidebarCollapsed ? "Edit Profil" : undefined}
           className={`flex items-center ${
             isSidebarCollapsed ? "justify-center" : "justify-between px-3"
-          } h-9 rounded-lg transition-colors duration-150 ease-academic group ${
+          } h-10 rounded-xl transition-colors duration-150 ease-academic group ${
             pathname === "/dashboard/profil"
-              ? "bg-white/15 text-white font-medium border border-white/15"
+              ? "bg-[#F4F7FB] text-mti-navy font-semibold shadow-[0_6px_14px_rgba(0,0,0,0.22)] dark:bg-white/15 dark:text-white dark:border dark:border-white/15"
               : "text-[#D8EAF2]/85 hover:bg-white/10 hover:text-white border border-transparent"
           }`}
         >
           <div className={`flex items-center ${isSidebarCollapsed ? "justify-center" : "gap-2.5"}`}>
-            <span className={`w-5 flex items-center justify-center shrink-0 ${pathname === "/dashboard/profil" ? "text-[#ECC254]" : "text-[#D8EAF2]/75 group-hover:text-white"}`}>
+            <span className={`w-5 flex items-center justify-center shrink-0 ${pathname === "/dashboard/profil" ? "text-mti-navy dark:text-[#ECC254]" : "text-[#D8EAF2]/75 group-hover:text-white"}`}>
               <User className="h-4 w-4" strokeWidth={1.5} />
             </span>
             {!isSidebarCollapsed && <span className="text-sm">Profil &amp; Pengaturan</span>}
@@ -375,7 +375,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           type="button"
           onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
           aria-label={isSidebarCollapsed ? "Perluas sidebar" : "Perkecil sidebar"}
-          className="absolute -right-3.5 top-16 w-7 h-7 bg-m3-surface text-m3-onSurface hover:bg-m3-surfaceLow rounded-full flex items-center justify-center border border-m3-outline z-30 cursor-pointer transition-colors duration-150 ease-academic shadow-m3-1"
+          className="absolute -right-3.5 top-16 w-7 h-7 bg-white dark:bg-m3-surface text-m3-onSurface hover:bg-[#F4F7FB] dark:hover:bg-m3-surfaceLow rounded-full flex items-center justify-center border border-[#DCE3EC] dark:border-m3-outline z-30 cursor-pointer transition-colors duration-150 ease-academic !shadow-[0_4px_12px_rgba(7,54,75,0.22)]"
         >
           <ChevronRight className={`w-4 h-4 transition-transform duration-200 ease-academic ${isSidebarCollapsed ? "" : "rotate-180"}`} strokeWidth={1.5} />
         </button>
