@@ -635,8 +635,8 @@ export default function RapotTKPage() {
               <Baby className="w-3.5 h-3.5" /> Rapot Perkembangan PAUD / TK Islam
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-m3-onSurface flex items-center gap-3">
-            <Baby className="w-7 h-7 text-m3-onSurfaceVariant shrink-0" />
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-m3-onSurface flex items-center gap-2.5">
+            <Baby className="w-5 h-5 text-m3-onSurfaceVariant shrink-0" />
             Buku Rapot Tumbuh Kembang (TK Sahil)
           </h1>
           <p className="text-m3-onSurfaceVariant text-xs sm:text-sm max-w-xl leading-relaxed">
@@ -671,7 +671,7 @@ export default function RapotTKPage() {
               <Baby className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.total}</p>
+          <p className="text-xl font-semibold text-m3-onSurface mt-2 tabular-nums">{stats.total}</p>
           <span className="text-[11px] text-m3-onSurfaceVariant mt-0.5 block">{selectedClass}</span>
         </div>
 
@@ -682,7 +682,7 @@ export default function RapotTKPage() {
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-m3-secondary mt-2 tabular-nums">{stats.published}</p>
+          <p className="text-xl font-semibold text-m3-secondary mt-2 tabular-nums">{stats.published}</p>
           <span className="text-[11px] text-m3-secondary font-medium mt-0.5 block">Dilihat Wali Murid</span>
         </div>
 
@@ -693,7 +693,7 @@ export default function RapotTKPage() {
               <Clock className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-m3-tertiary mt-2 tabular-nums">{stats.draft}</p>
+          <p className="text-xl font-semibold text-m3-tertiary mt-2 tabular-nums">{stats.draft}</p>
           <span className="text-[11px] text-m3-tertiary font-medium mt-0.5 block">Belum Dipublikasikan</span>
         </div>
 
@@ -704,7 +704,7 @@ export default function RapotTKPage() {
               <AlertCircle className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.notFilled}</p>
+          <p className="text-xl font-semibold text-m3-onSurface mt-2 tabular-nums">{stats.notFilled}</p>
           <span className="text-[11px] text-m3-onSurfaceVariant mt-0.5 block">Perlu Penilaian</span>
         </div>
       </div>

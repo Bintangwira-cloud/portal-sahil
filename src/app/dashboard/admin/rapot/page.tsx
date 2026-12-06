@@ -907,8 +907,8 @@ export default function AdminRapotPage() {
               Rapot Nilai Diniyyah Sahil
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-m3-onSurface flex items-center gap-3">
-            <FileText className="w-7 h-7 text-m3-onSurfaceVariant shrink-0" />
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-m3-onSurface flex items-center gap-2.5">
+            <FileText className="w-5 h-5 text-m3-onSurfaceVariant shrink-0" />
             Buku Rapot Diniyyah (SMA &amp; MTI)
           </h1>
           <p className="text-m3-onSurfaceVariant text-xs sm:text-sm max-w-xl leading-relaxed">
@@ -966,7 +966,7 @@ export default function AdminRapotPage() {
               <GraduationCap className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.totalSiswa}</p>
+          <p className="text-xl font-semibold text-m3-onSurface mt-2 tabular-nums">{stats.totalSiswa}</p>
           <span className="text-xs text-m3-onSurfaceVariant mt-0.5 block">SMA, MTI &amp; Marwah</span>
         </div>
 
@@ -977,7 +977,7 @@ export default function AdminRapotPage() {
               <Award className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.avgSekolah}</p>
+          <p className="text-xl font-semibold text-m3-onSurface mt-2 tabular-nums">{stats.avgSekolah}</p>
           <span className="text-xs text-m3-secondary font-semibold mt-0.5 block">Total Akhir Kumulatif</span>
         </div>
 
@@ -988,7 +988,7 @@ export default function AdminRapotPage() {
               <UserCheck className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.avgKehadiran}%</p>
+          <p className="text-xl font-semibold text-m3-onSurface mt-2 tabular-nums">{stats.avgKehadiran}%</p>
           <span className="text-xs text-m3-onSurfaceVariant mt-0.5 block">Rata-rata presensi</span>
         </div>
 
@@ -999,7 +999,7 @@ export default function AdminRapotPage() {
               <BookOpen className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.avgTugas}</p>
+          <p className="text-xl font-semibold text-m3-onSurface mt-2 tabular-nums">{stats.avgTugas}</p>
           <span className="text-xs text-m3-onSurfaceVariant mt-0.5 block">Tugas &amp; Latihan</span>
         </div>
 
@@ -1010,7 +1010,7 @@ export default function AdminRapotPage() {
               <FileCheck className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.avgUjian}</p>
+          <p className="text-xl font-semibold text-m3-onSurface mt-2 tabular-nums">{stats.avgUjian}</p>
           <span className="text-xs text-m3-onSurfaceVariant mt-0.5 block">Evaluasi &amp; Ujian</span>
         </div>
 
@@ -1021,7 +1021,7 @@ export default function AdminRapotPage() {
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.mumtazCount}</p>
+          <p className="text-xl font-semibold text-m3-onSurface mt-2 tabular-nums">{stats.mumtazCount}</p>
           <span className="text-xs text-m3-onSurfaceVariant mt-0.5 block tabular-nums">Nilai ≥ 90</span>
         </div>
       </div>

@@ -759,8 +759,8 @@ export default function RapotSDPage() {
               <GraduationCap className="w-3.5 h-3.5" /> Rapot Akademik &amp; Karakter SD
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-m3-onSurface flex items-center gap-3">
-            <BookOpen className="w-7 h-7 text-m3-onSurfaceVariant shrink-0" />
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-m3-onSurface flex items-center gap-2.5">
+            <BookOpen className="w-5 h-5 text-m3-onSurfaceVariant shrink-0" />
             Buku Rapot Sekolah Dasar (SD Sahabat Ilmu)
           </h1>
           <p className="text-m3-onSurfaceVariant text-xs sm:text-sm max-w-xl leading-relaxed">
@@ -798,7 +798,7 @@ export default function RapotSDPage() {
               <GraduationCap className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.totalSiswa}</p>
+          <p className="text-xl font-semibold text-m3-onSurface mt-2 tabular-nums">{stats.totalSiswa}</p>
           <span className="text-[11px] text-m3-onSurfaceVariant mt-0.5 block">Kelas 1 - 6 SD</span>
         </div>
 
@@ -809,7 +809,7 @@ export default function RapotSDPage() {
               <Award className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.avgSekolah}</p>
+          <p className="text-xl font-semibold text-m3-onSurface mt-2 tabular-nums">{stats.avgSekolah}</p>
           <span className="text-[11px] text-m3-secondary font-semibold mt-0.5 block">Kumulatif Gabungan</span>
         </div>
 
@@ -820,7 +820,7 @@ export default function RapotSDPage() {
               <UserCheck className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.avgKehadiran}%</p>
+          <p className="text-xl font-semibold text-m3-onSurface mt-2 tabular-nums">{stats.avgKehadiran}%</p>
           <span className="text-[11px] text-m3-onSurfaceVariant mt-0.5 block">Rata-rata presensi</span>
         </div>
 
@@ -831,7 +831,7 @@ export default function RapotSDPage() {
               <BookOpen className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.avgTugas}</p>
+          <p className="text-xl font-semibold text-m3-onSurface mt-2 tabular-nums">{stats.avgTugas}</p>
           <span className="text-[11px] text-m3-onSurfaceVariant mt-0.5 block">Tugas Harian</span>
         </div>
 
@@ -842,7 +842,7 @@ export default function RapotSDPage() {
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.avgUjian}</p>
+          <p className="text-xl font-semibold text-m3-onSurface mt-2 tabular-nums">{stats.avgUjian}</p>
           <span className="text-[11px] text-m3-onSurfaceVariant mt-0.5 block">PTS &amp; PAS</span>
         </div>
 
@@ -853,7 +853,7 @@ export default function RapotSDPage() {
               <Award className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-m3-onSurface mt-2 tabular-nums">{stats.mumtazCount}</p>
+          <p className="text-xl font-semibold text-m3-onSurface mt-2 tabular-nums">{stats.mumtazCount}</p>
           <span className="text-[11px] text-m3-secondary font-semibold mt-0.5 block">Santri Berprestasi</span>
         </div>
       </div>
