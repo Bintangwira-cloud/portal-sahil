@@ -649,32 +649,32 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {isMobileDrawerOpen && (
           <>
             <div className="md:hidden fixed inset-0 bg-black/50 z-50" onClick={() => setIsMobileDrawerOpen(false)} />
-            <div className="md:hidden fixed inset-y-0 left-0 w-4/5 max-w-xs bg-mti-navy dark:bg-[#0B141D] text-white z-50 flex flex-col shadow-m3-3">
-              <div className="p-4 border-b border-white/10 flex items-center justify-between">
+            <div className="md:hidden fixed inset-y-0 left-0 w-4/5 max-w-xs bg-[#F4F7FB] dark:bg-[#0F1722] text-m3-onSurface dark:text-white z-50 flex flex-col shadow-m3-3 border-r border-white/85 dark:border-transparent">
+              <div className="p-4 border-b border-m3-outline/60 dark:border-white/5 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <Image src="/logo.png" alt="Logo MTI Sahabat Ilmu" width={32} height={32} className="w-8 h-8 object-contain" />
                   <div>
-                    <h2 className="text-sm font-semibold text-white leading-tight">Portal Sahabat Ilmu</h2>
-                    <p className="text-xs text-[#D8EAF2]/80">Navigasi</p>
+                    <h2 className="text-sm font-bold text-mti-navy dark:text-white leading-tight">Portal Sahabat Ilmu</h2>
+                    <p className="text-xs text-m3-onSurfaceVariant dark:text-[#D8EAF2]/80">Navigasi</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsMobileDrawerOpen(false)}
                   aria-label="Tutup navigasi"
-                  className="w-9 h-9 text-[#D8EAF2] hover:text-white rounded-lg hover:bg-white/10 flex items-center justify-center"
+                  className="w-9 h-9 text-m3-onSurfaceVariant hover:text-mti-navy dark:text-[#D8EAF2] dark:hover:text-white rounded-xl bg-m3-surfaceLow hover:bg-white dark:bg-m3-surfaceLow dark:hover:bg-white/10 flex items-center justify-center cursor-pointer"
                 >
                   <X className="w-5 h-5" strokeWidth={1.5} />
                 </button>
               </div>
 
-              <div className="p-3 mx-3 my-2 bg-white/10 rounded-xl border border-white/10">
-                <p className="font-medium text-white text-xs truncate">{user.name || "Pengguna Sahil"}</p>
+              <div className="p-3 mx-3 my-2 bg-m3-surfaceLow dark:bg-m3-surface rounded-2xl border border-m3-outline dark:border-transparent shadow-m3-1">
+                <p className="font-semibold text-m3-onSurface dark:text-white text-xs truncate">{user.name || "Pengguna Sahil"}</p>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-white/15 text-white">
+                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-m3-primaryContainer text-m3-onPrimaryContainer">
                     {getStandardRoleLabel(user.role, (user as any).category, (user as any).isWaliKelas, (user as any).waliKelasFor)}
                   </span>
-                  {user.className && <span className="text-xs text-[#D8EAF2]/80 truncate">{user.className}</span>}
+                  {user.className && <span className="text-xs text-m3-onSurfaceVariant dark:text-[#D8EAF2]/80 truncate">{user.className}</span>}
                 </div>
               </div>
 
@@ -686,21 +686,21 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                       key={idx}
                       href={item.href}
                       onClick={() => setIsMobileDrawerOpen(false)}
-                      className={`flex items-center gap-2.5 px-3 h-10 rounded-lg text-sm transition-colors duration-150 ease-academic ${
+                      className={`flex items-center gap-2.5 px-3 h-10 rounded-xl text-sm transition-colors duration-150 ease-academic ${
                         isActive
-                          ? "bg-white/15 text-white font-medium border border-white/15"
-                          : "text-[#D8EAF2]/85 hover:text-white hover:bg-white/10 border border-transparent"
+                          ? "bg-white text-mti-navy font-semibold shadow-[4px_4px_12px_rgba(7,54,75,0.08),-4px_-4px_12px_rgba(255,255,255,0.95)] border border-white dark:bg-m3-surface dark:text-white dark:border-transparent dark:shadow-m3-1"
+                          : "text-m3-onSurfaceVariant hover:text-mti-navy hover:bg-white/70 dark:text-[#D8EAF2]/85 dark:hover:text-white dark:hover:bg-white/10 border border-transparent"
                       }`}
                     >
                       {React.cloneElement(item.icon as React.ReactElement, {
-                        className: `h-4 w-4 shrink-0 ${isActive ? "text-[#ECC254]" : "text-[#D8EAF2]/75"}`
+                        className: `h-4 w-4 shrink-0 ${isActive ? "text-mti-navy dark:text-[#ECC254]" : "text-m3-onSurfaceVariant dark:text-[#D8EAF2]/75"}`
                       })}
                       <span>{item.label}</span>
                     </Link>
                   );
                 })}
 
-                <div className="pt-2 mt-2 border-t border-white/10 space-y-1">
+                <div className="pt-2 mt-2 border-t border-m3-outline/60 dark:border-white/5 space-y-1">
                   <button
                     type="button"
                     onClick={() => {
@@ -709,35 +709,35 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         window.dispatchEvent(new CustomEvent("open-sahil-ai-chat"));
                       }
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 h-10 rounded-lg text-sm text-[#D8EAF2] hover:text-white hover:bg-white/10 transition-colors duration-150 ease-academic cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-3 h-10 rounded-xl text-sm text-m3-onSurfaceVariant hover:text-mti-navy hover:bg-white/70 dark:text-[#D8EAF2] dark:hover:text-white dark:hover:bg-white/10 transition-colors duration-150 ease-academic cursor-pointer"
                   >
-                    <MessageSquare className="h-4 w-4 shrink-0 text-[#ECC254]" strokeWidth={1.5} />
+                    <MessageSquare className="h-4 w-4 shrink-0 text-m3-primary dark:text-[#ECC254]" strokeWidth={1.5} />
                     <span>Asisten Sahil</span>
                   </button>
 
                   <Link
                     href="/dashboard/profil"
                     onClick={() => setIsMobileDrawerOpen(false)}
-                    className={`flex items-center gap-2.5 px-3 h-10 rounded-lg text-sm transition-colors duration-150 ease-academic ${
+                    className={`flex items-center gap-2.5 px-3 h-10 rounded-xl text-sm transition-colors duration-150 ease-academic ${
                       pathname === "/dashboard/profil"
-                        ? "bg-white/15 text-white font-medium border border-white/15"
-                        : "text-[#D8EAF2]/85 hover:text-white hover:bg-white/10 border border-transparent"
+                        ? "bg-white text-mti-navy font-semibold shadow-[4px_4px_12px_rgba(7,54,75,0.08),-4px_-4px_12px_rgba(255,255,255,0.95)] border border-white dark:bg-m3-surface dark:text-white dark:border-transparent dark:shadow-m3-1"
+                        : "text-m3-onSurfaceVariant hover:text-mti-navy hover:bg-white/70 dark:text-[#D8EAF2]/85 dark:hover:text-white dark:hover:bg-white/10 border border-transparent"
                     }`}
                   >
-                    <User className="h-4 w-4 shrink-0 text-[#D8EAF2]/75" strokeWidth={1.5} />
+                    <User className="h-4 w-4 shrink-0 text-m3-onSurfaceVariant dark:text-[#D8EAF2]/75" strokeWidth={1.5} />
                     <span>Pengaturan profil</span>
                   </Link>
                 </div>
               </div>
 
-              <div className="p-3 border-t border-white/10">
+              <div className="p-3 border-t border-m3-outline/60 dark:border-white/5">
                 <button
                   type="button"
                   onClick={() => {
                     setIsMobileDrawerOpen(false);
                     logout();
                   }}
-                  className="w-full flex items-center justify-center gap-2 h-11 bg-white/10 hover:bg-white/15 text-[#FFB4AB] rounded-xl text-xs font-medium transition-colors duration-150 ease-academic cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 h-11 bg-m3-errorContainer text-m3-onErrorContainer rounded-xl text-xs font-semibold transition-colors duration-150 ease-academic cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" strokeWidth={1.5} />
                   <span>Keluar dari akun</span>
@@ -754,7 +754,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <nav aria-label="Navigasi seluler" className="md:hidden fixed bottom-0 left-0 right-0 bg-mti-navy dark:bg-[#0B141D] border-t border-white/10 z-40 flex items-center justify-around px-1 py-1.5 pb-safe">
+      <nav aria-label="Navigasi seluler" className="md:hidden fixed bottom-0 left-0 right-0 bg-[#F4F7FB]/95 dark:bg-[#0F1722]/95 backdrop-blur-sm border-t border-white/85 dark:border-white/5 shadow-[0_-6px_20px_rgba(7,54,75,0.08)] dark:shadow-[0_-6px_20px_rgba(3,7,14,0.65)] z-40 flex items-center justify-around px-1.5 py-1.5 pb-safe">
         {visibleMenu.length <= 5 ? (
           visibleMenu.map((menu, idx) => {
             const isActive = isItemActive(menu.href);
@@ -765,16 +765,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <Link
                 key={idx}
                 href={menu.href}
-                className="flex flex-col items-center justify-center min-h-[44px] py-1 px-1 flex-1 relative transition-colors duration-150 ease-academic"
+                className={`flex flex-col items-center justify-center min-h-[44px] py-1 px-2 mx-0.5 rounded-xl flex-1 relative transition-all duration-150 ease-academic ${
+                  isActive
+                    ? "bg-white text-mti-navy shadow-[3px_3px_8px_rgba(7,54,75,0.08),-3px_-3px_8px_rgba(255,255,255,0.95)] dark:bg-m3-surface dark:text-white dark:shadow-m3-1"
+                    : "text-m3-onSurfaceVariant dark:text-[#93A5B8]"
+                }`}
               >
-                <span className={`${isActive ? "text-[#ECC254]" : "text-[#D8EAF2]/75"}`}>
+                <span className={`${isActive ? "text-mti-navy dark:text-[#ECC254]" : ""}`}>
                   {React.cloneElement(menu.icon as React.ReactElement, { className: "h-5 w-5", strokeWidth: 1.5 })}
                 </span>
-                <span className={`text-[11px] mt-0.5 leading-tight ${isActive ? "text-[#ECC254] font-medium" : "text-[#D8EAF2]/75"}`}>
+                <span className={`text-[11px] mt-0.5 leading-tight ${isActive ? "font-semibold" : "font-medium"}`}>
                   {shortLabel}
                 </span>
                 {hasBadge && (
-                  <span className="absolute top-1.5 right-[22%] w-2 h-2 bg-[#ECC254] rounded-full" />
+                  <span className="absolute top-1.5 right-[22%] w-2 h-2 bg-m3-primary dark:bg-[#ECC254] rounded-full" />
                 )}
               </Link>
             );
@@ -790,16 +794,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <Link
                   key={idx}
                   href={menu.href}
-                  className="flex flex-col items-center justify-center min-h-[44px] py-1 px-1 flex-1 relative transition-colors duration-150 ease-academic"
+                  className={`flex flex-col items-center justify-center min-h-[44px] py-1 px-2 mx-0.5 rounded-xl flex-1 relative transition-all duration-150 ease-academic ${
+                    isActive
+                      ? "bg-white text-mti-navy shadow-[3px_3px_8px_rgba(7,54,75,0.08),-3px_-3px_8px_rgba(255,255,255,0.95)] dark:bg-m3-surface dark:text-white dark:shadow-m3-1"
+                      : "text-m3-onSurfaceVariant dark:text-[#93A5B8]"
+                  }`}
                 >
-                  <span className={`${isActive ? "text-[#ECC254]" : "text-[#D8EAF2]/75"}`}>
+                  <span className={`${isActive ? "text-mti-navy dark:text-[#ECC254]" : ""}`}>
                     {React.cloneElement(menu.icon as React.ReactElement, { className: "h-5 w-5", strokeWidth: 1.5 })}
                   </span>
-                  <span className={`text-[11px] mt-0.5 leading-tight ${isActive ? "text-[#ECC254] font-medium" : "text-[#D8EAF2]/75"}`}>
+                  <span className={`text-[11px] mt-0.5 leading-tight ${isActive ? "font-semibold" : "font-medium"}`}>
                     {shortLabel}
                   </span>
                   {hasBadge && (
-                    <span className="absolute top-1.5 right-[22%] w-2 h-2 bg-[#ECC254] rounded-full" />
+                    <span className="absolute top-1.5 right-[22%] w-2 h-2 bg-m3-primary dark:bg-[#ECC254] rounded-full" />
                   )}
                 </Link>
               );
@@ -813,12 +821,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <button
                   type="button"
                   onClick={() => setIsMoreMenuOpen(true)}
-                  className="flex flex-col items-center justify-center min-h-[44px] py-1 px-1 flex-1 relative transition-colors duration-150 ease-academic cursor-pointer"
+                  className={`flex flex-col items-center justify-center min-h-[44px] py-1 px-2 mx-0.5 rounded-xl flex-1 relative transition-all duration-150 ease-academic cursor-pointer ${
+                    isMoreActive
+                      ? "bg-white text-mti-navy shadow-[3px_3px_8px_rgba(7,54,75,0.08),-3px_-3px_8px_rgba(255,255,255,0.95)] dark:bg-m3-surface dark:text-white dark:shadow-m3-1"
+                      : "text-m3-onSurfaceVariant dark:text-[#93A5B8]"
+                  }`}
                 >
-                  <span className={`${isMoreActive ? "text-[#ECC254]" : "text-[#D8EAF2]/75"}`}>
+                  <span className={`${isMoreActive ? "text-mti-navy dark:text-[#ECC254]" : ""}`}>
                     <LayoutGrid className="h-5 w-5" strokeWidth={1.5} />
                   </span>
-                  <span className={`text-[11px] mt-0.5 leading-tight ${isMoreActive ? "text-[#ECC254] font-medium" : "text-[#D8EAF2]/75"}`}>
+                  <span className={`text-[11px] mt-0.5 leading-tight ${isMoreActive ? "font-semibold" : "font-medium"}`}>
                     Lainnya
                   </span>
                 </button>
