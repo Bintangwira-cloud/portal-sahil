@@ -114,28 +114,28 @@ export default function GuruSyllabusTab({
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="p-6 bg-mti-navy text-white rounded-2xl shadow-m3-1 space-y-3 relative overflow-hidden">
+      {/* Header Banner (Soft-UI Light Card) */}
+      <div className="p-5 sm:p-6 bg-m3-surface text-m3-onSurface rounded-2xl border border-m3-outline shadow-m3-1 space-y-3 relative overflow-hidden">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
           <div>
             <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-white border border-white/15 flex items-center gap-1">
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-m3-primaryContainer text-m3-onPrimaryContainer flex items-center gap-1">
                 <Layers className="w-3 h-3" />
                 Alur Tujuan Pembelajaran
               </span>
-              <span className="text-xs font-medium text-white/80">· Silabus KBM Diniyah</span>
+              <span className="text-xs font-medium text-m3-onSurfaceVariant">· Silabus KBM Diniyah</span>
               {!isAdmin && (
-                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-white border border-white/15">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-m3-surfaceLow text-m3-onSurfaceVariant border border-m3-outline">
                   Khusus Mapel Diampu
                 </span>
               )}
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold">
+            <h2 className="text-xl sm:text-2xl font-bold text-mti-navy dark:text-white">
               {!isAdmin || viewScope === "mine"
                 ? "Panduan Silabus & Ketuntasan Mapel Antum"
                 : "Panduan Silabus & Ketuntasan Materi KBM"}
             </h2>
-            <p className="text-xs sm:text-sm text-white/80 font-medium max-w-2xl mt-1">
+            <p className="text-xs sm:text-sm text-m3-onSurfaceVariant font-medium max-w-2xl mt-1">
               {!isAdmin || viewScope === "mine"
                 ? "Pantau target bab kitab, alokasi pertemuan semester ini, dan keterisian jurnal otomatis untuk kelas yang Antum ampu."
                 : "Pantau target bab kitab per semester, capaian kompetensi siswa, serta keterisian jurnal secara otomatis seluruh kelas."}
@@ -145,14 +145,14 @@ export default function GuruSyllabusTab({
           <div className="flex items-center gap-2 flex-wrap self-start sm:self-center">
             {/* Admin-only viewScope toggle */}
             {isAdmin && (
-              <div className="flex items-center p-1 bg-white/10 rounded-xl border border-white/20 text-xs font-semibold">
+              <div className="flex items-center p-1 bg-m3-surfaceLow rounded-xl border border-m3-outline text-xs font-semibold">
                 <button
                   type="button"
                   onClick={() => setViewScope("mine")}
                   className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
                     viewScope === "mine"
-                      ? "bg-white text-slate-900 shadow-m3-1"
-                      : "text-white/80 hover:text-white"
+                      ? "bg-mti-navy text-white shadow-m3-1"
+                      : "text-m3-onSurfaceVariant hover:text-m3-onSurface"
                   }`}
                 >
                   Mapel Saya
@@ -162,8 +162,8 @@ export default function GuruSyllabusTab({
                   onClick={() => setViewScope("all")}
                   className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer tabular-nums ${
                     viewScope === "all"
-                      ? "bg-white text-slate-900 shadow-m3-1"
-                      : "text-white/80 hover:text-white"
+                      ? "bg-mti-navy text-white shadow-m3-1"
+                      : "text-m3-onSurfaceVariant hover:text-m3-onSurface"
                   }`}
                 >
                   Semua ({syllabi.length})
@@ -175,13 +175,13 @@ export default function GuruSyllabusTab({
               <select
                 value={selectedClass}
                 onChange={(e) => setSelectedClass(e.target.value)}
-                className="p-2.5 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-base sm:text-xs font-semibold text-white outline-none cursor-pointer"
+                className="p-2.5 bg-m3-surfaceLow hover:bg-m3-surface border border-m3-outline rounded-xl text-base sm:text-xs font-semibold text-m3-onSurface outline-none cursor-pointer"
               >
-                <option value="all" className="text-slate-900">
+                <option value="all">
                   {!isAdmin || viewScope === "mine" ? "Semua Kelas Saya" : "Semua Kelas"}
                 </option>
                 {availableClasses.map((cls) => (
-                  <option key={cls} value={cls} className="text-slate-900">
+                  <option key={cls} value={cls}>
                     {cls}
                   </option>
                 ))}

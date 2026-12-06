@@ -2232,7 +2232,7 @@ export default function GuruAkademikPage() {
             }}
             className={`w-[175px] sm:w-[210px] lg:w-auto shrink-0 snap-start text-left rounded-2xl p-4 sm:p-5 border shadow-m3-1 flex flex-col justify-between min-h-[110px] transition cursor-pointer group ${
               activeTab === "jurnal" && selectedPeriod !== "today"
-                ? "bg-m3-primaryContainer/50 border-m3-primary ring-1 ring-m3-primary/30"
+                ? "bg-m3-primaryContainer/50 border-m3-outline shadow-m3-2"
                 : "bg-m3-surface border-m3-outline hover:bg-m3-surfaceLow"
             }`}
           >
@@ -2271,7 +2271,7 @@ export default function GuruAkademikPage() {
             }}
             className={`w-[175px] sm:w-[210px] lg:w-auto shrink-0 snap-start text-left rounded-2xl p-4 sm:p-5 border shadow-m3-1 flex flex-col justify-between min-h-[110px] transition cursor-pointer group ${
               activeTab === "silabus"
-                ? "bg-m3-secondaryContainer/50 border-m3-secondary ring-1 ring-m3-secondary/30"
+                ? "bg-m3-secondaryContainer/50 border-m3-outline shadow-m3-2"
                 : "bg-m3-surface border-m3-outline hover:bg-m3-surfaceLow"
             }`}
           >
@@ -2313,7 +2313,7 @@ export default function GuruAkademikPage() {
             }}
             className={`w-[175px] sm:w-[210px] lg:w-auto shrink-0 snap-start text-left rounded-2xl p-4 sm:p-5 border shadow-m3-1 flex flex-col justify-between min-h-[110px] transition cursor-pointer group ${
               activeTab === "tugas"
-                ? "bg-m3-primaryContainer/50 border-m3-primary ring-1 ring-m3-primary/30"
+                ? "bg-m3-primaryContainer/50 border-m3-outline shadow-m3-2"
                 : "bg-m3-surface border-m3-outline hover:bg-m3-surfaceLow"
             }`}
           >
@@ -2353,7 +2353,7 @@ export default function GuruAkademikPage() {
             }}
             className={`w-[175px] sm:w-[210px] lg:w-auto shrink-0 snap-start text-left rounded-2xl p-4 sm:p-5 border shadow-m3-1 flex flex-col justify-between min-h-[110px] transition cursor-pointer group ${
               activeTab === "jurnal" && selectedPeriod === "today"
-                ? "bg-m3-secondaryContainer/50 border-m3-secondary ring-1 ring-m3-secondary/30"
+                ? "bg-m3-secondaryContainer/50 border-m3-outline shadow-m3-2"
                 : "bg-m3-surface border-m3-outline hover:bg-m3-surfaceLow"
             }`}
           >
@@ -2393,7 +2393,7 @@ export default function GuruAkademikPage() {
             }}
             className={`w-[175px] sm:w-[210px] lg:w-auto shrink-0 snap-start text-left rounded-2xl p-4 sm:p-5 border shadow-m3-1 flex flex-col justify-between min-h-[110px] transition cursor-pointer group ${
               activeTab === "buat_kuis"
-                ? "bg-m3-tertiaryContainer/60 border-m3-tertiary ring-1 ring-m3-tertiary/30"
+                ? "bg-m3-tertiaryContainer/60 border-m3-outline shadow-m3-2"
                 : "bg-m3-surface border-m3-outline hover:bg-m3-surfaceLow"
             }`}
           >
