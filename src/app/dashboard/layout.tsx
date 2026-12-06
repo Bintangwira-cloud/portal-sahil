@@ -369,7 +369,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <aside
         className={`hidden md:flex ${
           isSidebarCollapsed ? "w-20" : "w-64"
-        } bg-[#F4F7FB] dark:bg-[#0B141D] flex-col fixed inset-y-0 left-0 z-20 text-m3-onSurface dark:text-white transition-[width] duration-200 ease-academic border-r border-white/90 dark:border-white/10 shadow-[6px_0_20px_rgba(7,54,75,0.06)] dark:shadow-none`}
+        } bg-m3-surface dark:bg-[#0F1722] flex-col fixed inset-y-0 left-0 z-20 text-m3-onSurface dark:text-white transition-[width] duration-200 ease-academic border-r border-white/90 dark:border-white/5 shadow-m3-1`}
       >
         <button
           type="button"
@@ -423,7 +423,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {/* Main Content Area */}
       <div className={`flex-1 flex flex-col min-w-0 transition-[margin] duration-200 ease-academic ${isSidebarCollapsed ? "md:ml-20" : "md:ml-64"}`}>
         {/* Top Header Mobile */}
-        <header className="md:hidden sticky top-0 z-30 h-14 bg-[#F4F7FB] dark:bg-m3-surface border-b border-m3-outline shadow-m3-1 px-4 flex items-center justify-between gap-2">
+        <header className="md:hidden sticky top-0 z-30 h-14 bg-m3-surface/95 dark:bg-[#0F1722]/95 backdrop-blur-sm border-b border-white/85 dark:border-white/5 shadow-m3-1 px-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
@@ -532,7 +532,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </header>
 
         {/* Top Header Desktop */}
-        <header className="hidden md:flex sticky top-0 z-30 h-16 bg-[#F4F7FB]/95 dark:bg-m3-surface backdrop-blur-sm border-b border-white/80 dark:border-m3-outline shadow-m3-1 px-6 lg:px-8 items-center justify-between gap-4">
+        <header className="hidden md:flex sticky top-0 z-30 h-16 bg-m3-surface/95 dark:bg-[#0F1722]/95 backdrop-blur-sm border-b border-white/80 dark:border-white/5 shadow-m3-1 px-6 lg:px-8 items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="text-sm font-semibold text-m3-onSurface truncate max-w-[260px]">
               {user?.name || "Pengguna Sahil"}
@@ -649,7 +649,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {isMobileDrawerOpen && (
           <>
             <div className="md:hidden fixed inset-0 bg-black/50 z-50" onClick={() => setIsMobileDrawerOpen(false)} />
-            <div className="md:hidden fixed inset-y-0 left-0 w-4/5 max-w-xs bg-[#F4F7FB] dark:bg-[#0F1722] text-m3-onSurface dark:text-white z-50 flex flex-col shadow-m3-3 border-r border-white/85 dark:border-transparent">
+            <div className="md:hidden fixed inset-y-0 left-0 w-4/5 max-w-xs bg-m3-surface dark:bg-[#0F1722] text-m3-onSurface dark:text-white z-50 flex flex-col shadow-m3-3 border-r border-white/85 dark:border-transparent">
               <div className="p-4 border-b border-m3-outline/60 dark:border-white/5 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <Image src="/logo.png" alt="Logo MTI Sahabat Ilmu" width={32} height={32} className="w-8 h-8 object-contain" />
@@ -754,7 +754,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <nav aria-label="Navigasi seluler" className="md:hidden fixed bottom-0 left-0 right-0 bg-[#F4F7FB]/95 dark:bg-[#0F1722]/95 backdrop-blur-sm border-t border-white/85 dark:border-white/5 shadow-[0_-6px_20px_rgba(7,54,75,0.08)] dark:shadow-[0_-6px_20px_rgba(3,7,14,0.65)] z-40 flex items-center justify-around px-1.5 py-1.5 pb-safe">
+      <nav aria-label="Navigasi seluler" className="md:hidden fixed bottom-0 left-0 right-0 bg-m3-surface/95 dark:bg-[#0F1722]/95 backdrop-blur-sm border-t border-white/85 dark:border-white/5 shadow-[0_-6px_20px_rgba(160,154,144,0.22)] dark:shadow-[0_-6px_20px_rgba(3,7,14,0.65)] z-40 flex items-center justify-around px-1.5 py-1.5 pb-safe">
         {visibleMenu.length <= 5 ? (
           visibleMenu.map((menu, idx) => {
             const isActive = isItemActive(menu.href);
