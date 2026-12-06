@@ -146,24 +146,24 @@ function getWeekdayName(dateStr: string): string {
 function getAttendanceCellStyle(status: string, isHoliday: boolean): string {
   const s = status.toLowerCase();
   if (isHoliday || s === "libur") {
-    return "bg-rose-50/80 border-white/90 text-rose-900 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-rose-950/45 dark:border-rose-800 dark:text-rose-200 dark:shadow-none";
+    return "bg-rose-50/80 border-white/90 text-rose-900 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-rose-950/35 dark:border-transparent dark:text-rose-200 dark:shadow-[4px_4px_10px_rgba(3,7,14,0.6),-3px_-3px_8px_rgba(44,65,92,0.28)]";
   }
   if (s === "terlambat") {
-    return "bg-amber-50/80 border-white/90 text-amber-900 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-amber-950/45 dark:border-amber-800 dark:text-amber-200 dark:shadow-none";
+    return "bg-amber-50/80 border-white/90 text-amber-900 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-amber-950/35 dark:border-transparent dark:text-amber-200 dark:shadow-[4px_4px_10px_rgba(3,7,14,0.6),-3px_-3px_8px_rgba(44,65,92,0.28)]";
   }
   if (s === "sakit") {
-    return "bg-blue-50/80 border-white/90 text-blue-900 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-blue-950/45 dark:border-blue-800 dark:text-blue-200 dark:shadow-none";
+    return "bg-blue-50/80 border-white/90 text-blue-900 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-blue-950/35 dark:border-transparent dark:text-blue-200 dark:shadow-[4px_4px_10px_rgba(3,7,14,0.6),-3px_-3px_8px_rgba(44,65,92,0.28)]";
   }
   if (s === "izin") {
-    return "bg-indigo-50/80 border-white/90 text-indigo-900 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-indigo-950/45 dark:border-indigo-800 dark:text-indigo-200 dark:shadow-none";
+    return "bg-indigo-50/80 border-white/90 text-indigo-900 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-indigo-950/35 dark:border-transparent dark:text-indigo-200 dark:shadow-[4px_4px_10px_rgba(3,7,14,0.6),-3px_-3px_8px_rgba(44,65,92,0.28)]";
   }
   if (s === "alpa") {
-    return "bg-m3-errorContainer border-white/90 text-m3-onErrorContainer shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:shadow-none";
+    return "bg-m3-errorContainer border-white/90 text-m3-onErrorContainer shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:border-transparent dark:shadow-[4px_4px_10px_rgba(3,7,14,0.6),-3px_-3px_8px_rgba(44,65,92,0.28)]";
   }
   if (s === "hadir" || s === "hadir_rekaman") {
-    return "bg-emerald-50/80 border-white/90 text-emerald-900 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-emerald-950/35 dark:border-emerald-800 dark:text-emerald-200 dark:shadow-none";
+    return "bg-emerald-50/80 border-white/90 text-emerald-900 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-emerald-950/30 dark:border-transparent dark:text-emerald-200 dark:shadow-[4px_4px_10px_rgba(3,7,14,0.6),-3px_-3px_8px_rgba(44,65,92,0.28)]";
   }
-  return "bg-[#F6F8FC] border-white/90 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-m3-surface dark:border-m3-outline dark:shadow-none";
+  return "bg-[#F6F8FC] border-white/90 shadow-[3px_3px_8px_rgba(7,54,75,0.05),-3px_-3px_8px_rgba(255,255,255,0.9)] dark:bg-m3-surface dark:border-transparent dark:shadow-[4px_4px_10px_rgba(3,7,14,0.6),-3px_-3px_8px_rgba(44,65,92,0.28)]";
 }
 
 function getAttendanceBadgeInfo(status: string, isHoliday: boolean): { label: string; cls: string } {

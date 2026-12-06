@@ -90,8 +90,8 @@
   --color-surface-container-low: #0C131D;
   --color-on-surface: #E1E8EE;
   --color-on-surface-variant: #93A5B8;
-  --color-outline: #263547;
-  --color-outline-variant: #1C2938;
+  --color-outline: rgba(255, 255, 255, 0.05);
+  --color-outline-variant: rgba(255, 255, 255, 0.03);
 
   --color-error: #FFB4AB;
   --color-on-error: #690005;
@@ -103,13 +103,13 @@
 
   --color-neutral: #0F1722;
   --color-surface-subtle: #0C131D;
-  --color-border-natural: #263547;
+  --color-border-natural: rgba(255, 255, 255, 0.05);
 
-  --shadow-m3-1: 5px 5px 14px rgba(4, 8, 15, 0.58), -4px -4px 12px rgba(36, 54, 76, 0.34);
-  --shadow-m3-2: 8px 8px 20px rgba(4, 8, 15, 0.65), -6px -6px 16px rgba(36, 54, 76, 0.38);
-  --shadow-m3-3: 12px 12px 28px rgba(4, 8, 15, 0.72), -8px -8px 20px rgba(36, 54, 76, 0.42);
-  --shadow-bento: 5px 5px 14px rgba(4, 8, 15, 0.58), -4px -4px 12px rgba(36, 54, 76, 0.34);
-  --shadow-bento-hover: 8px 8px 20px rgba(4, 8, 15, 0.68), -6px -6px 16px rgba(36, 54, 76, 0.4);
+  --shadow-m3-1: 6px 6px 16px rgba(3, 7, 14, 0.72), -4px -4px 12px rgba(44, 65, 92, 0.35);
+  --shadow-m3-2: 9px 9px 22px rgba(3, 7, 14, 0.78), -6px -6px 16px rgba(44, 65, 92, 0.38);
+  --shadow-m3-3: 14px 14px 30px rgba(3, 7, 14, 0.85), -8px -8px 20px rgba(44, 65, 92, 0.42);
+  --shadow-bento: 6px 6px 16px rgba(3, 7, 14, 0.72), -4px -4px 12px rgba(44, 65, 92, 0.35);
+  --shadow-bento-hover: 9px 9px 22px rgba(3, 7, 14, 0.8), -6px -6px 16px rgba(44, 65, 92, 0.42);
   --shadow-floating-nav: 0 8px 24px rgba(0, 0, 0, 0.55);
 }
 
@@ -155,8 +155,11 @@ body {
 
 .dark .shadow-m3-1.border-m3-outline,
 .dark .shadow-m3-2.border-m3-outline,
-.dark .shadow-bento.border-m3-outline {
-  border-color: rgba(255, 255, 255, 0.06);
+.dark .shadow-m3-3.border-m3-outline,
+.dark .shadow-bento.border-m3-outline,
+.dark .bg-m3-surface.border-m3-outline,
+.dark .bg-m3-surfaceLow.border-m3-outline {
+  border-color: transparent;
 }
 
 /* Soft-UI Hybrid: Global tactile buttons with brand gradients, recessed inputs, dimensional highlights & charts */
@@ -258,21 +261,22 @@ body {
   .dark a.bg-m3-surface,
   .dark a.bg-m3-surfaceLow {
     background-image: linear-gradient(145deg, #192636 0%, #111A26 100%);
-    border-color: rgba(255, 255, 255, 0.06);
-    box-shadow: 4px 4px 10px rgba(4, 8, 15, 0.55), -3px -3px 8px rgba(36, 54, 76, 0.32);
+    border-color: transparent;
+    box-shadow: 5px 5px 12px rgba(3, 7, 14, 0.68), -3px -3px 9px rgba(44, 65, 92, 0.34);
   }
   .dark button.bg-m3-surface:active:not(:disabled),
   .dark button.bg-m3-surfaceLow:active:not(:disabled),
   .dark a.bg-m3-surface:active,
   .dark a.bg-m3-surfaceLow:active {
     background-image: linear-gradient(145deg, #0E1621 0%, #15202E 100%);
-    box-shadow: inset 2px 2px 6px rgba(4, 8, 15, 0.65), inset -2px -2px 5px rgba(36, 54, 76, 0.25);
+    box-shadow: inset 3px 3px 7px rgba(3, 7, 14, 0.72), inset -2px -2px 5px rgba(44, 65, 92, 0.25);
   }
 
   .dark input:not([type="checkbox"]):not([type="radio"]):not(.no-soft-input),
   .dark select:not(.no-soft-input),
   .dark textarea:not(.no-soft-input) {
-    box-shadow: inset 2px 2px 6px rgba(4, 8, 15, 0.6), inset -2px -2px 5px rgba(36, 54, 76, 0.25);
+    border-color: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 3px 3px 7px rgba(3, 7, 14, 0.7), inset -2px -2px 5px rgba(44, 65, 92, 0.25);
   }
 
   .dark .recharts-wrapper {
