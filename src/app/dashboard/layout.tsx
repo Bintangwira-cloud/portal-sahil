@@ -309,9 +309,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 title={isSidebarCollapsed ? item.label : undefined}
                 className={`relative flex items-center ${
                   isSidebarCollapsed ? "justify-center" : "justify-between px-3"
-                } h-9 rounded-lg transition-colors duration-150 ease-academic group ${
+                } h-9 rounded-xl transition-colors duration-150 ease-academic group ${
                   isActive
-                    ? "bg-white/15 text-white font-medium border border-white/15"
+                    ? "bg-white/15 text-white font-medium border border-white/20 shadow-[inset_2px_2px_6px_rgba(0,0,0,0.22),0_1px_0_rgba(255,255,255,0.12)]"
                     : "text-[#D8EAF2]/85 hover:bg-white/10 hover:text-white border border-transparent"
                 }`}
               >
@@ -532,7 +532,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </header>
 
         {/* Top Header Desktop */}
-        <header className="hidden md:flex sticky top-0 z-30 h-16 bg-m3-surface border-b border-m3-outline px-6 lg:px-8 items-center justify-between gap-4">
+        <header className="hidden md:flex sticky top-0 z-30 h-16 bg-[#F4F7FB]/95 dark:bg-m3-surface backdrop-blur-sm border-b border-white/80 dark:border-m3-outline shadow-m3-1 px-6 lg:px-8 items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="text-sm font-semibold text-m3-onSurface truncate max-w-[260px]">
               {user?.name || "Pengguna Sahil"}
@@ -557,7 +557,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   window.dispatchEvent(new CustomEvent("open-sahil-ai-chat"));
                 }
               }}
-              className="h-9 px-3 rounded-lg bg-m3-surfaceLow hover:bg-m3-outlineVariant text-m3-onSurface border border-m3-outline text-xs font-medium flex items-center gap-1.5 transition-colors duration-150 ease-academic cursor-pointer"
+              className="h-9 px-3.5 rounded-xl bg-m3-surfaceLow hover:bg-white dark:hover:bg-m3-outlineVariant text-m3-onSurface border border-m3-outline text-xs font-medium flex items-center gap-1.5 transition-colors duration-150 ease-academic cursor-pointer"
             >
               <MessageSquare className="w-4 h-4 text-m3-primary" strokeWidth={1.5} />
               <span>Asisten Sahil</span>
@@ -566,7 +566,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <button
               type="button"
               onClick={handleInstallClick}
-              className="h-9 px-3 rounded-lg bg-m3-surfaceLow hover:bg-m3-outlineVariant text-m3-onSurface border border-m3-outline text-xs font-medium flex items-center gap-1.5 transition-colors duration-150 ease-academic cursor-pointer"
+              className="h-9 px-3.5 rounded-xl bg-m3-surfaceLow hover:bg-white dark:hover:bg-m3-outlineVariant text-m3-onSurface border border-m3-outline text-xs font-medium flex items-center gap-1.5 transition-colors duration-150 ease-academic cursor-pointer"
             >
               <Download className="w-4 h-4 text-m3-onSurfaceVariant" strokeWidth={1.5} />
               <span>Pasang</span>
@@ -576,7 +576,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <AdminNotificationBell variant="mobile" onCountChange={setPendingTasks} />
             )}
 
-            <ThemeToggle variant="icon" className="!w-9 !h-9" />
+            <ThemeToggle variant="icon" className="!w-9 !h-9 !rounded-xl" />
 
             <div className="h-5 w-px bg-m3-outline mx-1" />
 
@@ -584,7 +584,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <button
                 type="button"
                 onClick={() => setIsDesktopProfileOpen(!isDesktopProfileOpen)}
-                className="flex items-center gap-2 h-9 px-2.5 bg-m3-surfaceLow hover:bg-m3-outlineVariant rounded-lg border border-m3-outline transition-colors duration-150 ease-academic cursor-pointer"
+                className="flex items-center gap-2 h-9 px-3 bg-m3-surfaceLow hover:bg-white dark:hover:bg-m3-outlineVariant rounded-xl border border-m3-outline transition-colors duration-150 ease-academic cursor-pointer"
               >
                 <div className="w-6 h-6 rounded bg-mti-navy text-white dark:bg-m3-primary dark:text-m3-onPrimary flex items-center justify-center shrink-0">
                   <User className="w-3.5 h-3.5" strokeWidth={1.5} />

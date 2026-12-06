@@ -27,8 +27,8 @@ export function SlidingSegmentedTabs<T extends string = string>({
   activeId,
   onChange,
   className = "",
-  pillClassName = "bg-mti-navy dark:bg-[#1E3A4C] text-white shadow-m3-1",
-  trackClassName = "bg-m3-surface border border-m3-outline",
+  pillClassName = "bg-mti-navy dark:bg-[#1E3A4C] text-white shadow-[0_4px_12px_rgba(7,54,75,0.22)]",
+  trackClassName = "bg-[#EBF0F5] dark:bg-m3-surface border border-white/85 dark:border-m3-outline shadow-[inset_2px_2px_5px_rgba(7,54,75,0.06),inset_-2px_-2px_5px_rgba(255,255,255,0.85)] dark:shadow-none",
   ariaLabel = "Tab Navigasi"
 }: SlidingSegmentedTabsProps<T>) {
   const [currentActive, setCurrentActive] = useState<T>(activeId);
