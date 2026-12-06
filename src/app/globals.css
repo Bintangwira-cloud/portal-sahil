@@ -57,12 +57,12 @@
   --radius-bento-xl: 24px;
 
   /* Soft-UI Hybrid Elevation Tokens (Light) */
-  --shadow-m3-1: 4px 4px 12px rgba(7, 54, 75, 0.06), -4px -4px 12px rgba(255, 255, 255, 0.85);
-  --shadow-m3-2: 6px 6px 16px rgba(7, 54, 75, 0.08), -6px -6px 16px rgba(255, 255, 255, 0.9);
-  --shadow-m3-3: 10px 10px 24px rgba(7, 54, 75, 0.1), -8px -8px 20px rgba(255, 255, 255, 0.9);
+  --shadow-m3-1: 6px 6px 16px rgba(7, 54, 75, 0.08), -6px -6px 16px rgba(255, 255, 255, 0.92);
+  --shadow-m3-2: 10px 10px 24px rgba(7, 54, 75, 0.09), -10px -10px 24px rgba(255, 255, 255, 0.94);
+  --shadow-m3-3: 12px 12px 28px rgba(7, 54, 75, 0.11), -10px -10px 24px rgba(255, 255, 255, 0.94);
 
-  --shadow-bento: 4px 4px 12px rgba(7, 54, 75, 0.06), -4px -4px 12px rgba(255, 255, 255, 0.85);
-  --shadow-bento-hover: 6px 6px 16px rgba(7, 54, 75, 0.09), -6px -6px 16px rgba(255, 255, 255, 0.92);
+  --shadow-bento: 6px 6px 16px rgba(7, 54, 75, 0.08), -6px -6px 16px rgba(255, 255, 255, 0.92);
+  --shadow-bento-hover: 8px 8px 20px rgba(7, 54, 75, 0.1), -8px -8px 20px rgba(255, 255, 255, 0.95);
   --shadow-floating-nav: 0 8px 24px rgba(7, 54, 75, 0.16);
   --shadow-pill-active: 2px 2px 6px rgba(7, 54, 75, 0.1), -2px -2px 6px rgba(255, 255, 255, 0.85);
   --shadow-card-deck: 4px 4px 12px rgba(7, 54, 75, 0.06), -4px -4px 12px rgba(255, 255, 255, 0.85);
@@ -144,6 +144,13 @@ body {
 .font-arabic {
   letter-spacing: 0 !important;
   font-style: normal !important;
+}
+
+/* Soft-UI Hybrid: soften harsh outer card borders in light mode while keeping input borders crisp */
+:root:not(.dark) .shadow-m3-1.border-m3-outline,
+:root:not(.dark) .shadow-m3-2.border-m3-outline,
+:root:not(.dark) .shadow-bento.border-m3-outline {
+  border-color: rgba(255, 255, 255, 0.88);
 }
 
 @layer utilities {
