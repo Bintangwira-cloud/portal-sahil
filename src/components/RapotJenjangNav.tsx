@@ -21,9 +21,9 @@ export default function RapotJenjangNav({ active, onEditKop }: RapotJenjangNavPr
       badge: "SMA & MTI",
       href: "/dashboard/admin/rapot",
       icon: GraduationCap,
-      activeIconBg: "bg-m3-tertiary text-m3-onTertiary shadow-m3-1",
-      activeBadge: "bg-m3-tertiaryContainer text-m3-onTertiaryContainer border-m3-outline/40",
-      inactiveIconBg: "bg-white/10 text-white/80 group-hover:bg-white/15 group-hover:text-white"
+      activeIconBg: "bg-m3-surfaceLow text-m3-onSurface border border-m3-outline shadow-m3-1",
+      activeBadge: "bg-m3-surfaceLow text-m3-onSurfaceVariant border-m3-outline/80",
+      inactiveIconBg: "bg-m3-surface/80 text-m3-onSurfaceVariant border border-m3-outline/60 group-hover:text-m3-onSurface"
     },
     {
       id: "sd" as const,
@@ -32,9 +32,9 @@ export default function RapotJenjangNav({ active, onEditKop }: RapotJenjangNavPr
       badge: "Kelas 1 - 6",
       href: "/dashboard/guru/rapot-sd",
       icon: BookOpen,
-      activeIconBg: "bg-m3-primary text-m3-onPrimary shadow-m3-1",
-      activeBadge: "bg-m3-primaryContainer text-m3-onPrimaryContainer border-m3-outline/40",
-      inactiveIconBg: "bg-white/10 text-white/80 group-hover:bg-white/15 group-hover:text-white"
+      activeIconBg: "bg-m3-primaryContainer text-m3-onPrimaryContainer shadow-m3-1",
+      activeBadge: "bg-m3-primaryContainer/70 text-m3-onPrimaryContainer border-m3-outline/40",
+      inactiveIconBg: "bg-m3-surface/80 text-m3-onSurfaceVariant border border-m3-outline/60 group-hover:text-m3-onSurface"
     },
     {
       id: "tk" as const,
@@ -43,9 +43,9 @@ export default function RapotJenjangNav({ active, onEditKop }: RapotJenjangNavPr
       badge: "PAUD",
       href: "/dashboard/guru/rapot-tk",
       icon: Baby,
-      activeIconBg: "bg-m3-secondary text-m3-onSecondary shadow-m3-1",
-      activeBadge: "bg-m3-secondaryContainer text-m3-onSecondaryContainer border-m3-outline/40",
-      inactiveIconBg: "bg-white/10 text-white/80 group-hover:bg-white/15 group-hover:text-white"
+      activeIconBg: "bg-m3-secondaryContainer text-m3-onSecondaryContainer shadow-m3-1",
+      activeBadge: "bg-m3-secondaryContainer/70 text-m3-onSecondaryContainer border-m3-outline/40",
+      inactiveIconBg: "bg-m3-surface/80 text-m3-onSurfaceVariant border border-m3-outline/60 group-hover:text-m3-onSurface"
     }
   ];
 
@@ -124,7 +124,7 @@ export default function RapotJenjangNav({ active, onEditKop }: RapotJenjangNavPr
   }, [currentActive]);
 
   return (
-    <div className="w-full bg-intelly-sidebar dark:bg-slate-950 p-1.5 sm:p-2 rounded-2xl border border-slate-700/80 shadow-md select-none flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+    <div className="w-full bg-m3-surfaceLow p-1.5 sm:p-2 rounded-2xl border border-m3-outline shadow-m3-1 select-none flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
       {/* TABS ROW WITH SLIDING PILL INSIDE THE SAME COORDINATE PARENT */}
       <div ref={scrollRef} className="flex-1 min-w-0 overflow-x-auto no-scrollbar">
         <div ref={flexRef} className="relative flex items-center gap-1.5 sm:gap-2 min-w-max sm:min-w-0 sm:w-full">
@@ -133,7 +133,7 @@ export default function RapotJenjangNav({ active, onEditKop }: RapotJenjangNavPr
         {/* =================================================================== */}
         <div
           aria-hidden="true"
-          className={`absolute inset-y-0 rounded-xl bg-white dark:bg-slate-800 shadow-md ring-1 ring-black/5 dark:ring-white/10 pointer-events-none z-0 ${
+          className={`absolute inset-y-0 rounded-xl bg-m3-surface shadow-m3-1 border border-m3-outline/70 pointer-events-none z-0 ${
             pillStyle.ready ? "opacity-100" : "opacity-0"
           }`}
           style={{
@@ -170,7 +170,7 @@ export default function RapotJenjangNav({ active, onEditKop }: RapotJenjangNavPr
                   });
                 }
               }}
-              className="shrink-0 sm:flex-1 flex items-center justify-center gap-2 sm:gap-2.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl whitespace-nowrap select-none cursor-pointer group relative z-10 transition-colors duration-300 hover:bg-white/[0.04]"
+              className="shrink-0 sm:flex-1 flex items-center justify-center gap-2 sm:gap-2.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl whitespace-nowrap select-none cursor-pointer group relative z-10 transition-colors duration-300 hover:bg-m3-surface/50"
             >
               {/* Icon Container with Crossfade Transition */}
               <div
@@ -186,8 +186,8 @@ export default function RapotJenjangNav({ active, onEditKop }: RapotJenjangNavPr
                 <span
                   className={`text-xs sm:text-sm font-bold truncate transition-colors duration-400 ease-[cubic-bezier(0.65,0,0.35,1)] ${
                     isActive
-                      ? "text-slate-900 dark:text-white"
-                      : "text-slate-200 group-hover:text-white"
+                      ? "text-m3-onSurface"
+                      : "text-m3-onSurfaceVariant group-hover:text-m3-onSurface"
                   }`}
                 >
                   <span className="hidden sm:inline">{tab.label}</span>
@@ -198,7 +198,7 @@ export default function RapotJenjangNav({ active, onEditKop }: RapotJenjangNavPr
                   className={`text-xs px-1.5 sm:px-2 py-0.5 rounded-md font-semibold border shrink-0 transition-colors duration-400 ease-[cubic-bezier(0.65,0,0.35,1)] ${
                     isActive
                       ? tab.activeBadge
-                      : "bg-slate-800/90 text-slate-300 border-slate-700/80"
+                      : "bg-m3-surface/80 text-m3-onSurfaceVariant border-m3-outline/60"
                   }`}
                 >
                   {tab.badge}
@@ -214,7 +214,7 @@ export default function RapotJenjangNav({ active, onEditKop }: RapotJenjangNavPr
         <button
           type="button"
           onClick={onEditKop}
-          className="shrink-0 min-h-[44px] flex items-center justify-center gap-2 px-3.5 py-2 sm:py-2.5 rounded-xl bg-m3-tertiary hover:opacity-90 text-m3-onTertiary font-bold text-xs sm:text-sm transition-opacity shadow-m3-1 cursor-pointer whitespace-nowrap"
+          className="shrink-0 min-h-[44px] flex items-center justify-center gap-2 px-3.5 py-2 sm:py-2.5 rounded-xl bg-m3-surface hover:bg-m3-surfaceContainer text-m3-onSurface border border-m3-outline font-semibold text-xs sm:text-sm transition-colors shadow-m3-1 cursor-pointer whitespace-nowrap"
           title="Pengaturan Umum Sekolah (Kop, Nama Yayasan/Sekolah, Alamat, Kepala Sekolah)"
         >
           <Building2 className="w-4 h-4 shrink-0" />

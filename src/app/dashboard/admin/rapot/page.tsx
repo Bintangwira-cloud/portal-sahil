@@ -900,18 +900,18 @@ export default function AdminRapotPage() {
       {/* ===================================================================== */}
       {/* HEADER UTAMA & LINK NAVIGASI CEPAT                                     */}
       {/* ===================================================================== */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-mti-navy text-white p-6 sm:p-8 rounded-2xl border border-mti-navy">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-m3-surface text-m3-onSurface p-6 sm:p-8 rounded-2xl border border-m3-outline shadow-m3-1">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 bg-m3-tertiaryContainer text-m3-onTertiaryContainer rounded-full text-xs font-semibold flex items-center gap-1.5">
+            <span className="px-3 py-1 bg-m3-surfaceLow text-m3-onSurfaceVariant border border-m3-outline rounded-full text-xs font-semibold flex items-center gap-1.5">
               Rapot Nilai Diniyyah Sahil
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white flex items-center gap-3">
-            <FileText className="w-8 h-8 text-m3-tertiaryContainer" />
+          <h1 className="text-2xl sm:text-3xl font-bold text-m3-onSurface flex items-center gap-3">
+            <FileText className="w-7 h-7 text-m3-onSurfaceVariant shrink-0" />
             Buku Rapot Diniyyah (SMA &amp; MTI)
           </h1>
-          <p className="text-white/80 text-xs sm:text-sm max-w-xl leading-relaxed">
+          <p className="text-m3-onSurfaceVariant text-xs sm:text-sm max-w-xl leading-relaxed">
             Evaluasi capaian kurikulum syar&apos;i Diniyyah Yayasan Islam Sahabat Sunnah.
           </p>
         </div>
@@ -920,18 +920,18 @@ export default function AdminRapotPage() {
           <button
             type="button"
             onClick={() => setIsManualGradeModalOpen(true)}
-            className="px-4 py-2.5 bg-m3-tertiary hover:bg-m3-tertiary/90 text-white rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer"
+            className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface border border-m3-outline shadow-m3-1 rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer"
             title="Input nilai manual untuk ujian tulis/lisan atau tugas offline santri"
           >
-            <Edit3 className="w-4 h-4 text-white" />
+            <Edit3 className="w-4 h-4 text-m3-onSurfaceVariant" />
             <span>+ Input Nilai Offline</span>
           </button>
 
           <Link
             href="/dashboard/admin/arsip-rapot"
-            className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors border border-white/15 cursor-pointer"
+            className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors border border-m3-outline shadow-m3-1 cursor-pointer"
           >
-            <FileArchive className="w-4 h-4 text-m3-tertiaryContainer" />
+            <FileArchive className="w-4 h-4 text-m3-onSurfaceVariant" />
             <span>Arsip Nilai Lampau</span>
           </Link>
 
@@ -939,15 +939,15 @@ export default function AdminRapotPage() {
             type="button"
             onClick={fetchData}
             disabled={refreshing}
-            className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors border border-white/15 cursor-pointer disabled:opacity-50"
+            className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors border border-m3-outline shadow-m3-1 cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-4 h-4 text-m3-onSurfaceVariant ${refreshing ? "animate-spin" : ""}`} />
             Segarkan Data
           </button>
           <button
             type="button"
             onClick={handleExportExcel}
-            className="px-4 py-2.5 bg-m3-secondary hover:bg-m3-secondary/90 text-m3-onSecondary rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer"
+            className="px-4 py-2.5 bg-m3-secondary hover:bg-m3-secondary/90 text-m3-onSecondary rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors shadow-m3-1 cursor-pointer"
           >
             <Download className="w-4 h-4" />
             Ekspor Excel
@@ -973,7 +973,7 @@ export default function AdminRapotPage() {
         <div className="bg-m3-surface p-4 sm:p-5 rounded-2xl border border-m3-outline">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-m3-onSurfaceVariant">Rata-rata Sekolah</span>
-            <div className="p-2 bg-m3-tertiaryContainer text-m3-onTertiaryContainer rounded-xl">
+            <div className="p-2 bg-m3-surfaceLow text-m3-onSurface border border-m3-outline rounded-xl">
               <Award className="w-4 h-4" />
             </div>
           </div>

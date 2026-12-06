@@ -752,18 +752,18 @@ export default function RapotSDPage() {
       {/* ===================================================================== */}
       {/* HEADER UTAMA & LINK NAVIGASI CEPAT                                     */}
       {/* ===================================================================== */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-mti-navy text-white p-6 sm:p-8 rounded-2xl shadow-m3-1 border border-m3-outline">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-m3-surface text-m3-onSurface p-6 sm:p-8 rounded-2xl shadow-m3-1 border border-m3-outline">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 bg-white/15 text-white border border-white/20 rounded-full text-xs font-semibold flex items-center gap-1.5">
+            <span className="px-3 py-1 bg-m3-surfaceLow text-m3-onSurfaceVariant border border-m3-outline rounded-full text-xs font-semibold flex items-center gap-1.5">
               <GraduationCap className="w-3.5 h-3.5" /> Rapot Akademik &amp; Karakter SD
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-3">
-            <BookOpen className="w-7 h-7 text-white/90 shrink-0" />
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-m3-onSurface flex items-center gap-3">
+            <BookOpen className="w-7 h-7 text-m3-onSurfaceVariant shrink-0" />
             Buku Rapot Sekolah Dasar (SD Sahabat Ilmu)
           </h1>
-          <p className="text-white/80 text-xs sm:text-sm max-w-xl leading-relaxed">
+          <p className="text-m3-onSurfaceVariant text-xs sm:text-sm max-w-xl leading-relaxed">
             Evaluasi terpadu muatan Diniyyah &amp; Kurikulum Nasional Diknas SD Sahabat Ilmu.
           </p>
         </div>
@@ -772,9 +772,9 @@ export default function RapotSDPage() {
           <button
             onClick={fetchData}
             disabled={refreshing}
-            className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition border border-white/15 cursor-pointer disabled:opacity-50"
+            className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition border border-m3-outline shadow-m3-1 cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-4 h-4 text-m3-onSurfaceVariant ${refreshing ? "animate-spin" : ""}`} />
             Segarkan Data
           </button>
           <button
