@@ -30,6 +30,7 @@ import {
   BellOff,
   ShieldCheck
 } from "lucide-react";
+import { CopyMorph } from "@/components/ui/CopyMorph";
 import {
   getSMADisciplineOverviewAction,
   saveTausiyahScheduleAction,
@@ -921,17 +922,12 @@ export function AdminTausiyahManager() {
                       title="Salin Draf Pesan Pengingat WhatsApp"
                       className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface border border-m3-outline"
                     >
-                      {copiedId === studentStatus.studentId ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-m3-secondary" />
-                          <span className="text-m3-secondary">Tersalin</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5 text-m3-onSurfaceVariant" />
-                          <span>Salin WA</span>
-                        </>
-                      )}
+                      <CopyMorph
+                        copied={copiedId === studentStatus.studentId}
+                        label="Salin WA"
+                        copiedLabel="Tersalin"
+                        copiedLabelClassName="text-m3-secondary"
+                      />
                     </button>
 
                     {/* Tombol Hubungi ke WhatsApp */}
@@ -1230,8 +1226,12 @@ export function AdminTausiyahManager() {
                     onClick={() => handleCopyWAMessage(selectedStudentStatus)}
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-m3-onSurface bg-m3-surfaceLow hover:bg-m3-outline/30 border border-m3-outline rounded-xl transition-colors cursor-pointer"
                   >
-                    <Copy className="w-3.5 h-3.5" />
-                    <span>Salin Pesan WA</span>
+                    <CopyMorph
+                      copied={copiedId === selectedStudentStatus.studentId}
+                      label="Salin Pesan WA"
+                      copiedLabel="Tersalin"
+                      copiedLabelClassName="text-m3-secondary"
+                    />
                   </button>
                   <button
                     type="button"

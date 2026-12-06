@@ -19,6 +19,7 @@ import {
   FileCheck2,
 } from "lucide-react";
 import { getDb } from "@/lib/firebase";
+import { CopyMorph } from "@/components/ui/CopyMorph";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import {
   KELAS_SMA,
@@ -573,8 +574,13 @@ export function AdminWeeklyJournalWhatsAppShare({
                 onClick={handleCopy}
                 className="flex-1 sm:flex-initial h-10 inline-flex items-center justify-center gap-2 px-4 rounded-xl text-xs font-medium bg-m3-surfaceLow hover:bg-m3-outline/25 text-m3-onSurface border border-m3-outline cursor-pointer"
               >
-                {copied ? <Check className="w-4 h-4 text-m3-secondary" strokeWidth={1.5} /> : <Copy className="w-4 h-4" strokeWidth={1.5} />}
-                <span>{copied ? "Tersalin" : "Salin ringkasan WA"}</span>
+                <CopyMorph
+                  copied={copied}
+                  label="Salin ringkasan WA"
+                  copiedLabel="Tersalin"
+                  iconClassName="w-4 h-4"
+                  strokeWidth={1.5}
+                />
               </button>
 
               <button

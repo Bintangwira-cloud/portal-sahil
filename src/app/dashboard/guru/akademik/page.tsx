@@ -19,6 +19,7 @@ import {
 } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
+import { CopyMorph } from "@/components/ui/CopyMorph";
 import {
   BookOpen,
   ClipboardList,
@@ -2725,17 +2726,13 @@ export default function GuruAkademikPage() {
                         className="text-m3-onSurfaceVariant hover:text-m3-primary font-semibold flex items-center gap-1 cursor-pointer"
                         title="Salin Pesan WA"
                       >
-                        {copiedId === j.id ? (
-                          <>
-                            <Check className="w-3.5 h-3.5 text-m3-secondary" />
-                            <span className="text-m3-secondary text-[11px]">Tersalin</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3.5 h-3.5" />
-                            <span className="text-[11px]">Salin</span>
-                          </>
-                        )}
+                        <CopyMorph
+                          copied={copiedId === j.id}
+                          label="Salin"
+                          copiedLabel="Tersalin"
+                          labelClassName="text-[11px]"
+                          copiedLabelClassName="text-m3-secondary text-[11px]"
+                        />
                       </button>
                     </div>
 
@@ -2965,17 +2962,13 @@ export default function GuruAkademikPage() {
                           className="px-2.5 py-1 rounded-lg text-xs font-semibold border transition flex items-center gap-1 cursor-pointer bg-m3-surfaceLow hover:bg-m3-secondaryContainer text-m3-onSurfaceVariant hover:text-m3-onSecondaryContainer border-m3-outline"
                           title="Salin Pesan WA Siap Kirim"
                         >
-                          {copiedId === a.id ? (
-                            <>
-                              <Check className="w-3.5 h-3.5 text-m3-secondary" />
-                              <span className="text-m3-secondary text-[11px]">Tersalin</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5" />
-                              <span className="text-[11px]">Salin WA</span>
-                            </>
-                          )}
+                          <CopyMorph
+                            copied={copiedId === a.id}
+                            label="Salin WA"
+                            copiedLabel="Tersalin"
+                            labelClassName="text-[11px]"
+                            copiedLabelClassName="text-m3-secondary text-[11px]"
+                          />
                         </button>
 
                         <button
@@ -4904,8 +4897,7 @@ Kunci Jawaban:
                     onClick={() => copyJournalSummary(selectedJournal)}
                     className="px-3.5 py-2 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface border border-m3-outline rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Copy className="w-3.5 h-3.5" />
-                    <span>Salin WA</span>
+                    <CopyMorph copied={copiedId === selectedJournal.id} label="Salin WA" copiedLabel="Tersalin" />
                   </button>
                 </div>
 
@@ -4966,17 +4958,12 @@ Kunci Jawaban:
                   className="px-3 py-1.5 bg-m3-secondaryContainer hover:opacity-90 text-m3-onSecondaryContainer border border-m3-outline rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
                   title="Salin Teks Pengumuman WhatsApp Siap Kirim"
                 >
-                  {copiedId === selectedAssignmentDetail.id ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-m3-secondary" />
-                      <span>Tersalin</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Salin WA</span>
-                    </>
-                  )}
+                  <CopyMorph
+                    copied={copiedId === selectedAssignmentDetail.id}
+                    label="Salin WA"
+                    copiedLabel="Tersalin"
+                    copiedLabelClassName="text-m3-secondary"
+                  />
                 </button>
 
                 <button

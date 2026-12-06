@@ -22,6 +22,7 @@ import {
   Square,
 } from "lucide-react";
 import { getDb } from "@/lib/firebase";
+import { CopyMorph } from "@/components/ui/CopyMorph";
 import { collection, getDocs, query, orderBy, limit } from "firebase/firestore";
 import {
   KELAS_MTI,
@@ -610,8 +611,7 @@ Jazakumullahu khayran wa barakallahu fiikum.`.trim();
                     }`}
                     title="Salin pesan ke clipboard"
                   >
-                    {copied ? <Check className="w-3.5 h-3.5" strokeWidth={1.5} /> : <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />}
-                    <span>{copied ? "Tersalin" : "Salin"}</span>
+                    <CopyMorph copied={copied} label="Salin" copiedLabel="Tersalin" strokeWidth={1.5} />
                   </button>
                 </div>
 

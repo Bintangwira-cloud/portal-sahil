@@ -17,6 +17,7 @@ import {
 } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
+import { CopyMorph } from "@/components/ui/CopyMorph";
 import {
   BookOpen,
   Calendar,
@@ -2803,13 +2804,9 @@ export function GuruDashboardView() {
                         }`}
                       >
                         {copiedWaId === selectedJurnalDetail.id ? (
-                          <>
-                            <Check className="w-3.5 h-3.5" strokeWidth={1.5} /> Tersalin
-                          </>
+                          <CopyMorph copied={true} label="Copas WA" copiedLabel="Tersalin" strokeWidth={1.5} />
                         ) : (
-                          <>
-                            <Copy className="w-3.5 h-3.5" strokeWidth={1.5} /> Copas WA
-                          </>
+                          <CopyMorph copied={false} label="Copas WA" copiedLabel="Tersalin" strokeWidth={1.5} />
                         )}
                       </button>
                     </div>
@@ -3233,15 +3230,12 @@ export function GuruDashboardView() {
                       : "bg-m3-secondaryContainer hover:opacity-90 text-m3-onSecondaryContainer border-m3-outline"
                   }`}
                 >
-                  {copiedWaId === selectedAssignmentDetail.id ? (
-                    <>
-                      <Check className="w-3.5 h-3.5" strokeWidth={1.5} /> Tersalin
-                    </>
-                  ) : (
-                    <>
-                      <Share2 className="w-3.5 h-3.5" strokeWidth={1.5} /> Copas WA
-                    </>
-                  )}
+                  <CopyMorph
+                    copied={copiedWaId === selectedAssignmentDetail.id}
+                    label="Copas WA"
+                    copiedLabel="Tersalin"
+                    strokeWidth={1.5}
+                  />
                 </button>
               </div>
 
@@ -3599,15 +3593,13 @@ export function GuruDashboardView() {
                               : "bg-m3-secondaryContainer text-m3-onSecondaryContainer border-m3-outline"
                           }`}
                         >
-                          {copiedWaId === j.id ? (
-                            <>
-                              <Check className="w-3 h-3" strokeWidth={1.5} /> Tersalin
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3 h-3" strokeWidth={1.5} /> Copas WA
-                            </>
-                          )}
+                          <CopyMorph
+                            copied={copiedWaId === j.id}
+                            label="Copas WA"
+                            copiedLabel="Tersalin"
+                            iconClassName="w-3 h-3"
+                            strokeWidth={1.5}
+                          />
                         </button>
                         <span className="text-xs font-medium text-m3-primary">Lihat</span>
                       </div>

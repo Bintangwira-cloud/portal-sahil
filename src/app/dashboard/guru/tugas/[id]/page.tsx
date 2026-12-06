@@ -14,6 +14,7 @@ import { KELAS_ANGKATAN, MATA_PELAJARAN } from "@/lib/constants";
 import { normalizeQuizType, getQuestionItemType, getQuestionCorrectKey, calculateQuizScore, checkAnswerCorrectness } from "@/lib/utils/quiz";
 import SubmissionCorrectionModal from "@/components/quiz/SubmissionCorrectionModal";
 import { useToast } from "@/context/ToastContext";
+import { CopyMorph } from "@/components/ui/CopyMorph";
 import { formatIndonesianDate } from "@/lib/utils/date";
 
 export default function DetailTugas({ params }: { params: { id: string } }) {
@@ -784,17 +785,12 @@ export default function DetailTugas({ params }: { params: { id: string } }) {
                 className="bg-m3-secondaryContainer hover:opacity-90 text-m3-onSecondaryContainer border border-m3-outline px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-1.5 cursor-pointer transition"
                 title="Salin Pesan Pengumuman WhatsApp Siap Kirim"
               >
-                {copiedId === assignment.id ? (
-                  <>
-                    <Check className="h-4 w-4 text-m3-secondary" />
-                    <span>Tersalin</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-4 w-4" />
-                    <span>Salin WA</span>
-                  </>
-                )}
+                <CopyMorph
+                  copied={copiedId === assignment.id}
+                  label="Salin WA"
+                  copiedLabel="Tersalin"
+                  iconClassName="h-4 w-4"
+                />
               </button>
 
               <button 
