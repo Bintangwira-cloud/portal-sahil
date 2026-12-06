@@ -2,7 +2,7 @@
 
 import { useAuth } from "@/context/AuthContext";
 import { useRouter, usePathname } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import {
   LogOut,
@@ -122,6 +122,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const [keuanganEnabled, setKeuanganEnabled] = useState(false);
   const [betaTesters, setBetaTesters] = useState<string[]>([]);
+  const bottomTabRefs = useRef<(HTMLElement | null)[]>([]);
+  const [bottomPillStyle, setBottomPillStyle] = useState({ left: 0, width: 0, ready: false });
+  const [isBottomPressed, setIsBottomPressed] = useState(false);
 
   useEffect(() => {
     setIsMobileDrawerOpen(false);
@@ -129,6 +132,49 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     setIsProfileMenuOpen(false);
     setIsDesktopProfileOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const updateBottomPill = () => {
+      if (!user) return;
+      const visible = MENU_ITEMS.filter((item) => {
+        if (!item.roles.includes(user.role)) return false;
+        if (item.isTahfidzRequired && (user.role === "guru" || user.role === "wali_kelas") && !(user as any).isTahfidz) return false;
+        if (item.href === "/dashboard/siswa/keuangan") {
+          const isBeta = betaTesters.includes(user?.email || "") || betaTesters.includes(user?.id || "");
+          if (!keuanganEnabled && !isBeta) return false;
+        }
+        return true;
+      });
+      const checkActive = (href: string) => {
+        const cleanHref = href.split("?")[0];
+        if (pathname === href || pathname === cleanHref) return true;
+        if (href.includes("/rapot") && pathname.includes("/rapot")) return true;
+        return false;
+      };
+      let activeIdx = -1;
+      if (visible.length <= 5) {
+        activeIdx = visible.findIndex((m) => checkActive(m.href));
+      } else {
+        activeIdx = visible.slice(0, 4).findIndex((m) => checkActive(m.href));
+        if (activeIdx === -1 && visible.slice(4).some((m) => checkActive(m.href))) {
+          activeIdx = 4;
+        }
+      }
+      const target = activeIdx >= 0 ? bottomTabRefs.current[activeIdx] : null;
+      if (target) {
+        setBottomPillStyle({ left: target.offsetLeft, width: target.offsetWidth, ready: true });
+      } else {
+        setBottomPillStyle((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+      }
+    };
+
+    const raf = requestAnimationFrame(updateBottomPill);
+    window.addEventListener("resize", updateBottomPill);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", updateBottomPill);
+    };
+  }, [pathname, user, keuanganEnabled, betaTesters]);
 
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
@@ -753,8 +799,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation */}
+      {/* Mobile Bottom Navigation (with sliding notch-style active pill) */}
       <nav aria-label="Navigasi seluler" className="md:hidden fixed bottom-0 left-0 right-0 bg-m3-surface/95 dark:bg-[#0F1722]/95 backdrop-blur-sm border-t border-white/85 dark:border-white/5 shadow-[0_-6px_20px_rgba(160,154,144,0.22)] dark:shadow-[0_-6px_20px_rgba(3,7,14,0.65)] z-40 flex items-center justify-around px-1.5 py-1.5 pb-safe">
+        {bottomPillStyle.ready && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-xl bg-white dark:bg-m3-surface shadow-[3px_3px_8px_rgba(182,175,164,0.36),-3px_-3px_8px_rgba(255,255,255,0.92)] dark:shadow-m3-1 transition-[transform,width] duration-300 ease-academic motion-reduce:transition-none"
+            style={{
+              width: `${isBottomPressed ? bottomPillStyle.width + 6 : bottomPillStyle.width}px`,
+              transform: `translate3d(${isBottomPressed ? bottomPillStyle.left - 3 : bottomPillStyle.left}px, 0, 0)`,
+            }}
+          />
+        )}
+
         {visibleMenu.length <= 5 ? (
           visibleMenu.map((menu, idx) => {
             const isActive = isItemActive(menu.href);
@@ -764,17 +821,23 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             return (
               <Link
                 key={idx}
+                ref={(el) => {
+                  bottomTabRefs.current[idx] = el;
+                }}
                 href={menu.href}
-                className={`flex flex-col items-center justify-center min-h-[44px] py-1 px-2 mx-0.5 rounded-xl flex-1 relative transition-all duration-150 ease-academic ${
+                onPointerDown={() => setIsBottomPressed(true)}
+                onPointerUp={() => setIsBottomPressed(false)}
+                onPointerCancel={() => setIsBottomPressed(false)}
+                className={`flex flex-col items-center justify-center min-h-[44px] py-1 px-2 mx-0.5 rounded-xl flex-1 relative z-10 transition-colors duration-200 ease-academic ${
                   isActive
-                    ? "bg-white text-mti-navy shadow-[3px_3px_8px_rgba(7,54,75,0.08),-3px_-3px_8px_rgba(255,255,255,0.95)] dark:bg-m3-surface dark:text-white dark:shadow-m3-1"
+                    ? "text-mti-navy dark:text-white"
                     : "text-m3-onSurfaceVariant dark:text-[#93A5B8]"
                 }`}
               >
-                <span className={`${isActive ? "text-mti-navy dark:text-[#ECC254]" : ""}`}>
+                <span className={`transition-transform duration-300 ease-academic motion-reduce:transition-none ${isActive ? "-translate-y-0.5 text-mti-navy dark:text-[#ECC254]" : ""}`}>
                   {React.cloneElement(menu.icon as React.ReactElement, { className: "h-5 w-5", strokeWidth: 1.5 })}
                 </span>
-                <span className={`text-[11px] mt-0.5 leading-tight ${isActive ? "font-semibold" : "font-medium"}`}>
+                <span className={`text-[11px] mt-0.5 leading-tight transition-transform duration-300 ease-academic motion-reduce:transition-none ${isActive ? "-translate-y-0.5 font-semibold" : "font-medium"}`}>
                   {shortLabel}
                 </span>
                 {hasBadge && (
@@ -793,17 +856,23 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               return (
                 <Link
                   key={idx}
+                  ref={(el) => {
+                    bottomTabRefs.current[idx] = el;
+                  }}
                   href={menu.href}
-                  className={`flex flex-col items-center justify-center min-h-[44px] py-1 px-2 mx-0.5 rounded-xl flex-1 relative transition-all duration-150 ease-academic ${
+                  onPointerDown={() => setIsBottomPressed(true)}
+                  onPointerUp={() => setIsBottomPressed(false)}
+                  onPointerCancel={() => setIsBottomPressed(false)}
+                  className={`flex flex-col items-center justify-center min-h-[44px] py-1 px-2 mx-0.5 rounded-xl flex-1 relative z-10 transition-colors duration-200 ease-academic ${
                     isActive
-                      ? "bg-white text-mti-navy shadow-[3px_3px_8px_rgba(7,54,75,0.08),-3px_-3px_8px_rgba(255,255,255,0.95)] dark:bg-m3-surface dark:text-white dark:shadow-m3-1"
+                      ? "text-mti-navy dark:text-white"
                       : "text-m3-onSurfaceVariant dark:text-[#93A5B8]"
                   }`}
                 >
-                  <span className={`${isActive ? "text-mti-navy dark:text-[#ECC254]" : ""}`}>
+                  <span className={`transition-transform duration-300 ease-academic motion-reduce:transition-none ${isActive ? "-translate-y-0.5 text-mti-navy dark:text-[#ECC254]" : ""}`}>
                     {React.cloneElement(menu.icon as React.ReactElement, { className: "h-5 w-5", strokeWidth: 1.5 })}
                   </span>
-                  <span className={`text-[11px] mt-0.5 leading-tight ${isActive ? "font-semibold" : "font-medium"}`}>
+                  <span className={`text-[11px] mt-0.5 leading-tight transition-transform duration-300 ease-academic motion-reduce:transition-none ${isActive ? "-translate-y-0.5 font-semibold" : "font-medium"}`}>
                     {shortLabel}
                   </span>
                   {hasBadge && (
@@ -820,17 +889,23 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               return (
                 <button
                   type="button"
+                  ref={(el) => {
+                    bottomTabRefs.current[4] = el;
+                  }}
                   onClick={() => setIsMoreMenuOpen(true)}
-                  className={`flex flex-col items-center justify-center min-h-[44px] py-1 px-2 mx-0.5 rounded-xl flex-1 relative transition-all duration-150 ease-academic cursor-pointer ${
+                  onPointerDown={() => setIsBottomPressed(true)}
+                  onPointerUp={() => setIsBottomPressed(false)}
+                  onPointerCancel={() => setIsBottomPressed(false)}
+                  className={`flex flex-col items-center justify-center min-h-[44px] py-1 px-2 mx-0.5 rounded-xl flex-1 relative z-10 transition-colors duration-200 ease-academic cursor-pointer ${
                     isMoreActive
-                      ? "bg-white text-mti-navy shadow-[3px_3px_8px_rgba(7,54,75,0.08),-3px_-3px_8px_rgba(255,255,255,0.95)] dark:bg-m3-surface dark:text-white dark:shadow-m3-1"
+                      ? "text-mti-navy dark:text-white"
                       : "text-m3-onSurfaceVariant dark:text-[#93A5B8]"
                   }`}
                 >
-                  <span className={`${isMoreActive ? "text-mti-navy dark:text-[#ECC254]" : ""}`}>
+                  <span className={`transition-transform duration-300 ease-academic motion-reduce:transition-none ${isMoreActive ? "-translate-y-0.5 text-mti-navy dark:text-[#ECC254]" : ""}`}>
                     <LayoutGrid className="h-5 w-5" strokeWidth={1.5} />
                   </span>
-                  <span className={`text-[11px] mt-0.5 leading-tight ${isMoreActive ? "font-semibold" : "font-medium"}`}>
+                  <span className={`text-[11px] mt-0.5 leading-tight transition-transform duration-300 ease-academic motion-reduce:transition-none ${isMoreActive ? "-translate-y-0.5 font-semibold" : "font-medium"}`}>
                     Lainnya
                   </span>
                 </button>
