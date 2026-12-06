@@ -1840,9 +1840,13 @@ export default function AbsenGuruPage() {
 
                   {/* Actions */}
                   <div
-                    className="flex items-center gap-1.5 self-end sm:self-center shrink-0"
+                    className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto sm:self-center shrink-0"
                     onClick={(e) => e.stopPropagation()}
                   >
+                    <span className="sm:hidden text-[11px] font-medium text-m3-onSurfaceVariant">
+                      Ketuk kartu untuk rincian
+                    </span>
+                    <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => {
                         setSelectedRecord(item);
@@ -1884,6 +1888,7 @@ export default function AbsenGuruPage() {
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
+                    </div>
                   </div>
                 </div>
               ))}
