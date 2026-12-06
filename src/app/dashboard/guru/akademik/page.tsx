@@ -3411,7 +3411,7 @@ Kunci Jawaban:
                           setGenSubject(subs[0] || MATA_PELAJARAN[0]);
                         }
                       }}
-                      className="w-full p-2.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-base sm:text-xs font-medium text-m3-onSurface outline-none cursor-pointer"
+                      className="w-full p-2.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-[13px] sm:text-xs font-medium text-m3-onSurface outline-none cursor-pointer"
                     >
                       {KELAS_ANGKATAN.map((cls) => (
                         <option key={cls} value={cls}>
@@ -3428,7 +3428,7 @@ Kunci Jawaban:
                     <select
                       value={genSubject}
                       onChange={(e) => setGenSubject(e.target.value)}
-                      className="w-full p-2.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-base sm:text-xs font-medium text-m3-onSurface outline-none cursor-pointer"
+                      className="w-full p-2.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-[13px] sm:text-xs font-medium text-m3-onSurface outline-none cursor-pointer"
                     >
                       {getSubjectListForCategory(getCategoryFromClassName(genAngkatan)).map((sub) => (
                         <option key={sub} value={sub}>
@@ -3449,7 +3449,7 @@ Kunci Jawaban:
                     value={genTemaPembahasan}
                     onChange={(e) => setGenTemaPembahasan(e.target.value)}
                     placeholder="Contoh: Bab 3 - Kaidah Isim Isyarah"
-                    className="w-full p-2.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-base sm:text-xs font-medium text-m3-onSurface outline-none"
+                    className="w-full p-2.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-[13px] sm:text-xs font-medium text-m3-onSurface outline-none"
                   />
                 </div>
 
@@ -3463,7 +3463,7 @@ Kunci Jawaban:
                     value={genAcknowledgementText}
                     onChange={(e) => setGenAcknowledgementText(e.target.value)}
                     placeholder="Contoh: Saya berjanji mengerjakan ujian ini dengan jujur, mandiri, dan tidak membuka catatan."
-                    className="w-full p-2.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-base sm:text-xs font-medium text-m3-onSurface outline-none focus:border-m3-primary"
+                    className="w-full p-2.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-[13px] sm:text-xs font-medium text-m3-onSurface outline-none focus:border-m3-primary"
                   />
                   <p className="text-[11px] text-m3-onSurfaceVariant mt-1">
                     Jika diisi, siswa wajib mencentang persetujuan ini sebelum soal ujian terbuka.
@@ -3479,7 +3479,7 @@ Kunci Jawaban:
                     <select
                       value={genLanguage}
                       onChange={(e) => setGenLanguage(e.target.value as "id" | "ar")}
-                      className="w-full p-2.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-base sm:text-xs font-medium text-m3-onSurface outline-none cursor-pointer"
+                      className="w-full p-2.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-[13px] sm:text-xs font-medium text-m3-onSurface outline-none cursor-pointer"
                     >
                       <option value="id">Bahasa Indonesia</option>
                       <option value="ar">Bahasa Arab (العربية)</option>
@@ -3493,7 +3493,7 @@ Kunci Jawaban:
                     <select
                       value={quizCategory}
                       onChange={(e) => setQuizCategory(e.target.value as any)}
-                      className="w-full p-2.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-base sm:text-xs font-medium text-m3-onSurface outline-none cursor-pointer"
+                      className="w-full p-2.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-[13px] sm:text-xs font-medium text-m3-onSurface outline-none cursor-pointer"
                     >
                       <option value="Tugas Akhir Pekan">Tugas Akhir Pekan (TAP)</option>
                       <option value="Ujian">Ujian Resmi</option>
@@ -3509,7 +3509,7 @@ Kunci Jawaban:
                         <select
                           value={quizType}
                           onChange={(e) => setQuizType(e.target.value as any)}
-                          className="w-full p-2.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-base sm:text-xs font-medium text-m3-onSurface outline-none cursor-pointer"
+                          className="w-full p-2.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-[13px] sm:text-xs font-medium text-m3-onSurface outline-none cursor-pointer"
                         >
                           <option value="mc">Pilihan Ganda (3 Opsi: A, B, C)</option>
                           <option value="tf">Benar / Salah</option>
