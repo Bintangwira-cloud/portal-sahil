@@ -155,7 +155,7 @@ export interface Assignment {
   targetCategory?: string;
   targetClass: string;
   category?: string;
-  status: "aktif" | "ditutup" | string;
+  status: "aktif" | "belum_dibuka" | "ditutup" | string;
   questions?: any[];
   totalQuestions?: number;
   timestamp?: number;

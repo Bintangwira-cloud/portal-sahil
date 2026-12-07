@@ -740,6 +740,15 @@ export function StudentJournalCalendarWidget({
                           <CheckCircle2 className="w-3 h-3" />
                           Nilai {score}
                         </span>
+                      ) : task.status === "belum_dibuka" ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-m3-surfaceLow text-m3-onSurfaceVariant border border-m3-outline shrink-0">
+                          <Clock className="w-3 h-3" />
+                          Belum Dibuka
+                        </span>
+                      ) : task.status === "ditutup" ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-m3-surfaceLow text-m3-onSurfaceVariant shrink-0">
+                          Ditutup
+                        </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-m3-tertiaryContainer text-m3-onTertiaryContainer shrink-0">
                           <FileQuestion className="w-3 h-3" />

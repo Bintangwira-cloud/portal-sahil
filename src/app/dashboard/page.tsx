@@ -47,6 +47,7 @@ import { SMADisciplineWidget } from "@/components/SMADisciplineWidget";
 export default function DashboardHome() {
   const { user } = useAuth();
   const [activeTaps, setActiveTaps] = useState<any[]>([]);
+  const [preparedTaps, setPreparedTaps] = useState<any[]>([]);
   const [recentJournals, setRecentJournals] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -110,6 +111,11 @@ export default function DashboardHome() {
           taps = allClassTaps
             .filter((t) => t.status === "aktif" && !submittedIds.has(t.id) && !(t.quizId && submittedIds.has(t.quizId)))
             .slice(0, 3);
+          setPreparedTaps(
+            allClassTaps
+              .filter((t) => t.status === "belum_dibuka" && !submittedIds.has(t.id) && !(t.quizId && submittedIds.has(t.quizId)))
+              .slice(0, 4)
+          );
         }
         setActiveTaps(taps);
 
@@ -338,6 +344,122 @@ export default function DashboardHome() {
             </div>
 
             <SMADisciplineWidget />
+
+            {/* 0. Pusat Informasi & Pengingat Umum Siswa */}
+            {(() => {
+              const todayStr = getWIBDateString();
+              const upcomingEvents = calendarKaldik
+                .filter((ev) => (ev.endDate || ev.startDate) >= todayStr)
+                .slice(0, 2);
+              const totalInfo =
+                activeTaps.length +
+                preparedTaps.length +
+                upcomingEvents.length +
+                (!hasAttendedToday ? 1 : 0);
+
+              return (
+                <div className="bg-m3-surface border border-m3-outline rounded-2xl p-4 sm:p-5 shadow-m3-1 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <h2 className="font-semibold text-m3-onSurface text-sm sm:text-base">
+                        Informasi &amp; pengingat siswa
+                      </h2>
+                      <p className="text-xs text-m3-onSurfaceVariant">
+                        Ringkasan ujian, tugas terjadwal, presensi, &amp; agenda lembaga.
+                      </p>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-md text-xs font-mono tabular-nums bg-m3-surfaceLow border border-m3-outline text-m3-onSurface">
+                      {totalInfo}
+                    </span>
+                  </div>
+
+                  {totalInfo === 0 ? (
+                    <p className="text-xs text-m3-onSurfaceVariant">
+                      Semua informasi, tugas, dan presensi hari ini sudah terpantau.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {activeTaps.map((tap) => (
+                        <Link
+                          key={`info-act-${tap.id}`}
+                          href={`/dashboard/siswa/tugas/${tap.id}`}
+                          className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-m3-surfaceLow hover:border-m3-primary border border-m3-outline transition-colors"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-m3-onSurface truncate">
+                              {tap.quizTitle || tap.title}
+                            </p>
+                            <p className="text-[11px] text-m3-onSurfaceVariant">
+                              {tap.category || "Tugas"} &bull; Dibuka &amp; siap dikerjakan
+                            </p>
+                          </div>
+                          <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-m3-tertiaryContainer text-m3-onTertiaryContainer shrink-0">
+                            Kerjakan
+                          </span>
+                        </Link>
+                      ))}
+
+                      {preparedTaps.map((tap) => (
+                        <div
+                          key={`info-prep-${tap.id}`}
+                          className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-m3-surfaceLow border border-m3-outline"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-m3-onSurface truncate">
+                              {tap.quizTitle || tap.title}
+                            </p>
+                            <p className="text-[11px] text-m3-onSurfaceVariant">
+                              {tap.category || "Ujian"} &bull; Disiapkan Ustadz, menunggu jadwal dibuka
+                            </p>
+                          </div>
+                          <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-m3-primaryContainer text-m3-onPrimaryContainer shrink-0">
+                            Belum Dibuka
+                          </span>
+                        </div>
+                      ))}
+
+                      {!hasAttendedToday && (
+                        <Link
+                          href="/dashboard/siswa/absen"
+                          className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-m3-surfaceLow hover:border-m3-secondary border border-m3-outline transition-colors"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-m3-onSurface">
+                              Presensi harian belum diisi
+                            </p>
+                            <p className="text-[11px] text-m3-onSurfaceVariant">
+                              Isi presensi kehadiran hari ini ({todayName || "Hari ini"})
+                            </p>
+                          </div>
+                          <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-m3-secondaryContainer text-m3-onSecondaryContainer shrink-0">
+                            Isi Presensi
+                          </span>
+                        </Link>
+                      )}
+
+                      {upcomingEvents.map((ev) => (
+                        <div
+                          key={`info-kaldik-${ev.id}`}
+                          className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-m3-surfaceLow border border-m3-outline"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-m3-onSurface truncate">
+                              {ev.title}
+                            </p>
+                            <p className="text-[11px] text-m3-onSurfaceVariant tabular-nums">
+                              Agenda Kaldik &bull; {ev.startDate}
+                            </p>
+                          </div>
+                          <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-m3-surface border border-m3-outline text-m3-onSurfaceVariant shrink-0">
+                            Agenda
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {/* 1. Kalender Belajar & Jurnal (Tampilan Utama di HP & Desktop) */}
             <div className="bg-m3-surface border border-m3-outline rounded-2xl p-4 sm:p-5 shadow-m3-1 space-y-3.5">

@@ -1467,18 +1467,27 @@ export default function GuruAkademikPage() {
     }
   };
 
-  const handleToggleAssignmentStatus = async (assignmentId: string, currentStatus?: string) => {
+  const handleToggleAssignmentStatus = async (assignmentId: string, nextStatus?: string) => {
     const db = getDb();
     if (!db) return;
-    const newStatus = currentStatus === "ditutup" ? "aktif" : "ditutup";
+    const newStatus = nextStatus === "ditutup" || nextStatus === "belum_dibuka" || nextStatus === "aktif"
+      ? nextStatus
+      : "aktif";
     try {
       await updateDoc(doc(db, "assignments", assignmentId), { status: newStatus });
-      toast.success(
+      const toastMsg =
         newStatus === "ditutup"
-          ? "Pengerjaan tugas berhasil ditutup. Siswa tidak dapat mengerjakan lagi."
-          : "Pengerjaan tugas berhasil dibuka kembali untuk siswa.",
-        newStatus === "ditutup" ? "Tugas Ditutup" : "Tugas Dibuka"
-      );
+          ? "Pengerjaan tugas/ujian ditutup. Siswa tidak dapat mengerjakan lagi."
+          : newStatus === "belum_dibuka"
+          ? "Status diatur ke Belum Dibuka. Siswa melihat info menunggu jadwal tanpa panik."
+          : "Pengerjaan tugas/ujian dibuka untuk siswa.";
+      const toastTitle =
+        newStatus === "ditutup"
+          ? "Tugas Ditutup"
+          : newStatus === "belum_dibuka"
+          ? "Belum Dibuka"
+          : "Tugas Dibuka";
+      toast.success(toastMsg, toastTitle);
       if (selectedAssignmentDetail && selectedAssignmentDetail.id === assignmentId) {
         setSelectedAssignmentDetail({ ...selectedAssignmentDetail, status: newStatus });
       }
@@ -2971,27 +2980,22 @@ export default function GuruAkademikPage() {
                           />
                         </button>
 
-                        <button
-                          onClick={() => handleToggleAssignmentStatus(a.id!, a.status)}
-                          className={`px-2.5 py-1 rounded-lg text-xs font-semibold border border-m3-outline transition flex items-center gap-1 cursor-pointer ${
+                        <select
+                          aria-label={`Status tugas ${a.quizTitle}`}
+                          value={a.status || "aktif"}
+                          onChange={(e) => handleToggleAssignmentStatus(a.id!, e.target.value)}
+                          className={`px-2 py-1 rounded-lg text-[11px] font-semibold border border-m3-outline transition cursor-pointer ${
                             a.status === "ditutup"
-                              ? "bg-m3-secondaryContainer text-m3-onSecondaryContainer"
-                              : "bg-m3-tertiaryContainer text-m3-onTertiaryContainer"
+                              ? "bg-m3-surfaceLow text-m3-onSurfaceVariant"
+                              : a.status === "belum_dibuka"
+                              ? "bg-m3-primaryContainer text-m3-onPrimaryContainer"
+                              : "bg-m3-secondaryContainer text-m3-onSecondaryContainer"
                           }`}
-                          title={a.status === "ditutup" ? "Buka kembali pengerjaan tugas" : "Tutup pengerjaan tugas"}
                         >
-                          {a.status === "ditutup" ? (
-                            <>
-                              <Unlock className="w-3.5 h-3.5" />
-                              <span>Buka Tugas</span>
-                            </>
-                          ) : (
-                            <>
-                              <Lock className="w-3.5 h-3.5" />
-                              <span>Tutup Tugas</span>
-                            </>
-                          )}
-                        </button>
+                          <option value="aktif">Dibuka (Aktif)</option>
+                          <option value="belum_dibuka">Belum Dibuka</option>
+                          <option value="ditutup">Ditutup</option>
+                        </select>
 
                         <button
                           onClick={() => handleDeleteAssignment(a.id!, a.quizTitle)}
@@ -4966,27 +4970,22 @@ Kunci Jawaban:
                   />
                 </button>
 
-                <button
-                  onClick={() => handleToggleAssignmentStatus(selectedAssignmentDetail.id!, selectedAssignmentDetail.status)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer ${
+                <select
+                  aria-label="Ubah status tugas atau ujian"
+                  value={selectedAssignmentDetail.status || "aktif"}
+                  onChange={(e) => handleToggleAssignmentStatus(selectedAssignmentDetail.id!, e.target.value)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold border border-m3-outline transition cursor-pointer ${
                     selectedAssignmentDetail.status === "ditutup"
-                      ? "bg-m3-secondary hover:opacity-95 text-white"
-                      : "bg-m3-tertiaryContainer hover:opacity-90 text-m3-onTertiaryContainer"
+                      ? "bg-m3-surfaceLow text-m3-onSurfaceVariant"
+                      : selectedAssignmentDetail.status === "belum_dibuka"
+                      ? "bg-m3-primaryContainer text-m3-onPrimaryContainer"
+                      : "bg-m3-secondaryContainer text-m3-onSecondaryContainer"
                   }`}
-                  title={selectedAssignmentDetail.status === "ditutup" ? "Buka pengerjaan untuk siswa" : "Tutup pengerjaan untuk siswa"}
                 >
-                  {selectedAssignmentDetail.status === "ditutup" ? (
-                    <>
-                      <Unlock className="w-3.5 h-3.5" />
-                      <span>Buka Pengerjaan</span>
-                    </>
-                  ) : (
-                    <>
-                      <Lock className="w-3.5 h-3.5" />
-                      <span>Tutup Pengerjaan</span>
-                    </>
-                  )}
-                </button>
+                  <option value="aktif">Dibuka (Aktif)</option>
+                  <option value="belum_dibuka">Belum Dibuka (Disiapkan)</option>
+                  <option value="ditutup">Ditutup (Selesai)</option>
+                </select>
 
                 <button
                   onClick={exportAssignmentAnswersExcel}

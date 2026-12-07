@@ -141,6 +141,7 @@ export default function DaftarTugasSiswa() {
           {assignments.map((a) => {
             const completedData = completedTasks[a.id!] || (a.quizId ? completedTasks[a.quizId] : undefined);
             const isCompleted = !!completedData;
+            const isNotOpenedYet = a.status === "belum_dibuka";
             const isClosed = a.status === "ditutup";
 
             return (
@@ -229,6 +230,11 @@ export default function DaftarTugasSiswa() {
                       )}
                       <ChevronRight className="w-3.5 h-3.5" />
                     </Link>
+                  </div>
+                ) : isNotOpenedYet ? (
+                  <div className="mt-2 pt-3 border-t border-m3-outline flex items-center gap-2 text-xs font-medium text-m3-onSurfaceVariant bg-m3-surfaceLow border border-m3-outline px-3 py-2 rounded-xl">
+                    <Clock className="h-4 w-4 shrink-0 text-m3-primary" />
+                    <span>Disiapkan Ustadz &bull; Belum dibuka</span>
                   </div>
                 ) : isClosed ? (
                   <div className="mt-2 pt-3 border-t border-m3-outline flex items-center gap-1.5 text-xs font-semibold text-m3-onErrorContainer bg-m3-errorContainer px-3 py-2 rounded-xl">

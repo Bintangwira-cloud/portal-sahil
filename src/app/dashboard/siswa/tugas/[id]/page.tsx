@@ -155,7 +155,7 @@ export default function KerjakanKuis({ params }: { params: { id: string } }) {
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
-    if (!loading && !viewMode && assignment && quiz && assignment.status !== "ditutup" && hasAcknowledged && startTime > 0) {
+    if (!loading && !viewMode && assignment && quiz && assignment.status !== "ditutup" && assignment.status !== "belum_dibuka" && hasAcknowledged && startTime > 0) {
       // Set timer to calculate accurate difference based on Date.now() instead of relying on interval count
       // This prevents tab throttling and ensures duration doesn't reset on refresh
       setTimeSpent(Math.floor((Date.now() - startTime) / 1000));
@@ -323,6 +323,16 @@ export default function KerjakanKuis({ params }: { params: { id: string } }) {
         </div>
       ) : !quiz ? (
         <div className="text-m3-onErrorContainer font-semibold bg-m3-errorContainer p-6 rounded-2xl border border-m3-outline">Soal kuis tidak ditemukan atau telah dihapus.</div>
+      ) : assignment.status === "belum_dibuka" && !viewMode ? (
+        <div className="bg-m3-surfaceLow text-m3-onSurface p-6 rounded-2xl border border-m3-outline font-medium flex items-center gap-3">
+          <Clock className="w-6 h-6 text-m3-primary shrink-0" />
+          <div>
+            <p className="font-semibold text-sm">Ujian / Tugas Belum Dibuka</p>
+            <p className="text-xs text-m3-onSurfaceVariant mt-0.5">
+              Soal ini sudah disiapkan oleh Ustadz, namun belum dibuka. Silakan tunggu jadwal pelaksanaan yang diumumkan.
+            </p>
+          </div>
+        </div>
       ) : assignment.status === "ditutup" && !viewMode ? (
         <div className="bg-m3-errorContainer text-m3-onErrorContainer p-6 rounded-2xl border border-m3-outline font-semibold flex items-center gap-3">
           <Clock className="w-6 h-6" /> Waktu pengerjaan kuis ini telah ditutup oleh Guru.
