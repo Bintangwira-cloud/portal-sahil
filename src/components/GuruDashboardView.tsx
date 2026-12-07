@@ -350,6 +350,23 @@ export function GuruDashboardView() {
     });
   };
 
+  // Check if journaling is exempted (official holiday OR exam week in Kaldik)
+  const isDateJournalExempt = (dateStr: string, targetClassOrLevel?: string) => {
+    return allKaldikEvents.find((e) => {
+      if (e.type !== "libur" && e.type !== "ujian") return false;
+      const start = e.startDate;
+      const end = e.endDate || e.startDate;
+      if (dateStr < start || dateStr > end) return false;
+      if (!e.targetLevel || e.targetLevel === "Semua" || e.targetLevel.toLowerCase() === "semua") return true;
+      if (targetClassOrLevel) {
+        const checkUpper = targetClassOrLevel.toUpperCase();
+        const targetUpper = e.targetLevel.toUpperCase();
+        return checkUpper.includes(targetUpper);
+      }
+      return false;
+    });
+  };
+
   const todayHoliday = useMemo(() => {
     return isDateHoliday(todayWIBDateStr);
   }, [allKaldikEvents, todayWIBDateStr]);
@@ -1286,7 +1303,7 @@ export function GuruDashboardView() {
       const dateObj = new Date(now.getFullYear(), now.getMonth(), d, 12, 0, 0);
       const dayName = DAY_NAMES[dateObj.getDay()];
       const dStr = getWIBDateString(dateObj);
-      if (dayName !== "Ahad" && dayName !== "Sabtu" && !isDateHoliday(dStr)) {
+      if (dayName !== "Ahad" && dayName !== "Sabtu" && !isDateJournalExempt(dStr)) {
         targetDays.push({ dateStr: dStr, dayName });
       }
     }
@@ -1316,6 +1333,7 @@ export function GuruDashboardView() {
         if (schedDay === targetDay || docId.includes(targetDay)) {
           const rawClass = sched.angkatan || sched.className || sched.class || sched.id?.split("_")[0] || "Umum";
           const canonClass = normalizeClassName(rawClass);
+          if (isDateJournalExempt(dateStr, canonClass)) return;
 
           let cat = "SMA";
           if (canonClass.includes("MTI")) cat = "MTI";

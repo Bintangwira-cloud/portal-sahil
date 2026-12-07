@@ -67,12 +67,14 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ message: "Akhir pekan, tidak ada jadwal email guru." });
     }
 
-    // 0.05 Cek Libur Resmi Kalender Akademik (Kaldik)
+    // 0.05 Cek Libur Resmi atau Pekan Ujian Umum di Kalender Akademik (Kaldik)
     const kaldikSnap = await getDocs(collection(db, "kaldik"));
     const holidayEvent = kaldikSnap.docs
       .map((d) => ({ id: d.id, ...d.data() } as any))
       .find((e) => {
-        if (e.type !== "libur") return false;
+        if (e.type !== "libur" && e.type !== "ujian") return false;
+        const level = (e.targetLevel || "").trim().toLowerCase();
+        if (level && level !== "semua") return false;
         const start = e.startDate;
         const end = e.endDate || e.startDate;
         return todayStr >= start && todayStr <= end;
@@ -82,7 +84,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({
         success: true,
         skipped: true,
-        message: `Hari ini (${targetDayName}, ${todayStr}) merupakan Hari Libur Resmi Ma'had: "${holidayEvent.title}". Pengiriman email jadwal guru diabaikan.`,
+        message: `Hari ini (${targetDayName}, ${todayStr}) merupakan ${holidayEvent.type === "ujian" ? "Pekan Ujian" : "Hari Libur Resmi"}: "${holidayEvent.title}". Pengiriman email jadwal/jurnal guru diabaikan.`,
       });
     }
 

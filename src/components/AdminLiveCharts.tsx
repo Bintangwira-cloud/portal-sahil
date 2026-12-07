@@ -418,6 +418,22 @@ export function AdminLiveChartsProvider({ children }: { children: React.ReactNod
     });
   }, [allKaldikEvents]);
 
+  const isDateJournalExempt = useCallback((dateStr: string, targetClassOrLevel?: string) => {
+    return allKaldikEvents.find((e) => {
+      if (e.type !== "libur" && e.type !== "ujian") return false;
+      const start = e.startDate;
+      const end = e.endDate || e.startDate;
+      if (dateStr < start || dateStr > end) return false;
+      if (!e.targetLevel || e.targetLevel === "Semua" || e.targetLevel.toLowerCase() === "semua") return true;
+      if (targetClassOrLevel) {
+        const checkUpper = targetClassOrLevel.toUpperCase();
+        const targetUpper = e.targetLevel.toUpperCase();
+        return checkUpper.includes(targetUpper);
+      }
+      return false;
+    });
+  }, [allKaldikEvents]);
+
   useEffect(() => {
     setIsMounted(true);
   }, []);
@@ -1187,15 +1203,13 @@ export function AdminLiveChartsProvider({ children }: { children: React.ReactNod
     const isTodayHoliday = Boolean(todayHoliday);
 
     if (jurnalWidgetTimeframe === "hari_ini") {
-      if (!isTodayHoliday) {
+      if (!isDateJournalExempt(todayStr)) {
         targetDates.push({ dateStr: todayStr, dayName: todayDay });
       }
     } else if (jurnalWidgetTimeframe === "minggu_ini") {
       weekInfo.days.forEach((d) => {
-        // If viewing current week, include days that are past or today
-        // If viewing previous week, include all 5 school days
-        // Lewatkan jika hari ini/tanggal ini adalah libur di Kaldik
-        if ((jurnalWeekOffset < 0 || d.isPastOrToday) && !isDateHoliday(d.dateStr)) {
+        // Lewatkan jika hari ini/tanggal ini adalah libur atau pekan ujian di Kaldik
+        if ((jurnalWeekOffset < 0 || d.isPastOrToday) && !isDateJournalExempt(d.dateStr)) {
           targetDates.push({ dateStr: d.dateStr, dayName: d.dayName });
         }
       });
@@ -1211,7 +1225,7 @@ export function AdminLiveChartsProvider({ children }: { children: React.ReactNod
       for (let day = 1; day <= endDay; day++) {
         const d = new Date(selYear, selMonth, day, 12, 0, 0);
         const dStr = getWIBDateString(d);
-        if (!isDateHoliday(dStr)) {
+        if (!isDateJournalExempt(dStr)) {
           targetDates.push({ dateStr: dStr, dayName: DAY_NAMES[d.getDay()] });
         }
       }
@@ -1234,7 +1248,7 @@ export function AdminLiveChartsProvider({ children }: { children: React.ReactNod
     const ustadzMap = new Map<string, TeacherJournalStatus>();
 
     targetDates.forEach(({ dateStr, dayName }) => {
-      if (dayName === "Ahad" || dayName === "Sabtu" || isDateHoliday(dateStr)) return;
+      if (dayName === "Ahad" || dayName === "Sabtu" || isDateJournalExempt(dateStr)) return;
 
       const dayJournals = journalLookup.get(dateStr) || [];
 
@@ -1256,6 +1270,7 @@ export function AdminLiveChartsProvider({ children }: { children: React.ReactNod
         if (schedDay === targetDay || docId.includes(targetDay)) {
           const rawClassName = sched.className || sched.class || sched.id?.split("_")[0] || "Umum";
           const canonicalClass = normalizeClassName(rawClassName);
+          if (isDateJournalExempt(dateStr, canonicalClass)) return;
 
           if (sched.slots && typeof sched.slots === "object") {
             Object.entries(sched.slots).forEach(([slotKey, slotVal]: [string, any]) => {

@@ -308,16 +308,26 @@ export function GuruJournalCalendarWidget({
     const weekday = getWeekdayName(dateStr);
     const kaldik = getKaldikForDate(dateStr);
     const holidayEvents = kaldik.filter((k) => k.type === "libur");
+    const journalExemptEvents = kaldik.filter((k) => k.type === "libur" || k.type === "ujian");
     const isGeneralHoliday =
       weekday === "Libur" ||
       holidayEvents.some(
         (k) => !k.targetLevel || k.targetLevel.trim().toLowerCase() === "semua"
       );
+    const isGeneralExempt =
+      isGeneralHoliday ||
+      journalExemptEvents.some(
+        (k) => !k.targetLevel || k.targetLevel.trim().toLowerCase() === "semua"
+      );
 
     const rawSlots = weekday === "Libur" ? [] : teacherSchedulesByDay[weekday] || [];
-    const daySlots = rawSlots.filter((slot) => !isHolidayApplicableToSlot(holidayEvents, slot.category));
+    const daySlots = rawSlots.filter((slot) => !isHolidayApplicableToSlot(journalExemptEvents, slot.category));
+    const isExamWeekExempt =
+      !isGeneralHoliday &&
+      (journalExemptEvents.some((k) => k.type === "ujian") &&
+        (isGeneralExempt || (rawSlots.length > 0 && daySlots.length === 0)));
     const isEffectiveHoliday =
-      weekday === "Libur" || (rawSlots.length > 0 && daySlots.length === 0) || isGeneralHoliday;
+      weekday === "Libur" || (rawSlots.length > 0 && daySlots.length === 0) || isGeneralExempt;
 
     const dayJournals = journalsByDate.get(dateStr) || [];
 
@@ -339,6 +349,7 @@ export function GuruJournalCalendarWidget({
       kaldik,
       nonHolidayKaldik: kaldik.filter((k) => k.type !== "libur"),
       isHoliday: isEffectiveHoliday,
+      isExamWeekExempt,
       isGeneralHoliday,
       daySlots,
       dayJournals,
@@ -919,7 +930,15 @@ export function GuruJournalCalendarWidget({
 
                 {selectedAudit.isHoliday ? (
                   <div className="p-3 rounded-xl bg-m3-surface border border-m3-outline text-xs text-m3-onSurfaceVariant">
-                    Hari libur / akhir pekan. Tidak ada jadwal mengajar reguler. Gunakan tombol <strong>Tulis Manual</strong> jika ada kajian atau kelas tambahan.
+                    {selectedAudit.isExamWeekExempt ? (
+                      <>
+                        Pekan ujian / evaluasi. Pengisian jurnal KBM reguler tidak diwajibkan. Gunakan tombol <strong>Tulis Manual</strong> jika ada catatan khusus.
+                      </>
+                    ) : (
+                      <>
+                        Hari libur / akhir pekan. Tidak ada jadwal mengajar reguler. Gunakan tombol <strong>Tulis Manual</strong> jika ada kajian atau kelas tambahan.
+                      </>
+                    )}
                   </div>
                 ) : selectedAudit.daySlots.length === 0 && selectedAudit.extraJournals.length === 0 ? (
                   <div className="p-3 rounded-xl bg-m3-surface border border-m3-outline text-xs text-m3-onSurfaceVariant">
