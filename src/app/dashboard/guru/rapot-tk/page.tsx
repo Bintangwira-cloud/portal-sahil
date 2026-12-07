@@ -31,8 +31,11 @@ import {
   ChevronRight,
   ShieldCheck,
   Loader2,
-  Download
+  Download,
+  UserPlus,
+  UserMinus
 } from "lucide-react";
+import { createUserAction, deleteUserAction } from "@/app/actions/user-actions";
 import { TKReport, TKDevelopmentRating, TKAspectItem, TKAspectRow } from "@/types";
 import {
   TK_RATING_INFO,
@@ -152,6 +155,14 @@ export default function RapotTKPage() {
   const printAreaRef = useRef<HTMLDivElement>(null);
   const [kopSettings, setKopSettings] = useState<RapotKopSettings | null>(null);
   const [isKopModalOpen, setIsKopModalOpen] = useState(false);
+
+  // Add/Delete Student Modal State (Admin)
+  const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
+  const [newStudentName, setNewStudentName] = useState("");
+  const [newStudentUsername, setNewStudentUsername] = useState("");
+  const [newStudentPassword, setNewStudentPassword] = useState("sahil123");
+  const [newStudentClass, setNewStudentClass] = useState("TK A1");
+  const [isSavingStudent, setIsSavingStudent] = useState(false);
 
   useEffect(() => {
     getRapotKopSettingsAction().then((res) => {
@@ -456,7 +467,7 @@ export default function RapotTKPage() {
   };
 
   // Save report (Draft or Published)
-  const handleSaveReport = async (status: "draft" | "published") => {
+  const handleSaveReport = async (status: "draft" | "published", openPreviewAfterSave = false) => {
     if (!formData.studentId || !formData.studentName) {
       toast.error("Data santri tidak lengkap.");
       return;
@@ -501,16 +512,20 @@ export default function RapotTKPage() {
 
       const res = await saveTKReportAction(payload);
       if (res.success) {
+        const savedReport: TKReport = {
+          ...payload,
+          id: res.id || payload.id
+        };
         toast.success(res.message || "Rapot TK berhasil disimpan!");
         setIsEditorOpen(false);
         // Refresh local reports map
         setReportsMap((prev) => ({
           ...prev,
-          [formData.studentId]: {
-            ...payload,
-            id: res.id || payload.id
-          }
+          [formData.studentId]: savedReport
         }));
+        if (openPreviewAfterSave) {
+          handleOpenPrint(savedReport);
+        }
       } else {
         toast.error(res.error || "Gagal menyimpan rapot.");
       }
@@ -562,6 +577,54 @@ export default function RapotTKPage() {
       }
     } catch (e: any) {
       toast.error(e.message || "Gagal menghapus rapot.");
+    }
+  };
+
+  const handleCreateTKStudent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newStudentName.trim() || !newStudentUsername.trim()) {
+      toast.warning("Nama lengkap dan username wajib diisi.");
+      return;
+    }
+    setIsSavingStudent(true);
+    try {
+      const res = await createUserAction({
+        name: newStudentName.trim(),
+        username: newStudentUsername.trim(),
+        password: newStudentPassword.trim() || "sahil123",
+        role: "siswa",
+        category: "TK",
+        className: newStudentClass,
+      });
+      if (res.success) {
+        toast.success(`Peserta didik ${newStudentName.trim()} berhasil ditambahkan.`);
+        setIsAddStudentOpen(false);
+        setNewStudentName("");
+        setNewStudentUsername("");
+        setNewStudentPassword("sahil123");
+        await loadData();
+      } else {
+        toast.error(res.error || "Gagal menambahkan peserta didik.");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Gagal menambahkan peserta didik.");
+    } finally {
+      setIsSavingStudent(false);
+    }
+  };
+
+  const handleDeleteTKStudent = async (student: StudentItem) => {
+    if (!confirm(`Hapus peserta didik "${student.name}" (${student.className}) dari sistem?`)) return;
+    try {
+      const res = await deleteUserAction(student.id);
+      if (res.success) {
+        toast.success(`Peserta didik ${student.name} berhasil dihapus.`);
+        await loadData();
+      } else {
+        toast.error(res.error || "Gagal menghapus peserta didik.");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Gagal menghapus peserta didik.");
     }
   };
 
@@ -755,15 +818,30 @@ export default function RapotTKPage() {
             </div>
           </div>
 
-          <div className="relative w-full md:w-80">
-            <Search className="w-4 h-4 text-m3-onSurfaceVariant absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Cari santri berdasarkan nama / ID..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 text-base sm:text-xs font-medium bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface placeholder:text-m3-onSurfaceVariant focus:outline-none focus:border-m3-primary"
-            />
+          <div className="flex items-center gap-2.5 w-full md:w-auto">
+            <div className="relative flex-1 md:w-72">
+              <Search className="w-4 h-4 text-m3-onSurfaceVariant absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                placeholder="Cari santri berdasarkan nama / ID..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 text-base sm:text-xs font-medium bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface placeholder:text-m3-onSurfaceVariant focus:outline-none focus:border-m3-primary"
+              />
+            </div>
+            {user?.role === "admin" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setNewStudentClass(selectedClass);
+                  setIsAddStudentOpen(true);
+                }}
+                className="shrink-0 min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-m3-secondary hover:opacity-90 text-m3-onSecondary shadow-m3-1 cursor-pointer"
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>Tambah Santri</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -916,6 +994,17 @@ export default function RapotTKPage() {
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </>
+                    )}
+
+                    {user?.role === "admin" && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteTKStudent(student)}
+                        title={`Hapus Peserta Didik (${student.name})`}
+                        className="p-2 rounded-xl bg-m3-surfaceLow hover:bg-m3-errorContainer hover:text-m3-onErrorContainer border border-m3-outline text-m3-onSurfaceVariant transition-colors cursor-pointer"
+                      >
+                        <UserMinus className="w-4 h-4" />
+                      </button>
                     )}
                   </div>
                 </div>
@@ -1611,7 +1700,7 @@ export default function RapotTKPage() {
                 Batal
               </button>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   disabled={isSubmitting}
@@ -1620,6 +1709,16 @@ export default function RapotTKPage() {
                 >
                   <Save className="w-3.5 h-3.5" />
                   Simpan Draf
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => handleSaveReport("draft", true)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-m3-primaryContainer hover:opacity-90 text-m3-onPrimaryContainer border border-m3-outline rounded-xl transition-colors cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  Simpan &amp; Pratinjau
                 </button>
 
                 <button
@@ -2090,6 +2189,115 @@ export default function RapotTKPage() {
         onClose={() => setIsKopModalOpen(false)}
         onSaved={(updated) => setKopSettings(updated)}
       />
+
+      {isAddStudentOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setIsAddStudentOpen(false)}
+        >
+          <div
+            className="bg-m3-surface w-full max-w-md rounded-2xl border border-m3-outline shadow-m3-3 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-m3-outline bg-m3-surfaceLow flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-m3-onSurface flex items-center gap-2">
+                <UserPlus className="w-4 h-4 text-m3-secondary" />
+                Tambah Peserta Didik TK
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsAddStudentOpen(false)}
+                className="p-1.5 rounded-lg text-m3-onSurfaceVariant hover:text-m3-onSurface cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleCreateTKStudent} className="p-5 space-y-3.5">
+              <div>
+                <label className="block text-[11px] font-medium text-m3-onSurfaceVariant mb-1">
+                  Nama Lengkap Peserta Didik
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newStudentName}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setNewStudentName(val);
+                    if (!newStudentUsername || newStudentUsername === newStudentName.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12)) {
+                      setNewStudentUsername(val.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12));
+                    }
+                  }}
+                  placeholder="cth: Aqilla Putri Sholihah"
+                  className="w-full px-3.5 py-2 text-sm bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-medium text-m3-onSurfaceVariant mb-1">
+                    Username Login
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newStudentUsername}
+                    onChange={(e) => setNewStudentUsername(e.target.value)}
+                    placeholder="cth: aqilla638"
+                    className="w-full px-3.5 py-2 text-sm bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-m3-onSurfaceVariant mb-1">
+                    Kelas TK
+                  </label>
+                  <select
+                    value={newStudentClass}
+                    onChange={(e) => setNewStudentClass(e.target.value)}
+                    className="w-full px-3.5 py-2 text-sm bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface"
+                  >
+                    <option value="TK A1">TK A1</option>
+                    <option value="TK A2">TK A2</option>
+                    <option value="TK A">TK A</option>
+                    <option value="TK B">TK B</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-m3-onSurfaceVariant mb-1">
+                  Password Awal (min. 6 karakter)
+                </label>
+                <input
+                  type="text"
+                  required
+                  minLength={6}
+                  value={newStudentPassword}
+                  onChange={(e) => setNewStudentPassword(e.target.value)}
+                  className="w-full px-3.5 py-2 text-sm bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface"
+                />
+              </div>
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsAddStudentOpen(false)}
+                  className="px-4 py-2 text-xs font-semibold text-m3-onSurfaceVariant hover:text-m3-onSurface cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingStudent}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-m3-secondary text-m3-onSecondary rounded-xl shadow-m3-1 cursor-pointer disabled:opacity-60"
+                >
+                  {isSavingStudent ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UserPlus className="w-3.5 h-3.5" />}
+                  Simpan Santri
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

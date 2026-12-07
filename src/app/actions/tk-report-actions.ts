@@ -141,6 +141,11 @@ export async function saveTKReportAction(rawInput: unknown): Promise<{ success: 
     const existingSnap = await getDoc(reportDocRef);
     const existingData = existingSnap.exists() ? existingSnap.data() : null;
 
+    const resolvedPublishedAt =
+      data.status === "published"
+        ? existingData?.publishedAt || now
+        : existingData?.publishedAt;
+
     const payload: TKReport = {
       ...data,
       id: docId,
@@ -150,7 +155,7 @@ export async function saveTKReportAction(rawInput: unknown): Promise<{ success: 
       reportDate: data.reportDate || getWIBDateString(),
       createdAt: existingData?.createdAt || now,
       updatedAt: now,
-      publishedAt: data.status === "published" ? (existingData?.publishedAt || now) : existingData?.publishedAt
+      ...(resolvedPublishedAt !== undefined ? { publishedAt: resolvedPublishedAt } : {})
     };
 
     await setDoc(reportDocRef, payload, { merge: true });
