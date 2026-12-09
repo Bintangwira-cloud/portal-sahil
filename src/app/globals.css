@@ -490,7 +490,10 @@ body {
 @media print {
   @page {
     size: A4 portrait;
-    margin: 0;
+    margin: 15mm 0 30mm 0;
+  }
+  @page :first {
+    margin-top: 0;
   }
 
   body * {

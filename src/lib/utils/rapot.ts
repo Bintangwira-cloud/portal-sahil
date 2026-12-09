@@ -217,9 +217,52 @@ export async function captureA4SheetCanvas(
 }
 
 /**
+ * Finds a clean white horizontal row near `targetY` (scanning upwards up to `maxScanPx`)
+ * so multi-page PDF slicing does not cut through text or table borders.
+ */
+function findCleanBreakY(
+  canvas: HTMLCanvasElement,
+  targetY: number,
+  minY: number,
+  maxScanPx: number
+): number {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return targetY;
+
+  const startY = Math.min(targetY, canvas.height - 1);
+  const stopY = Math.max(minY, startY - maxScanPx);
+  if (stopY >= startY) return targetY;
+
+  const bandHeight = startY - stopY + 1;
+  const imgData = ctx.getImageData(0, stopY, canvas.width, bandHeight).data;
+  const stride = canvas.width * 4;
+  // Sample every 8px horizontally for fast detection
+  const stepX = Math.max(4, Math.floor(canvas.width / 160)) * 4;
+
+  for (let row = bandHeight - 1; row >= 0; row--) {
+    const rowOffset = row * stride;
+    let isWhiteRow = true;
+    for (let x = 0; x < stride; x += stepX) {
+      const r = imgData[rowOffset + x];
+      const g = imgData[rowOffset + x + 1];
+      const b = imgData[rowOffset + x + 2];
+      if (r < 246 || g < 246 || b < 246) {
+        isWhiteRow = false;
+        break;
+      }
+    }
+    if (isWhiteRow) {
+      return stopY + row;
+    }
+  }
+
+  return targetY;
+}
+
+/**
  * Adds a captured HTML canvas to a jsPDF A4 portrait document at 100% full A4 width (210mm).
- * Never shrinks width to cram tall content onto 1 page; instead slices cleanly across
- * multiple A4 pages (210mm x 297mm) so letterhead and typography match the preview 1:1.
+ * Never shrinks width to cram tall content onto 1 page; reserves a 30mm (3 cm) bottom margin
+ * on each page and snaps page breaks to white gaps so text is never cut mid-line.
  */
 export function addCanvasToPdfA4Fit(
   pdf: jsPDF,
@@ -232,10 +275,15 @@ export function addCanvasToPdfA4Fit(
 
   const pageWidthMm = 210;
   const pageHeightMm = 297;
-  const naturalHeightMm = (canvas.height * pageWidthMm) / canvas.width;
+  const bottomMarginMm = 30; // 3 cm bottom margin
+  const nextPageTopMarginMm = 15; // 1.5 cm top margin on continuation pages
+  const pxPerMm = canvas.width / pageWidthMm;
+  const naturalHeightMm = canvas.height / pxPerMm;
 
-  // Fits on a single A4 page (with 1.5mm rounding tolerance)
-  if (naturalHeightMm <= pageHeightMm + 1.5) {
+  const firstPageMaxMm = pageHeightMm - bottomMarginMm; // 267mm
+
+  // Fits on a single A4 page with 3cm bottom margin (2mm tolerance)
+  if (naturalHeightMm <= firstPageMaxMm + 2) {
     const imgData = canvas.toDataURL("image/jpeg", 0.95);
     pdf.addImage(
       imgData,
@@ -250,17 +298,32 @@ export function addCanvasToPdfA4Fit(
     return;
   }
 
-  // Multi-page slice at exact 210mm width
-  const pageHeightPx = Math.floor((canvas.width * pageHeightMm) / pageWidthMm);
+  // Multi-page slice at exact 210mm width with 30mm bottom margin & clean row breaks
   let offsetY = 0;
   let pageIndex = 0;
 
   while (offsetY < canvas.height) {
     const remainingPx = canvas.height - offsetY;
-    // Avoid trailing near-empty sliver (< 12px)
-    if (pageIndex > 0 && remainingPx < 12) break;
+    if (pageIndex > 0 && remainingPx < 16) break;
 
-    const sliceHeightPx = Math.min(pageHeightPx, remainingPx);
+    const topMarginMm = pageIndex === 0 ? 0 : nextPageTopMarginMm;
+    const usableHeightMm = pageHeightMm - topMarginMm - bottomMarginMm;
+    const maxSlicePx = Math.floor(usableHeightMm * pxPerMm);
+
+    let sliceHeightPx = Math.min(maxSlicePx, remainingPx);
+    if (remainingPx > maxSlicePx) {
+      const idealBreakY = offsetY + maxSlicePx;
+      const cleanY = findCleanBreakY(
+        canvas,
+        idealBreakY,
+        offsetY + Math.floor(maxSlicePx * 0.55),
+        Math.floor(28 * pxPerMm)
+      );
+      if (cleanY > offsetY + 40) {
+        sliceHeightPx = cleanY - offsetY;
+      }
+    }
+
     const sliceCanvas = document.createElement("canvas");
     sliceCanvas.width = canvas.width;
     sliceCanvas.height = sliceHeightPx;
@@ -286,9 +349,18 @@ export function addCanvasToPdfA4Fit(
       pdf.addPage("a4", "portrait");
     }
 
-    const sliceHeightMm = (sliceHeightPx * pageWidthMm) / canvas.width;
+    const sliceHeightMm = sliceHeightPx / pxPerMm;
     const sliceImg = sliceCanvas.toDataURL("image/jpeg", 0.95);
-    pdf.addImage(sliceImg, "JPEG", 0, 0, pageWidthMm, sliceHeightMm, undefined, "FAST");
+    pdf.addImage(
+      sliceImg,
+      "JPEG",
+      0,
+      topMarginMm,
+      pageWidthMm,
+      sliceHeightMm,
+      undefined,
+      "FAST"
+    );
 
     offsetY += sliceHeightPx;
     pageIndex++;
