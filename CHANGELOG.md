@@ -7,6 +7,38 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [09 Desember 2026 - Rilis 10] Pembaruan Format Resmi Rapot (MTI, SD, dan TK 6 Halaman) & Fitur Tarik-untuk-Segarkan
+**Target Audiens**: Seluruh Asatidzah, Wali Kelas TK/SD/MTI, dan Admin Portal Belajar Sahil  
+**Kategori**: Format Resmi Rapot Lembaga, Upload Dokumentasi TK, & Performa Portal
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah, Wali Kelas, dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, telah hadir pembaruan besar pada modul **Buku Rapot (MTI, SD, dan TK)** serta peningkatan kecepatan portal:
+
+✨ *1. FORMAT RESMI RAPOT MTI, SD, DAN TK (CETAK PRESISI A4)* ✨
+- Tampilan pratinjau & cetak PDF rapot kini menggunakan **Kop Resmi masing-masing lembaga (MTI, SD, dan TK)** dengan skala **A4 presisi** sehingga hasil cetak sama persis dengan pratinjau.
+- Tersedia opsi cetak per bagian (ceklis halaman) pada Rapot TK dan pengaturan tampil/sembunyi rekap kehadiran pada Rapot SD agar tanda tangan tidak terpotong ke halaman berikutnya.
+
+✨ *2. RAPOT TK 6 HALAMAN: ISIAN MANUAL LENGKAP & FOTO KEGIATAN* ✨
+- Seluruh kolom **Rapot TK** kini bisa diisi manual oleh Ustadzah melalui **Tab 5 (Biodata & Parenting)**:
+  - **16 kolom Biodata Peserta Didik** + upload **Pas Photo 3x4** (Halaman 2).
+  - **NIP Guru Kelas & Kepala Sekolah** serta **7 kolom Tanggal & Keterangan Kegiatan Parenting** (Halaman 6).
+- Pada setiap aspek perkembangan anak, tersedia tombol **Upload Foto Dokumentasi** (otomatis dikompresi ringan, maksimal **8 foto dokumentasi + 1 pas photo** per rapot agar tetap cepat saat diunduh menjadi PDF).
+
+✨ *3. TARIK UNTUK SEGARKAN (PULL-TO-REFRESH) & PERFORMA LEBIH RINGAN* ✨
+- Di tampilan HP/mobile, Anda kini bisa **tarik layar ke bawah di puncak halaman** untuk menyegarkan data terbaru secara langsung.
+- Halaman rapot, jadwal, silabus, dan beranda kini dimuat jauh lebih cepat dan hemat pembacaan database.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
 ### 📌 [04 Desember 2026 - Rilis 9] Fitur Persetujuan (Acknowledgement) Ujian & Panduan Contoh Format Impor Soal Manual
 **Target Audiens**: Seluruh Asatidzah (Ustadz & Ustadzah) Portal Belajar Sahil  
 **Kategori**: Tata Tertib Ujian Online & Kemudahan Impor Naskah Soal
@@ -1467,6 +1499,21 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 ---
 
 ## 🛠️ RIWAYAT LOG TEKNIS PEMBARUAN (CHANGELOG)
+
+### [2026-12-09]
+#### Ditambahkan (Added)
+- **Rapot TK 6 Halaman Editable Penuh & Upload Foto Dokumentasi (`src/app/dashboard/guru/rapot-tk/page.tsx`, `src/types/index.ts`, `src/app/actions/tk-report-actions.ts`)**:
+  - Menambahkan field `biodata`, `parentingSessions` (maks 7 sesi), `teacherNip`, dan `headmasterNip` pada `TKReport` dan validasi Zod `tkReportSchema`.
+  - Menambahkan tab baru **5. Biodata & Parenting** di editor Rapot TK untuk pengisian manual 16 kolom biodata peserta didik (Halaman 2), upload **Pas Photo 3x4** (kompresi `260px` JPEG), input NIP penandatangan, dan 7 kolom **Tanggal & Keterangan Kegiatan Parenting** (Halaman 6), serta menghubungkan seluruhnya ke pratinjau cetak A4.
+  - Menerapkan kompresi otomatis sisi klien (`360px` JPEG, kualitas `0.72`) serta batas maksimal **8 foto dokumentasi aspek** per rapot untuk menjaga ukuran dokumen Firestore dan bebas error CORS saat ekspor PDF `html2canvas`.
+- **Pull-to-Refresh dengan Animasi SVG Progress Ring (`src/components/ui/PullToRefresh.tsx`, `src/app/dashboard/layout.tsx`)**:
+  - Menambahkan fitur tarik-untuk-segarkan pada layar sentuh dengan indikator lingkaran progres SVG yang terhubung ke `invalidateAllCachesAction()` untuk membersihkan cache server Vercel secara semi-manual, lengkap dengan dukungan `motion-reduce`, cooldown 5 detik, dan proteksi agar tidak aktif di dalam modal (`[role="dialog"]`).
+
+#### Dioptimalkan (Optimized)
+- **Penghematan Firestore Reads & Vercel Data Cache (`src/app/actions/cached-data-actions.ts`, `src/lib/firebase.ts`, `src/components/AdminLiveCharts.tsx`, `src/app/dashboard/guru/tugas/[id]/page.tsx`, `src/app/dashboard/admin/rapot/page.tsx`, `src/app/dashboard/guru/rapot-sd/page.tsx`, `src/app/dashboard/guru/jadwal/page.tsx`, `src/app/dashboard/guru/akademik/page.tsx`, `src/components/syllabus/SiswaSyllabusView.tsx`, `src/app/dauroh/page.tsx`, `src/app/dauroh/sertifikat/page.tsx`, `src/app/dashboard/siswa/dauroh/page.tsx`, `src/app/dashboard/siswa/keuangan/page.tsx`, `src/app/dashboard/admin/arsip-pembelajaran/page.tsx`, `src/app/dashboard/admin/data-kehadiran/page.tsx`, `src/app/dashboard/admin/absen-guru/page.tsx`)**:
+  - Mengganti full-collection scan `student_answers` di `guru/tugas/[id]` dengan query `where("assignmentId", ...)` / `where("quizId", ...)`.
+  - Menerapkan **Vercel `unstable_cache` (TTL 5 menit)** untuk agregasi rapot (`getCachedRapotDatasetAction`), grafik dashboard admin (`getCachedAdminChartsRawAction`), data referensi (`schedules`, `kaldik`, `syllabi`, `books`), daftar dauroh, dan pencarian sertifikat dauroh.
+  - Mengaktifkan `persistentLocalCache` (`persistentMultipleTabManager`) di `src/lib/firebase.ts` dan mengganti `onSnapshot` pada `settings/keuangan` di `siswa/keuangan/page.tsx` menjadi `getDoc`.
 
 ### [2026-12-06]
 #### Ditambahkan & Dioptimalkan (Added & Optimized)
