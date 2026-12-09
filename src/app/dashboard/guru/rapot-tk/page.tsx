@@ -1988,6 +1988,7 @@ export default function RapotTKPage() {
                         kop={tkKop}
                         periodLine={`Tahun Ajaran ${printReport.academicYear} • Semester ${printReport.semester === 1 ? "Ganjil (1)" : "Genap (2)"}`}
                         compact={isCompactTK}
+                        bannerImageSrc="/images/kop-rapot-tk.png"
                       />
 
                       {/* Student Bio Grid */}

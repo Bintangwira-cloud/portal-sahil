@@ -191,6 +191,7 @@ export default function TKStudentReportView({
           <RapotKopHeader
             kop={tkKop}
             periodLine={`Tahun Ajaran ${activeReport.academicYear} • Semester ${activeReport.semester === 1 ? "Ganjil (1)" : "Genap (2)"}`}
+            bannerImageSrc="/images/kop-rapot-tk.png"
           />
 
           {/* Student Identitas */}
