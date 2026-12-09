@@ -52,7 +52,7 @@ import {
   getTKReportsByClassAction
 } from "@/app/actions/tk-report-actions";
 import { getWIBDateString } from "@/lib/utils/date";
-import { resolveTKAspectRows, addCanvasToPdfA4Fit, resolveStudentNomorInduk } from "@/lib/utils/rapot";
+import { resolveTKAspectRows, addCanvasToPdfA4Fit, captureA4SheetCanvas, resolveStudentNomorInduk } from "@/lib/utils/rapot";
 import { getRapotKopSettingsAction } from "@/app/actions/rapot-actions";
 import { RapotKopSettings } from "@/types";
 import { resolveRapotKopUnit } from "@/lib/utils/rapot-kop";
@@ -643,8 +643,6 @@ export default function RapotTKPage() {
     if (!printReport) return;
     setIsDownloadingPDF(true);
     try {
-      const html2canvasModule = await import("html2canvas");
-      const html2canvas = html2canvasModule.default;
       const { jsPDF } = await import("jspdf");
 
       const sheetEl = document.getElementById("rapot-tk-print-sheet");
@@ -653,12 +651,7 @@ export default function RapotTKPage() {
         return;
       }
 
-      const canvas = await html2canvas(sheetEl, {
-        scale: 2,
-        useCORS: true,
-        logging: false,
-        backgroundColor: "#ffffff"
-      });
+      const canvas = await captureA4SheetCanvas(sheetEl);
 
       const pdf = new jsPDF({
         orientation: "portrait",

@@ -42,6 +42,7 @@ import {
   getSDPredicate,
   calculateAttendancePercentage,
   addCanvasToPdfA4Fit,
+  captureA4SheetCanvas,
   resolveStudentNomorInduk
 } from "@/lib/utils/rapot";
 import { getSDReportsByPeriodAction, getRapotKopSettingsAction, getSDPredicateScaleAction } from "@/app/actions/rapot-actions";
@@ -688,8 +689,6 @@ export default function RapotSDPage() {
     if (!selectedStudentReport) return;
     setIsDownloadingPDF(true);
     try {
-      const html2canvasModule = await import("html2canvas");
-      const html2canvas = html2canvasModule.default;
       const { jsPDF } = await import("jspdf");
 
       const sheetEl = document.getElementById("rapot-sd-print-sheet");
@@ -698,12 +697,7 @@ export default function RapotSDPage() {
         return;
       }
 
-      const canvas = await html2canvas(sheetEl, {
-        scale: 2,
-        useCORS: true,
-        logging: false,
-        backgroundColor: "#ffffff",
-      });
+      const canvas = await captureA4SheetCanvas(sheetEl);
 
       const pdf = new jsPDF({
         orientation: "portrait",

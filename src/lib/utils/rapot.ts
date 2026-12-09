@@ -186,8 +186,40 @@ export function resolveTKAspectRows(
 import type { jsPDF } from "jspdf";
 
 /**
- * Fits an html2canvas capture proportionally within a single A4 portrait sheet (210mm x 297mm)
- * without cropping bottom tables or stretching text proportions.
+ * Captures a DOM sheet element at exact A4 width (794px = 210mm at 96dpi)
+ * regardless of viewport/modal scaling, waiting 2 animation frames so React
+ * commits `disableScale={true}` before html2canvas runs.
+ */
+export async function captureA4SheetCanvas(
+  element: HTMLElement
+): Promise<HTMLCanvasElement> {
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  });
+
+  const html2canvasModule = await import("html2canvas");
+  const html2canvas = html2canvasModule.default;
+
+  return html2canvas(element, {
+    scale: 2,
+    useCORS: true,
+    logging: false,
+    backgroundColor: "#ffffff",
+    windowWidth: 794,
+    onclone: (_clonedDoc, clonedEl) => {
+      clonedEl.style.width = "794px";
+      clonedEl.style.maxWidth = "794px";
+      clonedEl.style.transform = "none";
+      clonedEl.style.boxShadow = "none";
+      clonedEl.style.borderRadius = "0";
+    },
+  });
+}
+
+/**
+ * Adds a captured HTML canvas to a jsPDF A4 portrait document at 100% full A4 width (210mm).
+ * Never shrinks width to cram tall content onto 1 page; instead slices cleanly across
+ * multiple A4 pages (210mm x 297mm) so letterhead and typography match the preview 1:1.
  */
 export function addCanvasToPdfA4Fit(
   pdf: jsPDF,
@@ -197,20 +229,70 @@ export function addCanvasToPdfA4Fit(
   if (addPageBefore) {
     pdf.addPage("a4", "portrait");
   }
-  const pageWidth = 210;
-  const pageHeight = 297;
-  const imgData = canvas.toDataURL("image/jpeg", 0.95);
-  const naturalHeight = (canvas.height * pageWidth) / canvas.width;
 
-  if (naturalHeight <= pageHeight) {
-    pdf.addImage(imgData, "JPEG", 0, 0, pageWidth, naturalHeight, undefined, "FAST");
+  const pageWidthMm = 210;
+  const pageHeightMm = 297;
+  const naturalHeightMm = (canvas.height * pageWidthMm) / canvas.width;
+
+  // Fits on a single A4 page (with 1.5mm rounding tolerance)
+  if (naturalHeightMm <= pageHeightMm + 1.5) {
+    const imgData = canvas.toDataURL("image/jpeg", 0.95);
+    pdf.addImage(
+      imgData,
+      "JPEG",
+      0,
+      0,
+      pageWidthMm,
+      Math.min(naturalHeightMm, pageHeightMm),
+      undefined,
+      "FAST"
+    );
     return;
   }
 
-  const scale = pageHeight / naturalHeight;
-  const drawWidth = pageWidth * scale;
-  const offsetX = (pageWidth - drawWidth) / 2;
-  pdf.addImage(imgData, "JPEG", offsetX, 0, drawWidth, pageHeight, undefined, "FAST");
+  // Multi-page slice at exact 210mm width
+  const pageHeightPx = Math.floor((canvas.width * pageHeightMm) / pageWidthMm);
+  let offsetY = 0;
+  let pageIndex = 0;
+
+  while (offsetY < canvas.height) {
+    const remainingPx = canvas.height - offsetY;
+    // Avoid trailing near-empty sliver (< 12px)
+    if (pageIndex > 0 && remainingPx < 12) break;
+
+    const sliceHeightPx = Math.min(pageHeightPx, remainingPx);
+    const sliceCanvas = document.createElement("canvas");
+    sliceCanvas.width = canvas.width;
+    sliceCanvas.height = sliceHeightPx;
+
+    const ctx = sliceCanvas.getContext("2d");
+    if (ctx) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+      ctx.drawImage(
+        canvas,
+        0,
+        offsetY,
+        canvas.width,
+        sliceHeightPx,
+        0,
+        0,
+        canvas.width,
+        sliceHeightPx
+      );
+    }
+
+    if (pageIndex > 0) {
+      pdf.addPage("a4", "portrait");
+    }
+
+    const sliceHeightMm = (sliceHeightPx * pageWidthMm) / canvas.width;
+    const sliceImg = sliceCanvas.toDataURL("image/jpeg", 0.95);
+    pdf.addImage(sliceImg, "JPEG", 0, 0, pageWidthMm, sliceHeightMm, undefined, "FAST");
+
+    offsetY += sliceHeightPx;
+    pageIndex++;
+  }
 }
 
 /**

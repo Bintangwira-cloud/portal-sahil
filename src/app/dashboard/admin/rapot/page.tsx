@@ -42,6 +42,7 @@ import { getWIBDateString } from "@/lib/utils/date";
 import {
   calculateAttendancePercentage,
   addCanvasToPdfA4Fit,
+  captureA4SheetCanvas,
   resolveStudentNomorInduk,
   isUjianAssignment,
   extractAnswerScore,
@@ -822,8 +823,6 @@ export default function AdminRapotPage() {
     if (!selectedStudentReport) return;
     setIsDownloadingPDF(true);
     try {
-      const html2canvasModule = await import("html2canvas");
-      const html2canvas = html2canvasModule.default;
       const { jsPDF } = await import("jspdf");
 
       const page1El = document.getElementById("rapot-diniyah-page-1");
@@ -842,19 +841,12 @@ export default function AdminRapotPage() {
         compress: true,
       });
 
-      const options = {
-        scale: 2, // High resolution crisp output
-        useCORS: true,
-        logging: false,
-        backgroundColor: "#ffffff",
-      };
-
-      // 1. Capture Page 1 & fit proportionally to A4
-      const canvas1 = await html2canvas(page1El, options);
+      // 1. Capture Page 1 at full 210mm A4 width
+      const canvas1 = await captureA4SheetCanvas(page1El);
       addCanvasToPdfA4Fit(pdf, canvas1, false);
 
-      // 2. Capture Page 2 & fit proportionally to A4
-      const canvas2 = await html2canvas(page2El, options);
+      // 2. Capture Page 2 at full 210mm A4 width
+      const canvas2 = await captureA4SheetCanvas(page2El);
       addCanvasToPdfA4Fit(pdf, canvas2, true);
 
       const cleanName = (selectedStudentReport.student.name || "Santri").replace(/[^a-zA-Z0-9_-]/g, "_");
