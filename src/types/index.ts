@@ -396,8 +396,33 @@ export interface TKReport {
   teacherNotes: string; // Nasehat & Ulasan Wali Kelas TK
   teacherName: string;
   teacherId?: string;
+  teacherNip?: string;
   headmasterName?: string;
+  headmasterNip?: string;
   reportDate?: string; // e.g. "2025-06-20"
+  biodata?: {
+    pasPhotoUrl?: string;
+    gender?: string;
+    birthDate?: string;
+    religion?: string;
+    childOrder?: string;
+    familyStatus?: string;
+    address?: string;
+    acceptedDate?: string;
+    previousSchool?: string;
+    previousSchoolAddress?: string;
+    fatherName?: string;
+    motherName?: string;
+    fatherJob?: string;
+    motherJob?: string;
+    parentAddress?: string;
+    guardianName?: string;
+    guardianAddress?: string;
+  };
+  parentingSessions?: Array<{
+    date: string;
+    note: string;
+  }>;
   createdAt?: number;
   updatedAt?: number;
   publishedAt?: number;

@@ -93,8 +93,40 @@ const tkReportSchema = z.object({
   teacherNotes: z.string().default(""),
   teacherName: z.string().min(1, "Nama guru / ustadzah wajib diisi"),
   teacherId: z.string().optional(),
-  headmasterName: z.string().optional().default("Ustadz Abu Ahmad"),
-  reportDate: z.string().optional()
+  teacherNip: z.string().max(60).optional().default(""),
+  headmasterName: z.string().optional().default("Catur Krissetiyana, S.Pd."),
+  headmasterNip: z.string().max(60).optional().default("0103280397100723"),
+  reportDate: z.string().optional(),
+  biodata: z
+    .object({
+      pasPhotoUrl: z.string().max(150000).optional().default(""),
+      gender: z.string().max(40).optional().default(""),
+      birthDate: z.string().max(100).optional().default(""),
+      religion: z.string().max(40).optional().default("Islam"),
+      childOrder: z.string().max(30).optional().default(""),
+      familyStatus: z.string().max(60).optional().default("Anak Kandung"),
+      address: z.string().max(240).optional().default(""),
+      acceptedDate: z.string().max(60).optional().default(""),
+      previousSchool: z.string().max(120).optional().default(""),
+      previousSchoolAddress: z.string().max(240).optional().default(""),
+      fatherName: z.string().max(120).optional().default(""),
+      motherName: z.string().max(120).optional().default(""),
+      fatherJob: z.string().max(120).optional().default(""),
+      motherJob: z.string().max(120).optional().default(""),
+      parentAddress: z.string().max(240).optional().default(""),
+      guardianName: z.string().max(120).optional().default("-"),
+      guardianAddress: z.string().max(240).optional().default("-"),
+    })
+    .optional(),
+  parentingSessions: z
+    .array(
+      z.object({
+        date: z.string().max(40).default(""),
+        note: z.string().max(80).default(""),
+      })
+    )
+    .max(7)
+    .optional(),
 });
 
 /**

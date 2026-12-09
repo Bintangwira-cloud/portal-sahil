@@ -117,8 +117,30 @@ const INITIAL_REPORT_FORM: Omit<TKReport, "id"> = {
   },
   teacherNotes: "Barakallahu fiikum ananda shalih/shalihah. Semoga terus istiqomah dalam belajar adab islami dan menghafal kalamullah.",
   teacherName: "",
+  teacherNip: "",
   headmasterName: "Catur Krissetiyana, S.Pd.",
-  reportDate: getWIBDateString()
+  headmasterNip: "0103280397100723",
+  reportDate: getWIBDateString(),
+  biodata: {
+    pasPhotoUrl: "",
+    gender: "",
+    birthDate: "",
+    religion: "Islam",
+    childOrder: "",
+    familyStatus: "Anak Kandung",
+    address: "",
+    acceptedDate: "",
+    previousSchool: "",
+    previousSchoolAddress: "",
+    fatherName: "",
+    motherName: "",
+    fatherJob: "",
+    motherJob: "",
+    parentAddress: "",
+    guardianName: "-",
+    guardianAddress: "-"
+  },
+  parentingSessions: Array.from({ length: 7 }, () => ({ date: "", note: "" }))
 };
 
 export default function RapotTKPage() {
@@ -139,7 +161,7 @@ export default function RapotTKPage() {
 
   // Editor Modal State
   const [isEditorOpen, setIsEditorOpen] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<"aspects" | "memorization" | "physical" | "notes">("aspects");
+  const [activeTab, setActiveTab] = useState<"aspects" | "memorization" | "physical" | "notes" | "biodata">("aspects");
   const [currentEditingStudent, setCurrentEditingStudent] = useState<StudentItem | null>(null);
   const [formData, setFormData] = useState<TKReport>(INITIAL_REPORT_FORM as TKReport);
   const [aspectRows, setAspectRows] = useState<TKAspectRow[]>([]);
@@ -399,11 +421,16 @@ export default function RapotTKPage() {
       toast.warning("Pilih file gambar (JPG/PNG/WebP).");
       return;
     }
+    const existingCount = aspectRows.filter((r) => Boolean(r.photoUrl)).length;
+    if (!aspectRows[idx]?.photoUrl && existingCount >= 8) {
+      toast.warning("Maksimal 8 foto dokumentasi per rapot untuk menjaga performa server.");
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const maxDim = 420;
+        const maxDim = 360;
         const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
         const canvas = document.createElement("canvas");
         canvas.width = Math.max(1, Math.round(img.width * scale));
@@ -413,9 +440,44 @@ export default function RapotTKPage() {
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const compressed = canvas.toDataURL("image/jpeg", 0.78);
+        const compressed = canvas.toDataURL("image/jpeg", 0.72);
         handleAspectRowChange(idx, "photoUrl", compressed);
-        toast.success("Foto dokumentasi berhasil ditambahkan.");
+        toast.success("Foto dokumentasi berhasil dikompresi & ditambahkan.");
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handlePasPhotoUpload = (file: File | null) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.warning("Pilih file gambar (JPG/PNG/WebP).");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 260;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const compressed = canvas.toDataURL("image/jpeg", 0.72);
+        setFormData((prev) => ({
+          ...prev,
+          biodata: {
+            ...(prev.biodata || {}),
+            pasPhotoUrl: compressed
+          }
+        }));
+        toast.success("Pas photo 3x4 berhasil ditambahkan.");
       };
       img.src = String(reader.result || "");
     };
@@ -1153,6 +1215,19 @@ export default function RapotTKPage() {
                 <Heart className="w-4 h-4 shrink-0" />
                 4. Kehadiran &amp; Catatan Ustadzah
               </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("biodata")}
+                className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 -mb-[1px] cursor-pointer ${
+                  activeTab === "biodata"
+                    ? "border-m3-secondary text-m3-secondary bg-m3-surface"
+                    : "border-transparent text-m3-onSurfaceVariant hover:text-m3-onSurface"
+                }`}
+              >
+                <FileText className="w-4 h-4 shrink-0" />
+                5. Biodata &amp; Parenting
+              </button>
             </div>
 
             {/* Modal Body - Tab Contents */}
@@ -1883,6 +1958,397 @@ export default function RapotTKPage() {
                   </div>
                 </div>
               )}
+
+              {/* ============================================================= */}
+              {/* TAB 5: BIODATA ANAK, NIP & KEGIATAN PARENTING */}
+              {/* ============================================================= */}
+              {activeTab === "biodata" && (
+                <div className="space-y-6">
+                  <div className="bg-m3-secondaryContainer/60 p-3.5 rounded-xl border border-m3-outline text-xs text-m3-onSecondaryContainer flex items-start gap-2.5">
+                    <FileText className="w-4 h-4 text-m3-secondary shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <strong className="font-semibold">Isian Manual Lengkap:</strong> Seluruh kolom Biodata (Halaman 2), NIP Penandatangan, Pas Photo 3x4, serta 7 kolom Tanggal &amp; Keterangan Kegiatan Parenting (Halaman 6) dapat diisi manual. Gambar otomatis dikompresi ringan (maksimal 8 foto dokumentasi + 1 pas photo per rapot).
+                    </div>
+                  </div>
+
+                  {/* Pas Photo 3x4 & NIP */}
+                  <div className="bg-m3-surfaceLow rounded-2xl p-5 border border-m3-outline space-y-4">
+                    <h4 className="font-bold text-m3-onSurface text-sm flex items-center gap-2">
+                      <Camera className="w-4 h-4 text-m3-secondary" />
+                      Pas Photo 3x4 &amp; NIP Penandatangan
+                    </h4>
+
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                      <div className="w-24 h-32 rounded-xl border border-m3-outline bg-m3-surface flex items-center justify-center overflow-hidden shrink-0">
+                        {formData.biodata?.pasPhotoUrl ? (
+                          <img
+                            src={formData.biodata.pasPhotoUrl}
+                            alt="Pas Photo 3x4"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-[11px] text-m3-onSurfaceVariant text-center px-2">
+                            Pas Photo 3x4
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex-1 space-y-2 w-full">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <label className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-m3-surface border border-m3-outline hover:border-m3-secondary text-m3-onSurface rounded-xl cursor-pointer transition-colors">
+                            <Camera className="w-3.5 h-3.5 text-m3-secondary" />
+                            <span>{formData.biodata?.pasPhotoUrl ? "Ganti Pas Photo" : "Upload Pas Photo 3x4"}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                handlePasPhotoUpload(e.target.files?.[0] || null);
+                                e.target.value = "";
+                              }}
+                            />
+                          </label>
+                          {formData.biodata?.pasPhotoUrl && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  biodata: { ...(prev.biodata || {}), pasPhotoUrl: "" }
+                                }))
+                              }
+                              className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold text-m3-error bg-m3-surface border border-m3-outline rounded-xl cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              Hapus
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                          <div>
+                            <label className="block text-xs font-medium text-m3-onSurface mb-1">
+                              NIP Guru Kelas (Opsional)
+                            </label>
+                            <input
+                              type="text"
+                              value={formData.teacherNip || ""}
+                              onChange={(e) =>
+                                setFormData((prev) => ({ ...prev, teacherNip: e.target.value }))
+                              }
+                              placeholder="cth: 0103280397100724"
+                              className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-medium text-m3-onSurface mb-1">
+                              NIP Kepala Sekolah
+                            </label>
+                            <input
+                              type="text"
+                              value={formData.headmasterNip ?? "0103280397100723"}
+                              onChange={(e) =>
+                                setFormData((prev) => ({ ...prev, headmasterNip: e.target.value }))
+                              }
+                              placeholder="0103280397100723"
+                              className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Biodata Peserta Didik */}
+                  <div className="bg-m3-surfaceLow rounded-2xl p-5 border border-m3-outline space-y-4">
+                    <h4 className="font-bold text-m3-onSurface text-sm">
+                      Biodata Peserta Didik (Halaman 2)
+                    </h4>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div>
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">3. Jenis Kelamin</label>
+                        <input
+                          type="text"
+                          value={formData.biodata?.gender || ""}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              biodata: { ...(prev.biodata || {}), gender: e.target.value }
+                            }))
+                          }
+                          placeholder="Laki-laki / Perempuan"
+                          className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">4. Tempat, Tanggal Lahir</label>
+                        <input
+                          type="text"
+                          value={formData.biodata?.birthDate || ""}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              biodata: { ...(prev.biodata || {}), birthDate: e.target.value }
+                            }))
+                          }
+                          placeholder="cth: Semarang, 12 Mei 2020"
+                          className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">5. Agama</label>
+                        <input
+                          type="text"
+                          value={formData.biodata?.religion ?? "Islam"}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              biodata: { ...(prev.biodata || {}), religion: e.target.value }
+                            }))
+                          }
+                          className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">6. Anak Ke</label>
+                        <input
+                          type="text"
+                          value={formData.biodata?.childOrder || ""}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              biodata: { ...(prev.biodata || {}), childOrder: e.target.value }
+                            }))
+                          }
+                          placeholder="cth: 1 (Satu)"
+                          className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">7. Status Dalam Keluarga</label>
+                        <input
+                          type="text"
+                          value={formData.biodata?.familyStatus ?? "Anak Kandung"}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              biodata: { ...(prev.biodata || {}), familyStatus: e.target.value }
+                            }))
+                          }
+                          className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">9b. Diterima Pada Tanggal</label>
+                        <input
+                          type="text"
+                          value={formData.biodata?.acceptedDate || ""}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              biodata: { ...(prev.biodata || {}), acceptedDate: e.target.value }
+                            }))
+                          }
+                          placeholder="cth: 15 Juli 2024"
+                          className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">8. Alamat Tinggal</label>
+                        <input
+                          type="text"
+                          value={formData.biodata?.address || ""}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              biodata: { ...(prev.biodata || {}), address: e.target.value }
+                            }))
+                          }
+                          placeholder="Alamat tempat tinggal santri"
+                          className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">10. Sekolah Asal</label>
+                        <input
+                          type="text"
+                          value={formData.biodata?.previousSchool || ""}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              biodata: { ...(prev.biodata || {}), previousSchool: e.target.value }
+                            }))
+                          }
+                          placeholder="cth: Kelompok Bermain ..."
+                          className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">11. Alamat Sekolah Asal</label>
+                        <input
+                          type="text"
+                          value={formData.biodata?.previousSchoolAddress || ""}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              biodata: { ...(prev.biodata || {}), previousSchoolAddress: e.target.value }
+                            }))
+                          }
+                          className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">12a. Nama Bapak</label>
+                        <input
+                          type="text"
+                          value={formData.biodata?.fatherName || ""}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              biodata: { ...(prev.biodata || {}), fatherName: e.target.value }
+                            }))
+                          }
+                          className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">12b. Nama Ibu</label>
+                        <input
+                          type="text"
+                          value={formData.biodata?.motherName || ""}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              biodata: { ...(prev.biodata || {}), motherName: e.target.value }
+                            }))
+                          }
+                          className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">13a. Pekerjaan Bapak</label>
+                        <input
+                          type="text"
+                          value={formData.biodata?.fatherJob || ""}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              biodata: { ...(prev.biodata || {}), fatherJob: e.target.value }
+                            }))
+                          }
+                          className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">13b. Pekerjaan Ibu</label>
+                        <input
+                          type="text"
+                          value={formData.biodata?.motherJob || ""}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              biodata: { ...(prev.biodata || {}), motherJob: e.target.value }
+                            }))
+                          }
+                          className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">14. Alamat Orang Tua</label>
+                        <input
+                          type="text"
+                          value={formData.biodata?.parentAddress || ""}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              biodata: { ...(prev.biodata || {}), parentAddress: e.target.value }
+                            }))
+                          }
+                          className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">15. Nama Wali</label>
+                        <input
+                          type="text"
+                          value={formData.biodata?.guardianName ?? "-"}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              biodata: { ...(prev.biodata || {}), guardianName: e.target.value }
+                            }))
+                          }
+                          className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">16. Alamat Wali</label>
+                        <input
+                          type="text"
+                          value={formData.biodata?.guardianAddress ?? "-"}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              biodata: { ...(prev.biodata || {}), guardianAddress: e.target.value }
+                            }))
+                          }
+                          className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Kegiatan Parenting (7 Kolom) */}
+                  <div className="bg-m3-surfaceLow rounded-2xl p-5 border border-m3-outline space-y-3">
+                    <h4 className="font-bold text-m3-onSurface text-sm">
+                      Tabel Tanggal &amp; Keterangan Kegiatan Parenting (Halaman 6)
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                      {Array.from({ length: 7 }, (_, i) => {
+                        const row = formData.parentingSessions?.[i] || { date: "", note: "" };
+                        return (
+                          <div key={i} className="p-3 rounded-xl bg-m3-surface border border-m3-outline space-y-2">
+                            <p className="text-[11px] font-semibold text-m3-secondary">Pertemuan #{i + 1}</p>
+                            <input
+                              type="text"
+                              value={row.date}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setFormData((prev) => {
+                                  const next = Array.from({ length: 7 }, (_, idx) =>
+                                    prev.parentingSessions?.[idx] || { date: "", note: "" }
+                                  );
+                                  next[i] = { ...next[i], date: val };
+                                  return { ...prev, parentingSessions: next };
+                                });
+                              }}
+                              placeholder="Tanggal (cth: 12/08)"
+                              className="w-full px-2.5 py-1.5 text-xs bg-m3-surfaceLow border border-m3-outline rounded-lg text-m3-onSurface"
+                            />
+                            <input
+                              type="text"
+                              value={row.note}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setFormData((prev) => {
+                                  const next = Array.from({ length: 7 }, (_, idx) =>
+                                    prev.parentingSessions?.[idx] || { date: "", note: "" }
+                                  );
+                                  next[i] = { ...next[i], note: val };
+                                  return { ...prev, parentingSessions: next };
+                                });
+                              }}
+                              placeholder="Ket. (Hadir / Izin)"
+                              className="w-full px-2.5 py-1.5 text-xs bg-m3-surfaceLow border border-m3-outline rounded-lg text-m3-onSurface"
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Modal Footer */}
@@ -2243,41 +2709,51 @@ export default function RapotTKPage() {
                               <tbody>
                                 <tr><td className="w-56 py-1">1. Nama Siswa</td><td className="w-4">:</td><td className="font-semibold">{printReport.studentName}</td></tr>
                                 <tr><td className="py-1">2. NIS</td><td>:</td><td className="font-semibold">{studentNis}</td></tr>
-                                <tr><td className="py-1">3. Jenis Kelamin</td><td>:</td><td>{targetStudent?.gender || ""}</td></tr>
-                                <tr><td className="py-1">4. Tempat, Tanggal Lahir</td><td>:</td><td>{targetStudent?.birthDate || ""}</td></tr>
-                                <tr><td className="py-1">5. Agama</td><td>:</td><td>Islam</td></tr>
-                                <tr><td className="py-1">6. Anak Ke</td><td>:</td><td></td></tr>
-                                <tr><td className="py-1">7. Status Dalam Keluarga</td><td>:</td><td>Anak Kandung</td></tr>
-                                <tr><td className="py-1">8. Alamat Tinggal</td><td>:</td><td>{targetStudent?.address || ""}</td></tr>
+                                <tr><td className="py-1">3. Jenis Kelamin</td><td>:</td><td>{printReport.biodata?.gender || targetStudent?.gender || ""}</td></tr>
+                                <tr><td className="py-1">4. Tempat, Tanggal Lahir</td><td>:</td><td>{printReport.biodata?.birthDate || targetStudent?.birthDate || ""}</td></tr>
+                                <tr><td className="py-1">5. Agama</td><td>:</td><td>{printReport.biodata?.religion || "Islam"}</td></tr>
+                                <tr><td className="py-1">6. Anak Ke</td><td>:</td><td>{printReport.biodata?.childOrder || ""}</td></tr>
+                                <tr><td className="py-1">7. Status Dalam Keluarga</td><td>:</td><td>{printReport.biodata?.familyStatus || "Anak Kandung"}</td></tr>
+                                <tr><td className="py-1">8. Alamat Tinggal</td><td>:</td><td>{printReport.biodata?.address || targetStudent?.address || ""}</td></tr>
                                 <tr><td className="py-1 font-medium">9. Diterima Di TK Islam Sahabat Ilmu</td><td></td><td></td></tr>
                                 <tr><td className="py-1 pl-5">a. Kelompok</td><td>:</td><td>{printReport.className}</td></tr>
-                                <tr><td className="py-1 pl-5">b. Pada Tanggal</td><td>:</td><td></td></tr>
-                                <tr><td className="py-1">10. Sekolah Asal</td><td>:</td><td></td></tr>
-                                <tr><td className="py-1">11. Alamat Sekolah Asal</td><td>:</td><td></td></tr>
+                                <tr><td className="py-1 pl-5">b. Pada Tanggal</td><td>:</td><td>{printReport.biodata?.acceptedDate || ""}</td></tr>
+                                <tr><td className="py-1">10. Sekolah Asal</td><td>:</td><td>{printReport.biodata?.previousSchool || ""}</td></tr>
+                                <tr><td className="py-1">11. Alamat Sekolah Asal</td><td>:</td><td>{printReport.biodata?.previousSchoolAddress || ""}</td></tr>
                                 <tr><td className="py-1 font-medium">12. Nama Orang Tua</td><td></td><td></td></tr>
-                                <tr><td className="py-1 pl-5">a. Bapak</td><td>:</td><td></td></tr>
-                                <tr><td className="py-1 pl-5">b. Ibu</td><td>:</td><td></td></tr>
+                                <tr><td className="py-1 pl-5">a. Bapak</td><td>:</td><td>{printReport.biodata?.fatherName || ""}</td></tr>
+                                <tr><td className="py-1 pl-5">b. Ibu</td><td>:</td><td>{printReport.biodata?.motherName || ""}</td></tr>
                                 <tr><td className="py-1 font-medium">13. Pekerjaan Orang Tua</td><td></td><td></td></tr>
-                                <tr><td className="py-1 pl-5">a. Bapak</td><td>:</td><td></td></tr>
-                                <tr><td className="py-1 pl-5">b. Ibu</td><td>:</td><td></td></tr>
-                                <tr><td className="py-1">14. Alamat Orang Tua</td><td>:</td><td>{targetStudent?.address || ""}</td></tr>
-                                <tr><td className="py-1">15. Nama Wali</td><td>:</td><td>-</td></tr>
-                                <tr><td className="py-1">16. Alamat Wali</td><td>:</td><td>-</td></tr>
+                                <tr><td className="py-1 pl-5">a. Bapak</td><td>:</td><td>{printReport.biodata?.fatherJob || ""}</td></tr>
+                                <tr><td className="py-1 pl-5">b. Ibu</td><td>:</td><td>{printReport.biodata?.motherJob || ""}</td></tr>
+                                <tr><td className="py-1">14. Alamat Orang Tua</td><td>:</td><td>{printReport.biodata?.parentAddress || printReport.biodata?.address || targetStudent?.address || ""}</td></tr>
+                                <tr><td className="py-1">15. Nama Wali</td><td>:</td><td>{printReport.biodata?.guardianName || "-"}</td></tr>
+                                <tr><td className="py-1">16. Alamat Wali</td><td>:</td><td>{printReport.biodata?.guardianAddress || "-"}</td></tr>
                               </tbody>
                             </table>
                           </div>
 
                           <div className="flex items-end justify-between pt-8 px-4 text-xs">
-                            <div className="w-28 h-36 border border-slate-800 flex flex-col items-center justify-center text-slate-600 text-[11px]">
-                              <span>Pas Photo</span>
-                              <span>3 x 4</span>
+                            <div className="w-28 h-36 border border-slate-800 flex flex-col items-center justify-center text-slate-600 text-[11px] overflow-hidden">
+                              {printReport.biodata?.pasPhotoUrl ? (
+                                <img
+                                  src={printReport.biodata.pasPhotoUrl}
+                                  alt="Pas Photo 3x4"
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <>
+                                  <span>Pas Photo</span>
+                                  <span>3 x 4</span>
+                                </>
+                              )}
                             </div>
 
                             <div className="text-left min-w-[220px]">
                               <p className="text-slate-700">{tkKop.city || "Semarang"}, {printReport.reportDate || getWIBDateString()}</p>
                               <p className="font-semibold text-slate-900 mb-14">Kepala Sekolah</p>
                               <p className="font-bold text-slate-900">{printReport.headmasterName || tkKop.principalName || "Catur Krissetiyana, S.Pd."}</p>
-                              <p className="text-[11px] text-slate-700">NIP : 0103280397100723</p>
+                              <p className="text-[11px] text-slate-700">NIP : {printReport.headmasterNip || "0103280397100723"}</p>
                             </div>
                           </div>
                         </div>
@@ -2432,19 +2908,26 @@ export default function RapotTKPage() {
                               <tbody>
                                 <tr>
                                   <td className="border border-slate-700 py-2 px-2 font-bold w-36">Tanggal Kegiatan Parenting</td>
-                                  {[1, 2, 3, 4, 5, 6, 7].map((c) => (
-                                    <td key={c} className="border border-slate-700 py-2">&nbsp;</td>
+                                  {[0, 1, 2, 3, 4, 5, 6].map((idx) => (
+                                    <td key={idx} className="border border-slate-700 py-2 text-[10px] text-slate-800">
+                                      {printReport.parentingSessions?.[idx]?.date || "\u00A0"}
+                                    </td>
                                   ))}
                                 </tr>
                                 <tr>
                                   <td className="border border-slate-700 py-2 px-2">Keterangan</td>
-                                  {[1, 2, 3, 4, 5, 6, 7].map((c) => (
-                                    <td key={c} className="border border-slate-700 py-2 text-[10px] text-slate-600">
-                                      {c === 1 && (printReport.attendanceSummary.kajianParenting ?? 0) > 0
-                                        ? `${printReport.attendanceSummary.kajianParenting}x Hadir`
-                                        : "\u00A0"}
-                                    </td>
-                                  ))}
+                                  {[0, 1, 2, 3, 4, 5, 6].map((idx) => {
+                                    const note = printReport.parentingSessions?.[idx]?.note;
+                                    return (
+                                      <td key={idx} className="border border-slate-700 py-2 text-[10px] text-slate-600">
+                                        {note
+                                          ? note
+                                          : idx === 0 && (printReport.attendanceSummary.kajianParenting ?? 0) > 0
+                                            ? `${printReport.attendanceSummary.kajianParenting}x Hadir`
+                                            : "\u00A0"}
+                                      </td>
+                                    );
+                                  })}
                                 </tr>
                               </tbody>
                             </table>
@@ -2459,11 +2942,14 @@ export default function RapotTKPage() {
                             <div>
                               <p className="font-semibold text-slate-900 mb-14">Guru Kelas<br />&nbsp;</p>
                               <p className="font-bold underline text-slate-900">{printReport.teacherName}</p>
+                              {printReport.teacherNip && (
+                                <p className="text-[10px] text-slate-600">NIP. {printReport.teacherNip}</p>
+                              )}
                             </div>
                             <div>
                               <p className="font-semibold text-slate-900 mb-14">Kepala Sekolah<br />&nbsp;</p>
                               <p className="font-bold text-slate-900">{printReport.headmasterName || tkKop.principalName || "Catur Krissetiyana, S.Pd"}</p>
-                              <p className="text-[10px] text-slate-600">NIP. 0103280397100723</p>
+                              <p className="text-[10px] text-slate-600">NIP. {printReport.headmasterNip || "0103280397100723"}</p>
                             </div>
                           </div>
 
