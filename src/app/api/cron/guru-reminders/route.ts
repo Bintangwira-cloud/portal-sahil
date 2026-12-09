@@ -67,26 +67,40 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ message: "Akhir pekan, tidak ada jadwal email guru." });
     }
 
-    // 0.05 Cek Libur Resmi atau Pekan Ujian Umum di Kalender Akademik (Kaldik)
+    // 0.05 Cek Libur Resmi atau Pekan Ujian di Kalender Akademik (Kaldik) — per jenjang
     const kaldikSnap = await getDocs(collection(db, "kaldik"));
-    const holidayEvent = kaldikSnap.docs
+    const activeExemptEvents = kaldikSnap.docs
       .map((d) => ({ id: d.id, ...d.data() } as any))
-      .find((e) => {
+      .filter((e) => {
         if (e.type !== "libur" && e.type !== "ujian") return false;
-        const level = (e.targetLevel || "").trim().toLowerCase();
-        if (level && level !== "semua") return false;
         const start = e.startDate;
         const end = e.endDate || e.startDate;
         return todayStr >= start && todayStr <= end;
       });
 
-    if (holidayEvent) {
+    const generalExemptEvent = activeExemptEvents.find((e) => {
+      const level = (e.targetLevel || "").trim().toLowerCase();
+      return !level || level === "semua";
+    });
+
+    if (generalExemptEvent) {
       return NextResponse.json({
         success: true,
         skipped: true,
-        message: `Hari ini (${targetDayName}, ${todayStr}) merupakan ${holidayEvent.type === "ujian" ? "Pekan Ujian" : "Hari Libur Resmi"}: "${holidayEvent.title}". Pengiriman email jadwal/jurnal guru diabaikan.`,
+        message: `Hari ini (${targetDayName}, ${todayStr}) merupakan ${generalExemptEvent.type === "ujian" ? "Pekan Ujian" : "Hari Libur Resmi"} (Semua Jenjang): "${generalExemptEvent.title}". Pengiriman email jadwal/jurnal guru diabaikan.`,
       });
     }
+
+    const isClassExemptToday = (angkatan: string, isMTI: boolean) => {
+      const upperClass = angkatan.toUpperCase();
+      return activeExemptEvents.some((e) => {
+        const level = (e.targetLevel || "").trim().toLowerCase();
+        if (!level || level === "semua") return true;
+        if (level === "mti" || level === "marwah") return isMTI || upperClass.includes(level.toUpperCase());
+        if (level === "sma") return !isMTI && !upperClass.includes("SD") && !upperClass.includes("TK");
+        return upperClass.includes(level.toUpperCase());
+      });
+    };
 
     // 0.1 Idempotency Guard (Deduplication Lock)
     // Cegah pengiriman ganda jika hari ini sudah pernah berhasil dikirim (kecuali dipaksa admin via ?force=true)
@@ -141,6 +155,7 @@ export async function GET(request: NextRequest) {
       const angkatan = data.angkatan || "";
       const canonical = normalizeClassName(angkatan);
       const isMTI = canonical.toLowerCase().includes("mti") || canonical.toLowerCase().includes("marwah");
+      if (isClassExemptToday(canonical, isMTI)) return;
       
       const slotsDesc = getScheduleSlots(targetDayName, angkatan);
       const slotTimeMap: Record<string, string> = {};

@@ -185,6 +185,15 @@ const fetchCachedBooks = unstable_cache(
   { revalidate: 300, tags: ["reference-data"] }
 );
 
+async function safeCache<T>(cachedFn: () => Promise<T>, directFn: () => Promise<T>): Promise<T> {
+  try {
+    return await cachedFn();
+  } catch (err) {
+    console.warn("Vercel cache fallback triggered:", err);
+    return directFn();
+  }
+}
+
 export async function getCachedReferenceDataAction(
   keys: Array<"schedules" | "kaldik" | "syllabi" | "books">,
   forceRefresh = false
@@ -205,12 +214,18 @@ export async function getCachedReferenceDataAction(
     books?: Record<string, unknown>[];
   } = {};
 
+  const db = getServerDb();
+  const readDirect = async (col: string) => {
+    const snap = await getDocs(collection(db, col));
+    return snap.docs.map((d) => sanitizeDoc(d.id, d.data() as Record<string, unknown>));
+  };
+
   await Promise.all(
     keys.map(async (key) => {
-      if (key === "schedules") result.schedules = await fetchCachedSchedules();
-      if (key === "kaldik") result.kaldik = await fetchCachedKaldik();
-      if (key === "syllabi") result.syllabi = await fetchCachedSyllabi();
-      if (key === "books") result.books = await fetchCachedBooks();
+      if (key === "schedules") result.schedules = await safeCache(fetchCachedSchedules, () => readDirect("schedules"));
+      if (key === "kaldik") result.kaldik = await safeCache(fetchCachedKaldik, () => readDirect("kaldik"));
+      if (key === "syllabi") result.syllabi = await safeCache(fetchCachedSyllabi, () => readDirect("syllabi"));
+      if (key === "books") result.books = await safeCache(fetchCachedBooks, () => readDirect("books"));
     })
   );
 

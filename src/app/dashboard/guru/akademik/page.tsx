@@ -184,6 +184,7 @@ export default function GuruAkademikPage() {
   // ---------------------------------------------------------------------------
   const [journals, setJournals] = useState<DailyProgress[]>([]);
   const [todaySchedule, setTodaySchedule] = useState<ScheduleSlot[]>([]);
+  const [kaldikEvents, setKaldikEvents] = useState<Array<{ id: string; title?: string; type?: string; startDate?: string; endDate?: string; targetLevel?: string }>>([]);
   const [myTaughtCombinations, setMyTaughtCombinations] = useState<TaughtCombination[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -345,8 +346,13 @@ export default function GuruAkademikPage() {
 
       const [snapJurnal, refRes] = await Promise.all([
         getDocs(journalQuery),
-        getCachedReferenceDataAction(["schedules", "syllabi"]),
+        getCachedReferenceDataAction(["schedules", "syllabi", "kaldik"]),
       ]);
+
+      const loadedKaldik = (
+        refRes.success && refRes.data?.kaldik ? refRes.data.kaldik : []
+      ) as Array<{ id: string; title?: string; type?: string; startDate?: string; endDate?: string; targetLevel?: string }>;
+      setKaldikEvents(loadedKaldik);
 
       // A. Process Journals
       let journalList: DailyProgress[] = [];
@@ -404,6 +410,19 @@ export default function GuruAkademikPage() {
           ? "TK"
           : "SMA";
 
+        const isSlotExemptToday = loadedKaldik.some((ev) => {
+          if (ev.type !== "libur" && ev.type !== "ujian") return false;
+          const start = ev.startDate || "";
+          const end = ev.endDate || start;
+          if (!start || todayDateStr < start || todayDateStr > end) return false;
+          const level = (ev.targetLevel || "").trim().toLowerCase();
+          if (!level || level === "semua") return true;
+          return (
+            level === category.toLowerCase() ||
+            normClass.toLowerCase().includes(level)
+          );
+        });
+
         if (d.slots) {
           const hasSlotDefs = Array.isArray(d.slotDefs) && d.slotDefs.length > 0;
           const validSlotIds = hasSlotDefs ? new Set(d.slotDefs.map((s: any) => s.id)) : null;
@@ -423,7 +442,7 @@ export default function GuruAkademikPage() {
               const isTeacherMatch = user.role === "admin" ? true : isStrictTeacherMatch;
 
               // 1. Collect Today's Slots
-              if (isToday && isTeacherMatch) {
+              if (isToday && !isSlotExemptToday && isTeacherMatch) {
                 const slotKey = `${normClass}__${slotId}__${(slotData.subject || "").toLowerCase()}`;
                 if (!seenTodaySlotKeys.has(slotKey)) {
                   seenTodaySlotKeys.add(slotKey);
@@ -1154,11 +1173,36 @@ export default function GuruAkademikPage() {
     setIsFormModalOpen(true);
   };
 
+  const getJournalExemptEvent = (dateStr: string, category: string, className: string) => {
+    const catLower = (category || "").trim().toLowerCase();
+    const classLower = (className || "").trim().toLowerCase();
+    return kaldikEvents.find((ev) => {
+      if (ev.type !== "libur" && ev.type !== "ujian") return false;
+      const start = ev.startDate || "";
+      const end = ev.endDate || start;
+      if (!start || dateStr < start || dateStr > end) return false;
+      const level = (ev.targetLevel || "").trim().toLowerCase();
+      if (!level || level === "semua") return true;
+      return level === catLower || classLower.includes(level);
+    });
+  };
+
   const handleSaveJournal = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
     const db = getDb();
     if (!db) return;
+
+    const targetDateStr = formData.date || getWIBDateString();
+    const normClassCheck = normalizeClassName(formData.className || "SMA Kelas 1");
+    const catCheck = formData.category || getCategoryFromClassName(normClassCheck);
+    const exemptEvent = getJournalExemptEvent(targetDateStr, catCheck, normClassCheck);
+    if (exemptEvent && user.role !== "admin") {
+      toast.warning(
+        `Tanggal ${targetDateStr} masuk agenda ${exemptEvent.type === "ujian" ? "Pekan Ujian" : "Hari Libur"} (${exemptEvent.title || "Kalender Akademik"}). Pengisian jurnal untuk ${catCheck} dinonaktifkan.`
+      );
+      return;
+    }
 
     try {
       setIsSubmittingJournal(true);
@@ -3998,6 +4042,27 @@ Kunci Jawaban:
               onSubmit={handleSaveJournal}
               className="px-5 sm:px-6 pb-5 sm:pb-6 pt-4 overflow-y-auto flex-1 space-y-3.5 text-xs"
             >
+              {(() => {
+                const exemptEv = getJournalExemptEvent(
+                  formData.date || getWIBDateString(),
+                  formData.category,
+                  formData.className
+                );
+                if (!exemptEv) return null;
+                return (
+                  <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+                    <div>
+                      <p className="font-bold">
+                        {exemptEv.type === "ujian" ? "Agenda Pekan Ujian" : "Agenda Hari Libur"}: {exemptEv.title}
+                      </p>
+                      <p className="text-[11px] opacity-90">
+                        Pengisian jurnal untuk jenjang {exemptEv.targetLevel || formData.category} pada tanggal ini ditiadakan (kecuali input manual oleh Admin).
+                      </p>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Quick-Pick Chips: Jadwal & Mapel yang Diampu Antum */}
               {myTaughtCombinations.length > 0 && (
