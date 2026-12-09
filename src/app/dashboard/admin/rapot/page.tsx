@@ -1743,8 +1743,8 @@ export default function AdminRapotPage() {
                 return (
                   <div
                     id="rapot-diniyah-page-1"
-                    className={`w-full max-w-[210mm] mx-auto box-border flex flex-col justify-between bg-white print:p-[8mm] print:min-h-[266mm] ${
-                      isCompactDiniyahP1 ? "p-6 sm:p-8 space-y-3 min-h-[1020px]" : "p-7 sm:p-10 space-y-4 min-h-[1020px]"
+                    className={`w-full max-w-[210mm] mx-auto box-border flex flex-col justify-between bg-white print:p-[8mm] print:min-h-[258mm] ${
+                      isCompactDiniyahP1 ? "p-6 sm:p-8 space-y-3 min-h-[1000px]" : "p-7 sm:p-10 space-y-4 min-h-[1000px]"
                     }`}
                     style={{ pageBreakAfter: "always", breakAfter: "page" }}
                   >
@@ -1905,7 +1905,7 @@ export default function AdminRapotPage() {
                   selectedStudentReport.student.category || selectedCategory
                 );
                 return (
-              <div id="rapot-diniyah-page-2" className="w-full max-w-[210mm] mx-auto box-border p-7 sm:p-10 print:p-[8mm] space-y-5 print:space-y-4 min-h-[1020px] print:min-h-[266mm] flex flex-col justify-between bg-white">
+              <div id="rapot-diniyah-page-2" className="w-full max-w-[210mm] mx-auto box-border p-7 sm:p-10 print:p-[8mm] space-y-5 print:space-y-4 min-h-[960px] print:min-h-[244mm] flex flex-col justify-between bg-white">
                 <div className="space-y-5 print:space-y-4">
                   {/* HEADER HALAMAN 2 BAR RAPOT NILAI */}
                   <div className="-mx-7 sm:-mx-10 print:-mx-[8mm] bg-[#0B354B] h-7 flex items-center justify-end pr-8">

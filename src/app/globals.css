@@ -557,14 +557,12 @@ body {
   #rapot-diniyah-page-1 {
     page-break-after: always !important;
     break-after: page !important;
-    min-height: 297mm !important;
+    min-height: 258mm !important;
     box-sizing: border-box !important;
   }
 
   #rapot-diniyah-page-2 {
-    page-break-before: always !important;
-    break-before: page !important;
-    min-height: 297mm !important;
+    min-height: 244mm !important;
     box-sizing: border-box !important;
   }
 

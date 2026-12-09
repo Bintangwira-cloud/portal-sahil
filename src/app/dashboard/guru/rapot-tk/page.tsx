@@ -2651,8 +2651,12 @@ export default function RapotTKPage() {
                       {printSections.cover && (
                         <div
                           id="rapot-tk-sec-cover"
-                          className="w-full max-w-[210mm] min-h-[1040px] mx-auto box-border bg-white text-slate-900 shadow-sm rounded-xl p-10 flex flex-col items-center justify-between text-center print:shadow-none print:rounded-none print:w-[210mm] print:p-[15mm]"
-                          style={{ pageBreakAfter: "always", breakAfter: "page" }}
+                          className="w-full max-w-[210mm] min-h-[980px] mx-auto box-border bg-white text-slate-900 shadow-sm rounded-xl p-10 flex flex-col items-center justify-between text-center print:shadow-none print:rounded-none print:w-[210mm] print:min-h-[256mm] print:p-[8mm]"
+                          style={
+                            printSections.biodata || printSections.capaian || printSections.penutup
+                              ? { pageBreakAfter: "always", breakAfter: "page" }
+                              : undefined
+                          }
                         >
                           <div className="pt-10 space-y-6 flex flex-col items-center w-full">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -2697,8 +2701,12 @@ export default function RapotTKPage() {
                       {printSections.biodata && (
                         <div
                           id="rapot-tk-sec-biodata"
-                          className="w-full max-w-[210mm] min-h-[1040px] mx-auto box-border bg-white text-slate-900 shadow-sm rounded-xl p-10 flex flex-col justify-between print:shadow-none print:rounded-none print:w-[210mm] print:p-[15mm]"
-                          style={{ pageBreakAfter: "always", breakAfter: "page" }}
+                          className="w-full max-w-[210mm] min-h-[980px] mx-auto box-border bg-white text-slate-900 shadow-sm rounded-xl p-10 flex flex-col justify-between print:shadow-none print:rounded-none print:w-[210mm] print:min-h-[242mm] print:p-[8mm]"
+                          style={
+                            printSections.capaian || printSections.penutup
+                              ? { pageBreakAfter: "always", breakAfter: "page" }
+                              : undefined
+                          }
                         >
                           <div className="space-y-5">
                             <h2 className="text-center text-base font-bold uppercase tracking-wider text-slate-900">
@@ -2763,8 +2771,12 @@ export default function RapotTKPage() {
                       {printSections.capaian && (
                         <div
                           id="rapot-tk-sec-capaian"
-                          className="w-full max-w-[210mm] mx-auto box-border bg-white text-slate-900 shadow-sm rounded-xl p-7 sm:p-9 space-y-4 text-xs print:shadow-none print:rounded-none print:w-[210mm] print:p-[10mm]"
-                          style={{ pageBreakAfter: "always", breakAfter: "page" }}
+                          className="w-full max-w-[210mm] mx-auto box-border bg-white text-slate-900 shadow-sm rounded-xl p-7 sm:p-9 space-y-3 text-xs print:shadow-none print:rounded-none print:w-[210mm] print:p-[8mm]"
+                          style={
+                            printSections.penutup
+                              ? { pageBreakAfter: "always", breakAfter: "page" }
+                              : undefined
+                          }
                         >
                           <RapotKopHeader
                             kop={tkKop}
@@ -2783,35 +2795,40 @@ export default function RapotTKPage() {
                             </div>
                           </div>
 
-                          <div className="space-y-3.5">
+                          <div className="space-y-2.5">
                             {tkPrintRows.map((row, idx) => {
                               const rInfo = TK_RATING_INFO[row.rating] || TK_RATING_INFO.M;
+                              const cleanTitle = row.title.replace(/^\d+\.\s*/, "");
                               return (
-                                <div key={row.id || idx} className="border border-slate-500 print-avoid-break">
+                                <div
+                                  key={row.id || idx}
+                                  className="border border-slate-500 print-avoid-break"
+                                  style={{ breakInside: "avoid", pageBreakInside: "avoid" }}
+                                >
                                   <div className="bg-[#16345C] text-white px-3 py-1.5 text-[11px] font-semibold flex items-center justify-between gap-2">
-                                    <span>{idx + 1}. {row.title}</span>
+                                    <span>{idx + 1}. {cleanTitle}</span>
                                     <span className="text-[10px] font-normal text-white/85">
                                       {row.rating} ({rInfo.label})
                                     </span>
                                   </div>
-                                  <div className="grid grid-cols-[155px_1fr] min-h-[115px]">
-                                    <div className="border-r border-slate-400 p-2.5 flex items-center justify-center bg-white">
+                                  <div className="grid grid-cols-[136px_1fr] min-h-[96px]">
+                                    <div className="border-r border-slate-400 p-2 flex items-center justify-center bg-white">
                                       {row.photoUrl ? (
                                         /* eslint-disable-next-line @next/next/no-img-element */
                                         <img
                                           src={row.photoUrl}
-                                          alt={`Dokumentasi ${row.title}`}
-                                          className="w-32 h-24 object-cover border border-[#16345C]"
+                                          alt={`Dokumentasi ${cleanTitle}`}
+                                          className="w-28 h-20 object-cover border border-[#16345C]"
                                         />
                                       ) : (
-                                        <div className="w-32 h-24 border border-[#16345C] flex items-center justify-center text-[9.5px] text-slate-400">
+                                        <div className="w-28 h-20 border border-[#16345C] flex items-center justify-center text-[9.5px] text-slate-400">
                                           Foto Dokumentasi
                                         </div>
                                       )}
                                     </div>
-                                    <div className="p-3 text-[11px] text-slate-800 leading-relaxed break-words">
+                                    <div className="p-2.5 text-[11px] text-slate-800 leading-relaxed break-words">
                                       {row.subtitle && (
-                                        <p className="text-[10px] font-semibold text-slate-500 mb-1">{row.subtitle}</p>
+                                        <p className="text-[10px] font-semibold text-slate-500 mb-0.5">{row.subtitle}</p>
                                       )}
                                       <p>{row.notes || "-"}</p>
                                     </div>
@@ -2844,7 +2861,7 @@ export default function RapotTKPage() {
                       {printSections.penutup && (
                         <div
                           id="rapot-tk-sec-penutup"
-                          className="w-full max-w-[210mm] mx-auto box-border bg-white text-slate-900 shadow-sm rounded-xl p-8 sm:p-10 space-y-5 text-xs print:shadow-none print:rounded-none print:w-[210mm] print:p-[12mm]"
+                          className="w-full max-w-[210mm] mx-auto box-border bg-white text-slate-900 shadow-sm rounded-xl p-8 sm:p-10 space-y-5 text-xs print:shadow-none print:rounded-none print:w-[210mm] print:p-[8mm]"
                         >
                           {showAttendanceInPrint && (
                             <div className="grid grid-cols-2 gap-6 text-[11px] print-avoid-break">
