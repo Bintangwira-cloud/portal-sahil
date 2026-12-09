@@ -31,6 +31,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { getStandardRoleLabel } from "@/lib/utils/role";
 import { PortalAIChatWidget } from "@/components/PortalAIChatWidget";
 import { AdminNotificationBell } from "@/components/AdminNotificationBell";
+import { PullToRefresh } from "@/components/ui/PullToRefresh";
 import { useToast } from "@/context/ToastContext";
 
 function getShortLabel(label: string): string {
@@ -795,7 +796,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
         {/* Page Content */}
         <main className="flex-1 p-4 sm:p-6 md:p-8 pb-24 md:pb-8 w-full max-w-[1440px] mx-auto">
-          {children}
+          <PullToRefresh>{children}</PullToRefresh>
         </main>
       </div>
 

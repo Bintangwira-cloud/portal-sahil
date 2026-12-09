@@ -272,3 +272,14 @@ export async function searchDaurohCertificatesAction(waQuery: string) {
 
   return { success: true as const, registrations: regs, daurohs };
 }
+
+export async function invalidateAllCachesAction() {
+  const user = await verifySession();
+  if (!user) {
+    return { success: false as const, error: "Sesi tidak valid." };
+  }
+  revalidateTag("rapot-dataset");
+  revalidateTag("reference-data");
+  revalidateTag("dauroh-regs");
+  return { success: true as const };
+}
