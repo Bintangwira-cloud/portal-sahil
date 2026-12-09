@@ -21,6 +21,7 @@ import {
   SDReportGradeOverride,
   RapotAttendanceOverride,
   SDReportPrintMeta,
+  SDPredicateScale,
 } from "@/types";
 import {
   DINIYAH_SD_SUBJECTS,
@@ -66,6 +67,7 @@ export interface SDReportEditorInitialData {
 interface SDReportEditorModalProps {
   isOpen: boolean;
   data: SDReportEditorInitialData | null;
+  predicateScale?: SDPredicateScale | null;
   onClose: () => void;
   onSaved: () => void;
 }
@@ -73,6 +75,7 @@ interface SDReportEditorModalProps {
 export default function SDReportEditorModal({
   isOpen,
   data,
+  predicateScale,
   onClose,
   onSaved,
 }: SDReportEditorModalProps) {
@@ -165,12 +168,12 @@ export default function SDReportEditorModal({
 
   const liveSummary = useMemo(() => {
     if (grades.length === 0) {
-      return { avg: 0, predicate: getSDPredicate(0) };
+      return { avg: 0, predicate: getSDPredicate(0, predicateScale) };
     }
     const total = grades.reduce((acc, row) => acc + clampScore(row.finalScore), 0);
     const avg = Math.round(total / grades.length);
-    return { avg, predicate: getSDPredicate(avg) };
-  }, [grades]);
+    return { avg, predicate: getSDPredicate(avg, predicateScale) };
+  }, [grades, predicateScale]);
 
   const presetOptions = useMemo(() => {
     const existingLower = new Set(grades.map((g) => g.subject.trim().toLowerCase()));
@@ -205,7 +208,7 @@ export default function SDReportEditorModal({
         }
 
         const num = rawValue === "" ? 0 : clampScore(Number(rawValue));
-        const prevTemplateNote = getSDPredicate(row.finalScore).note;
+        const prevTemplateNote = getSDPredicate(row.finalScore, predicateScale).note;
         const wasUsingTemplate =
           !row.achievementNote || row.achievementNote.trim() === prevTemplateNote;
 
@@ -281,7 +284,7 @@ export default function SDReportEditorModal({
         const finalScore = Math.round(
           row.tugasAvg * 0.4 + row.ujianAvg * 0.4 + liveKehadiranScore * 0.2
         );
-        const prevTemplateNote = getSDPredicate(row.finalScore).note;
+        const prevTemplateNote = getSDPredicate(row.finalScore, predicateScale).note;
         const shouldUpdateNote =
           !row.achievementNote || row.achievementNote.trim() === prevTemplateNote;
         return {
@@ -300,7 +303,7 @@ export default function SDReportEditorModal({
     setGrades((prev) =>
       prev.map((row) => ({
         ...row,
-        achievementNote: getSDPredicate(row.finalScore).note,
+        achievementNote: getSDPredicate(row.finalScore, predicateScale).note,
       }))
     );
     toast.info("Catatan capaian kompetensi disesuaikan otomatis mengikuti predikat nilai.");
@@ -648,7 +651,7 @@ export default function SDReportEditorModal({
                               </thead>
                               <tbody className="divide-y divide-[#EDF1F4] dark:divide-slate-800">
                                 {group.rows.map((row) => {
-                                  const pred = getSDPredicate(row.finalScore);
+                                  const pred = getSDPredicate(row.finalScore, predicateScale);
                                   return (
                                     <tr key={row.idx} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
                                       <td className="p-2">
@@ -738,7 +741,7 @@ export default function SDReportEditorModal({
                           {/* Mobile Cards */}
                           <div className="md:hidden space-y-3">
                             {group.rows.map((row) => {
-                              const pred = getSDPredicate(row.finalScore);
+                              const pred = getSDPredicate(row.finalScore, predicateScale);
                               return (
                                 <div
                                   key={row.idx}

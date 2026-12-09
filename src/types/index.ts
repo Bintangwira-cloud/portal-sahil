@@ -502,6 +502,17 @@ export interface SDReportOverride {
   updatedByName?: string;
 }
 
+export interface SDPredicateScale {
+  mumtazMurtafiMin: number;
+  mumtazMin: number;
+  jayyidJiddanMin: number;
+  jayyidMin: number;
+  maqbulMin: number;
+  updatedAt?: number;
+  updatedBy?: string;
+  updatedByName?: string;
+}
+
 export interface DiniyahReportGradeOverride {
   subjectKey: string;
   lessonName: string;
@@ -545,6 +556,17 @@ export interface DiniyahReportOverride {
   updatedByName?: string;
 }
 
+export interface SDPredicateScale {
+  mumtazMurtafiMin: number;
+  mumtazMin: number;
+  jayyidJiddanMin: number;
+  jayyidMin: number;
+  maqbulMin: number;
+  updatedAt?: number;
+  updatedBy?: string;
+  updatedByName?: string;
+}
+
 export type RapotKopUnitKey = "sd" | "tk" | "sma" | "mti";
 
 export interface RapotKopUnitConfig {
@@ -560,6 +582,17 @@ export interface RapotKopUnitConfig {
 }
 
 export type RapotKopSettings = Record<RapotKopUnitKey, RapotKopUnitConfig> & {
+  updatedAt?: number;
+  updatedBy?: string;
+  updatedByName?: string;
+}
+
+export interface SDPredicateScale {
+  mumtazMurtafiMin: number;
+  mumtazMin: number;
+  jayyidJiddanMin: number;
+  jayyidMin: number;
+  maqbulMin: number;
   updatedAt?: number;
   updatedBy?: string;
   updatedByName?: string;

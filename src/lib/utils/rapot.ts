@@ -2,7 +2,7 @@
  * Shared report card (Buku Rapot) constants and calculation helpers
  * for SD, Diniyyah (SMA / MTI / Marwah), and TK.
  */
-import { TKAspectRow, TKReport } from "@/types";
+import { TKAspectRow, TKReport, SDPredicateScale } from "@/types";
 import { TK_ASPECT_DEFINITIONS, normalizeTKDevelopmentRating } from "@/lib/constants-tk";
 import { normalizeClassName } from "@/lib/constants";
 
@@ -27,40 +27,86 @@ export const UMUM_SD_SUBJECTS = [
   "Seni Rupa & Prakarya",
 ] as const;
 
-export function getSDPredicate(score: number): {
+export const DEFAULT_SD_PREDICATE_SCALE: SDPredicateScale = {
+  mumtazMurtafiMin: 95,
+  mumtazMin: 88,
+  jayyidJiddanMin: 80,
+  jayyidMin: 72,
+  maqbulMin: 60,
+};
+
+export function normalizeSDPredicateScale(raw?: Partial<SDPredicateScale> | null): SDPredicateScale {
+  if (!raw) return { ...DEFAULT_SD_PREDICATE_SCALE };
+  const n = (v: unknown, fb: number) => {
+    const num = Number(v);
+    return Number.isFinite(num) ? Math.round(num) : fb;
+  };
+  const mumtazMurtafiMin = n(raw.mumtazMurtafiMin, DEFAULT_SD_PREDICATE_SCALE.mumtazMurtafiMin);
+  const mumtazMin = n(raw.mumtazMin, DEFAULT_SD_PREDICATE_SCALE.mumtazMin);
+  const jayyidJiddanMin = n(raw.jayyidJiddanMin, DEFAULT_SD_PREDICATE_SCALE.jayyidJiddanMin);
+  const jayyidMin = n(raw.jayyidMin, DEFAULT_SD_PREDICATE_SCALE.jayyidMin);
+  const maqbulMin = n(raw.maqbulMin, DEFAULT_SD_PREDICATE_SCALE.maqbulMin);
+
+  if (
+    mumtazMurtafiMin <= 100 &&
+    mumtazMurtafiMin > mumtazMin &&
+    mumtazMin > jayyidJiddanMin &&
+    jayyidJiddanMin > jayyidMin &&
+    jayyidMin > maqbulMin &&
+    maqbulMin >= 1
+  ) {
+    return {
+      mumtazMurtafiMin,
+      mumtazMin,
+      jayyidJiddanMin,
+      jayyidMin,
+      maqbulMin,
+      updatedAt: raw.updatedAt,
+      updatedBy: raw.updatedBy,
+      updatedByName: raw.updatedByName,
+    };
+  }
+  return { ...DEFAULT_SD_PREDICATE_SCALE };
+}
+
+export function getSDPredicate(
+  score: number,
+  scale?: Partial<SDPredicateScale> | null
+): {
   predicate: string;
   predicateArabic: string;
   note: string;
 } {
-  if (score >= 95) {
+  const s = normalizeSDPredicateScale(scale);
+  if (score >= s.mumtazMurtafiMin) {
     return {
       predicate: "Mumtaz Murtafi' (A+)",
       predicateArabic: "ممتاز مرتفع",
       note: "Menunjukkan penguasaan kompetensi yang sangat istimewa dan melampaui standar ketuntasan.",
     };
   }
-  if (score >= 88) {
+  if (score >= s.mumtazMin) {
     return {
       predicate: "Mumtaz (A)",
       predicateArabic: "ممتاز",
       note: "Menunjukkan penguasaan kompetensi yang amat baik dan konsisten dalam seluruh pembelajaran.",
     };
   }
-  if (score >= 80) {
+  if (score >= s.jayyidJiddanMin) {
     return {
       predicate: "Jayyid Jiddan (B+)",
       predicateArabic: "جيد جدا",
       note: "Menunjukkan penguasaan kompetensi yang baik dan tuntas dalam sebagian besar materi.",
     };
   }
-  if (score >= 72) {
+  if (score >= s.jayyidMin) {
     return {
       predicate: "Jayyid (B)",
       predicateArabic: "جيد",
       note: "Menunjukkan penguasaan kompetensi yang cukup, disarankan terus mengulang latihan mandiri.",
     };
   }
-  if (score >= 60) {
+  if (score >= s.maqbulMin) {
     return {
       predicate: "Maqbul (C)",
       predicateArabic: "مقبول",

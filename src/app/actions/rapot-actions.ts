@@ -22,8 +22,9 @@ import {
   bulkStudentNomorIndukSchema,
   studentPrintIdentitySchema,
 } from "@/lib/validations/rapot";
-import { SDReportOverride, DiniyahReportOverride, RapotKopSettings } from "@/types";
-import { buildSDReportDocId } from "@/lib/utils/rapot";
+import { SDReportOverride, DiniyahReportOverride, RapotKopSettings, SDPredicateScale } from "@/types";
+import { buildSDReportDocId, normalizeSDPredicateScale } from "@/lib/utils/rapot";
+import { z } from "zod";
 import { normalizeRapotKopSettings } from "@/lib/utils/rapot-kop";
 
 const STAFF_ROLES = new Set(["admin", "guru", "wali_kelas"]);
@@ -517,6 +518,101 @@ export async function updateStudentPrintIdentityAction(rawInput: unknown): Promi
     return {
       success: false,
       error: getErrorMessage(err, "Gagal menyimpan identitas santri."),
+    };
+  }
+}
+
+// ============================================================================
+// SD PREDICATE SCALE SETTINGS (settings/sd_predicate_scale)
+// ============================================================================
+
+const sdPredicateScaleSchema = z
+  .object({
+    mumtazMurtafiMin: z.number().int().min(1).max(100),
+    mumtazMin: z.number().int().min(1).max(99),
+    jayyidJiddanMin: z.number().int().min(1).max(98),
+    jayyidMin: z.number().int().min(1).max(97),
+    maqbulMin: z.number().int().min(1).max(96),
+  })
+  .refine(
+    (d) =>
+      d.mumtazMurtafiMin > d.mumtazMin &&
+      d.mumtazMin > d.jayyidJiddanMin &&
+      d.jayyidJiddanMin > d.jayyidMin &&
+      d.jayyidMin > d.maqbulMin,
+    {
+      message:
+        "Batas minimal nilai harus berurutan menurun: Mumtaz Murtafi' > Mumtaz > Jayyid Jiddan > Jayyid > Maqbul.",
+    }
+  );
+
+export async function getSDPredicateScaleAction(): Promise<{
+  success: boolean;
+  data?: SDPredicateScale;
+}> {
+  try {
+    const auth = await verifySession();
+    if (!auth.success) {
+      return { success: true, data: normalizeSDPredicateScale(null) };
+    }
+    const db = getServerDb();
+    const snap = await getDoc(doc(db, "settings", "sd_predicate_scale"));
+    if (!snap.exists()) {
+      return { success: true, data: normalizeSDPredicateScale(null) };
+    }
+    const raw = snap.data() as Partial<SDPredicateScale>;
+    return { success: true, data: normalizeSDPredicateScale(raw) };
+  } catch (err: unknown) {
+    console.error("getSDPredicateScaleAction error:", err);
+    return { success: true, data: normalizeSDPredicateScale(null) };
+  }
+}
+
+export async function saveSDPredicateScaleAction(rawInput: unknown): Promise<{
+  success: boolean;
+  data?: SDPredicateScale;
+  error?: string;
+  message?: string;
+}> {
+  try {
+    const auth = await verifySession();
+    if (!auth.success || !auth.user) return { success: false, error: auth.error };
+
+    if (auth.user.role !== "admin") {
+      return {
+        success: false,
+        error: "Akses ditolak. Hanya Admin yang dapat mengubah acuan rentang predikat nilai SD.",
+      };
+    }
+
+    const parsed = sdPredicateScaleSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      return {
+        success: false,
+        error: parsed.error.issues[0]?.message || "Format acuan predikat nilai tidak valid.",
+      };
+    }
+
+    const payload: SDPredicateScale = {
+      ...parsed.data,
+      updatedAt: Date.now(),
+      updatedBy: auth.user.id,
+      updatedByName: auth.user.name || "Admin",
+    };
+
+    const db = getServerDb();
+    await setDoc(doc(db, "settings", "sd_predicate_scale"), payload);
+
+    return {
+      success: true,
+      data: payload,
+      message: "Acuan rentang predikat nilai SD berhasil diperbarui.",
+    };
+  } catch (err: unknown) {
+    console.error("saveSDPredicateScaleAction error:", err);
+    return {
+      success: false,
+      error: getErrorMessage(err, "Gagal menyimpan acuan predikat nilai."),
     };
   }
 }

@@ -26,7 +26,8 @@ import {
   Clock,
   ShieldCheck,
   AlertCircle,
-  Edit3
+  Edit3,
+  SlidersHorizontal
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import {
@@ -43,8 +44,9 @@ import {
   addCanvasToPdfA4Fit,
   resolveStudentNomorInduk
 } from "@/lib/utils/rapot";
-import { getSDReportsByPeriodAction, getRapotKopSettingsAction } from "@/app/actions/rapot-actions";
-import { SDReportOverride, RapotKopSettings } from "@/types";
+import { getSDReportsByPeriodAction, getRapotKopSettingsAction, getSDPredicateScaleAction } from "@/app/actions/rapot-actions";
+import { SDReportOverride, RapotKopSettings, SDPredicateScale } from "@/types";
+import { SDPredicateScaleModal } from "@/components/SDPredicateScaleModal";
 import { resolveRapotKopUnit } from "@/lib/utils/rapot-kop";
 import RapotJenjangNav from "@/components/RapotJenjangNav";
 import { RapotKopHeader } from "@/components/RapotKopHeader";
@@ -131,10 +133,15 @@ export default function RapotSDPage() {
   const [editorInitialData, setEditorInitialData] = useState<SDReportEditorInitialData | null>(null);
   const [kopSettings, setKopSettings] = useState<RapotKopSettings | null>(null);
   const [isKopModalOpen, setIsKopModalOpen] = useState(false);
+  const [predicateScale, setPredicateScale] = useState<SDPredicateScale | null>(null);
+  const [isPredicateScaleModalOpen, setIsPredicateScaleModalOpen] = useState(false);
 
   useEffect(() => {
     getRapotKopSettingsAction().then((res) => {
       if (res.success && res.data) setKopSettings(res.data);
+    });
+    getSDPredicateScaleAction().then((res) => {
+      if (res.success && res.data) setPredicateScale(res.data);
     });
   }, []);
 
@@ -431,7 +438,7 @@ export default function RapotSDPage() {
       if (override && Array.isArray(override.grades) && override.grades.length > 0) {
         override.grades.forEach((ovGrade) => {
           const counts = countSubjectCompletions(ovGrade.subject);
-          const pred = getSDPredicate(ovGrade.finalScore);
+          const pred = getSDPredicate(ovGrade.finalScore, predicateScale);
 
           cumulativeTugasSum += ovGrade.tugasAvg;
           cumulativeTugasCount++;
@@ -461,7 +468,7 @@ export default function RapotSDPage() {
           const tugasAvg = tugasDone > 0 ? Math.round(tugasSum / tugasDone) : 85;
           const ujianAvg = ujianDone > 0 ? Math.round(ujianSum / ujianDone) : 85;
           const finalScore = Math.round(tugasAvg * 0.4 + ujianAvg * 0.4 + calculatedAttScore * 0.2);
-          const pred = getSDPredicate(finalScore);
+          const pred = getSDPredicate(finalScore, predicateScale);
 
           cumulativeTugasSum += tugasAvg;
           cumulativeTugasCount++;
@@ -486,7 +493,7 @@ export default function RapotSDPage() {
       const rataRataTugas = cumulativeTugasCount > 0 ? Math.round(cumulativeTugasSum / cumulativeTugasCount) : 85;
       const rataRataUjian = cumulativeUjianCount > 0 ? Math.round(cumulativeUjianSum / cumulativeUjianCount) : 85;
       const rataRataUmum = grades.length > 0 ? Math.round(cumulativeFinalSum / grades.length) : 85;
-      const finalPred = getSDPredicate(rataRataUmum);
+      const finalPred = getSDPredicate(rataRataUmum, predicateScale);
 
       return {
         student,
@@ -527,7 +534,7 @@ export default function RapotSDPage() {
     });
 
     return calculated;
-  }, [students, allAnswers, allAttendance, allLeaves, allAssignments, sdOverridesMap]);
+  }, [students, allAnswers, allAttendance, allLeaves, allAssignments, sdOverridesMap, predicateScale]);
 
   // Filtered & Sorted Reports
   const filteredReports = useMemo(() => {
@@ -571,7 +578,8 @@ export default function RapotSDPage() {
     const sumAtt = filteredReports.reduce((acc, curr) => acc + curr.kehadiranScore, 0);
     const sumTugas = filteredReports.reduce((acc, curr) => acc + curr.tugasAvg, 0);
     const sumUjian = filteredReports.reduce((acc, curr) => acc + curr.ujianAvg, 0);
-    const mumtaz = filteredReports.filter((r) => r.rataRataUmum >= 88).length;
+    const mumtazThreshold = predicateScale?.mumtazMin ?? 88;
+    const mumtaz = filteredReports.filter((r) => r.rataRataUmum >= mumtazThreshold).length;
 
     return {
       totalSiswa: count,
@@ -581,7 +589,7 @@ export default function RapotSDPage() {
       avgUjian: Math.round(sumUjian / count),
       mumtazCount: mumtaz
     };
-  }, [filteredReports]);
+  }, [filteredReports, predicateScale]);
 
   // Export to Excel
   const handleExportExcel = () => {
@@ -769,6 +777,17 @@ export default function RapotSDPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {user?.role === "admin" && (
+            <button
+              type="button"
+              onClick={() => setIsPredicateScaleModalOpen(true)}
+              className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition border border-m3-outline shadow-m3-1 cursor-pointer"
+              title="Ubah rentang nilai Mumtaz, Jayyid Jiddan, dll."
+            >
+              <SlidersHorizontal className="w-4 h-4 text-m3-onSurfaceVariant" />
+              Acuan Predikat
+            </button>
+          )}
           <button
             onClick={fetchData}
             disabled={refreshing}
@@ -1720,8 +1739,16 @@ export default function RapotSDPage() {
       <SDReportEditorModal
         isOpen={isEditorModalOpen}
         data={editorInitialData}
+        predicateScale={predicateScale}
         onClose={() => setIsEditorModalOpen(false)}
         onSaved={() => fetchOverrides(academicYear, selectedSemester)}
+      />
+
+      <SDPredicateScaleModal
+        isOpen={isPredicateScaleModalOpen}
+        initialScale={predicateScale}
+        onClose={() => setIsPredicateScaleModalOpen(false)}
+        onSaved={(updated) => setPredicateScale(updated)}
       />
 
       <RapotKopEditorModal

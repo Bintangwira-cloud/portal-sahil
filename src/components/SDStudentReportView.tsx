@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
   CheckCircle2,
@@ -11,11 +11,12 @@ import {
   Award,
   Loader2,
 } from "lucide-react";
-import { SDReportOverride } from "@/types";
+import { SDReportOverride, SDPredicateScale } from "@/types";
 import {
   calculateAttendancePercentage,
   getSDPredicate,
 } from "@/lib/utils/rapot";
+import { getSDPredicateScaleAction } from "@/app/actions/rapot-actions";
 
 interface AttendanceSummaryInput {
   hadir: number;
@@ -43,6 +44,13 @@ export default function SDStudentReportView({
   liveAttStats,
 }: SDStudentReportViewProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [predicateScale, setPredicateScale] = useState<SDPredicateScale | null>(null);
+
+  useEffect(() => {
+    getSDPredicateScaleAction().then((res) => {
+      if (res.success && res.data) setPredicateScale(res.data);
+    });
+  }, []);
 
   const activeReport = reports[selectedIndex] || reports[0] || null;
 
@@ -82,12 +90,12 @@ export default function SDStudentReportView({
 
   const summary = useMemo(() => {
     if (!activeReport || activeReport.grades.length === 0) {
-      return { avg: 0, predicate: getSDPredicate(0) };
+      return { avg: 0, predicate: getSDPredicate(0, predicateScale) };
     }
     const sum = activeReport.grades.reduce((acc, g) => acc + Number(g.finalScore || 0), 0);
     const avg = Number((sum / activeReport.grades.length).toFixed(2));
-    return { avg, predicate: getSDPredicate(avg) };
-  }, [activeReport]);
+    return { avg, predicate: getSDPredicate(avg, predicateScale) };
+  }, [activeReport, predicateScale]);
 
   const groupAGrades = useMemo(
     () => (activeReport ? activeReport.grades.filter((g) => g.group === "A") : []),
@@ -174,7 +182,7 @@ export default function SDStudentReportView({
           </thead>
           <tbody className="divide-y divide-m3-outline">
             {rows.map((row, idx) => {
-              const pred = getSDPredicate(row.finalScore);
+              const pred = getSDPredicate(row.finalScore, predicateScale);
               return (
                 <tr key={`${row.subject}_${idx}`} className="hover:bg-m3-surfaceLow transition-colors">
                   <td className="py-2.5 px-3 text-center text-xs font-mono text-m3-onSurfaceVariant tabular-nums">
@@ -210,7 +218,7 @@ export default function SDStudentReportView({
       {/* Mobile Card List */}
       <div className="md:hidden print:hidden divide-y divide-m3-outline">
         {rows.map((row, idx) => {
-          const pred = getSDPredicate(row.finalScore);
+          const pred = getSDPredicate(row.finalScore, predicateScale);
           return (
             <div key={`${row.subject}_${idx}`} className="p-4 space-y-2.5">
               <div className="flex items-start justify-between gap-2">
