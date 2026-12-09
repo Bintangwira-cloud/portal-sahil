@@ -2354,6 +2354,44 @@ export function GuruDashboardView() {
           </Link>
         </div>
 
+        {unfilledReminderData.missingCount > 0 && (
+          <div className="rounded-xl border border-amber-300/70 dark:border-amber-700/60 bg-amber-50/70 dark:bg-amber-950/30 p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
+                <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                Pengingat Jurnal Belum Diisi ({unfilledReminderData.missingCount} sesi di {unfilledReminderData.periodLabel})
+              </span>
+            </div>
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
+              {[...unfilledReminderData.missingSessions]
+                .sort((a, b) => b.date.localeCompare(a.date))
+                .slice(0, 3)
+                .map((s) => (
+                  <div
+                    key={s.id}
+                    className="flex items-center justify-between gap-2.5 bg-m3-surface border border-m3-outline/70 rounded-lg px-2.5 py-1.5 text-[11px] flex-1 min-w-[220px]"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-semibold text-m3-onSurface truncate">
+                        {s.subject} &bull; {s.className}
+                      </p>
+                      <p className="text-[10.5px] text-m3-onSurfaceVariant truncate">
+                        {s.dayName}, {s.formattedDate} ({s.timeSlot})
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenJournalForMissingSession(s)}
+                      className="shrink-0 px-2.5 py-1 rounded-md bg-mti-navy text-white text-[10.5px] font-semibold hover:opacity-90 cursor-pointer"
+                    >
+                      Isi
+                    </button>
+                  </div>
+                ))}
+            </div>
+          </div>
+        )}
+
         <GuruJournalCalendarWidget
           journals={myAllJournals}
           teacherAttendance={teacherAttendanceRecords}
