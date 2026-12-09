@@ -14,6 +14,7 @@ import {
   where,
 } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
+import { getCachedReferenceDataAction } from "@/app/actions/cached-data-actions";
 import { useToast } from "@/context/ToastContext";
 import {
   Calendar,
@@ -288,10 +289,10 @@ export default function GuruJadwalPage() {
     try {
       setLoading(true);
 
-      // Parallel fetch Teachers and Schedules
-      const [snapTeachers, snapSched] = await Promise.all([
+      // Parallel fetch Teachers and cached Schedules + Kaldik
+      const [snapTeachers, refRes] = await Promise.all([
         getDocs(query(collection(db, "users"), where("role", "==", "guru"))),
-        getDocs(collection(db, "schedules")),
+        getCachedReferenceDataAction(["schedules", "kaldik"]),
       ]);
 
       const teacherNames = snapTeachers.docs
@@ -304,8 +305,7 @@ export default function GuruJadwalPage() {
       const myItems: MyScheduleItem[] = [];
       const seenClassDays = new Set<string>();
 
-      snapSched.forEach((docSnap) => {
-        const d = docSnap.data();
+      (refRes.success && refRes.data?.schedules ? refRes.data.schedules : []).forEach((d: any) => {
         const hari = d.hari || "";
         const angkatan = d.angkatan || d.className || "";
         const normClass = normalizeClassName(angkatan);
@@ -313,7 +313,7 @@ export default function GuruJadwalPage() {
         if (seenClassDays.has(classDayKey)) return;
         seenClassDays.add(classDayKey);
 
-        rawSchedules.push({ id: docSnap.id, ...d });
+        rawSchedules.push({ id: d.id, ...d });
 
         // Collect any teacher embedded in schedule slots
         if (d.slots) {
@@ -362,7 +362,7 @@ export default function GuruJadwalPage() {
                 const { timeStr, slotName } = resolveSlotInfo(slotId, hari, angkatan, d.slotDefs);
 
                 myItems.push({
-                  id: `${docSnap.id}_${slotId}`,
+                  id: `${d.id}_${slotId}`,
                   hari,
                   angkatan,
                   classId,
@@ -399,13 +399,11 @@ export default function GuruJadwalPage() {
         );
       }
 
-      // 3. Fetch Kaldik Academic Calendar Events
+      // 3. Kaldik Academic Calendar Events (from Vercel server cache)
       try {
-        const snapKaldik = await getDocs(collection(db, "kaldik"));
-        const rawKaldik: KaldikEvent[] = [];
-        snapKaldik.forEach((docSnap) => {
-          rawKaldik.push({ id: docSnap.id, ...docSnap.data() } as KaldikEvent);
-        });
+        const rawKaldik: KaldikEvent[] = (
+          refRes.success && refRes.data?.kaldik ? refRes.data.kaldik : []
+        ) as unknown as KaldikEvent[];
         rawKaldik.sort((a, b) => (a.startDate || "").localeCompare(b.startDate || ""));
         setKaldikEvents(rawKaldik);
       } catch (kaldikErr) {

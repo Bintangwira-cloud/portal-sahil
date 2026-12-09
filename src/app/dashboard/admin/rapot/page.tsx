@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
-import { getDb } from "@/lib/firebase";
-import { collection, getDocs, query, where } from "firebase/firestore";
+import { getCachedRapotDatasetAction } from "@/app/actions/cached-data-actions";
 import { useAuth } from "@/context/AuthContext";
 import {
   FileText,
@@ -201,56 +200,30 @@ export default function AdminRapotPage() {
   // ==========================================================================
   // FETCH DATA
   // ==========================================================================
-  const fetchData = async () => {
+  const fetchData = async (forceRefresh?: boolean | React.MouseEvent) => {
     setRefreshing(true);
+    const shouldForce = forceRefresh === true;
     const timeoutTimer = setTimeout(() => {
       setLoading(false);
       setRefreshing(false);
     }, 6000);
 
     try {
-      const db = getDb();
-      if (!db) {
-        clearTimeout(timeoutTimer);
-        setLoading(false);
-        setRefreshing(false);
-        return;
-      }
-
-      const usersRef = collection(db, "users");
-      const [usersSnap, attSnap, leavesSnap, aSnap, ansSnap, overridesRes] = await Promise.all([
-        getDocs(query(usersRef, where("role", "==", "siswa"))),
-        getDocs(collection(db, "attendance")),
-        getDocs(collection(db, "leave_requests")),
-        getDocs(collection(db, "assignments")),
-        getDocs(collection(db, "student_answers")),
+      const [datasetRes, overridesRes] = await Promise.all([
+        getCachedRapotDatasetAction(shouldForce),
         getDiniyahReportsAction()
       ]);
 
-      const studentsData: StudentItem[] = usersSnap.docs.map(d => {
-        const data = d.data();
-        return {
-          id: d.id,
-          name: data.name || "Tanpa Nama",
-          username: data.username || d.id,
-          nomorInduk: typeof data.nomorInduk === "string" ? data.nomorInduk : "",
-          className: data.className || "Umum",
-          category: data.category || "SMA",
-          gender: data.gender || "L",
-          birthDate: data.birthDate || "",
-          address: data.address || "",
-        };
-      });
-      setStudents(studentsData);
-
-      setAllAttendance(attSnap.docs.map(d => ({ id: d.id, ...d.data() })));
-      setAllLeaves(
-        leavesSnap.docs
-          .map(d => ({ id: d.id, ...d.data() }))
-          .filter((l: any) => l.status === "approved" || l.status === "disetujui")
-      );
-      setAllAssignments(aSnap.docs.map(d => ({ id: d.id, ...d.data() })));
-      setAllAnswers(ansSnap.docs.map(d => ({ id: d.id, ...d.data() })));
+      if (datasetRes.success && datasetRes.data) {
+        const siswaOnly = datasetRes.data.students.filter(
+          (s: any) => !s.role || s.role === "siswa"
+        );
+        setStudents(siswaOnly as StudentItem[]);
+        setAllAttendance(datasetRes.data.attendance);
+        setAllLeaves(datasetRes.data.leaves);
+        setAllAssignments(datasetRes.data.assignments);
+        setAllAnswers(datasetRes.data.answers);
+      }
 
       if (overridesRes.success && overridesRes.data) {
         const map: Record<string, DiniyahReportOverride> = {};

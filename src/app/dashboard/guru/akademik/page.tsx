@@ -18,6 +18,7 @@ import {
   limit,
 } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
+import { getCachedReferenceDataAction } from "@/app/actions/cached-data-actions";
 import { useToast } from "@/context/ToastContext";
 import { CopyMorph } from "@/components/ui/CopyMorph";
 import {
@@ -342,10 +343,9 @@ export default function GuruAkademikPage() {
           ? query(collection(db, "daily_progress"), orderBy("date", "desc"), limit(200))
           : query(collection(db, "daily_progress"), where("teacherId", "==", user.id));
 
-      const [snapJurnal, schedSnap, snapSyllabi] = await Promise.all([
+      const [snapJurnal, refRes] = await Promise.all([
         getDocs(journalQuery),
-        getDocs(collection(db, "schedules")),
-        getDocs(collection(db, "syllabi")),
+        getCachedReferenceDataAction(["schedules", "syllabi"]),
       ]);
 
       // A. Process Journals
@@ -384,8 +384,7 @@ export default function GuruAkademikPage() {
         }
       >();
 
-      schedSnap.forEach((docSnap) => {
-        const d = docSnap.data();
+      (refRes.success && refRes.data?.schedules ? refRes.data.schedules : []).forEach((d: any) => {
         const rawHari = (d.hari || d.day || "").trim();
         const schedHari = rawHari.replace(/['`]/g, "").toLowerCase();
         const targetHari = todayWIBName.replace(/['`]/g, "").toLowerCase();
@@ -453,7 +452,7 @@ export default function GuruAkademikPage() {
                   if (!slotName) slotName = slotId;
 
                   slotsForToday.push({
-                    id: `${docSnap.id}_${slotId}`,
+                    id: `${d.id}_${slotId}`,
                     hari: todayWIBName,
                     slotId,
                     slotName,
@@ -520,10 +519,9 @@ export default function GuruAkademikPage() {
       setTodaySchedule(slotsForToday);
 
       // C. Process Syllabi
-      let syllabiList: Syllabus[] = [];
-      snapSyllabi.forEach((d) => {
-        syllabiList.push({ id: d.id, ...d.data() } as Syllabus);
-      });
+      let syllabiList: Syllabus[] = (
+        refRes.success && refRes.data?.syllabi ? refRes.data.syllabi : []
+      ) as unknown as Syllabus[];
       if (syllabiList.length === 0) {
         syllabiList = DEFAULT_SEED_SYLLABI;
       }
@@ -643,8 +641,8 @@ export default function GuruAkademikPage() {
 
     try {
       setLoadingBooks(true);
-      const bookSnap = await getDocs(collection(db, "books"));
-      setBooks(bookSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      const refRes = await getCachedReferenceDataAction(["books"]);
+      setBooks(refRes.success && refRes.data?.books ? refRes.data.books : []);
       setBooksLoaded(true);
     } catch (err) {
       console.error("Gagal memuat buku:", err);

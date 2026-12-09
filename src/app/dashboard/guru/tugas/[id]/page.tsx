@@ -285,14 +285,26 @@ export default function DetailTugas({ params }: { params: { id: string } }) {
           }
         }
 
-        const qSnapshot = await getDocs(collection(db, "student_answers"));
-        const allAns = qSnapshot.docs.map(d => ({ id: d.id, ...d.data() } as StudentAnswer));
-        const matched = allAns.filter(ans => 
-          ans.assignmentId === data?.id || 
-          (targetQuizId && ans.quizId === targetQuizId) || 
-          (ans.assignmentId && targetQuizId && ans.assignmentId === targetQuizId)
-        );
-        setAnswers(matched);
+        const ansRef = collection(db, "student_answers");
+        const queries = [
+          getDocs(query(ansRef, where("assignmentId", "==", data.id!)))
+        ];
+        if (targetQuizId) {
+          queries.push(getDocs(query(ansRef, where("quizId", "==", targetQuizId))));
+          if (targetQuizId !== data.id) {
+            queries.push(getDocs(query(ansRef, where("assignmentId", "==", targetQuizId))));
+          }
+        }
+        const snaps = await Promise.all(queries);
+        const deduped = new Map<string, StudentAnswer>();
+        for (const snap of snaps) {
+          for (const d of snap.docs) {
+            if (!deduped.has(d.id)) {
+              deduped.set(d.id, { id: d.id, ...d.data() } as StudentAnswer);
+            }
+          }
+        }
+        setAnswers(Array.from(deduped.values()));
       }
     } catch (e) {
       console.error(e);

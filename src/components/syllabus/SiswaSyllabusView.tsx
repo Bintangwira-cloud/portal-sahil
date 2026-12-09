@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { getDb } from "@/lib/firebase";
-import { collection, getDocs } from "firebase/firestore";
+import { getCachedReferenceDataAction } from "@/app/actions/cached-data-actions";
 import {
   BookOpen,
   ChevronDown,
@@ -45,20 +44,12 @@ export default function SiswaSyllabusView({
     }
 
     const fetchSyllabi = async () => {
-      const db = getDb();
-      if (!db) {
-        setSyllabi(DEFAULT_SEED_SYLLABI);
-        setLoading(false);
-        return;
-      }
-
       try {
         setLoading(true);
-        const snap = await getDocs(collection(db, "syllabi"));
-        let list: Syllabus[] = [];
-        snap.forEach((d) => {
-          list.push({ id: d.id, ...d.data() } as Syllabus);
-        });
+        const refRes = await getCachedReferenceDataAction(["syllabi"]);
+        let list: Syllabus[] = (
+          refRes.success && refRes.data?.syllabi ? refRes.data.syllabi : []
+        ) as unknown as Syllabus[];
         if (list.length === 0) {
           list = DEFAULT_SEED_SYLLABI;
         }

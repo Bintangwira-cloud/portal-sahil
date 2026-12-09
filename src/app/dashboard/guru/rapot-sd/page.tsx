@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
-import { getDb } from "@/lib/firebase";
-import { collection, getDocs, query, where } from "firebase/firestore";
+import { getCachedRapotDatasetAction } from "@/app/actions/cached-data-actions";
 import { useAuth } from "@/context/AuthContext";
 import {
   FileText,
@@ -190,62 +189,46 @@ export default function RapotSDPage() {
   };
 
   // Load Data
-  const fetchData = async () => {
+  const fetchData = async (forceRefresh?: boolean | React.MouseEvent) => {
     setRefreshing(true);
+    const shouldForce = forceRefresh === true;
     const timeoutTimer = setTimeout(() => {
       setLoading(false);
       setRefreshing(false);
     }, 6000);
 
     try {
-      const db = getDb();
-      if (!db) {
-        clearTimeout(timeoutTimer);
-        setLoading(false);
-        setRefreshing(false);
-        return;
-      }
-
-      const usersRef = collection(db, "users");
-      const [usersSnap, attSnap, leaveSnap, aSnap, ansSnap, overridesRes] = await Promise.all([
-        getDocs(query(usersRef, where("role", "in", ["siswa", "wali_murid"]))),
-        getDocs(collection(db, "attendance")),
-        getDocs(collection(db, "leave_requests")),
-        getDocs(collection(db, "assignments")),
-        getDocs(collection(db, "student_answers")),
+      const [datasetRes, overridesRes] = await Promise.all([
+        getCachedRapotDatasetAction(shouldForce),
         getSDReportsByPeriodAction(academicYear, selectedSemester)
       ]);
 
-      const rawStudents: StudentItem[] = [];
-      usersSnap.forEach((docSnap) => {
-        const d = docSnap.data();
-        const cName = d.className || "";
-        const cat = d.category || "";
-
-        // Check if SD
-        const isSD = cat === "SD" || cName.toUpperCase().includes("SD") || KELAS_SD.includes(cName);
-        if (isSD) {
-          rawStudents.push({
-            id: docSnap.id,
-            name: d.name || "Santri SD",
-            username: d.username || docSnap.id,
-            nomorInduk: typeof d.nomorInduk === "string" ? d.nomorInduk : "",
-            className: d.className || "SD Kelas 1",
-            category: "SD",
-            gender: d.gender,
-            birthDate: d.birthDate,
-            address: d.address
-          });
-        }
-      });
-      setStudents(rawStudents);
-
-      setAllAttendance(attSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      setAllLeaves(
-        leaveSnap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((l: any) => l.status === "approved" || l.status === "disetujui")
-      );
-      setAllAssignments(aSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      setAllAnswers(ansSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      if (datasetRes.success && datasetRes.data) {
+        const rawStudents: StudentItem[] = [];
+        datasetRes.data.students.forEach((d: any) => {
+          const cName = d.className || "";
+          const cat = d.category || "";
+          const isSD = cat === "SD" || cName.toUpperCase().includes("SD") || KELAS_SD.includes(cName);
+          if (isSD) {
+            rawStudents.push({
+              id: d.id,
+              name: d.name || "Santri SD",
+              username: d.username || d.id,
+              nomorInduk: typeof d.nomorInduk === "string" ? d.nomorInduk : "",
+              className: d.className || "SD Kelas 1",
+              category: "SD",
+              gender: d.gender,
+              birthDate: d.birthDate,
+              address: d.address
+            });
+          }
+        });
+        setStudents(rawStudents);
+        setAllAttendance(datasetRes.data.attendance);
+        setAllLeaves(datasetRes.data.leaves);
+        setAllAssignments(datasetRes.data.assignments);
+        setAllAnswers(datasetRes.data.answers);
+      }
 
       if (overridesRes.success && overridesRes.data) {
         const map: Record<string, SDReportOverride> = {};

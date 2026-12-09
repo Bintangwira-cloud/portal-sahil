@@ -2,7 +2,8 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { getDb } from "@/lib/firebase";
-import { collection, getDocs, doc, updateDoc, getDoc } from "firebase/firestore";
+import { doc, updateDoc } from "firebase/firestore";
+import { searchDaurohCertificatesAction } from "@/app/actions/cached-data-actions";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Megaphone, Search, AlertTriangle, ArrowLeft, Award, FileText, MessageCircle, Loader2 } from "lucide-react";
@@ -37,30 +38,12 @@ function CekSertifikatContent() {
     setSearching(true);
     setHasSearched(false);
     try {
-      const db = getDb();
-      if (!db) return;
-
-      const regSnap = await getDocs(collection(db, "dauroh_registrations"));
-      const regs = regSnap.docs
-        .map(d => ({ id: d.id, ...(d.data() as any) }))
-        .filter(r => {
-          const rWa = String(r.whatsapp || "").replace(/[^0-9]/g, "");
-          return rWa === cleanWa || (cleanWa.length >= 8 && rWa.endsWith(cleanWa.slice(-8)));
-        });
-
-      const newCache = { ...daurohsCache };
-      for (const reg of regs) {
-        if (!newCache[reg.daurohId]) {
-          const dSnap = await getDoc(doc(db, "dauroh", reg.daurohId));
-          if (dSnap.exists()) {
-            newCache[reg.daurohId] = { id: dSnap.id, ...dSnap.data() };
-          }
-        }
+      const res = await searchDaurohCertificatesAction(waQuery);
+      if (res.success) {
+        setDaurohsCache((prev) => ({ ...prev, ...res.daurohs }));
+        setMyRegistrations(res.registrations);
+        setHasSearched(true);
       }
-
-      setDaurohsCache(newCache);
-      setMyRegistrations(regs);
-      setHasSearched(true);
     } catch (e) {
       console.error(e);
       setErrorMsg("Terjadi kesalahan saat mencari sertifikat.");
