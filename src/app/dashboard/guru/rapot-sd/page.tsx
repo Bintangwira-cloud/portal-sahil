@@ -153,6 +153,7 @@ export default function RapotSDPage() {
   const [printCatatanWali, setPrintCatatanWali] = useState(
     "Alhamdulillah ananda menunjukkan semangat belajar dan adab yang baik di sekolah. Diharapkan terus istiqomah dalam muroja'ah tahfidz dan sholat berjamaah di rumah."
   );
+  const [showAttendanceInPrint, setShowAttendanceInPrint] = useState(true);
 
   // ESC Listener & Scroll Lock
   useEffect(() => {
@@ -1553,6 +1554,21 @@ export default function RapotSDPage() {
                   );
                 }}
               />
+
+              <div className="sm:col-span-3 pt-1">
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-m3-onSurface cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={showAttendanceInPrint}
+                    onChange={(e) => setShowAttendanceInPrint(e.target.checked)}
+                    className="w-4 h-4 rounded border-m3-outline text-m3-secondary focus:ring-m3-secondary cursor-pointer"
+                  />
+                  <span>Tampilkan Rekap Kehadiran (Presensi) di Cetak/PDF</span>
+                  <span className="text-[11px] text-m3-onSurfaceVariant hidden sm:inline">
+                    (Matikan jika ingin Catatan Wali Kelas penuh 1 kolom agar tanda tangan muat di halaman 1)
+                  </span>
+                </label>
+              </div>
             </div>
 
             {/* Printable A4 Document Sheet */}
@@ -1670,28 +1686,30 @@ export default function RapotSDPage() {
                       </div>
 
                       {/* Rekap Absensi & Catatan Wali Kelas */}
-                      <div className="grid grid-cols-2 gap-3 pt-1 print-avoid-break">
-                        <div className="border border-slate-300 p-2.5 rounded-lg space-y-1">
-                          <h5 className="font-black text-[11px] uppercase text-slate-800 border-b border-slate-200 pb-1">
-                            Rekap Kehadiran (Presensi)
-                          </h5>
-                          <div className="flex justify-between text-[11px] py-0.5">
-                            <span>Sakit</span>
-                            <span className="font-bold">{selectedStudentReport.attStats.sakit} hari</span>
+                      <div className={`grid ${showAttendanceInPrint ? "grid-cols-2" : "grid-cols-1"} gap-3 pt-1 print-avoid-break`}>
+                        {showAttendanceInPrint && (
+                          <div className="border border-slate-300 p-2.5 rounded-lg space-y-1">
+                            <h5 className="font-black text-[11px] uppercase text-slate-800 border-b border-slate-200 pb-1">
+                              Rekap Kehadiran (Presensi)
+                            </h5>
+                            <div className="flex justify-between text-[11px] py-0.5">
+                              <span>Sakit</span>
+                              <span className="font-bold">{selectedStudentReport.attStats.sakit} hari</span>
+                            </div>
+                            <div className="flex justify-between text-[11px] py-0.5">
+                              <span>Izin</span>
+                              <span className="font-bold">{selectedStudentReport.attStats.izin} hari</span>
+                            </div>
+                            <div className="flex justify-between text-[11px] py-0.5">
+                              <span>Tanpa Keterangan (Alpa)</span>
+                              <span className="font-bold">{selectedStudentReport.attStats.alpa} hari</span>
+                            </div>
+                            <div className="flex justify-between text-[11px] font-bold pt-1 border-t border-slate-200 text-blue-700">
+                              <span>Persentase Kehadiran</span>
+                              <span>{selectedStudentReport.kehadiranScore}%</span>
+                            </div>
                           </div>
-                          <div className="flex justify-between text-[11px] py-0.5">
-                            <span>Izin</span>
-                            <span className="font-bold">{selectedStudentReport.attStats.izin} hari</span>
-                          </div>
-                          <div className="flex justify-between text-[11px] py-0.5">
-                            <span>Tanpa Keterangan (Alpa)</span>
-                            <span className="font-bold">{selectedStudentReport.attStats.alpa} hari</span>
-                          </div>
-                          <div className="flex justify-between text-[11px] font-bold pt-1 border-t border-slate-200 text-blue-700">
-                            <span>Persentase Kehadiran</span>
-                            <span>{selectedStudentReport.kehadiranScore}%</span>
-                          </div>
-                        </div>
+                        )}
 
                         <div className="border border-slate-300 p-2.5 rounded-lg">
                           <h5 className="font-black text-[11px] uppercase text-slate-800 border-b border-slate-200 pb-1">

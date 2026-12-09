@@ -152,6 +152,7 @@ export default function RapotTKPage() {
   // Print Preview Modal State
   const [isPrintOpen, setIsPrintOpen] = useState<boolean>(false);
   const [printReport, setPrintReport] = useState<TKReport | null>(null);
+  const [showAttendanceInPrint, setShowAttendanceInPrint] = useState<boolean>(true);
   const [isDownloadingPDF, setIsDownloadingPDF] = useState<boolean>(false);
   const printAreaRef = useRef<HTMLDivElement>(null);
   const [kopSettings, setKopSettings] = useState<RapotKopSettings | null>(null);
@@ -1911,6 +1912,18 @@ export default function RapotTKPage() {
                 />
               </div>
 
+              <div className="sm:col-span-3">
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-m3-onSurface cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={showAttendanceInPrint}
+                    onChange={(e) => setShowAttendanceInPrint(e.target.checked)}
+                    className="w-4 h-4 rounded border-m3-outline text-m3-secondary focus:ring-m3-secondary cursor-pointer"
+                  />
+                  <span>Tampilkan Rekapitulasi Kehadiran di Cetak/PDF</span>
+                </label>
+              </div>
+
               {(() => {
                 const targetStudent = students.find((s) => s.id === printReport.studentId);
                 return (
@@ -2150,42 +2163,44 @@ export default function RapotTKPage() {
 
                       {/* Section IV: Kehadiran & Catatan */}
                       <div className="grid grid-cols-3 gap-3 text-[11px] mb-5 print-avoid-break">
-                        <div className="col-span-1 border border-slate-300 p-2.5 rounded-lg">
-                          <h5 className="font-bold text-slate-800 mb-1.5 border-b border-slate-200 pb-1">
-                            Rekapitulasi Kehadiran
-                          </h5>
-                          <table className="w-full text-slate-700">
-                            <tbody>
-                              <tr>
-                                <td className="py-0.5">Hadir</td>
-                                <td>:</td>
-                                <td className="font-bold text-right">{printReport.attendanceSummary.hadir} hari</td>
-                              </tr>
-                              <tr>
-                                <td className="py-0.5">Sakit</td>
-                                <td>:</td>
-                                <td className="text-right">{printReport.attendanceSummary.sakit} hari</td>
-                              </tr>
-                              <tr>
-                                <td className="py-0.5">Izin</td>
-                                <td>:</td>
-                                <td className="text-right">{printReport.attendanceSummary.izin} hari</td>
-                              </tr>
-                              <tr>
-                                <td className="py-0.5">Alpa</td>
-                                <td>:</td>
-                                <td className="text-right">{printReport.attendanceSummary.alpa} hari</td>
-                              </tr>
-                              <tr>
-                                <td className="py-0.5">Kajian Parenting</td>
-                                <td>:</td>
-                                <td className="text-right">{printReport.attendanceSummary.kajianParenting ?? 0} kali</td>
-                              </tr>
-                            </tbody>
-                          </table>
-                        </div>
+                        {showAttendanceInPrint && (
+                          <div className="col-span-1 border border-slate-300 p-2.5 rounded-lg">
+                            <h5 className="font-bold text-slate-800 mb-1.5 border-b border-slate-200 pb-1">
+                              Rekapitulasi Kehadiran
+                            </h5>
+                            <table className="w-full text-slate-700">
+                              <tbody>
+                                <tr>
+                                  <td className="py-0.5">Hadir</td>
+                                  <td>:</td>
+                                  <td className="font-bold text-right">{printReport.attendanceSummary.hadir} hari</td>
+                                </tr>
+                                <tr>
+                                  <td className="py-0.5">Sakit</td>
+                                  <td>:</td>
+                                  <td className="text-right">{printReport.attendanceSummary.sakit} hari</td>
+                                </tr>
+                                <tr>
+                                  <td className="py-0.5">Izin</td>
+                                  <td>:</td>
+                                  <td className="text-right">{printReport.attendanceSummary.izin} hari</td>
+                                </tr>
+                                <tr>
+                                  <td className="py-0.5">Alpa</td>
+                                  <td>:</td>
+                                  <td className="text-right">{printReport.attendanceSummary.alpa} hari</td>
+                                </tr>
+                                <tr>
+                                  <td className="py-0.5">Kajian Parenting</td>
+                                  <td>:</td>
+                                  <td className="text-right">{printReport.attendanceSummary.kajianParenting ?? 0} kali</td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
 
-                        <div className="col-span-2 border border-slate-300 p-2.5 rounded-lg">
+                        <div className={`${showAttendanceInPrint ? "col-span-2" : "col-span-3"} border border-slate-300 p-2.5 rounded-lg`}>
                           <h5 className="font-bold text-slate-800 mb-1.5 border-b border-slate-200 pb-1">
                             Catatan &amp; Nasehat Ustadzah
                           </h5>
