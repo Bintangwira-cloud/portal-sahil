@@ -1579,15 +1579,15 @@ export default function RapotSDPage() {
                   const isCompactSD = selectedStudentReport.grades.length > 10;
                   const groupARows = selectedStudentReport.grades.filter((g) => g.group === "A");
                   const groupBRows = selectedStudentReport.grades.filter((g) => g.group === "B");
-                  const cellPad = isCompactSD ? "p-1.5" : "p-2";
+                  const cellPad = isCompactSD ? "px-1.5 py-1" : "p-2";
                   const tableText = isCompactSD ? "text-[10px]" : "text-[11px]";
 
                   const sdKop = resolveRapotKopUnit(kopSettings, "sd");
                   return (
                     <div
                       id="rapot-sd-print-sheet"
-                      className={`w-full max-w-[210mm] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl leading-relaxed print:shadow-none print:rounded-none print:p-[10mm] print:m-0 print:w-[210mm] ${
-                        isCompactSD ? "p-5 sm:p-7 space-y-3 text-[11px]" : "p-7 sm:p-9 space-y-4 text-xs"
+                      className={`w-full max-w-[210mm] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl leading-snug print:shadow-none print:rounded-none print:p-[10mm] print:m-0 print:w-[210mm] ${
+                        isCompactSD ? "px-5 pt-5 pb-3 sm:px-7 sm:pt-6 space-y-2 text-[10.5px]" : "p-7 sm:p-9 space-y-4 text-xs"
                       }`}
                     >
                       {/* Kop Surat Resmi */}
@@ -1722,19 +1722,19 @@ export default function RapotSDPage() {
                       </div>
 
                       {/* Kolom Tanda Tangan */}
-                      <div className={`grid grid-cols-3 text-center ${isCompactSD ? "pt-4" : "pt-6"} text-[11px] gap-4 print-avoid-break`}>
+                      <div className={`grid grid-cols-3 text-center ${isCompactSD ? "pt-2" : "pt-6"} text-[11px] gap-4 print-avoid-break`}>
                         <div>
-                          <p className={`text-slate-500 ${isCompactSD ? "mb-10" : "mb-12"}`}>Mengetahui,<br />Orang Tua / Wali Murid</p>
+                          <p className={`text-slate-500 ${isCompactSD ? "mb-8" : "mb-12"}`}>Mengetahui,<br />Orang Tua / Wali Murid</p>
                           <p className="font-bold underline text-slate-900">( ............................................ )</p>
                         </div>
 
                         <div>
-                          <p className={`text-slate-500 ${isCompactSD ? "mb-10" : "mb-12"}`}>Mengetahui,<br />{sdKop.principalTitle || "Kepala Sekolah SD Sahil"}</p>
+                          <p className={`text-slate-500 ${isCompactSD ? "mb-8" : "mb-12"}`}>Mengetahui,<br />{sdKop.principalTitle || "Kepala Sekolah SD Sahil"}</p>
                           <p className="font-bold underline text-slate-900">({printKepsekName || sdKop.principalName || "Kepala Sekolah"})</p>
                         </div>
 
                         <div>
-                          <p className={`text-slate-500 ${isCompactSD ? "mb-10" : "mb-12"}`}>{printDatePlace}<br />Guru / Wali Kelas</p>
+                          <p className={`text-slate-500 ${isCompactSD ? "mb-8" : "mb-12"}`}>{printDatePlace}<br />Guru / Wali Kelas</p>
                           <p className="font-bold underline text-slate-900">({printWaliKelasName})</p>
                         </div>
                       </div>
