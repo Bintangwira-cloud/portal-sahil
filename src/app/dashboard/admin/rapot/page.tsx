@@ -1789,6 +1789,7 @@ export default function AdminRapotPage() {
                         kop={diniyahKop}
                         periodLine={`Tahun Ajaran ${printAcademicYear} • ${printSemester}`}
                         compact={isCompactDiniyahP1}
+                        bannerImageSrc="/images/kop-rapot-sahil.png"
                       />
 
                       {/* IDENTITAS SANTRI (2 KOLOM RAPI SERAGAM SD) */}

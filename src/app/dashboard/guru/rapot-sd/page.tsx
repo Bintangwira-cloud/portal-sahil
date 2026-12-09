@@ -1585,6 +1585,7 @@ export default function RapotSDPage() {
                         kop={sdKop}
                         periodLine={`Tahun Ajaran ${academicYear} • Semester ${selectedSemester === 1 ? "Ganjil (1)" : "Genap (2)"}`}
                         compact={isCompactSD}
+                        bannerImageSrc="/images/kop-rapot-sahil.png"
                       />
 
                       {/* Identitas Santri */}
