@@ -3058,10 +3058,10 @@ export default function KeuanganAdmin() {
                     <div className="space-y-2">
                       <h4 className="text-xs font-semibold text-m3-onSurfaceVariant">Daftar Tagihan Siswa</h4>
                       {studentDrawerInvoices.map(inv => (
-                        <div key={inv.id} className="p-3 bg-white border border-slate-200 rounded-xl flex justify-between items-center">
+                        <div key={inv.id} className="p-3 bg-m3-surfaceLow border border-m3-outline rounded-xl flex justify-between items-center">
                           <div>
-                            <div className="font-bold text-xs text-slate-800">{inv.itemName}</div>
-                            <div className="text-[11px] text-slate-500 font-mono">Rp {(inv.amount || 0).toLocaleString("id-ID")}</div>
+                            <div className="font-bold text-xs text-m3-onSurface">{inv.itemName}</div>
+                            <div className="text-[11px] text-m3-onSurfaceVariant font-mono">Rp {(inv.amount || 0).toLocaleString("id-ID")}</div>
                           </div>
                           <div>
                             {inv.status === "Lunas" ? (

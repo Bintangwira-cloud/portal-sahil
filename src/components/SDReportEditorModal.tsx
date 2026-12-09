@@ -426,9 +426,9 @@ export default function SDReportEditorModal({
       aria-modal="true"
       aria-labelledby="sd-editor-title"
     >
-      <div className="bg-white dark:bg-[#111C24] w-full max-w-5xl max-h-[94vh] rounded-2xl border border-[#DDE3E8] dark:border-slate-800 shadow-m3-3 flex flex-col overflow-hidden">
+      <div className="bg-m3-surface w-full max-w-5xl max-h-[94vh] rounded-2xl border border-m3-outline shadow-m3-3 flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="bg-[#07364B] text-white px-5 py-4 sm:px-6 flex items-start sm:items-center justify-between gap-4 border-b border-slate-700">
+        <div className="bg-mti-navy text-white px-5 py-4 sm:px-6 flex items-start sm:items-center justify-between gap-4 border-b border-slate-700">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h2 id="sd-editor-title" className="text-base sm:text-lg font-bold text-white truncate">
@@ -442,6 +442,9 @@ export default function SDReportEditorModal({
             </div>
             <p className="text-xs text-slate-200 mt-0.5">
               {data.student.className} | NIS: {data.student.username} | TA {data.academicYear} (Semester {data.semester})
+            </p>
+            <p className="text-[11px] text-slate-300 mt-1">
+              Alur: 1. Edit Nilai Mapel &amp; Capaian &rarr; 2. Atur Kehadiran &amp; Catatan Wali &rarr; Simpan Perubahan.
             </p>
           </div>
 
@@ -457,15 +460,15 @@ export default function SDReportEditorModal({
         </div>
 
         {/* Live Summary Strip + Tabs */}
-        <div className="px-5 py-3 bg-[#F6F7F8] dark:bg-[#17232D] border-b border-[#DDE3E8] dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="px-5 py-3 bg-m3-surfaceLow border-b border-m3-outline flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setActiveTab("grades")}
               className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B] dark:focus-visible:ring-blue-400 cursor-pointer ${
                 activeTab === "grades"
-                  ? "bg-[#07364B] text-white"
-                  : "bg-white dark:bg-slate-800 text-[#172B3A] dark:text-slate-200 border border-[#DDE3E8] dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
+                  ? "bg-mti-navy text-white"
+                  : "bg-m3-surface text-m3-onSurface border border-m3-outline hover:bg-m3-surfaceLow"
               }`}
             >
               <BookOpen className="w-4 h-4" />
@@ -477,8 +480,8 @@ export default function SDReportEditorModal({
               onClick={() => setActiveTab("attendance")}
               className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B] dark:focus-visible:ring-blue-400 cursor-pointer ${
                 activeTab === "attendance"
-                  ? "bg-[#07364B] text-white"
-                  : "bg-white dark:bg-slate-800 text-[#172B3A] dark:text-slate-200 border border-[#DDE3E8] dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
+                  ? "bg-mti-navy text-white"
+                  : "bg-m3-surface text-m3-onSurface border border-m3-outline hover:bg-m3-surfaceLow"
               }`}
             >
               <UserCheck className="w-4 h-4" />
@@ -487,16 +490,16 @@ export default function SDReportEditorModal({
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-xs">
-            <div className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 flex items-center gap-2 tabular-nums">
+            <div className="px-3 py-1.5 rounded-xl bg-m3-surface border border-m3-outline flex items-center gap-2 tabular-nums">
               <Award className="w-4 h-4 text-[#07364B] dark:text-blue-400" />
-              <span className="text-[#586979] dark:text-slate-400 font-semibold">Rata-rata:</span>
+              <span className="text-m3-onSurfaceVariant font-semibold">Rata-rata:</span>
               <span className="font-bold text-sm text-[#07364B] dark:text-white">{liveSummary.avg}</span>
               <span className="font-bold text-[#006B36] dark:text-emerald-400">
                 ({liveSummary.predicate.predicate})
               </span>
             </div>
-            <div className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 flex items-center gap-1.5 tabular-nums">
-              <span className="text-[#586979] dark:text-slate-400 font-semibold">Kehadiran:</span>
+            <div className="px-3 py-1.5 rounded-xl bg-m3-surface border border-m3-outline flex items-center gap-1.5 tabular-nums">
+              <span className="text-m3-onSurfaceVariant font-semibold">Kehadiran:</span>
               <span className="font-bold text-[#006B36] dark:text-emerald-400">{liveKehadiranScore}%</span>
             </div>
           </div>
@@ -518,8 +521,8 @@ export default function SDReportEditorModal({
             {activeTab === "grades" ? (
               <div className="space-y-6">
                 {/* Helper Toolbar */}
-                <div className="p-3.5 rounded-2xl bg-[#FBFAF7] dark:bg-slate-900/60 border border-[#DDE3E8] dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <label className="flex items-center gap-2.5 text-xs font-bold text-[#172B3A] dark:text-slate-200 cursor-pointer min-h-[44px]">
+                <div className="p-3.5 rounded-2xl bg-[#FBFAF7] dark:bg-slate-900/60 border border-m3-outline flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <label className="flex items-center gap-2.5 text-xs font-bold text-m3-onSurface cursor-pointer min-h-[44px]">
                     <input
                       type="checkbox"
                       checked={autoComputeFinal}
@@ -535,7 +538,7 @@ export default function SDReportEditorModal({
                     <button
                       type="button"
                       onClick={handleRecalculateAllFinals}
-                      className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-[#172B3A] dark:text-slate-200 border border-[#DDE3E8] dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B] cursor-pointer"
+                      className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-m3-surface text-m3-onSurface border border-m3-outline hover:bg-m3-surfaceLow flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B] cursor-pointer"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
                       <span>Hitung Ulang Semua</span>
@@ -543,7 +546,7 @@ export default function SDReportEditorModal({
                     <button
                       type="button"
                       onClick={handleSyncDefaultNotes}
-                      className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-[#172B3A] dark:text-slate-200 border border-[#DDE3E8] dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B] cursor-pointer"
+                      className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-m3-surface text-m3-onSurface border border-m3-outline hover:bg-m3-surfaceLow flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B] cursor-pointer"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>Sesuaikan Deskripsi Predikat</span>
@@ -552,8 +555,8 @@ export default function SDReportEditorModal({
                 </div>
 
                 {/* Tambah Mapel Baru (Dari Daftar SD atau Ketik Manual) */}
-                <div className="p-3.5 rounded-2xl bg-[#FBFAF7] dark:bg-slate-900/60 border border-[#DDE3E8] dark:border-slate-800 space-y-2.5">
-                  <div className="text-xs font-bold text-[#172B3A] dark:text-slate-200">
+                <div className="p-3.5 rounded-2xl bg-[#FBFAF7] dark:bg-slate-900/60 border border-m3-outline space-y-2.5">
+                  <div className="text-xs font-bold text-m3-onSurface">
                     Tambah Mata Pelajaran ke Rapot Siswa
                   </div>
                   <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
@@ -566,7 +569,7 @@ export default function SDReportEditorModal({
                         if (match) setNewSubjectGroup(match.group);
                       }}
                       aria-label="Pilih atau ketik mata pelajaran SD"
-                      className="flex-1 min-h-[44px] px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
+                      className="flex-1 min-h-[44px] px-3 py-2 text-xs font-semibold bg-m3-surface border border-m3-outline rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
                     >
                       <option value="__custom__">Ketik Nama Mata Pelajaran Baru (Manual)...</option>
                       {presetOptions.map((opt) => (
@@ -589,7 +592,7 @@ export default function SDReportEditorModal({
                         }}
                         placeholder="Nama mapel baru (misal: Komputer / Mulok)..."
                         aria-label="Ketik nama mata pelajaran baru SD"
-                        className="flex-1 min-h-[44px] px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
+                        className="flex-1 min-h-[44px] px-3 py-2 text-xs font-semibold bg-m3-surface border border-m3-outline rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
                       />
                     )}
 
@@ -597,7 +600,7 @@ export default function SDReportEditorModal({
                       value={newSubjectGroup}
                       onChange={(e) => setNewSubjectGroup(e.target.value === "B" ? "B" : "A")}
                       aria-label="Pilih kelompok mata pelajaran SD"
-                      className="min-h-[44px] px-3 py-2 text-xs font-bold bg-white dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
+                      className="min-h-[44px] px-3 py-2 text-xs font-bold bg-m3-surface border border-m3-outline rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
                     >
                       <option value="A">Kelompok A (Diniyyah)</option>
                       <option value="B">Kelompok B (Umum)</option>
@@ -615,7 +618,7 @@ export default function SDReportEditorModal({
                 </div>
 
                 {grades.length === 0 ? (
-                  <div className="p-8 text-center rounded-2xl border border-[#DDE3E8] dark:border-slate-800 text-xs text-[#586979] dark:text-slate-400">
+                  <div className="p-8 text-center rounded-2xl border border-m3-outline text-xs text-m3-onSurfaceVariant">
                     Belum ada daftar mata pelajaran untuk siswa ini. Tambahkan minimal 1 mata pelajaran di atas.
                   </div>
                 ) : (
@@ -629,15 +632,15 @@ export default function SDReportEditorModal({
                       </h3>
 
                       {group.rows.length === 0 ? (
-                        <div className="p-4 rounded-2xl border border-dashed border-[#DDE3E8] dark:border-slate-700 text-xs text-[#586979] dark:text-slate-400 text-center">
+                        <div className="p-4 rounded-2xl border border-dashed border-m3-outline text-xs text-m3-onSurfaceVariant text-center">
                           Tidak ada mapel di kelompok ini. Anda dapat menambah atau memindahkan mapel ke kelompok ini.
                         </div>
                       ) : (
                         <>
                           {/* Desktop Table */}
-                          <div className="hidden md:block rounded-2xl border border-[#DDE3E8] dark:border-slate-800 overflow-hidden">
+                          <div className="hidden md:block rounded-2xl border border-m3-outline overflow-hidden">
                             <table className="w-full text-xs text-left border-collapse">
-                              <thead className="bg-[#F6F7F8] dark:bg-slate-800/80 text-[#172B3A] dark:text-slate-200 font-bold border-b border-[#DDE3E8] dark:border-slate-700">
+                              <thead className="bg-[#F6F7F8] dark:bg-slate-800/80 text-m3-onSurface font-bold border-b border-m3-outline">
                                 <tr>
                                   <th className="p-3 w-[23%]">Nama Mata Pelajaran</th>
                                   <th className="p-3 text-center w-20">Kelompok</th>
@@ -660,7 +663,7 @@ export default function SDReportEditorModal({
                                           aria-label={`Nama mata pelajaran baris ${row.idx + 1}`}
                                           value={row.subject}
                                           onChange={(e) => updateGradeRow(row.idx, "subject", e.target.value)}
-                                          className="w-full min-h-[44px] px-2.5 py-2 font-bold bg-white dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B] dark:focus-visible:ring-blue-400"
+                                          className="w-full min-h-[44px] px-2.5 py-2 font-bold bg-m3-surface border border-m3-outline rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B] dark:focus-visible:ring-blue-400"
                                         />
                                       </td>
                                       <td className="p-2 text-center">
@@ -668,7 +671,7 @@ export default function SDReportEditorModal({
                                           aria-label={`Kelompok mapel ${row.subject}`}
                                           value={row.group}
                                           onChange={(e) => updateGradeRow(row.idx, "group", e.target.value)}
-                                          className="w-16 min-h-[44px] px-1.5 text-center font-bold bg-white dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
+                                          className="w-16 min-h-[44px] px-1.5 text-center font-bold bg-m3-surface border border-m3-outline rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
                                         >
                                           <option value="A">A</option>
                                           <option value="B">B</option>
@@ -682,7 +685,7 @@ export default function SDReportEditorModal({
                                           aria-label={`Nilai tugas ${row.subject}`}
                                           value={row.tugasAvg}
                                           onChange={(e) => updateGradeRow(row.idx, "tugasAvg", e.target.value)}
-                                          className="w-16 min-h-[44px] px-1.5 text-center font-bold bg-white dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B] dark:focus-visible:ring-blue-400"
+                                          className="w-16 min-h-[44px] px-1.5 text-center font-bold bg-m3-surface border border-m3-outline rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B] dark:focus-visible:ring-blue-400"
                                         />
                                       </td>
                                       <td className="p-2 text-center">
@@ -693,7 +696,7 @@ export default function SDReportEditorModal({
                                           aria-label={`Nilai ujian ${row.subject}`}
                                           value={row.ujianAvg}
                                           onChange={(e) => updateGradeRow(row.idx, "ujianAvg", e.target.value)}
-                                          className="w-16 min-h-[44px] px-1.5 text-center font-bold bg-white dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B] dark:focus-visible:ring-blue-400"
+                                          className="w-16 min-h-[44px] px-1.5 text-center font-bold bg-m3-surface border border-m3-outline rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B] dark:focus-visible:ring-blue-400"
                                         />
                                       </td>
                                       <td className="p-2 text-center">
@@ -718,7 +721,7 @@ export default function SDReportEditorModal({
                                           onChange={(e) =>
                                             updateGradeRow(row.idx, "achievementNote", e.target.value)
                                           }
-                                          className="w-full min-h-[44px] px-2.5 py-2 bg-white dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 rounded-xl text-[#172B3A] dark:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B] dark:focus-visible:ring-blue-400"
+                                          className="w-full min-h-[44px] px-2.5 py-2 bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B] dark:focus-visible:ring-blue-400"
                                         />
                                       </td>
                                       <td className="p-2 text-center">
@@ -745,18 +748,18 @@ export default function SDReportEditorModal({
                               return (
                                 <div
                                   key={row.idx}
-                                  className="p-4 rounded-2xl border border-[#DDE3E8] dark:border-slate-800 bg-white dark:bg-slate-900/50 space-y-3"
+                                  className="p-4 rounded-2xl border border-m3-outline bg-m3-surface/50 space-y-3"
                                 >
                                   <div className="flex items-start justify-between gap-2">
                                     <div className="flex-1 space-y-1.5">
-                                      <label className="block text-[11px] font-bold text-[#586979] dark:text-slate-400">
+                                      <label className="block text-[11px] font-bold text-m3-onSurfaceVariant">
                                         Nama Mata Pelajaran
                                       </label>
                                       <input
                                         type="text"
                                         value={row.subject}
                                         onChange={(e) => updateGradeRow(row.idx, "subject", e.target.value)}
-                                        className="w-full min-h-[44px] px-3 text-xs font-bold bg-slate-50 dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
+                                        className="w-full min-h-[44px] px-3 text-xs font-bold bg-m3-surfaceLow border border-m3-outline rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
                                       />
                                     </div>
                                     <button
@@ -774,7 +777,7 @@ export default function SDReportEditorModal({
                                       aria-label={`Kelompok mapel ${row.subject}`}
                                       value={row.group}
                                       onChange={(e) => updateGradeRow(row.idx, "group", e.target.value)}
-                                      className="min-h-[44px] px-3 text-xs font-bold bg-slate-50 dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 rounded-xl text-[#172B3A] dark:text-white"
+                                      className="min-h-[44px] px-3 text-xs font-bold bg-m3-surfaceLow border border-m3-outline rounded-xl text-[#172B3A] dark:text-white"
                                     >
                                       <option value="A">Kelompok A (Diniyyah)</option>
                                       <option value="B">Kelompok B (Umum)</option>
@@ -786,7 +789,7 @@ export default function SDReportEditorModal({
 
                                   <div className="grid grid-cols-3 gap-2">
                                     <div>
-                                      <label className="block text-[11px] font-bold text-[#586979] dark:text-slate-400 mb-1">
+                                      <label className="block text-[11px] font-bold text-m3-onSurfaceVariant mb-1">
                                         Tugas
                                       </label>
                                       <input
@@ -795,11 +798,11 @@ export default function SDReportEditorModal({
                                         max={100}
                                         value={row.tugasAvg}
                                         onChange={(e) => updateGradeRow(row.idx, "tugasAvg", e.target.value)}
-                                        className="w-full min-h-[44px] px-2 text-center font-bold bg-slate-50 dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
+                                        className="w-full min-h-[44px] px-2 text-center font-bold bg-m3-surfaceLow border border-m3-outline rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
                                       />
                                     </div>
                                     <div>
-                                      <label className="block text-[11px] font-bold text-[#586979] dark:text-slate-400 mb-1">
+                                      <label className="block text-[11px] font-bold text-m3-onSurfaceVariant mb-1">
                                         Ujian
                                       </label>
                                       <input
@@ -808,7 +811,7 @@ export default function SDReportEditorModal({
                                         max={100}
                                         value={row.ujianAvg}
                                         onChange={(e) => updateGradeRow(row.idx, "ujianAvg", e.target.value)}
-                                        className="w-full min-h-[44px] px-2 text-center font-bold bg-slate-50 dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
+                                        className="w-full min-h-[44px] px-2 text-center font-bold bg-m3-surfaceLow border border-m3-outline rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
                                       />
                                     </div>
                                     <div>
@@ -826,7 +829,7 @@ export default function SDReportEditorModal({
                                     </div>
                                   </div>
                                   <div>
-                                    <label className="block text-[11px] font-bold text-[#586979] dark:text-slate-400 mb-1">
+                                    <label className="block text-[11px] font-bold text-m3-onSurfaceVariant mb-1">
                                       Catatan Capaian
                                     </label>
                                     <input
@@ -835,7 +838,7 @@ export default function SDReportEditorModal({
                                       onChange={(e) =>
                                         updateGradeRow(row.idx, "achievementNote", e.target.value)
                                       }
-                                      className="w-full min-h-[44px] px-3 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 rounded-xl text-[#172B3A] dark:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
+                                      className="w-full min-h-[44px] px-3 py-2 text-xs bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
                                     />
                                   </div>
                                 </div>
@@ -851,17 +854,17 @@ export default function SDReportEditorModal({
             ) : (
               <div className="space-y-6">
                 {/* Attendance Override */}
-                <div className="p-4 sm:p-5 rounded-2xl border border-[#DDE3E8] dark:border-slate-800 bg-[#FBFAF7] dark:bg-slate-900/50 space-y-4">
+                <div className="p-4 sm:p-5 rounded-2xl border border-m3-outline bg-[#FBFAF7] dark:bg-slate-900/50 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <h3 className="text-sm font-extrabold text-[#172B3A] dark:text-white">
                         Rekap Kehadiran pada Buku Rapot SD
                       </h3>
-                      <p className="text-xs text-[#586979] dark:text-slate-400 mt-0.5">
+                      <p className="text-xs text-m3-onSurfaceVariant mt-0.5">
                         Aktifkan penyesuaian manual apabila rekap presensi fisik berbeda dengan catatan otomatis sistem.
                       </p>
                     </div>
-                    <label className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-[#DDE3E8] dark:border-slate-700 text-xs font-bold text-[#172B3A] dark:text-white cursor-pointer shrink-0">
+                    <label className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-m3-surface border border-m3-outline text-xs font-bold text-[#172B3A] dark:text-white cursor-pointer shrink-0">
                       <input
                         type="checkbox"
                         checked={attendanceOverride.enabled}
@@ -908,7 +911,7 @@ export default function SDReportEditorModal({
                               [item.key]: Math.max(0, Number(e.target.value) || 0),
                             }))
                           }
-                          className="w-full min-h-[44px] px-3 font-bold bg-white dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 rounded-xl text-[#172B3A] dark:text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
+                          className="w-full min-h-[44px] px-3 font-bold bg-m3-surface border border-m3-outline rounded-xl text-[#172B3A] dark:text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
                         />
                       </div>
                     ))}
@@ -916,14 +919,14 @@ export default function SDReportEditorModal({
                 </div>
 
                 {/* Print Meta & Catatan Wali */}
-                <div className="p-4 sm:p-5 rounded-2xl border border-[#DDE3E8] dark:border-slate-800 bg-white dark:bg-slate-900/50 space-y-4">
+                <div className="p-4 sm:p-5 rounded-2xl border border-m3-outline bg-m3-surface/50 space-y-4">
                   <h3 className="text-sm font-extrabold text-[#172B3A] dark:text-white">
                     Catatan Wali Kelas &amp; Pengesahan Cetak Rapot
                   </h3>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                     <div>
-                      <label className="block font-bold text-[#172B3A] dark:text-slate-200 mb-1.5">
+                      <label className="block font-bold text-m3-onSurface mb-1.5">
                         Tempat &amp; Tanggal Rapot
                       </label>
                       <input
@@ -933,11 +936,11 @@ export default function SDReportEditorModal({
                           setPrintMeta((prev) => ({ ...prev, datePlace: e.target.value }))
                         }
                         placeholder="Semarang, 20 Desember 2024"
-                        className="w-full min-h-[44px] px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
+                        className="w-full min-h-[44px] px-3 py-2 bg-m3-surfaceLow border border-m3-outline rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
                       />
                     </div>
                     <div>
-                      <label className="block font-bold text-[#172B3A] dark:text-slate-200 mb-1.5">
+                      <label className="block font-bold text-m3-onSurface mb-1.5">
                         Nama Wali Kelas
                       </label>
                       <input
@@ -946,11 +949,11 @@ export default function SDReportEditorModal({
                         onChange={(e) =>
                           setPrintMeta((prev) => ({ ...prev, waliKelasName: e.target.value }))
                         }
-                        className="w-full min-h-[44px] px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
+                        className="w-full min-h-[44px] px-3 py-2 bg-m3-surfaceLow border border-m3-outline rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
                       />
                     </div>
                     <div>
-                      <label className="block font-bold text-[#172B3A] dark:text-slate-200 mb-1.5">
+                      <label className="block font-bold text-m3-onSurface mb-1.5">
                         Nama Kepala Sekolah
                       </label>
                       <input
@@ -959,13 +962,13 @@ export default function SDReportEditorModal({
                         onChange={(e) =>
                           setPrintMeta((prev) => ({ ...prev, kepsekName: e.target.value }))
                         }
-                        className="w-full min-h-[44px] px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
+                        className="w-full min-h-[44px] px-3 py-2 bg-m3-surfaceLow border border-m3-outline rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#172B3A] dark:text-slate-200 mb-1.5">
+                    <label className="block text-xs font-bold text-m3-onSurface mb-1.5">
                       Catatan Wali Kelas &amp; Perkembangan Karakter
                     </label>
                     <textarea
@@ -974,7 +977,7 @@ export default function SDReportEditorModal({
                       onChange={(e) =>
                         setPrintMeta((prev) => ({ ...prev, catatanWali: e.target.value }))
                       }
-                      className="w-full p-3 text-xs bg-slate-50 dark:bg-slate-900 border border-[#DDE3E8] dark:border-slate-700 rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
+                      className="w-full p-3 text-xs bg-m3-surfaceLow border border-m3-outline rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
                     />
                   </div>
                 </div>
@@ -983,7 +986,7 @@ export default function SDReportEditorModal({
           </div>
 
           {/* Footer */}
-          <div className="px-5 py-4 bg-[#F6F7F8] dark:bg-[#17232D] border-t border-[#DDE3E8] dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="px-5 py-4 bg-m3-surfaceLow border-t border-m3-outline flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               {data.hasManualOverride && (
                 <button
@@ -1007,7 +1010,7 @@ export default function SDReportEditorModal({
                 type="button"
                 onClick={onClose}
                 disabled={saving || resetting}
-                className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-[#172B3A] dark:text-slate-200 border border-[#DDE3E8] dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B] cursor-pointer"
+                className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-m3-surface text-m3-onSurface border border-m3-outline hover:bg-m3-surfaceLow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B] cursor-pointer"
               >
                 Batal
               </button>

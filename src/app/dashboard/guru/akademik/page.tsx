@@ -2482,6 +2482,31 @@ export default function GuruAkademikPage() {
       {/* ----------------------------------------------------------------- */}
       {activeTab === "jurnal" && (
         <div className="space-y-5">
+          {(() => {
+            const todayStr = getWIBDateString();
+            const activeTodayExempt = kaldikEvents.filter((ev) => {
+              if (ev.type !== "libur" && ev.type !== "ujian") return false;
+              const start = ev.startDate || "";
+              const end = ev.endDate || start;
+              return Boolean(start && todayStr >= start && todayStr <= end);
+            });
+            if (activeTodayExempt.length === 0) return null;
+            return (
+              <div className="rounded-2xl border border-amber-300/80 dark:border-amber-700/70 bg-amber-50/80 dark:bg-amber-950/35 px-4 py-3 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+                <div className="space-y-0.5">
+                  {activeTodayExempt.map((ev) => (
+                    <p key={ev.id}>
+                      <strong className="font-semibold">
+                        {ev.type === "ujian" ? "Pekan Ujian" : "Hari Libur"} ({ev.targetLevel || "Semua Jenjang"}):
+                      </strong>{" "}
+                      {ev.title || "Agenda Kalender Akademik"} — pengisian jurnal untuk jenjang tersebut diliburkan otomatis.
+                    </p>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Banner 1-Klik: Jadwal Hari Ini */}
           {todaySchedule.length > 0 && (
