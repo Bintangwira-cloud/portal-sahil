@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { getDb } from "@/lib/firebase";
 import { collection, getDocs, addDoc, doc, updateDoc, query, where } from "firebase/firestore";
+import { getCachedDaurohListAction } from "@/app/actions/cached-data-actions";
 import { useAuth } from "@/context/AuthContext";
 import { Megaphone, CheckCircle, Download, AlertTriangle, Calendar, FileQuestion, Image as ImageIcon, ExternalLink, Video } from "lucide-react";
 import jsPDF from "jspdf";
@@ -28,11 +29,15 @@ export default function DaurohSiswa() {
     try {
       const db = getDb();
       if (!db) return;
-      
-      const daurohSnap = await getDocs(collection(db, "dauroh"));
-      setDaurohs(daurohSnap.docs.map(d => ({ id: d.id, ...d.data() })));
 
-      const regIdSnap = await getDocs(query(collection(db, "dauroh_registrations"), where("userId", "==", user.id)));
+      const [daurohRes, regIdSnap] = await Promise.all([
+        getCachedDaurohListAction(),
+        getDocs(query(collection(db, "dauroh_registrations"), where("userId", "==", user.id))),
+      ]);
+
+      if (daurohRes.success && daurohRes.data) {
+        setDaurohs(daurohRes.data);
+      }
       setMyRegistrations(regIdSnap.docs.map(d => ({ id: d.id, ...d.data() })));
     } catch (e) {
       console.error(e);

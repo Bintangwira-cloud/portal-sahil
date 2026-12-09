@@ -17,6 +17,7 @@ import {
   setDoc,
 } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
+import { getCachedReferenceDataAction } from "@/app/actions/cached-data-actions";
 import { useToast } from "@/context/ToastContext";
 import {
   BookOpen,
@@ -298,19 +299,16 @@ export default function ArsipPembelajaranCommandCenter() {
       );
       setMutabaah(mSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
 
-      // 6. Fetch Books (Bank Materi)
-      const bSnap = await getDocs(collection(db, "books"));
-      setBooks(bSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-
       // 7. Fetch Rapot Archives
       const rSnap = await getDocs(
         query(collection(db, "rapot_archives"), orderBy("createdAt", "desc"), limit(100))
       );
       setRapotArchives(rSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
 
-      // 8. Fetch Syllabi
-      const sSnap = await getDocs(collection(db, "syllabi"));
-      setSyllabi(sSnap.docs.map((d) => ({ id: d.id, ...d.data() } as Syllabus)));
+      // 6 & 8. Fetch Books (Bank Materi) & Syllabi via Vercel cache
+      const refRes = await getCachedReferenceDataAction(["books", "syllabi"]);
+      setBooks(refRes.success && refRes.data?.books ? refRes.data.books : []);
+      setSyllabi((refRes.success && refRes.data?.syllabi ? refRes.data.syllabi : []) as unknown as Syllabus[]);
     } catch (err) {
       console.error("Gagal memuat arsip pembelajaran:", err);
       toast?.error("Gagal menyinkronkan data arsip pembelajaran.");

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { getDb } from "@/lib/firebase";
 import { collection, getDocs, addDoc, query, where } from "firebase/firestore";
+import { getCachedDaurohListAction } from "@/app/actions/cached-data-actions";
 import Link from "next/link";
 import {
   Megaphone,
@@ -57,10 +58,10 @@ export default function PublicDaurohPage() {
 
   const fetchDaurohs = async () => {
     try {
-      const db = getDb();
-      if (!db) return;
-      const snap = await getDocs(collection(db, "dauroh"));
-      setDaurohs(snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a: any, b: any) => b.createdAt - a.createdAt));
+      const res = await getCachedDaurohListAction();
+      if (res.success && res.data) {
+        setDaurohs([...res.data].sort((a: any, b: any) => (b.createdAt || 0) - (a.createdAt || 0)));
+      }
     } catch (e) {
       console.error(e);
     } finally {

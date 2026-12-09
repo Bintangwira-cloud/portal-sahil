@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import { getCachedReferenceDataAction } from "@/app/actions/cached-data-actions";
 import { useSearchParams } from "next/navigation";
 import { getDb } from "@/lib/firebase";
 import {
@@ -299,9 +300,9 @@ export default function DataKehadiranCommandCenter() {
       const uList = uSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
       setUsersList(uList);
 
-      // 2. Fetch Schedules
-      const sSnap = await getDocs(collection(db, "schedules"));
-      const sList = sSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      // 2. Fetch Schedules via Vercel cache
+      const refRes = await getCachedReferenceDataAction(["schedules"]);
+      const sList = refRes.success && refRes.data?.schedules ? refRes.data.schedules : [];
       setSchedulesList(sList);
 
       // 3. Fetch Teacher Attendance (Last 60 Days)

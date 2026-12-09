@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 import { getDb } from "@/lib/firebase";
 import { collection, getDocs, query, orderBy, where } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
+import { getCachedReferenceDataAction } from "@/app/actions/cached-data-actions";
 import { 
   Users, Search, Download, ChevronLeft, ChevronRight, Calendar, 
   CheckCircle2, Clock, UserX, PieChart as PieChartIcon, 
@@ -56,10 +57,9 @@ export default function AdminAbsenGuru() {
         const tList = snapTeachers.docs.map(d => ({ id: d.id, ...d.data() }));
         setTeachers(tList);
 
-        // 2. Fetch all schedules
-        const snapSchedules = await getDocs(collection(db, "schedules"));
-        const sList = snapSchedules.docs.map(d => ({ id: d.id, ...d.data() }));
-        setSchedules(sList);
+        // 2 & 4. Fetch Schedules & Kaldik via Vercel cache
+        const refRes = await getCachedReferenceDataAction(["schedules", "kaldik"]);
+        setSchedules(refRes.success && refRes.data?.schedules ? refRes.data.schedules : []);
 
         // 3. Fetch teacher attendance
         const q = query(collection(db, "teacher_attendance"), orderBy("timestamp", "desc"));
@@ -67,10 +67,7 @@ export default function AdminAbsenGuru() {
         const data = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         setAttendances(data);
 
-        // 4. Fetch Kaldik events (to auto-detect official holidays)
-        const snapKaldik = await getDocs(collection(db, "kaldik"));
-        const kList = snapKaldik.docs.map(d => ({ id: d.id, ...d.data() }));
-        setKaldikEvents(kList);
+        setKaldikEvents(refRes.success && refRes.data?.kaldik ? refRes.data.kaldik : []);
       } catch (err) {
         console.error(err);
       } finally {

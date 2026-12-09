@@ -1,5 +1,10 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getFirestore, initializeFirestore } from "firebase/firestore";
+import {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+} from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyBf_K6AsH77NeJBASWYlH7TNPAqKer85gA",
@@ -18,8 +23,16 @@ let dbInstance: any = null;
 export const getDb = () => {
   if (typeof window === "undefined") return null; // Jangan init di browser SSR
   if (dbInstance) return dbInstance;
-  
-  dbInstance = getFirestore(app);
+
+  try {
+    dbInstance = initializeFirestore(app, {
+      localCache: persistentLocalCache({
+        tabManager: persistentMultipleTabManager(),
+      }),
+    });
+  } catch {
+    dbInstance = getFirestore(app);
+  }
   return dbInstance;
 };
 

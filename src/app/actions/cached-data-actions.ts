@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { unstable_cache, revalidateTag } from "next/cache";
 import { getServerDb } from "@/lib/server/db";
 import { AUTH_COOKIE_NAME, verifySessionToken, SessionUser } from "@/lib/server/jwt";
-import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, limit, orderBy, query, where } from "firebase/firestore";
 
 const STAFF_ROLES = new Set(["admin", "guru", "wali_kelas"]);
 const HEAVY_FIELDS = new Set([
@@ -281,5 +281,93 @@ export async function invalidateAllCachesAction() {
   revalidateTag("rapot-dataset");
   revalidateTag("reference-data");
   revalidateTag("dauroh-regs");
+  revalidateTag("dauroh-data");
+  revalidateTag("admin-charts");
   return { success: true as const };
+}
+
+const fetchCachedDaurohList = unstable_cache(
+  async () => {
+    const db = getServerDb();
+    const snap = await getDocs(collection(db, "dauroh"));
+    return snap.docs.map((d) => sanitizeDoc(d.id, d.data() as Record<string, unknown>));
+  },
+  ["public-dauroh-list-v1"],
+  { revalidate: 300, tags: ["dauroh-data"] }
+);
+
+export async function getCachedDaurohListAction() {
+  const list = await fetchCachedDaurohList();
+  return { success: true as const, data: list };
+}
+
+const fetchCachedAdminChartsRaw = unstable_cache(
+  async (
+    timeframe: string,
+    todayStr: string,
+    targetStartDate: string,
+    sevenDaysAgoStr: string
+  ) => {
+    const db = getServerDb();
+    const toList = (snap: { docs: Array<{ id: string; data: () => unknown }> }) =>
+      snap.docs.map((d) => sanitizeDoc(d.id, d.data() as Record<string, unknown>));
+
+    const results = await Promise.allSettled([
+      getDocs(query(collection(db, "users"), where("role", "==", "siswa"))),
+      getDocs(query(collection(db, "users"), where("role", "in", ["guru", "wali_kelas", "admin"]))),
+      getDocs(
+        timeframe === "today"
+          ? query(collection(db, "attendance"), where("date", "==", todayStr))
+          : query(collection(db, "attendance"), where("date", ">=", targetStartDate))
+      ),
+      getDocs(
+        query(
+          collection(db, "leave_requests"),
+          where("status", "in", ["disetujui", "approved", "pending"]),
+          limit(100)
+        )
+      ),
+      getDocs(collection(db, "schedules")),
+      getDocs(query(collection(db, "teacher_attendance"), limit(100))),
+      getDocs(query(collection(db, "mutabaah_tahfizh"), limit(100))),
+      getDocs(query(collection(db, "daily_progress"), orderBy("date", "desc"), limit(300))),
+      getDocs(query(collection(db, "quizzes"), limit(30))),
+      getDocs(query(collection(db, "student_answers"), limit(100))),
+      getDocs(query(collection(db, "assignments"), limit(30))),
+      getDocs(query(collection(db, "invoices"), limit(100))),
+      getDocs(query(collection(db, "attendance"), where("date", ">=", sevenDaysAgoStr))),
+      getDocs(collection(db, "kaldik")),
+    ]);
+
+    return results.map((res) =>
+      res.status === "fulfilled"
+        ? { ok: true as const, docs: toList(res.value) }
+        : { ok: false as const, docs: [] as Record<string, unknown>[] }
+    );
+  },
+  ["admin-charts-raw-v1"],
+  { revalidate: 300, tags: ["admin-charts"] }
+);
+
+export async function getCachedAdminChartsRawAction(
+  timeframe: string,
+  todayStr: string,
+  targetStartDate: string,
+  sevenDaysAgoStr: string,
+  forceRefresh = false
+) {
+  const user = await verifySession();
+  if (!user || !STAFF_ROLES.has(user.role)) {
+    return { success: false as const, error: "Akses ditolak." };
+  }
+  if (forceRefresh) {
+    revalidateTag("admin-charts");
+  }
+  const data = await fetchCachedAdminChartsRaw(
+    timeframe,
+    todayStr,
+    targetStartDate,
+    sevenDaysAgoStr
+  );
+  return { success: true as const, data };
 }

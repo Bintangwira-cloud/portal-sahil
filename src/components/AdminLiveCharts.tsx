@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { SlidingSegmentedTabs } from "@/components/ui/SlidingSegmentedTabs";
+import { getCachedAdminChartsRawAction } from "@/app/actions/cached-data-actions";
 import {
   ResponsiveContainer,
   PieChart,
@@ -469,8 +470,34 @@ export function AdminLiveChartsProvider({ children }: { children: React.ReactNod
           : monthAgoStr;
 
       // ---------------------------------------------------------------------
-      // 🚀 HIGH-PERFORMANCE CONCURRENT FETCH (Semua Query Paralel Sekaligus)
+      // 🚀 HIGH-PERFORMANCE CACHED FETCH (Vercel Data Cache 5 Menit)
       // ---------------------------------------------------------------------
+      const cachedRes = await getCachedAdminChartsRawAction(
+        timeframe,
+        todayStr,
+        targetStartDate,
+        sevenDaysAgoStr
+      );
+
+      type CachedSnapDoc = { id: string; data: () => Record<string, any> };
+      type CachedSettled =
+        | { status: "fulfilled"; value: { docs: CachedSnapDoc[] } }
+        | { status: "rejected"; reason: unknown };
+
+      const toSettled = (entry?: { ok: boolean; docs: Record<string, unknown>[] }): CachedSettled =>
+        entry && entry.ok
+          ? {
+              status: "fulfilled",
+              value: {
+                docs: entry.docs.map((item) => ({
+                  id: String(item.id || ""),
+                  data: () => item as Record<string, any>,
+                })),
+              },
+            }
+          : { status: "rejected", reason: "cache_miss" };
+
+      const rawList = cachedRes.success && cachedRes.data ? cachedRes.data : [];
       const [
         snapSiswaRes,
         snapGuruRes,
@@ -486,26 +513,7 @@ export function AdminLiveChartsProvider({ children }: { children: React.ReactNod
         snapInvoicesRes,
         snapTrendRes,
         snapKaldikRes,
-      ] = await Promise.allSettled([
-        getDocs(query(collection(db, "users"), where("role", "==", "siswa"))),
-        getDocs(query(collection(db, "users"), where("role", "in", ["guru", "wali_kelas", "admin"]))),
-        getDocs(
-          timeframe === "today"
-            ? query(collection(db, "attendance"), where("date", "==", todayStr))
-            : query(collection(db, "attendance"), where("date", ">=", targetStartDate))
-        ),
-        getDocs(query(collection(db, "leave_requests"), where("status", "in", ["disetujui", "approved", "pending"]), limit(100))),
-        getDocs(query(collection(db, "schedules"))),
-        getDocs(query(collection(db, "teacher_attendance"), limit(100))),
-        getDocs(query(collection(db, "mutabaah_tahfizh"), limit(100))),
-        getDocs(query(collection(db, "daily_progress"), orderBy("date", "desc"), limit(300))),
-        getDocs(query(collection(db, "quizzes"), limit(30))),
-        getDocs(query(collection(db, "student_answers"), limit(100))),
-        getDocs(query(collection(db, "assignments"), limit(30))),
-        getDocs(query(collection(db, "invoices"), limit(100))),
-        getDocs(query(collection(db, "attendance"), where("date", ">=", sevenDaysAgoStr))),
-        getDocs(collection(db, "kaldik")),
-      ]);
+      ] = Array.from({ length: 14 }, (_, idx) => toSettled(rawList[idx]));
 
       // 1. DATA PENGGUNA (TOTAL SISWA & TOTAL GURU)
       let totalSiswaCount = 0;

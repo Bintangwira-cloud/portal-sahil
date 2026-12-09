@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { getDb } from "@/lib/firebase";
-import { collection, getDocs, query, where, doc, onSnapshot } from "firebase/firestore";
+import { collection, getDocs, query, where, doc, getDoc } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
 import { Wallet, CheckCircle, Clock, AlertCircle, BookOpen, PackageCheck } from "lucide-react";
 import { Invoice, SystemSettings } from "@/types";
@@ -20,16 +20,23 @@ export default function SiswaKeuangan() {
     const db = getDb();
     if (!db) return;
 
-    const unsubSettings = onSnapshot(doc(db, "settings", "keuangan"), (docSnap) => {
-      if (docSnap.exists()) {
-        const data = docSnap.data() as SystemSettings;
-        setSettings(data);
-      } else {
-        setSettings({ keuanganEnabled: false, betaTesters: [] });
-      }
-    });
+    let cancelled = false;
+    getDoc(doc(db, "settings", "keuangan"))
+      .then((docSnap) => {
+        if (cancelled) return;
+        if (docSnap.exists()) {
+          setSettings(docSnap.data() as SystemSettings);
+        } else {
+          setSettings({ keuanganEnabled: false, betaTesters: [] });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setSettings({ keuanganEnabled: false, betaTesters: [] });
+      });
 
-    return () => unsubSettings();
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
 
   useEffect(() => {
