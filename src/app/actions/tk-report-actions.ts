@@ -45,7 +45,11 @@ const tkReportSchema = z.object({
     weightKg: z.number().min(0),
     heightCm: z.number().min(0),
     headCircumferenceCm: z.number().optional().default(0),
-    healthNotes: z.string().optional().default("")
+    healthNotes: z.string().optional().default(""),
+    mata: z.string().max(60).optional().default(""),
+    gigi: z.string().max(60).optional().default(""),
+    telinga: z.string().max(60).optional().default(""),
+    kuku: z.string().max(60).optional().default(""),
   }),
 
   // 2. 7 Lingkup Aspek Perkembangan PAUD / TK Islam (+ custom / editable rows)
@@ -64,7 +68,8 @@ const tkReportSchema = z.object({
       title: z.string().min(1, "Nama aspek / mapel wajib diisi").max(160),
       subtitle: z.string().max(240).optional().default(""),
       rating: tkRatingSchema,
-      notes: z.string().max(2000).default("")
+      notes: z.string().max(2000).default(""),
+      photoUrl: z.string().max(350000).optional().default("")
     })
   ).min(1, "Minimal 1 aspek / mapel perkembangan wajib ada").optional(),
 

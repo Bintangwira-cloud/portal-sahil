@@ -33,7 +33,8 @@ import {
   Loader2,
   Download,
   UserPlus,
-  UserMinus
+  UserMinus,
+  Camera
 } from "lucide-react";
 import { createUserAction, deleteUserAction } from "@/app/actions/user-actions";
 import { TKReport, TKDevelopmentRating, TKAspectItem, TKAspectRow } from "@/types";
@@ -71,6 +72,7 @@ interface StudentItem {
   className: string;
   category?: string;
   gender?: string;
+  birthDate?: string;
 }
 
 const DEFAULT_ASPECT_ITEM: TKAspectItem = {
@@ -153,6 +155,12 @@ export default function RapotTKPage() {
   const [isPrintOpen, setIsPrintOpen] = useState<boolean>(false);
   const [printReport, setPrintReport] = useState<TKReport | null>(null);
   const [showAttendanceInPrint, setShowAttendanceInPrint] = useState<boolean>(true);
+  const [printSections, setPrintSections] = useState({
+    cover: true,
+    biodata: true,
+    capaian: true,
+    penutup: true,
+  });
   const [isDownloadingPDF, setIsDownloadingPDF] = useState<boolean>(false);
   const printAreaRef = useRef<HTMLDivElement>(null);
   const [kopSettings, setKopSettings] = useState<RapotKopSettings | null>(null);
@@ -231,7 +239,8 @@ export default function RapotTKPage() {
               address: typeof d.address === "string" ? d.address : "",
               className: d.className || selectedClass,
               category: d.category || "TK",
-              gender: d.gender
+              gender: d.gender,
+              birthDate: typeof d.birthDate === "string" ? d.birthDate : ""
             });
           }
         }
@@ -366,7 +375,7 @@ export default function RapotTKPage() {
   // Update dynamic aspect / mapel row in TK Editor
   const handleAspectRowChange = (
     idx: number,
-    field: "title" | "subtitle" | "rating" | "notes",
+    field: "title" | "subtitle" | "rating" | "notes" | "photoUrl",
     val: string
   ) => {
     setAspectRows((prev) =>
@@ -382,6 +391,35 @@ export default function RapotTKPage() {
         return { ...row, [field]: val };
       })
     );
+  };
+
+  const handleAspectPhotoUpload = (idx: number, file: File | null) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.warning("Pilih file gambar (JPG/PNG/WebP).");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 420;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const compressed = canvas.toDataURL("image/jpeg", 0.78);
+        handleAspectRowChange(idx, "photoUrl", compressed);
+        toast.success("Foto dokumentasi berhasil ditambahkan.");
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
   };
 
   // Apply template text to an aspect / mapel row
@@ -490,7 +528,8 @@ export default function RapotTKPage() {
         title: r.title.trim(),
         subtitle: (r.subtitle || "").trim(),
         rating: r.rating,
-        notes: r.notes
+        notes: r.notes,
+        photoUrl: r.photoUrl || ""
       }));
 
       // Sync legacy `aspects` map so older integrations stay valid
@@ -642,18 +681,21 @@ export default function RapotTKPage() {
 
   const handleDirectDownloadTKPDF = async () => {
     if (!printReport) return;
+    const sectionIds = [
+      printSections.cover ? "rapot-tk-sec-cover" : null,
+      printSections.biodata ? "rapot-tk-sec-biodata" : null,
+      printSections.capaian ? "rapot-tk-sec-capaian" : null,
+      printSections.penutup ? "rapot-tk-sec-penutup" : null,
+    ].filter(Boolean) as string[];
+
+    if (sectionIds.length === 0) {
+      toast.warning("Centang minimal 1 bagian halaman untuk diunduh.");
+      return;
+    }
+
     setIsDownloadingPDF(true);
     try {
       const { jsPDF } = await import("jspdf");
-
-      const sheetEl = document.getElementById("rapot-tk-print-sheet");
-      if (!sheetEl) {
-        toast.error("Elemen dokumen cetak TK tidak ditemukan.");
-        return;
-      }
-
-      const canvas = await captureA4SheetCanvas(sheetEl);
-
       const pdf = new jsPDF({
         orientation: "portrait",
         unit: "mm",
@@ -661,7 +703,14 @@ export default function RapotTKPage() {
         compress: true
       });
 
-      addCanvasToPdfA4Fit(pdf, canvas);
+      let pageAdded = false;
+      for (const secId of sectionIds) {
+        const el = document.getElementById(secId);
+        if (!el) continue;
+        const canvas = await captureA4SheetCanvas(el);
+        addCanvasToPdfA4Fit(pdf, canvas, pageAdded);
+        pageAdded = true;
+      }
 
       const cleanName = (printReport.studentName || "Santri_TK").replace(/[^a-zA-Z0-9_-]/g, "_");
       pdf.save(`Rapot_TK_${cleanName}_Sem${printReport.semester}.pdf`);
@@ -1248,10 +1297,52 @@ export default function RapotTKPage() {
                           </button>
                         </div>
 
-                        {/* Textarea for Narration */}
-                        <div>
+                        {/* Textarea for Narration + Foto Dokumentasi Anak */}
+                        <div className="grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-3 items-start">
+                          <div className="bg-m3-surface border border-m3-outline rounded-xl p-2 flex flex-col items-center gap-2">
+                            {row.photoUrl ? (
+                              <>
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={row.photoUrl}
+                                  alt={`Dokumentasi ${row.title}`}
+                                  className="w-full h-24 object-cover rounded-lg border border-m3-outline"
+                                />
+                                <div className="flex items-center gap-1.5 w-full">
+                                  <label className="flex-1 text-center py-1 px-2 rounded-lg text-[11px] font-medium bg-m3-surfaceLow hover:bg-m3-outline/20 text-m3-onSurface border border-m3-outline cursor-pointer">
+                                    Ganti
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      className="hidden"
+                                      onChange={(e) => handleAspectPhotoUpload(idx, e.target.files?.[0] || null)}
+                                    />
+                                  </label>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleAspectRowChange(idx, "photoUrl", "")}
+                                    className="py-1 px-2 rounded-lg text-[11px] font-medium bg-m3-errorContainer text-m3-onErrorContainer cursor-pointer"
+                                  >
+                                    Hapus
+                                  </button>
+                                </div>
+                              </>
+                            ) : (
+                              <label className="w-full h-24 border border-dashed border-m3-outline rounded-lg flex flex-col items-center justify-center gap-1 text-m3-onSurfaceVariant hover:text-m3-onSurface hover:border-m3-primary cursor-pointer p-2 text-center">
+                                <Camera className="w-5 h-5" />
+                                <span className="text-[11px] font-medium">Upload Foto Anak</span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  onChange={(e) => handleAspectPhotoUpload(idx, e.target.files?.[0] || null)}
+                                />
+                              </label>
+                            )}
+                          </div>
+
                           <textarea
-                            rows={3}
+                            rows={4}
                             value={row.notes}
                             onChange={(e) => handleAspectRowChange(idx, "notes", e.target.value)}
                             placeholder={`Tuliskan narasi capaian ${(row.title || "aspek ini").toLowerCase()} ananda...`}
@@ -1522,6 +1613,69 @@ export default function RapotTKPage() {
                             }))
                           }
                           className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface tabular-nums focus:border-m3-primary outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-1">
+                      <div>
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">Mata</label>
+                        <input
+                          type="text"
+                          value={formData.physicalGrowth.mata || ""}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              physicalGrowth: { ...prev.physicalGrowth, mata: e.target.value }
+                            }))
+                          }
+                          placeholder="cth: Bersih / Sehat"
+                          className="w-full px-3 py-2 text-base sm:text-xs bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">Gigi</label>
+                        <input
+                          type="text"
+                          value={formData.physicalGrowth.gigi || ""}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              physicalGrowth: { ...prev.physicalGrowth, gigi: e.target.value }
+                            }))
+                          }
+                          placeholder="cth: Bersih"
+                          className="w-full px-3 py-2 text-base sm:text-xs bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">Telinga</label>
+                        <input
+                          type="text"
+                          value={formData.physicalGrowth.telinga || ""}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              physicalGrowth: { ...prev.physicalGrowth, telinga: e.target.value }
+                            }))
+                          }
+                          placeholder="cth: Bersih"
+                          className="w-full px-3 py-2 text-base sm:text-xs bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">Kuku</label>
+                        <input
+                          type="text"
+                          value={formData.physicalGrowth.kuku || ""}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              physicalGrowth: { ...prev.physicalGrowth, kuku: e.target.value }
+                            }))
+                          }
+                          placeholder="cth: Pendek & Bersih"
+                          className="w-full px-3 py-2 text-base sm:text-xs bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
                         />
                       </div>
                     </div>
@@ -1912,16 +2066,57 @@ export default function RapotTKPage() {
                 />
               </div>
 
-              <div className="sm:col-span-3">
-                <label className="inline-flex items-center gap-2 text-xs font-medium text-m3-onSurface cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={showAttendanceInPrint}
-                    onChange={(e) => setShowAttendanceInPrint(e.target.checked)}
-                    className="w-4 h-4 rounded border-m3-outline text-m3-secondary focus:ring-m3-secondary cursor-pointer"
-                  />
-                  <span>Tampilkan Rekapitulasi Kehadiran di Cetak/PDF</span>
-                </label>
+              <div className="sm:col-span-3 space-y-2">
+                <p className="text-xs font-semibold text-m3-onSurface">
+                  Pilih Bagian Halaman yang Dicetak / Diunduh:
+                </p>
+                <div className="flex flex-wrap items-center gap-4">
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-m3-onSurface cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={printSections.cover}
+                      onChange={(e) => setPrintSections((p) => ({ ...p, cover: e.target.checked }))}
+                      className="w-4 h-4 rounded border-m3-outline text-m3-secondary cursor-pointer"
+                    />
+                    <span>Cover (Hal. 1)</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-m3-onSurface cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={printSections.biodata}
+                      onChange={(e) => setPrintSections((p) => ({ ...p, biodata: e.target.checked }))}
+                      className="w-4 h-4 rounded border-m3-outline text-m3-secondary cursor-pointer"
+                    />
+                    <span>Data Diri Siswa (Hal. 2)</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-m3-onSurface cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={printSections.capaian}
+                      onChange={(e) => setPrintSections((p) => ({ ...p, capaian: e.target.checked }))}
+                      className="w-4 h-4 rounded border-m3-outline text-m3-secondary cursor-pointer"
+                    />
+                    <span>Hasil Capaian &amp; Foto (Hal. 3–5)</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-m3-onSurface cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={printSections.penutup}
+                      onChange={(e) => setPrintSections((p) => ({ ...p, penutup: e.target.checked }))}
+                      className="w-4 h-4 rounded border-m3-outline text-m3-secondary cursor-pointer"
+                    />
+                    <span>Kesehatan, Parenting &amp; TTD (Hal. 6)</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-m3-onSurfaceVariant cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={showAttendanceInPrint}
+                      onChange={(e) => setShowAttendanceInPrint(e.target.checked)}
+                      className="w-4 h-4 rounded border-m3-outline text-m3-secondary cursor-pointer"
+                    />
+                    <span>Sertakan Rekap Kehadiran</span>
+                  </label>
+                </div>
               </div>
 
               {(() => {
@@ -1979,260 +2174,314 @@ export default function RapotTKPage() {
                 <div id="printable-rapot-container" className="w-full max-w-[210mm] mx-auto print:w-[210mm]">
                 {(() => {
                   const tkPrintRows = resolveTKAspectRows(printReport);
-                  const isCompactTK = tkPrintRows.length > 7;
-                  const cellPad = isCompactTK ? "p-1.5" : "p-2";
                   const tkKop = resolveRapotKopUnit(kopSettings, "tk");
+                  const targetStudent = students.find((s) => s.id === printReport.studentId);
+                  const studentNis = resolveStudentNomorInduk(targetStudent, printReport.studentId);
+                  const semLabel = printReport.semester === 1 ? "I (Ganjil)" : "II (Genap)";
+
                   return (
-                    <div
-                      id="rapot-tk-print-sheet"
-                      className={`w-full max-w-[210mm] mx-auto box-border bg-white text-slate-900 shadow-sm rounded-xl print:shadow-none print:rounded-none print:w-[210mm] print:p-[10mm] ${
-                        isCompactTK ? "p-6 sm:p-7 space-y-3 text-[11px]" : "p-7 sm:p-9 space-y-4 text-xs"
-                      }`}
-                    >
-                      {/* Kop Surat Resmi (Format Seragam SD) */}
-                      <RapotKopHeader
-                        kop={tkKop}
-                        periodLine={`Tahun Ajaran ${printReport.academicYear} • Semester ${printReport.semester === 1 ? "Ganjil (1)" : "Genap (2)"}`}
-                        compact={isCompactTK}
-                        bannerImageSrc="/images/kop-rapot-tk.png"
-                      />
+                    <div id="rapot-tk-print-sheet" className="space-y-6 print:space-y-0">
+                      {/* HALAMAN 1: COVER */}
+                      {printSections.cover && (
+                        <div
+                          id="rapot-tk-sec-cover"
+                          className="w-full max-w-[210mm] min-h-[1040px] mx-auto box-border bg-white text-slate-900 shadow-sm rounded-xl p-10 flex flex-col items-center justify-between text-center print:shadow-none print:rounded-none print:w-[210mm] print:p-[15mm]"
+                          style={{ pageBreakAfter: "always", breakAfter: "page" }}
+                        >
+                          <div className="pt-10 space-y-6 flex flex-col items-center w-full">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src="/images/logo-tk-cover.png"
+                              alt="Logo Taman Kanak-Kanak Islam Sahabat Ilmu"
+                              className="w-52 h-auto object-contain"
+                            />
+                            <h2 className="text-xl font-serif font-bold tracking-wide uppercase text-slate-900 pt-2">
+                              LAPORAN PENCAPAIAN SISWA
+                            </h2>
 
-                      {/* Student Bio Grid */}
-                      <div className="grid grid-cols-2 gap-4 text-[11px] bg-slate-50 p-3 rounded-xl border border-slate-200">
-                        <div>
-                          <table className="w-full">
-                            <tbody>
-                              <tr>
-                                <td className="w-28 py-0.5 text-slate-500">Nama Santri</td>
-                                <td className="w-3 text-slate-500">:</td>
-                                <td className="font-bold text-slate-900">{printReport.studentName}</td>
-                              </tr>
-                              <tr>
-                                <td className="py-0.5 text-slate-500">Nomor Induk (ID)</td>
-                                <td className="text-slate-500">:</td>
-                                <td className="font-medium text-slate-800">
-                                  {resolveStudentNomorInduk(
-                                    students.find((s) => s.id === printReport.studentId),
-                                    printReport.studentId
-                                  )}
-                                </td>
-                              </tr>
-                              <tr>
-                                <td className="py-0.5 text-slate-500">Kelompok / Kelas</td>
-                                <td className="text-slate-500">:</td>
-                                <td className="font-bold text-slate-900">{printReport.className}</td>
-                              </tr>
-                            </tbody>
-                          </table>
+                            <div className="w-full max-w-md pt-6 space-y-2">
+                              <p className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                                NAMA SISWA/I
+                              </p>
+                              <div className="border-2 border-slate-800 px-4 py-3 text-base font-bold text-slate-900 uppercase">
+                                {printReport.studentName}
+                              </div>
+                              <p className="text-xs font-semibold text-slate-800 pt-1">
+                                NIS : <span className="font-bold">{studentNis}</span>
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="pb-6 space-y-1">
+                            <p className="text-sm font-bold uppercase text-slate-900">
+                              TAMAN KANAK-KANAK ISLAM SAHABAT ILMU
+                            </p>
+                            <p className="text-sm font-bold uppercase text-slate-900">
+                              YAYASAN ISLAM SAHABAT SUNNAH SEMARANG
+                            </p>
+                            <p className="text-xs text-rose-700 font-medium">
+                              Jl. Tlogosari Raya II No 52 Muktiharjo Kidul, Pedurungan, Kota Semarang - Jawa Tengah
+                            </p>
+                            <p className="text-xs text-rose-700 font-medium">www.yiss.or.id</p>
+                          </div>
                         </div>
+                      )}
 
-                        <div>
-                          <table className="w-full">
-                            <tbody>
-                              <tr>
-                                <td className="w-28 py-0.5 text-slate-500">Tahun Ajaran</td>
-                                <td className="w-3 text-slate-500">:</td>
-                                <td className="font-medium text-slate-800">{printReport.academicYear}</td>
-                              </tr>
-                              <tr>
-                                <td className="py-0.5 text-slate-500">Semester</td>
-                                <td className="text-slate-500">:</td>
-                                <td className="font-bold text-slate-800">{printReport.semester === 1 ? "1 (Ganjil)" : "2 (Genap)"}</td>
-                              </tr>
-                              <tr>
-                                <td className="py-0.5 text-slate-500">Guru Kelas</td>
-                                <td className="text-slate-500">:</td>
-                                <td className="font-medium text-slate-800">{printReport.teacherName}</td>
-                              </tr>
-                            </tbody>
-                          </table>
+                      {/* HALAMAN 2: DATA DIRI SISWA (BIODATA) */}
+                      {printSections.biodata && (
+                        <div
+                          id="rapot-tk-sec-biodata"
+                          className="w-full max-w-[210mm] min-h-[1040px] mx-auto box-border bg-white text-slate-900 shadow-sm rounded-xl p-10 flex flex-col justify-between print:shadow-none print:rounded-none print:w-[210mm] print:p-[15mm]"
+                          style={{ pageBreakAfter: "always", breakAfter: "page" }}
+                        >
+                          <div className="space-y-5">
+                            <h2 className="text-center text-base font-bold uppercase tracking-wider text-slate-900">
+                              DATA DIRI SISWA
+                            </h2>
+
+                            <table className="w-full text-xs text-slate-800 leading-relaxed">
+                              <tbody>
+                                <tr><td className="w-56 py-1">1. Nama Siswa</td><td className="w-4">:</td><td className="font-semibold">{printReport.studentName}</td></tr>
+                                <tr><td className="py-1">2. NIS</td><td>:</td><td className="font-semibold">{studentNis}</td></tr>
+                                <tr><td className="py-1">3. Jenis Kelamin</td><td>:</td><td>{targetStudent?.gender || ""}</td></tr>
+                                <tr><td className="py-1">4. Tempat, Tanggal Lahir</td><td>:</td><td>{targetStudent?.birthDate || ""}</td></tr>
+                                <tr><td className="py-1">5. Agama</td><td>:</td><td>Islam</td></tr>
+                                <tr><td className="py-1">6. Anak Ke</td><td>:</td><td></td></tr>
+                                <tr><td className="py-1">7. Status Dalam Keluarga</td><td>:</td><td>Anak Kandung</td></tr>
+                                <tr><td className="py-1">8. Alamat Tinggal</td><td>:</td><td>{targetStudent?.address || ""}</td></tr>
+                                <tr><td className="py-1 font-medium">9. Diterima Di TK Islam Sahabat Ilmu</td><td></td><td></td></tr>
+                                <tr><td className="py-1 pl-5">a. Kelompok</td><td>:</td><td>{printReport.className}</td></tr>
+                                <tr><td className="py-1 pl-5">b. Pada Tanggal</td><td>:</td><td></td></tr>
+                                <tr><td className="py-1">10. Sekolah Asal</td><td>:</td><td></td></tr>
+                                <tr><td className="py-1">11. Alamat Sekolah Asal</td><td>:</td><td></td></tr>
+                                <tr><td className="py-1 font-medium">12. Nama Orang Tua</td><td></td><td></td></tr>
+                                <tr><td className="py-1 pl-5">a. Bapak</td><td>:</td><td></td></tr>
+                                <tr><td className="py-1 pl-5">b. Ibu</td><td>:</td><td></td></tr>
+                                <tr><td className="py-1 font-medium">13. Pekerjaan Orang Tua</td><td></td><td></td></tr>
+                                <tr><td className="py-1 pl-5">a. Bapak</td><td>:</td><td></td></tr>
+                                <tr><td className="py-1 pl-5">b. Ibu</td><td>:</td><td></td></tr>
+                                <tr><td className="py-1">14. Alamat Orang Tua</td><td>:</td><td>{targetStudent?.address || ""}</td></tr>
+                                <tr><td className="py-1">15. Nama Wali</td><td>:</td><td>-</td></tr>
+                                <tr><td className="py-1">16. Alamat Wali</td><td>:</td><td>-</td></tr>
+                              </tbody>
+                            </table>
+                          </div>
+
+                          <div className="flex items-end justify-between pt-8 px-4 text-xs">
+                            <div className="w-28 h-36 border border-slate-800 flex flex-col items-center justify-center text-slate-600 text-[11px]">
+                              <span>Pas Photo</span>
+                              <span>3 x 4</span>
+                            </div>
+
+                            <div className="text-left min-w-[220px]">
+                              <p className="text-slate-700">{tkKop.city || "Semarang"}, {printReport.reportDate || getWIBDateString()}</p>
+                              <p className="font-semibold text-slate-900 mb-14">Kepala Sekolah</p>
+                              <p className="font-bold text-slate-900">{printReport.headmasterName || tkKop.principalName || "Catur Krissetiyana, S.Pd."}</p>
+                              <p className="text-[11px] text-slate-700">NIP : 0103280397100723</p>
+                            </div>
+                          </div>
                         </div>
-                      </div>
+                      )}
 
-                      {/* Section I: Pertumbuhan Fisik */}
-                      <div className="mb-4 print-avoid-break">
-                        <h4 className="text-[11px] font-black uppercase tracking-wide text-slate-800 mb-1.5">
-                          I. Pertumbuhan Fisik &amp; Kesehatan
-                        </h4>
-                        <table className="w-full table-fixed text-[11px] border border-slate-300">
-                          <thead className="bg-slate-100 text-slate-800">
-                            <tr>
-                              <th className={`border border-slate-300 ${cellPad} text-center w-1/4`}>Berat Badan</th>
-                              <th className={`border border-slate-300 ${cellPad} text-center w-1/4`}>Tinggi Badan</th>
-                              <th className={`border border-slate-300 ${cellPad} text-center w-1/4`}>Lingkar Kepala</th>
-                              <th className={`border border-slate-300 ${cellPad} text-left w-1/4`}>Catatan Kesehatan</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            <tr>
-                              <td className={`border border-slate-300 ${cellPad} text-center font-bold`}>{printReport.physicalGrowth.weightKg} kg</td>
-                              <td className={`border border-slate-300 ${cellPad} text-center font-bold`}>{printReport.physicalGrowth.heightCm} cm</td>
-                              <td className={`border border-slate-300 ${cellPad} text-center font-bold`}>
-                                {printReport.physicalGrowth.headCircumferenceCm ? `${printReport.physicalGrowth.headCircumferenceCm} cm` : "-"}
-                              </td>
-                              <td className={`border border-slate-300 ${cellPad} text-slate-700 break-words`}>
-                                {printReport.physicalGrowth.healthNotes || "Sehat dan bugar."}
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
+                      {/* HALAMAN 3-5: HASIL CAPAIAN & FOTO DOKUMENTASI */}
+                      {printSections.capaian && (
+                        <div
+                          id="rapot-tk-sec-capaian"
+                          className="w-full max-w-[210mm] mx-auto box-border bg-white text-slate-900 shadow-sm rounded-xl p-7 sm:p-9 space-y-4 text-xs print:shadow-none print:rounded-none print:w-[210mm] print:p-[10mm]"
+                          style={{ pageBreakAfter: "always", breakAfter: "page" }}
+                        >
+                          <RapotKopHeader
+                            kop={tkKop}
+                            bannerImageSrc="/images/kop-rapot-tk.png"
+                            hideDocumentTitle
+                          />
 
-                      {/* Section II: Aspek Perkembangan & Muatan Belajar */}
-                      <div className="mb-4">
-                        <h4 className="text-[11px] font-black uppercase tracking-wide text-slate-800 mb-1.5">
-                          II. Evaluasi Capaian Aspek Perkembangan
-                        </h4>
-                        <table className="w-full table-fixed text-[11px] border border-slate-300">
-                          <thead className="bg-slate-100 text-slate-800">
-                            <tr>
-                              <th className={`border border-slate-300 ${cellPad} text-center w-9`}>No</th>
-                              <th className={`border border-slate-300 ${cellPad} text-left w-[28%]`}>Lingkup / Muatan Belajar</th>
-                              <th className={`border border-slate-300 ${cellPad} text-center w-20`}>Rating</th>
-                              <th className={`border border-slate-300 ${cellPad} text-left`}>Deskripsi / Ulasan Guru</th>
-                            </tr>
-                          </thead>
-                          <tbody>
+                          <div className="grid grid-cols-2 gap-4 text-[11px] px-1">
+                            <div className="space-y-0.5">
+                              <div className="flex"><span className="w-24 text-slate-600">Nama</span><span className="w-3">:</span><span className="font-bold">{printReport.studentName}</span></div>
+                              <div className="flex"><span className="w-24 text-slate-600">Kelompok</span><span className="w-3">:</span><span className="font-bold">{printReport.className}</span></div>
+                            </div>
+                            <div className="space-y-0.5">
+                              <div className="flex"><span className="w-28 text-slate-600">Semester</span><span className="w-3">:</span><span className="font-bold">{semLabel}</span></div>
+                              <div className="flex"><span className="w-28 text-slate-600">Tahun Ajaran</span><span className="w-3">:</span><span className="font-bold">{printReport.academicYear}</span></div>
+                            </div>
+                          </div>
+
+                          <div className="space-y-3.5">
                             {tkPrintRows.map((row, idx) => {
                               const rInfo = TK_RATING_INFO[row.rating] || TK_RATING_INFO.M;
                               return (
-                                <tr key={row.id || idx} className={idx % 2 === 1 ? "bg-slate-50/50" : ""}>
-                                  <td className={`border border-slate-300 ${cellPad} text-center align-top`}>{idx + 1}</td>
-                                  <td className={`border border-slate-300 ${cellPad} align-top break-words`}>
-                                    <strong className="text-slate-900">{row.title}</strong>
-                                    {row.subtitle && (
-                                      <p className="text-[9.5px] text-slate-500 mt-0.5">{row.subtitle}</p>
-                                    )}
-                                  </td>
-                                  <td className={`border border-slate-300 ${cellPad} text-center align-top`}>
-                                    <span className="inline-block px-2 py-0.5 rounded text-[10.5px] font-bold border border-slate-300 bg-white">
-                                      {row.rating}
+                                <div key={row.id || idx} className="border border-slate-500 print-avoid-break">
+                                  <div className="bg-[#16345C] text-white px-3 py-1.5 text-[11px] font-semibold flex items-center justify-between gap-2">
+                                    <span>{idx + 1}. {row.title}</span>
+                                    <span className="text-[10px] font-normal text-white/85">
+                                      {row.rating} ({rInfo.label})
                                     </span>
-                                    <p className="text-[9.5px] text-slate-500 mt-0.5">{rInfo.label}</p>
-                                  </td>
-                                  <td className={`border border-slate-300 ${cellPad} align-top text-slate-800 leading-relaxed break-words`}>
-                                    {row.notes || "-"}
-                                  </td>
-                                </tr>
+                                  </div>
+                                  <div className="grid grid-cols-[155px_1fr] min-h-[115px]">
+                                    <div className="border-r border-slate-400 p-2.5 flex items-center justify-center bg-white">
+                                      {row.photoUrl ? (
+                                        /* eslint-disable-next-line @next/next/no-img-element */
+                                        <img
+                                          src={row.photoUrl}
+                                          alt={`Dokumentasi ${row.title}`}
+                                          className="w-32 h-24 object-cover border border-[#16345C]"
+                                        />
+                                      ) : (
+                                        <div className="w-32 h-24 border border-[#16345C] flex items-center justify-center text-[9.5px] text-slate-400">
+                                          Foto Dokumentasi
+                                        </div>
+                                      )}
+                                    </div>
+                                    <div className="p-3 text-[11px] text-slate-800 leading-relaxed break-words">
+                                      {row.subtitle && (
+                                        <p className="text-[10px] font-semibold text-slate-500 mb-1">{row.subtitle}</p>
+                                      )}
+                                      <p>{row.notes || "-"}</p>
+                                    </div>
+                                  </div>
+                                </div>
                               );
                             })}
-                          </tbody>
-                        </table>
-                        <p className="text-[10px] text-slate-500 mt-1 italic">
-                          * Keterangan Rating: BM (Belum Muncul), MM (Mulai Muncul), M (Muncul)
-                        </p>
-                      </div>
-
-                      {/* Section III: Hafalan Al-Qur'an & Doa */}
-                      <div className="mb-4 print-avoid-break">
-                        <h4 className="text-[11px] font-black uppercase tracking-wide text-slate-800 mb-1.5">
-                          III. Capaian Hafalan Al-Qur&apos;an &amp; Doa Harian
-                        </h4>
-                        <div className="grid grid-cols-2 gap-3 text-[11px]">
-                          <div className="border border-slate-300 p-2.5 rounded-lg">
-                            <h5 className="font-bold text-slate-800 mb-1.5 border-b border-slate-200 pb-1">
-                              Surat-Surat Pendek Terhafal:
-                            </h5>
-                            {printReport.memorization.suratList.length > 0 ? (
-                              <ul className="list-disc list-inside space-y-0.5 text-slate-700">
-                                {printReport.memorization.suratList.map((s, i) => (
-                                  <li key={i}>{s}</li>
-                                ))}
-                              </ul>
-                            ) : (
-                              <p className="text-slate-400 italic">Belum ada data surat.</p>
-                            )}
                           </div>
 
-                          <div className="border border-slate-300 p-2.5 rounded-lg">
-                            <h5 className="font-bold text-slate-800 mb-1.5 border-b border-slate-200 pb-1">
-                              Doa Harian &amp; Hadits Pilihan:
-                            </h5>
-                            {printReport.memorization.doaList.length > 0 ? (
-                              <ul className="list-disc list-inside space-y-0.5 text-slate-700">
-                                {printReport.memorization.doaList.map((d, i) => (
-                                  <li key={i}>{d}</li>
-                                ))}
-                              </ul>
-                            ) : (
-                              <p className="text-slate-400 italic">Belum ada data doa.</p>
-                            )}
-                          </div>
+                          {(printReport.memorization.suratList.length > 0 || printReport.memorization.doaList.length > 0 || (printReport.memorization.haditsList?.length || 0) > 0) && (
+                            <div className="grid grid-cols-2 gap-3 text-[10.5px] pt-1 print-avoid-break">
+                              <div className="border border-slate-400 p-2.5">
+                                <p className="font-bold text-slate-800 mb-1">Surat-Surat Pendek Terhafal:</p>
+                                <p className="text-slate-700 leading-relaxed">
+                                  {printReport.memorization.suratList.join(", ") || "-"}
+                                </p>
+                              </div>
+                              <div className="border border-slate-400 p-2.5">
+                                <p className="font-bold text-slate-800 mb-1">Doa Harian &amp; Hadits Pilihan:</p>
+                                <p className="text-slate-700 leading-relaxed">
+                                  {[...printReport.memorization.doaList, ...(printReport.memorization.haditsList || [])].join(", ") || "-"}
+                                </p>
+                              </div>
+                            </div>
+                          )}
                         </div>
-                      </div>
+                      )}
 
-                      {/* Section IV: Kehadiran & Catatan */}
-                      <div className="grid grid-cols-3 gap-3 text-[11px] mb-5 print-avoid-break">
-                        {showAttendanceInPrint && (
-                          <div className="col-span-1 border border-slate-300 p-2.5 rounded-lg">
-                            <h5 className="font-bold text-slate-800 mb-1.5 border-b border-slate-200 pb-1">
-                              Rekapitulasi Kehadiran
+                      {/* HALAMAN 6: KEHADIRAN, KESEHATAN, PARENTING & TANDA TANGAN */}
+                      {printSections.penutup && (
+                        <div
+                          id="rapot-tk-sec-penutup"
+                          className="w-full max-w-[210mm] mx-auto box-border bg-white text-slate-900 shadow-sm rounded-xl p-8 sm:p-10 space-y-5 text-xs print:shadow-none print:rounded-none print:w-[210mm] print:p-[12mm]"
+                        >
+                          {showAttendanceInPrint && (
+                            <div className="grid grid-cols-2 gap-6 text-[11px] print-avoid-break">
+                              <div className="space-y-1">
+                                <h5 className="font-bold text-slate-900 mb-1.5">Informasi Kehadiran</h5>
+                                <div className="flex justify-between max-w-[220px]"><span>1. Izin</span><span>: {printReport.attendanceSummary.izin} Hari</span></div>
+                                <div className="flex justify-between max-w-[220px]"><span>2. Sakit</span><span>: {printReport.attendanceSummary.sakit} Hari</span></div>
+                                <div className="flex justify-between max-w-[220px]"><span>3. Alfa</span><span>: {printReport.attendanceSummary.alpa} Hari</span></div>
+                                <div className="flex justify-between max-w-[220px]"><span>4. Kajian Parenting</span><span>: {printReport.attendanceSummary.kajianParenting ?? 0} Kali</span></div>
+                              </div>
+                              <div>
+                                <h5 className="font-bold text-slate-900 mb-1.5">Informasi Tambahan / Catatan Ustadzah</h5>
+                                <p className="text-slate-700 italic leading-relaxed">
+                                  {printReport.teacherNotes || "-"}
+                                </p>
+                              </div>
+                            </div>
+                          )}
+
+                          {!showAttendanceInPrint && (
+                            <div className="text-[11px] print-avoid-break">
+                              <h5 className="font-bold text-slate-900 mb-1">Informasi Tambahan / Catatan Ustadzah</h5>
+                              <p className="text-slate-700 italic leading-relaxed border-b border-dotted border-slate-400 pb-2">
+                                {printReport.teacherNotes || "-"}
+                              </p>
+                            </div>
+                          )}
+
+                          {/* Tabel Catatan Perkembangan dan Kesehatan Anak */}
+                          <div className="space-y-1.5 print-avoid-break">
+                            <h5 className="text-xs font-bold text-slate-900">
+                              Catatan Perkembangan dan Kesehatan Anak
                             </h5>
-                            <table className="w-full text-slate-700">
+                            <table className="w-full table-fixed border-collapse border border-slate-700 text-[11px] text-center">
+                              <thead>
+                                <tr className="font-bold text-slate-900">
+                                  <th className="border border-slate-700 py-1.5">BB</th>
+                                  <th className="border border-slate-700 py-1.5">TB</th>
+                                  <th className="border border-slate-700 py-1.5">Mata</th>
+                                  <th className="border border-slate-700 py-1.5">Gigi</th>
+                                  <th className="border border-slate-700 py-1.5">Telinga</th>
+                                  <th className="border border-slate-700 py-1.5">Kuku</th>
+                                </tr>
+                              </thead>
                               <tbody>
                                 <tr>
-                                  <td className="py-0.5">Hadir</td>
-                                  <td>:</td>
-                                  <td className="font-bold text-right">{printReport.attendanceSummary.hadir} hari</td>
-                                </tr>
-                                <tr>
-                                  <td className="py-0.5">Sakit</td>
-                                  <td>:</td>
-                                  <td className="text-right">{printReport.attendanceSummary.sakit} hari</td>
-                                </tr>
-                                <tr>
-                                  <td className="py-0.5">Izin</td>
-                                  <td>:</td>
-                                  <td className="text-right">{printReport.attendanceSummary.izin} hari</td>
-                                </tr>
-                                <tr>
-                                  <td className="py-0.5">Alpa</td>
-                                  <td>:</td>
-                                  <td className="text-right">{printReport.attendanceSummary.alpa} hari</td>
-                                </tr>
-                                <tr>
-                                  <td className="py-0.5">Kajian Parenting</td>
-                                  <td>:</td>
-                                  <td className="text-right">{printReport.attendanceSummary.kajianParenting ?? 0} kali</td>
+                                  <td className="border border-slate-700 py-2 font-semibold">{printReport.physicalGrowth.weightKg} kg</td>
+                                  <td className="border border-slate-700 py-2 font-semibold">{printReport.physicalGrowth.heightCm} cm</td>
+                                  <td className="border border-slate-700 py-2">{printReport.physicalGrowth.mata || "Baik"}</td>
+                                  <td className="border border-slate-700 py-2">{printReport.physicalGrowth.gigi || "Baik"}</td>
+                                  <td className="border border-slate-700 py-2">{printReport.physicalGrowth.telinga || "Baik"}</td>
+                                  <td className="border border-slate-700 py-2">{printReport.physicalGrowth.kuku || "Baik"}</td>
                                 </tr>
                               </tbody>
                             </table>
                           </div>
-                        )}
 
-                        <div className={`${showAttendanceInPrint ? "col-span-2" : "col-span-3"} border border-slate-300 p-2.5 rounded-lg`}>
-                          <h5 className="font-bold text-slate-800 mb-1.5 border-b border-slate-200 pb-1">
-                            Catatan &amp; Nasehat Ustadzah
-                          </h5>
-                          <p className="text-slate-700 leading-relaxed italic">
-                            &ldquo;{printReport.teacherNotes || "Semoga ananda menjadi anak shalih/shalihah penyejuk hati orang tua."}&rdquo;
-                          </p>
-                        </div>
-                      </div>
+                          {/* Tabel Tanggal Kegiatan Parenting */}
+                          <div className="print-avoid-break">
+                            <table className="w-full table-fixed border-collapse border border-slate-700 text-[11px] text-center">
+                              <tbody>
+                                <tr>
+                                  <td className="border border-slate-700 py-2 px-2 font-bold w-36">Tanggal Kegiatan Parenting</td>
+                                  {[1, 2, 3, 4, 5, 6, 7].map((c) => (
+                                    <td key={c} className="border border-slate-700 py-2">&nbsp;</td>
+                                  ))}
+                                </tr>
+                                <tr>
+                                  <td className="border border-slate-700 py-2 px-2">Keterangan</td>
+                                  {[1, 2, 3, 4, 5, 6, 7].map((c) => (
+                                    <td key={c} className="border border-slate-700 py-2 text-[10px] text-slate-600">
+                                      {c === 1 && (printReport.attendanceSummary.kajianParenting ?? 0) > 0
+                                        ? `${printReport.attendanceSummary.kajianParenting}x Hadir`
+                                        : "\u00A0"}
+                                    </td>
+                                  ))}
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
 
-                      {/* Signature Block */}
-                      <div className="grid grid-cols-3 gap-4 text-[11px] text-center pt-3 border-t border-slate-200 print-avoid-break">
-                        <div>
-                          <p className="text-slate-500 mb-12">Mengetahui,<br />Orang Tua / Wali Santri</p>
-                          <p className="font-bold text-slate-800 underline">( ............................................ )</p>
-                        </div>
+                          {/* Tanda Tangan */}
+                          <div className="grid grid-cols-3 gap-4 text-[11px] text-center pt-4 print-avoid-break">
+                            <div>
+                              <p className="font-semibold text-slate-900 mb-14">Tanda Tangan<br />Orang Tua/Wali</p>
+                              <p className="text-slate-500">(Nama Terang)</p>
+                            </div>
+                            <div>
+                              <p className="font-semibold text-slate-900 mb-14">Guru Kelas<br />&nbsp;</p>
+                              <p className="font-bold underline text-slate-900">{printReport.teacherName}</p>
+                            </div>
+                            <div>
+                              <p className="font-semibold text-slate-900 mb-14">Kepala Sekolah<br />&nbsp;</p>
+                              <p className="font-bold text-slate-900">{printReport.headmasterName || tkKop.principalName || "Catur Krissetiyana, S.Pd"}</p>
+                              <p className="text-[10px] text-slate-600">NIP. 0103280397100723</p>
+                            </div>
+                          </div>
 
-                        <div>
-                          <p className="text-slate-500 mb-12">
-                            {tkKop.principalTitle || "Kepala Sekolah TK Sahil"}<br />
-                            {tkKop.schoolName}
-                          </p>
-                          <p className="font-bold text-slate-800 underline">({printReport.headmasterName || tkKop.principalName || "Ustadz Abu Ahmad"})</p>
+                          {/* Komentar Orang Tua/Wali Murid */}
+                          <div className="pt-2 space-y-3 text-[11px] print-avoid-break">
+                            <p className="font-bold italic underline text-slate-900">Komentar Orang Tua/Wali Murid</p>
+                            <div className="border-b border-dotted border-slate-500 h-5" />
+                            <div className="border-b border-dotted border-slate-500 h-5" />
+                            <div className="border-b border-dotted border-slate-500 h-5" />
+                            <div className="flex justify-end pt-2">
+                              <div className="text-center">
+                                <p className="text-[10px] text-slate-600 mb-2">Tanda Tangan &amp; Nama Terang</p>
+                                <div className="w-40 h-14 border border-slate-700" />
+                              </div>
+                            </div>
+                          </div>
                         </div>
-
-                        <div>
-                          <p className="text-slate-500 mb-12">
-                            {tkKop.city || "Semarang"}, {printReport.reportDate || getWIBDateString()}<br />
-                            Guru / Wali Kelas TK
-                          </p>
-                          <p className="font-bold text-slate-800 underline">({printReport.teacherName})</p>
-                        </div>
-                      </div>
+                      )}
                     </div>
                   );
                 })()}

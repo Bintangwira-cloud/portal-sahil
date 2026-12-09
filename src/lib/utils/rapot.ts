@@ -168,6 +168,7 @@ export function resolveTKAspectRows(
       subtitle: row.subtitle || "",
       rating: normalizeTKDevelopmentRating(row.rating),
       notes: row.notes || "",
+      photoUrl: row.photoUrl || "",
     }));
   }
 

@@ -339,6 +339,7 @@ export interface TKAspectRow {
   subtitle?: string;
   rating: TKDevelopmentRating;
   notes: string;
+  photoUrl?: string;
 }
 
 export interface TKReport {
@@ -357,6 +358,10 @@ export interface TKReport {
     heightCm: number;
     headCircumferenceCm?: number;
     healthNotes?: string;
+    mata?: string;
+    gigi?: string;
+    telinga?: string;
+    kuku?: string;
   };
 
   // 2. Lingkup Aspek Perkembangan Standar PAUD/TK Islam
