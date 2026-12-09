@@ -110,7 +110,8 @@ const INITIAL_REPORT_FORM: Omit<TKReport, "id"> = {
     hadir: 0,
     sakit: 0,
     izin: 0,
-    alpa: 0
+    alpa: 0,
+    kajianParenting: 0
   },
   teacherNotes: "Barakallahu fiikum ananda shalih/shalihah. Semoga terus istiqomah dalam belajar adab islami dan menghafal kalamullah.",
   teacherName: "",
@@ -1289,7 +1290,7 @@ export default function RapotTKPage() {
                     </div>
 
                     <div className="flex flex-wrap gap-2 pt-2">
-                      {TK_SURAT_OPTIONS.map((surat) => {
+                      {Array.from(new Set([...TK_SURAT_OPTIONS, ...(formData.memorization.suratList || [])])).map((surat) => {
                         const isSelected = formData.memorization.suratList.includes(surat);
                         return (
                           <button
@@ -1348,7 +1349,7 @@ export default function RapotTKPage() {
                     </div>
 
                     <div className="flex flex-wrap gap-2 pt-2">
-                      {TK_DOA_OPTIONS.map((doa) => {
+                      {Array.from(new Set([...TK_DOA_OPTIONS, ...(formData.memorization.doaList || [])])).map((doa) => {
                         const isSelected = formData.memorization.doaList.includes(doa);
                         return (
                           <button
@@ -1407,7 +1408,7 @@ export default function RapotTKPage() {
                     </div>
 
                     <div className="flex flex-wrap gap-2 pt-2">
-                      {TK_HADITS_OPTIONS.map((hadits) => {
+                      {Array.from(new Set([...TK_HADITS_OPTIONS, ...(formData.memorization.haditsList || [])])).map((hadits) => {
                         const isSelected = formData.memorization.haditsList?.includes(hadits);
                         return (
                           <button
@@ -1425,6 +1426,31 @@ export default function RapotTKPage() {
                           </button>
                         );
                       })}
+                    </div>
+
+                    {/* Custom Hadits Adder */}
+                    <div className="flex items-center gap-2 pt-2">
+                      <input
+                        type="text"
+                        placeholder="Tambah hadits lainnya..."
+                        value={customHadits}
+                        onChange={(e) => setCustomHadits(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleAddCustom("haditsList", customHadits, setCustomHadits);
+                          }
+                        }}
+                        className="flex-1 px-3 py-1.5 text-base sm:text-xs bg-m3-surface border border-m3-outline rounded-lg text-m3-onSurface focus:outline-none focus:border-m3-primary"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleAddCustom("haditsList", customHadits, setCustomHadits)}
+                        className="px-3 py-1.5 text-xs bg-m3-primary hover:opacity-90 text-m3-onPrimary font-medium rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                      >
+                        <Plus className="w-3 h-3" />
+                        Tambah
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -1542,7 +1568,7 @@ export default function RapotTKPage() {
                       Rekapitulasi Presensi Kehadiran
                     </h4>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                       <div>
                         <label className="block text-xs font-medium text-m3-onSurface mb-1">
                           Hadir (Hari)
@@ -1620,6 +1646,27 @@ export default function RapotTKPage() {
                               attendanceSummary: {
                                 ...prev.attendanceSummary,
                                 alpa: parseInt(e.target.value) || 0
+                              }
+                            }))
+                          }
+                          className="w-full px-3 py-2 text-base sm:text-sm bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface tabular-nums"
+                        />
+                      </div>
+
+                      <div className="col-span-2 sm:col-span-1">
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">
+                          Kajian Parenting
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          value={formData.attendanceSummary.kajianParenting ?? 0}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              attendanceSummary: {
+                                ...prev.attendanceSummary,
+                                kajianParenting: parseInt(e.target.value) || 0
                               }
                             }))
                           }
@@ -2134,6 +2181,11 @@ export default function RapotTKPage() {
                                 <td className="py-0.5">Alpa</td>
                                 <td>:</td>
                                 <td className="text-right">{printReport.attendanceSummary.alpa} hari</td>
+                              </tr>
+                              <tr>
+                                <td className="py-0.5">Kajian Parenting</td>
+                                <td>:</td>
+                                <td className="text-right">{printReport.attendanceSummary.kajianParenting ?? 0} kali</td>
                               </tr>
                             </tbody>
                           </table>

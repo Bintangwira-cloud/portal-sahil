@@ -384,6 +384,7 @@ export interface TKReport {
     sakit: number;
     izin: number;
     alpa: number;
+    kajianParenting?: number;
   };
 
   // 5. Catatan Guru & Pengesahan

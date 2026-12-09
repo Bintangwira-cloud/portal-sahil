@@ -80,7 +80,8 @@ const tkReportSchema = z.object({
     hadir: z.number().min(0).default(0),
     sakit: z.number().min(0).default(0),
     izin: z.number().min(0).default(0),
-    alpa: z.number().min(0).default(0)
+    alpa: z.number().min(0).default(0),
+    kajianParenting: z.number().min(0).optional().default(0)
   }),
 
   // 5. Catatan & Pengesahan

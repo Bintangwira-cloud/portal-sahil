@@ -420,6 +420,11 @@ export default function TKStudentReportView({
                     <td>:</td>
                     <td className="text-right">{activeReport.attendanceSummary.alpa} hari</td>
                   </tr>
+                  <tr>
+                    <td className="py-0.5">Kajian Parenting</td>
+                    <td>:</td>
+                    <td className="text-right">{activeReport.attendanceSummary.kajianParenting ?? 0} kali</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
