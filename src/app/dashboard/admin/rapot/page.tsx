@@ -1776,16 +1776,23 @@ export default function AdminRapotPage() {
                     style={{ pageBreakAfter: "always", breakAfter: "page" }}
                   >
                     <div className={isCompactDiniyahP1 ? "space-y-3" : "space-y-4"}>
-                      {/* KOP SURAT RESMI SERAGAM FORMAT SD */}
+                      {/* KOP SURAT RESMI + BAR RAPOT NILAI */}
                       <RapotKopHeader
                         kop={diniyahKop}
                         periodLine={`Tahun Ajaran ${printAcademicYear} • ${printSemester}`}
                         compact={isCompactDiniyahP1}
                         bannerImageSrc="/images/kop-rapot-sahil.png"
+                        hideDocumentTitle
                       />
 
-                      {/* IDENTITAS SANTRI (2 KOLOM RAPI SERAGAM SD) */}
-                      <div className="grid grid-cols-2 gap-x-6 gap-y-1 p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[11px]">
+                      <div className="-mx-7 sm:-mx-10 print:-mx-[10mm] bg-[#0B354B] h-7 flex items-center justify-end pr-8">
+                        <span className="bg-white text-[#0B354B] font-serif font-bold text-lg tracking-wide px-3 leading-none py-1">
+                          RAPOT NILAI
+                        </span>
+                      </div>
+
+                      {/* IDENTITAS SANTRI (2 KOLOM BERSIH FORMAT RESMI) */}
+                      <div className="grid grid-cols-2 gap-x-8 gap-y-1 px-1 py-1 text-[11px]">
                         <div className="space-y-1">
                           <div className="flex">
                             <span className="w-24 text-slate-500 font-medium">NIS</span>
@@ -1823,46 +1830,46 @@ export default function AdminRapotPage() {
                         </div>
                       </div>
 
-                      {/* TABEL NILAI DINIYAH FORMAT MONOKROM SD */}
+                      {/* TABEL NILAI DINIYAH FORMAT RESMI NAVY */}
                       <div className="pt-1">
-                        <table className={`w-full table-fixed border-collapse border border-slate-300 ${isCompactDiniyahP1 ? "text-[11px]" : "text-xs"}`}>
+                        <table className={`w-full table-fixed border-collapse ${isCompactDiniyahP1 ? "text-[11px]" : "text-xs"}`}>
                           <thead>
-                            <tr className="bg-slate-100 text-slate-800 text-center font-bold border-b border-slate-300">
-                              <th className={`border border-slate-300 ${cellPy} w-10`}>No</th>
-                              <th className={`border border-slate-300 ${cellPy} text-left w-[28%]`}>Nama Pelajaran</th>
-                              <th className={`border border-slate-300 ${cellPy} text-left`}>Nama Kitab</th>
-                              <th className={`border border-slate-300 ${cellPy} w-16`}>Nilai</th>
-                              <th className={`border border-slate-300 ${cellPy} w-32`}>Predikat</th>
+                            <tr className="bg-[#0B354B] text-white text-center font-semibold">
+                              <th className={`${cellPy} px-2 w-10`}>No</th>
+                              <th className={`${cellPy} px-3 text-left w-[28%]`}>Nama Pelajaran</th>
+                              <th className={`${cellPy} px-3 text-left`}>Nama Kitab</th>
+                              <th className={`${cellPy} px-2 w-16`}>Nilai</th>
+                              <th className={`${cellPy} px-3 w-32`}>Predikat</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-300">
+                          <tbody className="divide-y divide-slate-200">
                             {selectedStudentReport.diniyahGrades.length === 0 ? (
                               <tr>
-                                <td colSpan={5} className="border border-slate-300 py-8 text-center text-slate-500 italic">
+                                <td colSpan={5} className="py-8 text-center text-slate-500 italic">
                                   Belum ada nilai pelajaran diniyah untuk semester ini.
                                 </td>
                               </tr>
                             ) : (
                               selectedStudentReport.diniyahGrades.map((grade, idx) => (
                                 <tr key={`${grade.subjectKey}_${idx}`} className="text-slate-900">
-                                  <td className={`border border-slate-300 ${cellPy} text-center font-medium`}>{idx + 1}.</td>
-                                  <td className={`border border-slate-300 ${cellPy} font-bold break-words`}>{grade.lessonName}</td>
-                                  <td className={`border border-slate-300 ${cellPy} text-slate-800 break-words`}>{grade.bookName}</td>
-                                  <td className={`border border-slate-300 ${cellPy} text-center font-bold tabular-nums`}>{grade.score}</td>
-                                  <td className={`border border-slate-300 ${cellPy} text-center font-semibold break-words`}>{grade.predicate}</td>
+                                  <td className={`${cellPy} px-2 text-center font-medium`}>{idx + 1}.</td>
+                                  <td className={`${cellPy} px-3 font-semibold break-words`}>{grade.lessonName}</td>
+                                  <td className={`${cellPy} px-3 text-slate-700 break-words`}>{grade.bookName}</td>
+                                  <td className={`${cellPy} px-2 text-center font-bold tabular-nums`}>{grade.score}</td>
+                                  <td className={`${cellPy} px-3 text-center font-medium break-words`}>{grade.predicate}</td>
                                 </tr>
                               ))
                             )}
 
                             {/* TOTAL AKHIR ROW */}
-                            <tr className="bg-slate-50 font-bold">
-                              <td colSpan={3} className={`border border-slate-300 ${cellPy} text-right uppercase tracking-wider`}>
+                            <tr className="border-t-2 border-slate-300 font-bold text-slate-900">
+                              <td colSpan={3} className={`${cellPy} px-3 text-right tracking-wide`}>
                                 Total Akhir :
                               </td>
-                              <td className={`border border-slate-300 ${cellPy} text-center text-sm font-black tabular-nums`}>
+                              <td className={`${cellPy} px-2 text-center text-sm font-black tabular-nums`}>
                                 {selectedStudentReport.rataRataUmum}
                               </td>
-                              <td className={`border border-slate-300 ${cellPy} text-center text-xs font-black`}>
+                              <td className={`${cellPy} px-3 text-center text-xs font-bold`}>
                                 {selectedStudentReport.predicate}
                               </td>
                             </tr>
@@ -1874,7 +1881,7 @@ export default function AdminRapotPage() {
                       <div className={`${isCompactDiniyahP1 ? "pt-2 text-[11px]" : "pt-4 text-xs sm:text-sm"} space-y-1 print-avoid-break`}>
                         <p className="font-bold text-slate-900">Pesan</p>
                         <p className="italic text-slate-700">Umar bin Abdul Aziz rahimahullah mengatakan :</p>
-                        <div className="border-t border-b border-slate-300 py-1.5 my-1">
+                        <div className="border-t border-b border-dotted border-slate-400 py-1.5 my-1">
                           <p className="italic font-serif text-slate-900 leading-relaxed">
                             &quot;Seseorang yang beribadah kepada Allah tanpa ilmu, maka apa yang akan dia rusak lebih banyak daripada yang dia perbaiki.&quot; <span className="font-sans font-medium text-slate-600">(Al-Amru bil Ma&apos;ruf)</span>
                           </p>
@@ -1927,10 +1934,11 @@ export default function AdminRapotPage() {
                 return (
               <div id="rapot-diniyah-page-2" className="w-full max-w-[210mm] mx-auto box-border p-7 sm:p-10 print:p-[10mm] space-y-5 min-h-[1050px] flex flex-col justify-between bg-white">
                 <div className="space-y-5">
-                  {/* HEADER HALAMAN 2 MONOKROM SERAGAM SD */}
-                  <div className="border-b border-slate-300 pb-2 flex items-center justify-between text-[11px] text-slate-600">
-                    <span className="font-bold uppercase text-slate-800">{diniyahKopP2.schoolName}</span>
-                    <span className="font-semibold">{selectedStudentReport.student.name} • {printSemester}</span>
+                  {/* HEADER HALAMAN 2 BAR RAPOT NILAI */}
+                  <div className="-mx-7 sm:-mx-10 print:-mx-[10mm] bg-[#0B354B] h-7 flex items-center justify-end pr-8">
+                    <span className="bg-white text-[#0B354B] font-serif font-bold text-lg tracking-wide px-3 leading-none py-1">
+                      RAPOT NILAI
+                    </span>
                   </div>
 
                   {/* 1. LAPORAN PERKEMBANGAN TAHFIDZUL QUR'AN */}

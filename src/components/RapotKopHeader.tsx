@@ -8,6 +8,7 @@ interface RapotKopHeaderProps {
   periodLine?: string;
   compact?: boolean;
   bannerImageSrc?: string;
+  hideDocumentTitle?: boolean;
 }
 
 /**
@@ -18,6 +19,7 @@ export function RapotKopHeader({
   periodLine,
   compact = false,
   bannerImageSrc,
+  hideDocumentTitle = false,
 }: RapotKopHeaderProps) {
   const metaLine = [kop.address, kop.contactLine].filter(Boolean).join(" • ");
 
@@ -55,14 +57,16 @@ export function RapotKopHeader({
         </div>
       )}
 
-      <div className="text-center pt-1">
-        <h3 className="text-sm sm:text-base font-black uppercase tracking-wider text-slate-900">
-          {kop.documentTitle}
-        </h3>
-        {periodLine && (
-          <p className="text-[11px] text-slate-600 font-semibold mt-0.5 tabular-nums">{periodLine}</p>
-        )}
-      </div>
+      {!hideDocumentTitle && (
+        <div className="text-center pt-1">
+          <h3 className="text-sm sm:text-base font-black uppercase tracking-wider text-slate-900">
+            {kop.documentTitle}
+          </h3>
+          {periodLine && (
+            <p className="text-[11px] text-slate-600 font-semibold mt-0.5 tabular-nums">{periodLine}</p>
+          )}
+        </div>
+      )}
     </>
   );
 }
