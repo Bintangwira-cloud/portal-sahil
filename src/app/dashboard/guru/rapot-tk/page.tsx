@@ -2409,7 +2409,7 @@ export default function RapotTKPage() {
       {/* ========================================================================= */}
       {isPrintOpen && printReport && (
         <div
-          className="fixed inset-0 z-50 overflow-y-auto bg-m3-background/60 backdrop-blur-md flex items-center justify-center p-3 md:p-6 print:p-0 print:bg-white print:backdrop-blur-none print:static print:inset-auto print:block print:overflow-visible"
+          className="fixed inset-0 z-[60] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:backdrop-blur-none print:static print:inset-auto print:block print:overflow-visible"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-print-tk-title"
@@ -2420,12 +2420,19 @@ export default function RapotTKPage() {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Action Bar (Hidden on Print) */}
-            <div className="px-6 py-4 border-b border-m3-outline flex items-center justify-between bg-m3-surfaceLow print:hidden">
-              <div className="flex items-center gap-2">
-                <Printer className="w-5 h-5 text-m3-secondary" />
-                <span id="modal-print-tk-title" className="font-bold text-sm text-m3-onSurface">
-                  Pratinjau Cetak Rapot TK - {printReport.studentName}
-                </span>
+            <div className="px-6 py-3.5 border-b border-m3-outline flex flex-wrap items-center justify-between gap-3 bg-m3-surfaceLow text-m3-onSurface print:hidden">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-m3-surface border border-m3-outline shadow-m3-1 flex items-center justify-center shrink-0">
+                  <Printer className="w-4 h-4 text-m3-secondary" />
+                </div>
+                <div>
+                  <span id="modal-print-tk-title" className="font-semibold text-sm text-m3-onSurface block">
+                    Pratinjau Cetak Rapot TK Sahabat Ilmu
+                  </span>
+                  <span className="text-[11px] text-m3-onSurfaceVariant">
+                    {printReport.studentName} ({printReport.className})
+                  </span>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -2438,42 +2445,42 @@ export default function RapotTKPage() {
                       handleOpenEditor(targetStudent);
                     }
                   }}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-m3-tertiaryContainer hover:opacity-90 text-m3-onTertiaryContainer rounded-xl cursor-pointer"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-m3-surface border border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow text-m3-onSurface rounded-xl cursor-pointer"
                 >
-                  <Edit3 className="w-3.5 h-3.5" />
-                  Edit Nilai &amp; Aspek
+                  <Edit3 className="w-4 h-4 text-m3-secondary" />
+                  Edit Nilai
                 </button>
                 <button
                   type="button"
                   onClick={handleDirectDownloadTKPDF}
                   disabled={isDownloadingPDF}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-m3-primary hover:opacity-90 text-m3-onPrimary rounded-xl cursor-pointer disabled:opacity-60"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-m3-surface border border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow text-m3-onSurface rounded-xl cursor-pointer disabled:opacity-60"
                 >
                   {isDownloadingPDF ? (
                     <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <Loader2 className="w-4 h-4 animate-spin" />
                       Mengunduh PDF...
                     </>
                   ) : (
                     <>
-                      <Download className="w-3.5 h-3.5" />
-                      Unduh PDF (A4)
+                      <Download className="w-4 h-4 text-m3-primary" />
+                      Unduh PDF
                     </>
                   )}
                 </button>
                 <button
                   type="button"
                   onClick={handleExecutePrint}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-m3-secondary hover:opacity-90 text-m3-onSecondary rounded-xl cursor-pointer"
+                  className="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-mti-navy hover:opacity-90 text-white rounded-xl cursor-pointer"
                 >
-                  <Printer className="w-3.5 h-3.5" />
-                  Cetak PDF (A4)
+                  <Printer className="w-4 h-4" />
+                  Cetak (Ctrl+P)
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsPrintOpen(false)}
                   aria-label="Tutup pratinjau cetak rapot TK"
-                  className="min-w-[44px] min-h-[44px] p-2 rounded-xl text-m3-onSurfaceVariant hover:text-m3-onSurface hover:bg-m3-outline/20 cursor-pointer flex items-center justify-center"
+                  className="min-w-[40px] min-h-[40px] p-2 rounded-xl text-m3-onSurfaceVariant hover:text-m3-onSurface hover:bg-m3-surface cursor-pointer flex items-center justify-center"
                 >
                   <X className="w-5 h-5" />
                 </button>

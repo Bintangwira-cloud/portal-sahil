@@ -1384,7 +1384,7 @@ export default function RapotSDPage() {
       {/* ===================================================================== */}
       {isPrintModalOpen && selectedStudentReport && (
         <div
-          className="fixed inset-0 z-50 overflow-y-auto bg-m3-background/60 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 print:static print:inset-auto print:bg-white print:backdrop-blur-none print:p-0 print:block print:overflow-visible"
+          className="fixed inset-0 z-[60] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 print:static print:inset-auto print:bg-white print:backdrop-blur-none print:p-0 print:block print:overflow-visible"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-print-sd-title"

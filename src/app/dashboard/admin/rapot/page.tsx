@@ -1499,31 +1499,21 @@ export default function AdminRapotPage() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsPrintModalOpen(false);
           }}
-          className="fixed inset-0 z-50 overflow-y-auto bg-m3-background/60 backdrop-blur-md p-2 sm:p-6 print:p-0 print:bg-white print:backdrop-blur-none print:static print:h-auto print:overflow-visible"
+          className="fixed inset-0 z-[60] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 print:static print:inset-auto print:bg-white print:backdrop-blur-none print:p-0 print:block print:overflow-visible"
         >
-          {/* Floating Top-Right Close Button (Always visible on screen, never scrolled away) */}
-          <button
-            type="button"
-            onClick={() => setIsPrintModalOpen(false)}
-            title="Tutup Pratinjau (ESC)"
-            aria-label="Tutup Pratinjau Rapot"
-            className="fixed top-4 right-4 z-[70] p-3 bg-m3-error hover:bg-m3-error/90 text-white rounded-full shadow-m3-3 transition-colors cursor-pointer flex items-center justify-center print:hidden border border-white/25"
-          >
-            <X className="w-6 h-6" />
-            <span className="sr-only">Tutup Pratinjau (ESC)</span>
-          </button>
+          <div className="bg-m3-surface print:bg-white text-m3-onSurface print:text-black w-full max-w-4xl max-h-[94vh] print:max-h-none mx-auto rounded-2xl border border-m3-outline print:border-none shadow-m3-3 print:shadow-none flex flex-col overflow-hidden print:block print:overflow-visible print:w-full print:max-w-none">
 
-          <div className="bg-white text-black w-full max-w-4xl mx-auto rounded-2xl shadow-m3-3 overflow-hidden my-4 sm:my-8 print:my-0 print:shadow-none print:rounded-none print:w-full print:max-w-none">
-            
-            {/* Action Bar (Sticky at top of modal, always accessible) */}
-            <div className="sticky top-0 z-40 p-4 border-b border-white/15 bg-mti-navy text-white flex flex-wrap items-center justify-between gap-3 print:hidden">
-              <div className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-m3-secondaryContainer" />
+            {/* Action Bar (Identik Soft-UI across Diniyyah, SD & TK) */}
+            <div className="px-6 py-3.5 border-b border-m3-outline flex flex-wrap items-center justify-between gap-3 bg-m3-surfaceLow text-m3-onSurface print:hidden">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-m3-surface border border-m3-outline shadow-m3-1 flex items-center justify-center shrink-0">
+                  <Printer className="w-4 h-4 text-m3-secondary" />
+                </div>
                 <div>
-                  <span id="rapot-print-modal-title" className="font-bold text-sm text-white block">
-                    Pratinjau Rapot Resmi 2 Halaman (Format Sahabat Ilmu)
+                  <span id="rapot-print-modal-title" className="font-semibold text-sm text-m3-onSurface block">
+                    Pratinjau Cetak Rapot Resmi Diniyyah (2 Halaman A4)
                   </span>
-                  <span className="text-xs text-white/80 tabular-nums">
+                  <span className="text-[11px] text-m3-onSurfaceVariant tabular-nums">
                     {selectedStudentReport.student.name} ({resolveStudentNomorInduk(selectedStudentReport.student)})
                   </span>
                 </div>
@@ -1536,26 +1526,26 @@ export default function AdminRapotPage() {
                     setIsPrintModalOpen(false);
                     handleOpenEditDiniyah(selectedStudentReport);
                   }}
-                  className="min-h-[44px] px-4 py-2.5 bg-m3-tertiary hover:bg-m3-tertiary/90 text-white rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors"
+                  className="min-h-[40px] px-3.5 py-2 bg-m3-surface border border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow text-m3-onSurface rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                   title="Edit nilai mapel, kehadiran, dan data tahfidz santri ini"
                 >
-                  <Edit3 className="w-4 h-4" /> Edit Nilai Rapot
+                  <Edit3 className="w-4 h-4 text-m3-secondary" /> Edit Nilai
                 </button>
 
                 <button
                   type="button"
                   onClick={handleDirectDownloadPDF}
                   disabled={isDownloadingPDF}
-                  className="min-h-[44px] px-4 py-2.5 bg-m3-primary hover:bg-m3-primary/90 text-white rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors disabled:opacity-60"
+                  className="min-h-[40px] px-3.5 py-2 bg-m3-surface border border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow text-m3-onSurface rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
                   title="Unduh file PDF 2 halaman langsung ke komputer"
                 >
                   {isDownloadingPDF ? (
                     <>
-                      <RefreshCw className="w-4 h-4 animate-spin" /> Sedang Mengunduh...
+                      <RefreshCw className="w-4 h-4 animate-spin" /> Mengunduh PDF...
                     </>
                   ) : (
                     <>
-                      <Download className="w-4 h-4" /> Unduh PDF Langsung
+                      <Download className="w-4 h-4 text-m3-primary" /> Unduh PDF
                     </>
                   )}
                 </button>
@@ -1563,19 +1553,20 @@ export default function AdminRapotPage() {
                 <button
                   type="button"
                   onClick={handleTriggerPrint}
-                  className="min-h-[44px] px-4 py-2.5 bg-m3-secondary hover:bg-m3-secondary/90 text-m3-onSecondary rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors"
+                  className="min-h-[40px] px-4 py-2 bg-mti-navy hover:opacity-90 text-white rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors"
                   title="Buka dialog cetak browser (bisa simpan ke PDF via printer)"
                 >
-                  <Printer className="w-4 h-4" /> Cetak / Print A4
+                  <Printer className="w-4 h-4" /> Cetak (Ctrl+P)
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setIsPrintModalOpen(false)}
-                  className="min-h-[44px] px-3.5 py-2.5 bg-white/10 hover:bg-m3-error text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
+                  aria-label="Tutup Pratinjau Rapot"
                   title="Tutup Pratinjau (ESC)"
+                  className="min-w-[40px] min-h-[40px] p-2 rounded-xl text-m3-onSurfaceVariant hover:text-m3-onSurface hover:bg-m3-surface flex items-center justify-center cursor-pointer transition-colors"
                 >
-                  <X className="w-4 h-4" /> Tutup
+                  <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
@@ -1726,7 +1717,7 @@ export default function AdminRapotPage() {
             {/* =============================================================== */}
             {/* DOKUMEN CETAK RAPOT DINIYAH (100% PERSIS CONTOH PDF)            */}
             {/* =============================================================== */}
-            <div className="p-3 sm:p-6 bg-m3-surfaceLow dark:bg-slate-950 print:p-0 print:bg-white">
+            <div className="p-3 sm:p-6 overflow-y-auto flex-1 bg-m3-surfaceLow/60 dark:bg-slate-950/60 print:p-0 print:bg-white print:overflow-visible">
               <ResponsiveA4Preview disableScale={isDownloadingPDF}>
                 <div id="printable-rapot-container" ref={printRef} className="w-full max-w-[210mm] mx-auto bg-white text-slate-900 font-sans print:m-0 box-border">
               
