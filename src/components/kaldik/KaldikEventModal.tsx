@@ -115,7 +115,7 @@ export function KaldikEventModal({
 
   return (
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 bg-black/50"
+      className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 bg-m3-background/70 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-label={initialEvent ? "Edit Agenda Akademik" : "Tambah Agenda Baru"}

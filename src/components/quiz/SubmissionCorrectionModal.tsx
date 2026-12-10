@@ -218,7 +218,7 @@ export default function SubmissionCorrectionModal({
 
   return (
     <div
-      className="fixed inset-0 bg-black/50 z-[300] flex items-center justify-center p-3 sm:p-5"
+      className="fixed inset-0 bg-m3-background/70 backdrop-blur-md z-[300] flex items-center justify-center p-3 sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-labelledby="submission-correction-modal-title"

@@ -110,7 +110,7 @@ export function ScheduleChangeRequestModal({
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/50"
+      className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-m3-background/70 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="schedule-change-modal-title"

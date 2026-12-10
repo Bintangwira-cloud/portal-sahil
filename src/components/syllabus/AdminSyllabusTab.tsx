@@ -648,7 +648,7 @@ export default function AdminSyllabusTab({
       {/* 4. MODAL: RINCIAN LENGKAP SILABUS */}
       {selectedDetailSyllabus && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Rincian Silabus"
@@ -822,7 +822,7 @@ export default function AdminSyllabusTab({
       {/* 5. MODAL: BUAT / EDIT SILABUS */}
       {isEditorModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label={editingSyllabus ? "Edit Silabus Pembelajaran" : "Tambah Silabus Pembelajaran Baru"}

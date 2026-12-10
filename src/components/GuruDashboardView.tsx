@@ -2479,7 +2479,7 @@ export function GuruDashboardView() {
       {/* ===================================================================== */}
       {selectedJurnalDetail && (
         <div
-          className="fixed inset-0 !mt-0 z-[250] bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 !mt-0 z-[250] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Rincian Jurnal KBM"
@@ -2915,7 +2915,7 @@ export function GuruDashboardView() {
       {/* ===================================================================== */}
       {selectedMutabaahDetail && (
         <div
-          className="fixed inset-0 !mt-0 z-[250] bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 !mt-0 z-[250] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Rincian Setoran Tahfidz"
@@ -3132,7 +3132,7 @@ export function GuruDashboardView() {
       {/* ===================================================================== */}
       {selectedAssignmentDetail && (
         <div
-          className="fixed inset-0 !mt-0 z-[250] bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 !mt-0 z-[250] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Evaluasi Jawaban dan Nilai Siswa"
@@ -3320,7 +3320,7 @@ export function GuruDashboardView() {
       {/* ===================================================================== */}
       {selectedKaldikDetail && (
         <div
-          className="fixed inset-0 !mt-0 z-[250] bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 !mt-0 z-[250] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Rincian Agenda Ma'had"
@@ -3390,7 +3390,7 @@ export function GuruDashboardView() {
       {/* ===================================================================== */}
       {isPresensiDetailOpen && (
         <div
-          className="fixed inset-0 !mt-0 z-[250] bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 !mt-0 z-[250] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Rincian Presensi Mengajar"
@@ -3459,7 +3459,7 @@ export function GuruDashboardView() {
       {/* ===================================================================== */}
       {isScheduleModalOpen && (
         <div
-          className="fixed inset-0 !mt-0 z-[250] bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 !mt-0 z-[250] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Jadwal Mengajar Hari Ini"
@@ -3567,7 +3567,7 @@ export function GuruDashboardView() {
       {/* ===================================================================== */}
       {isAllJournalsModalOpen && (
         <div
-          className="fixed inset-0 !mt-0 z-[250] bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 !mt-0 z-[250] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Arsip Jurnal Mengajar"
@@ -3707,7 +3707,7 @@ export function GuruDashboardView() {
       {/* ===================================================================== */}
       {isAllMutabaahModalOpen && (
         <div
-          className="fixed inset-0 !mt-0 z-[250] bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 !mt-0 z-[250] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Arsip Mutabaah Tahfidz"
@@ -3822,7 +3822,7 @@ export function GuruDashboardView() {
       {/* ===================================================================== */}
       {isJournalModalOpen && (
         <div
-          className="fixed inset-0 !mt-0 z-[200] bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 !mt-0 z-[200] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Tulis Jurnal Mengajar"
@@ -4282,7 +4282,7 @@ export function GuruDashboardView() {
       {/* ===================================================================== */}
       {isMutabaahModalOpen && (
         <div
-          className="fixed inset-0 !mt-0 z-[200] bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 !mt-0 z-[200] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Catat Mutabaah Tahfidz"

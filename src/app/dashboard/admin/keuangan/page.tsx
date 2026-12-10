@@ -1715,7 +1715,7 @@ export default function KeuanganAdmin() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-mti-navy text-white font-semibold border-b border-m3-outline text-[11px]">
+                  <tr className="bg-m3-surfaceLow text-m3-onSurfaceVariant font-semibold border-b border-m3-outline text-[11px]">
                     <th className="p-3.5 sticky left-0 bg-mti-navy z-20 min-w-[200px]">Nama Siswa</th>
                     {classCurriculumBooks.map(b => (
                       <th key={b.id} className="p-3.5 text-center min-w-[140px] border-l border-white/15 font-semibold">
@@ -2018,7 +2018,7 @@ export default function KeuanganAdmin() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-mti-navy text-white font-semibold border-b border-m3-outline text-[11px]">
+                  <tr className="bg-m3-surfaceLow text-m3-onSurfaceVariant font-semibold border-b border-m3-outline text-[11px]">
                     <th className="p-3.5">No</th>
                     <th className="p-3.5">Judul Kitab / Buku</th>
                     <th className="p-3.5">Jenjang / Kelas</th>
@@ -2130,7 +2130,7 @@ export default function KeuanganAdmin() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-mti-navy text-white font-semibold border-b border-m3-outline text-[11px]">
+                  <tr className="bg-m3-surfaceLow text-m3-onSurfaceVariant font-semibold border-b border-m3-outline text-[11px]">
                     <th className="p-3.5">Nama Siswa</th>
                     <th className="p-3.5">Kelas</th>
                     <th className="p-3.5 text-center">Status SPP {sppFilterMonth}</th>
@@ -2216,7 +2216,7 @@ export default function KeuanganAdmin() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-mti-navy text-white font-semibold border-b border-m3-outline text-[11px]">
+                  <tr className="bg-m3-surfaceLow text-m3-onSurfaceVariant font-semibold border-b border-m3-outline text-[11px]">
                     <th className="p-3.5">Kode Aset</th>
                     <th className="p-3.5">Nama Barang / Aset</th>
                     <th className="p-3.5">Lokasi / Ruangan</th>
@@ -3132,7 +3132,7 @@ export default function KeuanganAdmin() {
       {/* ===================================================================== */}
       {isBookModalOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-m3-background/70 backdrop-blur-md z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="book-modal-title"
@@ -3363,7 +3363,7 @@ export default function KeuanganAdmin() {
       {/* ===================================================================== */}
       {isSarprasModalOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-m3-background/70 backdrop-blur-md z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="sarpras-modal-title"

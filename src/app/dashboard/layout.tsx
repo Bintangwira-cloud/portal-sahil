@@ -695,7 +695,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {/* Slide-out Mobile Drawer */}
         {isMobileDrawerOpen && (
           <>
-            <div className="md:hidden fixed inset-0 bg-black/50 z-50" onClick={() => setIsMobileDrawerOpen(false)} />
+            <div className="md:hidden fixed inset-0 bg-m3-background/70 backdrop-blur-md z-50" onClick={() => setIsMobileDrawerOpen(false)} />
             <div className="md:hidden fixed inset-y-0 left-0 w-4/5 max-w-xs bg-m3-surface dark:bg-[#0F1722] text-m3-onSurface dark:text-white z-50 flex flex-col shadow-m3-3 border-r border-white/85 dark:border-transparent">
               <div className="p-4 border-b border-m3-outline/60 dark:border-white/5 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
@@ -920,7 +920,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       {isMoreMenuOpen && (
         <>
-          <div className="md:hidden fixed inset-0 bg-black/50 z-50" onClick={() => setIsMoreMenuOpen(false)} />
+          <div className="md:hidden fixed inset-0 bg-m3-background/70 backdrop-blur-md z-50" onClick={() => setIsMoreMenuOpen(false)} />
           <div
             role="dialog"
             aria-label="Menu lainnya"

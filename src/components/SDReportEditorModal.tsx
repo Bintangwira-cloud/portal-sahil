@@ -434,30 +434,30 @@ export default function SDReportEditorModal({
       onClick={(e) => {
         if (e.target === e.currentTarget && !saving && !resetting) onClose();
       }}
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/50 p-2 sm:p-4 flex items-center justify-center"
+      className="fixed inset-0 z-50 overflow-y-auto bg-m3-background/70 backdrop-blur-md p-2 sm:p-4 flex items-center justify-center"
       role="dialog"
       aria-modal="true"
       aria-labelledby="sd-editor-title"
     >
       <div className="bg-m3-surface w-full max-w-5xl max-h-[94vh] rounded-2xl border border-m3-outline shadow-m3-3 flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="bg-mti-navy text-white px-5 py-4 sm:px-6 flex items-start sm:items-center justify-between gap-4 border-b border-slate-700">
+        <div className="bg-m3-surfaceLow text-m3-onSurface px-5 py-4 sm:px-6 flex items-start sm:items-center justify-between gap-4 border-b border-m3-outline">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 id="sd-editor-title" className="text-base sm:text-lg font-bold text-white truncate">
+              <h2 id="sd-editor-title" className="text-base sm:text-lg font-bold text-m3-onSurface truncate">
                 Edit Buku Rapot SD: {data.student.name}
               </h2>
               {data.hasManualOverride && (
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FFF0C2] text-[#261A00]">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-m3-tertiaryContainer text-m3-onTertiaryContainer">
                   Diedit Manual
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-200 mt-0.5">
+            <p className="text-xs text-m3-onSurfaceVariant mt-0.5">
               {data.student.className} | NIS: {data.student.username} | TA {data.academicYear} (Semester {data.semester})
             </p>
-            <p className="text-[11px] text-slate-300 mt-1">
-              Alur: 1. Edit Nilai Mapel &amp; Capaian &rarr; 2. Atur Kehadiran &amp; Catatan Wali &rarr; Simpan Perubahan.
+            <p className="text-[11px] text-m3-onSurfaceVariant mt-1">
+              Alur: 1. Edit Nilai Mapel &amp; Capaian &rarr; 2. Atur Adab, Kehadiran &amp; Catatan &rarr; Simpan Perubahan.
             </p>
           </div>
 
@@ -466,7 +466,7 @@ export default function SDReportEditorModal({
             onClick={onClose}
             disabled={saving || resetting}
             aria-label="Tutup modal edit rapot SD"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-200 hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer shrink-0"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-m3-onSurfaceVariant hover:text-m3-onSurface hover:bg-m3-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-primary transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>

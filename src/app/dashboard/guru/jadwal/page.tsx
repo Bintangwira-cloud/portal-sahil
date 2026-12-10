@@ -1753,7 +1753,7 @@ export default function GuruJadwalPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="jadwal-detail-modal-title"
-          className="fixed inset-0 z-[250] bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-[250] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-m3-3 border border-m3-outline space-y-4">
 
@@ -1899,7 +1899,7 @@ export default function GuruJadwalPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="jadwal-edit-modal-title"
-          className="fixed inset-0 z-[260] bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-[260] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-m3-3 border border-m3-outline space-y-4 max-h-[90vh] overflow-y-auto">
 

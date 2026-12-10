@@ -140,7 +140,7 @@ export function RapotKopEditorModal({
       onClick={(e) => {
         if (e.target === e.currentTarget && !saving) onClose();
       }}
-      className="fixed inset-0 z-[90] overflow-y-auto bg-black/50 p-3 sm:p-4 flex items-center justify-center"
+      className="fixed inset-0 z-[90] overflow-y-auto bg-m3-background/70 backdrop-blur-md p-3 sm:p-4 flex items-center justify-center"
       role="dialog"
       aria-modal="true"
       aria-labelledby="rapot-kop-editor-title"

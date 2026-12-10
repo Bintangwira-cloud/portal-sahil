@@ -2333,7 +2333,7 @@ export default function ArsipPembelajaranCommandCenter() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="arsip-jurnal-detail-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface rounded-2xl p-6 sm:p-8 max-w-lg w-full shadow-m3-3 border border-m3-outline space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-m3-outline">
@@ -2400,7 +2400,7 @@ export default function ArsipPembelajaranCommandCenter() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="arsip-jurnal-edit-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface rounded-2xl p-6 sm:p-8 max-w-lg w-full shadow-m3-3 border border-m3-outline space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-m3-outline">
@@ -2559,7 +2559,7 @@ export default function ArsipPembelajaranCommandCenter() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="arsip-assignment-detail-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface rounded-2xl p-6 sm:p-8 max-w-2xl w-full shadow-m3-3 border border-m3-outline space-y-5 max-h-[90vh] flex flex-col justify-between">
             <div className="flex items-center justify-between pb-3 border-b border-m3-outline">
@@ -2695,7 +2695,7 @@ export default function ArsipPembelajaranCommandCenter() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="arsip-mutabaah-modal-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-m3-3 border border-m3-outline space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-m3-outline">
@@ -2851,7 +2851,7 @@ export default function ArsipPembelajaranCommandCenter() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="arsip-upload-materi-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-m3-3 border border-m3-outline space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-m3-outline">
@@ -2942,7 +2942,7 @@ export default function ArsipPembelajaranCommandCenter() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="arsip-rapot-modal-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface rounded-2xl p-6 sm:p-8 max-w-lg w-full shadow-m3-3 border border-m3-outline space-y-5 max-h-[90vh] flex flex-col justify-between">
             <div className="flex items-center justify-between pb-3 border-b border-m3-outline">

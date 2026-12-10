@@ -1211,7 +1211,7 @@ export default function RapotTKPage() {
       {/* ========================================================================= */}
       {isEditorOpen && (
         <div
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/50 flex items-center justify-center p-3 md:p-6"
+          className="fixed inset-0 z-50 overflow-y-auto bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-3 md:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-editor-tk-title"
@@ -3093,7 +3093,7 @@ export default function RapotTKPage() {
 
       {isAddStudentOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           onClick={() => setIsAddStudentOpen(false)}

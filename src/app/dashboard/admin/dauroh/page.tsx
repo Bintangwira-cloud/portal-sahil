@@ -1359,7 +1359,7 @@ export default function DaurohAdmin() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="dauroh-edit-modal-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface max-w-xl w-full rounded-2xl p-6 shadow-m3-3 border border-m3-outline max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-3 border-b border-m3-outline mb-4">
@@ -1497,7 +1497,7 @@ export default function DaurohAdmin() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="dauroh-exam-modal-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface max-w-3xl w-full rounded-2xl p-6 shadow-m3-3 border border-m3-outline max-h-[92vh] flex flex-col">
             <div className="flex justify-between items-center pb-3 border-b border-m3-outline mb-4">

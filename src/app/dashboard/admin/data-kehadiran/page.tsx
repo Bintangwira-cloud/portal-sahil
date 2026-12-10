@@ -2418,7 +2418,7 @@ export default function DataKehadiranCommandCenter() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="dk-add-user-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface rounded-2xl p-6 sm:p-8 max-w-lg w-full shadow-m3-3 border border-m3-outline space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-m3-outline">
@@ -2685,7 +2685,7 @@ export default function DataKehadiranCommandCenter() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="dk-edit-user-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface rounded-2xl p-6 sm:p-8 max-w-lg w-full shadow-m3-3 border border-m3-outline space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-m3-outline">
@@ -2922,7 +2922,7 @@ export default function DataKehadiranCommandCenter() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="dk-reset-pw-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-m3-3 border border-m3-outline space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-m3-outline">
@@ -2993,7 +2993,7 @@ export default function DataKehadiranCommandCenter() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="dk-guru-modal-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-m3-3 border border-m3-outline space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-m3-outline">
@@ -3095,7 +3095,7 @@ export default function DataKehadiranCommandCenter() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="dk-siswa-modal-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-m3-3 border border-m3-outline space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-m3-outline">
@@ -3199,7 +3199,7 @@ export default function DataKehadiranCommandCenter() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="dk-leave-modal-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-m3-3 border border-m3-outline space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-m3-outline">
@@ -3392,7 +3392,7 @@ export default function DataKehadiranCommandCenter() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="dk-edit-att-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-m3-background/70 backdrop-blur-md"
         >
           <div className="bg-m3-surface border border-m3-outline rounded-2xl shadow-m3-3 w-full max-w-md overflow-hidden transition-colors">
             <div className="flex justify-between items-center p-5 border-b border-m3-outline">

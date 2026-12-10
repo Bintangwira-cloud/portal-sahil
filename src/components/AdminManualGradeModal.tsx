@@ -695,7 +695,7 @@ export default function AdminManualGradeModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/50"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-m3-background/70 backdrop-blur-md"
       onClick={onClose}
     >
       <div

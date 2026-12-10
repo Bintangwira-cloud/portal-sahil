@@ -927,7 +927,7 @@ export default function DetailTugas({ params }: { params: { id: string } }) {
       {/* Modal Edit Metadata */}
       {isEditingMetadata && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-m3-background/70 backdrop-blur-md z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-edit-metadata-title"

@@ -829,7 +829,7 @@ export function StudentJournalCalendarWidget({
           onClick={(e) => {
             if (e.target === e.currentTarget) setActiveJournal(null);
           }}
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3 sm:p-5"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-5"
         >
           <div className="bg-m3-surface border border-m3-outline rounded-2xl shadow-m3-3 w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
             <div className="bg-mti-navy text-white px-5 py-4 flex items-start justify-between gap-3">

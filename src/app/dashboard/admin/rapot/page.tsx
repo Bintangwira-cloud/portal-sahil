@@ -1320,7 +1320,7 @@ export default function AdminRapotPage() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsDetailModalOpen(false);
           }}
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/50 p-4"
+          className="fixed inset-0 z-50 overflow-y-auto bg-m3-background/70 backdrop-blur-md p-4"
         >
           <div className="bg-m3-surface w-full max-w-4xl mx-auto rounded-2xl border border-m3-outline shadow-m3-3 overflow-hidden my-8">
             {/* Header Modal */}
@@ -1419,7 +1419,7 @@ export default function AdminRapotPage() {
                 <div className="border border-m3-outline rounded-xl overflow-hidden">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="bg-mti-navy text-white font-semibold text-xs">
+                      <tr className="bg-m3-surfaceLow text-m3-onSurfaceVariant font-semibold text-xs border-b border-m3-outline">
                         <th className="py-3 px-3 text-center w-8">No</th>
                         <th className="py-3 px-3">Nama Pelajaran</th>
                         <th className="py-3 px-3">Nama Kitab</th>

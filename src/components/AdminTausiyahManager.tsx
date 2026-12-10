@@ -1072,7 +1072,7 @@ export function AdminTausiyahManager() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="tausiyah-schedule-modal-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
         >
           <div className="bg-m3-surface w-full max-w-xl rounded-2xl border border-m3-outline shadow-m3-3 overflow-hidden flex flex-col max-h-[92vh]">
             {/* Modal Header */}
@@ -1274,7 +1274,7 @@ export function AdminTausiyahManager() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="tausiyah-reminder-modal-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface w-full max-w-lg rounded-2xl border border-m3-outline shadow-m3-3 overflow-hidden p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-m3-outline pb-3">
@@ -1370,7 +1370,7 @@ export function AdminTausiyahManager() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="tausiyah-phone-modal-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface w-full max-w-md rounded-2xl border border-m3-outline shadow-m3-3 overflow-hidden p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-m3-outline pb-3">

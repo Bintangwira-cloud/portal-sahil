@@ -4036,7 +4036,7 @@ Kunci Jawaban:
           role="dialog"
           aria-modal="true"
           aria-labelledby="akademik-journal-form-title"
-          className="fixed inset-0 !mt-0 z-[250] bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 !mt-0 z-[250] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface rounded-2xl max-w-lg w-full shadow-m3-3 border border-m3-outline max-h-[90vh] overflow-hidden flex flex-col">
             <div className="flex items-center justify-between px-5 sm:px-6 pt-5 pb-3 border-b border-m3-outline shrink-0">
@@ -4783,7 +4783,7 @@ Kunci Jawaban:
           role="dialog"
           aria-modal="true"
           aria-labelledby="akademik-journal-detail-title"
-          className="fixed inset-0 !mt-0 z-[250] bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 !mt-0 z-[250] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface rounded-2xl max-w-md w-full shadow-m3-3 border border-m3-outline max-h-[88vh] overflow-hidden flex flex-col">
             <div className="flex items-center justify-between px-5 sm:px-6 pt-5 pb-3 border-b border-m3-outline shrink-0">
@@ -5025,7 +5025,7 @@ Kunci Jawaban:
           role="dialog"
           aria-modal="true"
           aria-labelledby="akademik-assignment-detail-title"
-          className="fixed inset-0 z-[250] bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-[250] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-m3-3 border border-m3-outline space-y-5 max-h-[90vh] overflow-y-auto">
 
@@ -5269,7 +5269,7 @@ Kunci Jawaban:
           role="dialog"
           aria-modal="true"
           aria-labelledby="akademik-edit-questions-title"
-          className="fixed inset-0 z-[260] bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-[260] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-m3-3 border border-m3-outline space-y-5 max-h-[90vh] overflow-y-auto">
 
@@ -5756,7 +5756,7 @@ Kunci Jawaban:
           role="dialog"
           aria-modal="true"
           aria-labelledby="akademik-delete-journal-title"
-          className="fixed inset-0 z-[260] bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-[260] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="bg-m3-surface rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-m3-3 border border-m3-outline space-y-4">
             <div className="flex items-center gap-3 text-m3-error">
