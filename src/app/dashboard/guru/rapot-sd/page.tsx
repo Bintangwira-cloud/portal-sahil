@@ -1037,15 +1037,6 @@ export default function RapotSDPage() {
                     >
                       <Edit3 className="w-3.5 h-3.5" /> Edit Nilai
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenDetail(report)}
-                      title="Lihat Rincian Nilai"
-                      aria-label={`Lihat rincian nilai ${report.student.name}`}
-                      className="min-w-[44px] min-h-[44px] p-2 rounded-xl bg-m3-surfaceLow hover:bg-m3-outline/20 text-m3-onSurface border border-m3-outline flex items-center justify-center cursor-pointer"
-                    >
-                      <Eye className="w-4 h-4" />
-                    </button>
                   </div>
                 </div>
               ))}
@@ -1159,14 +1150,6 @@ export default function RapotSDPage() {
 
                       <td className="py-3.5 px-4 text-center">
                         <div className="flex items-center justify-center gap-1.5">
-                          <button
-                            onClick={() => handleOpenDetail(report)}
-                            title="Lihat Rincian Nilai"
-                            aria-label={`Lihat rincian nilai ${report.student.name}`}
-                            className="min-w-[44px] min-h-[44px] p-2 rounded-xl bg-m3-surfaceLow hover:bg-m3-outline/20 text-m3-onSurface border border-m3-outline transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m3-primary"
-                          >
-                            <Eye className="w-4 h-4" />
-                          </button>
                           <button
                             onClick={() => handleOpenEditor(report)}
                             title="Edit Nilai & Rapot Manual"

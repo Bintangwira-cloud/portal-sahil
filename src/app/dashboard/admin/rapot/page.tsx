@@ -1153,15 +1153,6 @@ export default function AdminRapotPage() {
                     >
                       <Edit3 className="w-3.5 h-3.5" /> Edit Nilai
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenDetail(report)}
-                      title="Lihat Rincian Nilai"
-                      aria-label={`Lihat rincian nilai ${report.student.name}`}
-                      className="min-w-[44px] min-h-[44px] p-2 text-m3-primary bg-m3-primaryContainer/40 hover:bg-m3-primaryContainer/70 rounded-xl flex items-center justify-center cursor-pointer"
-                    >
-                      <Eye className="w-4 h-4" />
-                    </button>
                   </div>
                 </div>
               ))}
@@ -1289,15 +1280,6 @@ export default function AdminRapotPage() {
                     {/* Aksi */}
                     <td className="py-4 px-4 text-center">
                       <div className="flex items-center justify-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenDetail(report)}
-                          className="min-w-[44px] min-h-[44px] p-2 rounded-xl bg-m3-surfaceLow hover:bg-m3-outline/20 text-m3-onSurface border border-m3-outline transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m3-primary"
-                          title="Lihat Rincian Nilai Diniyah"
-                          aria-label={`Lihat rincian nilai ${report.student.name}`}
-                        >
-                          <Eye className="w-4 h-4" />
-                        </button>
                         <button
                           type="button"
                           onClick={() => handleOpenEditDiniyah(report)}
