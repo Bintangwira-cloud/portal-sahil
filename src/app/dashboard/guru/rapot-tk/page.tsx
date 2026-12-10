@@ -2406,14 +2406,14 @@ export default function RapotTKPage() {
       {/* ========================================================================= */}
       {isPrintOpen && printReport && (
         <div
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 flex items-center justify-center p-3 md:p-6 print:p-0 print:bg-white print:static print:inset-auto"
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 flex items-center justify-center p-3 md:p-6 print:p-0 print:bg-white print:static print:inset-auto print:block print:overflow-visible"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-print-tk-title"
           onClick={() => setIsPrintOpen(false)}
         >
           <div
-            className="bg-m3-surface print:bg-white w-full max-w-4xl max-h-[94vh] print:max-h-none rounded-2xl border border-m3-outline print:border-none shadow-m3-3 flex flex-col overflow-hidden"
+            className="bg-m3-surface print:bg-white w-full max-w-4xl max-h-[94vh] print:max-h-none rounded-2xl border border-m3-outline print:border-none shadow-m3-3 flex flex-col overflow-hidden print:block print:overflow-visible print:shadow-none"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Action Bar (Hidden on Print) */}
@@ -2784,7 +2784,7 @@ export default function RapotTKPage() {
                             hideDocumentTitle
                           />
 
-                          <div className="grid grid-cols-2 gap-4 text-[11px] px-1">
+                          <div className="grid grid-cols-2 gap-4 text-xs px-1">
                             <div className="space-y-0.5">
                               <div className="flex"><span className="w-24 text-slate-600">Nama</span><span className="w-3">:</span><span className="font-bold">{printReport.studentName}</span></div>
                               <div className="flex"><span className="w-24 text-slate-600">Kelompok</span><span className="w-3">:</span><span className="font-bold">{printReport.className}</span></div>
@@ -2795,51 +2795,55 @@ export default function RapotTKPage() {
                             </div>
                           </div>
 
-                          <div className="space-y-2.5">
+                          <div className="space-y-3">
                             {tkPrintRows.map((row, idx) => {
                               const rInfo = TK_RATING_INFO[row.rating] || TK_RATING_INFO.M;
                               const cleanTitle = row.title.replace(/^\d+\.\s*/, "");
                               return (
                                 <div
                                   key={row.id || idx}
-                                  className="border border-slate-500 print-avoid-break"
+                                  className="block w-full border border-slate-500 print-avoid-break"
                                   style={{ breakInside: "avoid", pageBreakInside: "avoid" }}
                                 >
-                                  <div className="bg-[#16345C] text-white px-3 py-1.5 text-[11px] font-semibold flex items-center justify-between gap-2">
+                                  <div className="bg-[#16345C] text-white px-3.5 py-2 text-xs font-semibold flex items-center justify-between gap-2">
                                     <span>{idx + 1}. {cleanTitle}</span>
-                                    <span className="text-[10px] font-normal text-white/85">
+                                    <span className="text-[11px] font-normal text-white/90 shrink-0">
                                       {row.rating} ({rInfo.label})
                                     </span>
                                   </div>
-                                  <div className="grid grid-cols-[136px_1fr] min-h-[96px]">
-                                    <div className="border-r border-slate-400 p-2 flex items-center justify-center bg-white">
-                                      {row.photoUrl ? (
-                                        /* eslint-disable-next-line @next/next/no-img-element */
-                                        <img
-                                          src={row.photoUrl}
-                                          alt={`Dokumentasi ${cleanTitle}`}
-                                          className="w-28 h-20 object-cover border border-[#16345C]"
-                                        />
-                                      ) : (
-                                        <div className="w-28 h-20 border border-[#16345C] flex items-center justify-center text-[9.5px] text-slate-400">
-                                          Foto Dokumentasi
-                                        </div>
-                                      )}
-                                    </div>
-                                    <div className="p-2.5 text-[11px] text-slate-800 leading-relaxed break-words">
-                                      {row.subtitle && (
-                                        <p className="text-[10px] font-semibold text-slate-500 mb-0.5">{row.subtitle}</p>
-                                      )}
-                                      <p>{row.notes || "-"}</p>
-                                    </div>
-                                  </div>
+                                  <table className="w-full border-collapse">
+                                    <tbody>
+                                      <tr>
+                                        <td className="w-[172px] border-r border-slate-400 p-2.5 align-middle text-center bg-white">
+                                          {row.photoUrl ? (
+                                            /* eslint-disable-next-line @next/next/no-img-element */
+                                            <img
+                                              src={row.photoUrl}
+                                              alt={`Dokumentasi ${cleanTitle}`}
+                                              className="w-36 h-28 object-cover border border-[#16345C] mx-auto block"
+                                            />
+                                          ) : (
+                                            <div className="w-36 h-28 border border-[#16345C] mx-auto flex items-center justify-center text-[10px] text-slate-400">
+                                              Foto Dokumentasi
+                                            </div>
+                                          )}
+                                        </td>
+                                        <td className="p-3 text-xs text-slate-800 leading-relaxed align-top break-words">
+                                          {row.subtitle && (
+                                            <p className="text-[11px] font-semibold text-slate-500 mb-1">{row.subtitle}</p>
+                                          )}
+                                          <p>{row.notes || "-"}</p>
+                                        </td>
+                                      </tr>
+                                    </tbody>
+                                  </table>
                                 </div>
                               );
                             })}
                           </div>
 
                           {(printReport.memorization.suratList.length > 0 || printReport.memorization.doaList.length > 0 || (printReport.memorization.haditsList?.length || 0) > 0) && (
-                            <div className="grid grid-cols-2 gap-3 text-[10.5px] pt-1 print-avoid-break">
+                            <div className="grid grid-cols-2 gap-3 text-[11.5px] pt-1 print-avoid-break">
                               <div className="border border-slate-400 p-2.5">
                                 <p className="font-bold text-slate-800 mb-1">Surat-Surat Pendek Terhafal:</p>
                                 <p className="text-slate-700 leading-relaxed">
