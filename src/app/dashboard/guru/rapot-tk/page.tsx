@@ -971,154 +971,248 @@ export default function RapotTKPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredStudents.map((student, idx) => {
-              const report = reportsMap[student.id];
-              const hasReport = !!report;
-              const isPublished = report?.status === "published";
+          <div className="bg-m3-surface rounded-2xl border border-m3-outline shadow-m3-1 overflow-hidden">
+            <div className="px-6 py-4 border-b border-m3-outline flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-semibold text-m3-onSurface text-sm">Daftar Rapot Santri TK</h3>
+                <p className="text-xs text-m3-onSurfaceVariant">
+                  Menampilkan {filteredStudents.length} santri terdaftar ({selectedClass})
+                </p>
+              </div>
+              <span className="px-3 py-1 bg-m3-secondaryContainer text-m3-onSecondaryContainer rounded-full text-xs font-medium">
+                PAUD / TK Sahabat Ilmu
+              </span>
+            </div>
 
-              return (
-                <div
-                  key={student.id}
-                  className="bg-m3-surface rounded-2xl border border-m3-outline p-5 shadow-m3-1 transition-all flex flex-col justify-between gap-4"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl bg-mti-navy text-white font-bold text-lg flex items-center justify-center shrink-0">
+            {/* Mobile List */}
+            <div className="lg:hidden divide-y divide-m3-outline">
+              {filteredStudents.map((student, idx) => {
+                const report = reportsMap[student.id];
+                const hasReport = !!report;
+                const isPublished = report?.status === "published";
+                const openPreview = () => {
+                  if (report) {
+                    handleOpenPrint(report);
+                    return;
+                  }
+                  const draftPreview: TKReport = {
+                    ...(INITIAL_REPORT_FORM as TKReport),
+                    studentId: student.id,
+                    studentName: student.name,
+                    className: student.className,
+                    academicYear,
+                    semester,
+                    teacherName: user?.name || "Ustadzah Pengampu",
+                    aspectRows: TK_ASPECT_DEFINITIONS.map((def) => ({
+                      id: def.key,
+                      title: def.title,
+                      subtitle: def.subtitle,
+                      rating: "M",
+                      notes: def.templates.M,
+                    })),
+                  };
+                  handleOpenPrint(draftPreview);
+                };
+
+                return (
+                  <div key={student.id} className="p-4 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="text-xs font-semibold text-m3-onSurfaceVariant w-5 tabular-nums">{idx + 1}</span>
+                      <div className="w-10 h-10 rounded-full bg-mti-navy text-white font-semibold text-sm flex items-center justify-center shrink-0">
                         {student.name.charAt(0).toUpperCase()}
                       </div>
-                      <div>
-                        <h4 className="font-bold text-m3-onSurface leading-tight">
-                          {student.name}
-                        </h4>
-                        <p className="text-xs text-m3-onSurfaceVariant mt-0.5 tabular-nums">
-                          NIS: {resolveStudentNomorInduk(student, student.id.slice(0, 8))}
+                      <div className="min-w-0">
+                        <p className="font-semibold text-m3-onSurface text-sm truncate">{student.name}</p>
+                        <p className="text-xs text-m3-onSurfaceVariant truncate tabular-nums">
+                          NIS: {resolveStudentNomorInduk(student, student.id.slice(0, 8))} &bull; {isPublished ? "Terbit" : hasReport ? "Draf" : "Belum Diisi"}
                         </p>
                       </div>
                     </div>
-
-                    {/* Status Badge */}
-                    {isPublished ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-m3-secondaryContainer text-m3-onSecondaryContainer border border-m3-outline">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        Terbit
-                      </span>
-                    ) : hasReport ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-m3-tertiaryContainer text-m3-onTertiaryContainer border border-m3-outline">
-                        <Clock className="w-3.5 h-3.5" />
-                        Draf
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-m3-surfaceLow text-m3-onSurfaceVariant border border-m3-outline">
-                        Belum Diisi
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Quick Summary Preview if filled */}
-                  {report && (
-                    <div className="bg-m3-surfaceLow rounded-xl p-3 text-xs space-y-1.5 border border-m3-outline tabular-nums">
-                      <div className="flex justify-between text-m3-onSurfaceVariant">
-                        <span>Fisik:</span>
-                        <span className="font-semibold text-m3-onSurface">
-                          {report.physicalGrowth.weightKg} kg / {report.physicalGrowth.heightCm} cm
-                        </span>
-                      </div>
-                      <div className="flex justify-between text-m3-onSurfaceVariant">
-                        <span>Hafalan:</span>
-                        <span className="font-semibold text-m3-secondary">
-                          {report.memorization.suratList.length} Surat • {report.memorization.doaList.length} Doa
-                        </span>
-                      </div>
-                      <div className="flex justify-between text-m3-onSurfaceVariant">
-                        <span>Kehadiran:</span>
-                        <span className="text-m3-onSurface">
-                          {report.attendanceSummary.hadir} Hadir • {report.attendanceSummary.sakit + report.attendanceSummary.izin} Izin/Sakit
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Actions */}
-                  <div className="flex items-center gap-2 pt-2 border-t border-m3-outline">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (report) {
-                          handleOpenPrint(report);
-                          return;
-                        }
-                        const draftPreview: TKReport = {
-                          ...(INITIAL_REPORT_FORM as TKReport),
-                          studentId: student.id,
-                          studentName: student.name,
-                          className: student.className,
-                          academicYear,
-                          semester,
-                          teacherName: user?.name || "Ustadzah Pengampu",
-                          aspectRows: TK_ASPECT_DEFINITIONS.map((def) => ({
-                            id: def.key,
-                            title: def.title,
-                            subtitle: def.subtitle,
-                            rating: "M",
-                            notes: def.templates.M,
-                          })),
-                        };
-                        handleOpenPrint(draftPreview);
-                      }}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-m3-secondary hover:opacity-90 text-m3-onSecondary transition-colors cursor-pointer"
-                    >
-                      <Printer className="w-3.5 h-3.5" />
-                      Pratinjau &amp; Edit
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEditor(student)}
-                      title={hasReport ? "Edit Nilai & Aspek" : "Isi Nilai & Aspek"}
-                      className="p-2 rounded-xl bg-m3-surfaceLow hover:bg-m3-outline/20 border border-m3-outline text-m3-onSurface transition-colors cursor-pointer"
-                    >
-                      <Edit3 className="w-4 h-4" />
-                    </button>
-
-                    {hasReport && (
-                      <>
-                        <button
-                          onClick={() => handleTogglePublish(report)}
-                          title={isPublished ? "Batalkan Publikasi (Kembalikan ke Draf)" : "Publikasikan ke Wali Murid"}
-                          className={`p-2 rounded-xl transition-colors border border-m3-outline cursor-pointer ${
-                            isPublished
-                              ? "bg-m3-tertiaryContainer hover:opacity-90 text-m3-onTertiaryContainer"
-                              : "bg-m3-primaryContainer hover:opacity-90 text-m3-onPrimaryContainer"
-                          }`}
-                        >
-                          <Send className="w-4 h-4" />
-                        </button>
-
-                        <button
-                          onClick={() => handleDeleteReport(report)}
-                          title="Hapus Rapot"
-                          className="p-2 rounded-xl bg-m3-errorContainer hover:opacity-90 border border-m3-outline text-m3-onErrorContainer transition-colors cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </>
-                    )}
-
-                    {user?.role === "admin" && (
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
-                        onClick={() => handleDeleteTKStudent(student)}
-                        title={`Hapus Peserta Didik (${student.name})`}
-                        className="p-2 rounded-xl bg-m3-surfaceLow hover:bg-m3-errorContainer hover:text-m3-onErrorContainer border border-m3-outline text-m3-onSurfaceVariant transition-colors cursor-pointer"
+                        onClick={() => handleOpenEditor(student)}
+                        title={hasReport ? "Edit Nilai & Aspek" : "Isi Nilai & Aspek"}
+                        className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-m3-tertiaryContainer text-m3-onTertiaryContainer cursor-pointer flex items-center justify-center"
                       >
-                        <UserMinus className="w-4 h-4" />
+                        <Edit3 className="w-4 h-4" />
                       </button>
-                    )}
+                      <button
+                        type="button"
+                        onClick={openPreview}
+                        title="Pratinjau & Cetak A4"
+                        className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-mti-navy text-white shadow-m3-1 cursor-pointer flex items-center justify-center"
+                      >
+                        <Printer className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
+
+            {/* Desktop Table (Identik dengan Diniyyah & SD) */}
+            <div className="hidden lg:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-m3-surfaceLow text-m3-onSurfaceVariant text-xs font-semibold border-b border-m3-outline">
+                    <th className="py-3.5 px-4 text-center w-12">No</th>
+                    <th className="py-3.5 px-4">Santri</th>
+                    <th className="py-3.5 px-4">Kelas</th>
+                    <th className="py-3.5 px-4">Fisik &amp; Hafalan</th>
+                    <th className="py-3.5 px-4 text-center">Kehadiran</th>
+                    <th className="py-3.5 px-4 text-center">Status</th>
+                    <th className="py-3.5 px-4 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-m3-outline text-xs sm:text-sm">
+                  {filteredStudents.map((student, idx) => {
+                    const report = reportsMap[student.id];
+                    const hasReport = !!report;
+                    const isPublished = report?.status === "published";
+                    const openPreview = () => {
+                      if (report) {
+                        handleOpenPrint(report);
+                        return;
+                      }
+                      const draftPreview: TKReport = {
+                        ...(INITIAL_REPORT_FORM as TKReport),
+                        studentId: student.id,
+                        studentName: student.name,
+                        className: student.className,
+                        academicYear,
+                        semester,
+                        teacherName: user?.name || "Ustadzah Pengampu",
+                        aspectRows: TK_ASPECT_DEFINITIONS.map((def) => ({
+                          id: def.key,
+                          title: def.title,
+                          subtitle: def.subtitle,
+                          rating: "M",
+                          notes: def.templates.M,
+                        })),
+                      };
+                      handleOpenPrint(draftPreview);
+                    };
+
+                    return (
+                      <tr key={student.id} className="hover:bg-m3-surfaceLow transition-colors">
+                        <td className="py-3.5 px-4 text-center font-semibold text-m3-onSurfaceVariant tabular-nums">
+                          {idx + 1}
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <div className="flex items-center gap-3">
+                            <div className="w-9 h-9 rounded-xl bg-mti-navy text-white font-semibold flex items-center justify-center text-xs shrink-0">
+                              {student.name.charAt(0).toUpperCase()}
+                            </div>
+                            <div>
+                              <p className="font-semibold text-m3-onSurface leading-tight">{student.name}</p>
+                              <span className="text-xs font-mono text-m3-onSurfaceVariant tabular-nums">
+                                NIS: {resolveStudentNomorInduk(student, student.id.slice(0, 8))}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <span className="px-2.5 py-1 rounded-lg bg-m3-surfaceLow border border-m3-outline text-xs font-medium text-m3-onSurface">
+                            {student.className}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 text-xs tabular-nums">
+                          {report ? (
+                            <div>
+                              <span className="font-semibold text-m3-onSurface block">
+                                {report.physicalGrowth.weightKg} kg / {report.physicalGrowth.heightCm} cm
+                              </span>
+                              <span className="text-m3-secondary font-medium">
+                                {report.memorization.suratList.length} Surat &bull; {report.memorization.doaList.length} Doa
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-m3-onSurfaceVariant">-</span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-4 text-center text-xs tabular-nums">
+                          {report ? (
+                            <span className="text-m3-onSurface font-medium">
+                              {report.attendanceSummary.hadir}H / {report.attendanceSummary.sakit + report.attendanceSummary.izin} I-S
+                            </span>
+                          ) : (
+                            <span className="text-m3-onSurfaceVariant">-</span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-4 text-center">
+                          {isPublished ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-m3-secondaryContainer text-m3-onSecondaryContainer border border-m3-outline">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              Terbit
+                            </span>
+                          ) : hasReport ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-m3-tertiaryContainer text-m3-onTertiaryContainer border border-m3-outline">
+                              <Clock className="w-3.5 h-3.5" />
+                              Draf
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-m3-surfaceLow text-m3-onSurfaceVariant border border-m3-outline">
+                              Belum Diisi
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-4 text-center">
+                          <div className="flex items-center justify-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditor(student)}
+                              title={hasReport ? "Edit Nilai & Aspek" : "Isi Nilai & Aspek"}
+                              className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-m3-tertiaryContainer hover:opacity-90 text-m3-onTertiaryContainer transition-colors cursor-pointer flex items-center justify-center"
+                            >
+                              <Edit3 className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={openPreview}
+                              title="Pratinjau & Cetak Format A4"
+                              className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-mti-navy hover:bg-mti-navy/90 text-white transition-colors cursor-pointer shadow-m3-1 flex items-center justify-center"
+                            >
+                              <Printer className="w-4 h-4" />
+                            </button>
+                            {hasReport && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleTogglePublish(report)}
+                                  title={isPublished ? "Kembalikan ke Draf" : "Publikasikan ke Wali Murid"}
+                                  className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-m3-surfaceLow hover:bg-m3-outline/20 border border-m3-outline text-m3-onSurface transition-colors cursor-pointer flex items-center justify-center"
+                                >
+                                  <Send className="w-4 h-4" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteReport(report)}
+                                  title="Hapus Rapot"
+                                  className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-m3-surfaceLow hover:bg-m3-errorContainer border border-m3-outline text-m3-error transition-colors cursor-pointer flex items-center justify-center"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </>
+                            )}
+                            {user?.role === "admin" && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteTKStudent(student)}
+                                title={`Hapus Peserta Didik (${student.name})`}
+                                className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-m3-surfaceLow hover:bg-m3-errorContainer border border-m3-outline text-m3-onSurfaceVariant hover:text-m3-onErrorContainer transition-colors cursor-pointer flex items-center justify-center"
+                              >
+                                <UserMinus className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 

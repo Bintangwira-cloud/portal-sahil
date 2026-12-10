@@ -1171,7 +1171,7 @@ export default function AdminRapotPage() {
             <div className="hidden lg:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-mti-navy text-white text-xs font-semibold">
+                <tr className="bg-m3-surfaceLow text-m3-onSurfaceVariant text-xs font-semibold border-b border-m3-outline">
                   <th className="py-4 px-4 text-center w-12">No</th>
                   <th className="py-4 px-4 min-w-[200px]">Identitas Santri</th>
                   <th className="py-4 px-4">Kelas &amp; Jenjang</th>
@@ -1292,7 +1292,7 @@ export default function AdminRapotPage() {
                         <button
                           type="button"
                           onClick={() => handleOpenDetail(report)}
-                          className="min-w-[44px] min-h-[44px] p-2 text-m3-primary hover:bg-m3-primaryContainer/50 rounded-xl transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m3-primary"
+                          className="min-w-[44px] min-h-[44px] p-2 rounded-xl bg-m3-surfaceLow hover:bg-m3-outline/20 text-m3-onSurface border border-m3-outline transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m3-primary"
                           title="Lihat Rincian Nilai Diniyah"
                           aria-label={`Lihat rincian nilai ${report.student.name}`}
                         >
@@ -1301,7 +1301,7 @@ export default function AdminRapotPage() {
                         <button
                           type="button"
                           onClick={() => handleOpenEditDiniyah(report)}
-                          className="min-w-[44px] min-h-[44px] p-2 text-m3-onTertiaryContainer bg-m3-tertiaryContainer hover:bg-m3-tertiaryContainer/80 rounded-xl transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m3-tertiary"
+                          className="min-w-[44px] min-h-[44px] p-2 text-m3-onTertiaryContainer bg-m3-tertiaryContainer hover:opacity-90 rounded-xl transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m3-tertiary"
                           title="Edit Nilai & Rapot Manual"
                           aria-label={`Edit nilai rapot ${report.student.name}`}
                         >
@@ -1310,7 +1310,7 @@ export default function AdminRapotPage() {
                         <button
                           type="button"
                           onClick={() => handleOpenPrint(report)}
-                          className="min-w-[44px] min-h-[44px] p-2 text-m3-secondary hover:bg-m3-secondaryContainer/50 rounded-xl transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m3-secondary"
+                          className="min-w-[44px] min-h-[44px] p-2 rounded-xl bg-mti-navy hover:bg-mti-navy/90 text-white transition-colors cursor-pointer shadow-m3-1 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m3-primary"
                           title="Cetak Format Rapot Resmi"
                           aria-label={`Cetak format rapot ${report.student.name}`}
                         >
