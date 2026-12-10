@@ -1384,7 +1384,7 @@ export default function RapotSDPage() {
       {/* ===================================================================== */}
       {isPrintModalOpen && selectedStudentReport && (
         <div
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 flex items-center justify-center p-2 sm:p-4 print:static print:inset-auto print:bg-white print:p-0 print:block print:overflow-visible"
+          className="fixed inset-0 z-50 overflow-y-auto bg-m3-background/60 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 print:static print:inset-auto print:bg-white print:backdrop-blur-none print:p-0 print:block print:overflow-visible"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-print-sd-title"
@@ -1395,12 +1395,14 @@ export default function RapotSDPage() {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Toolbar Print Control */}
-            <div className="px-6 py-3 border-b border-m3-outline flex flex-wrap items-center justify-between gap-3 bg-mti-navy text-white print:hidden">
-              <div className="flex items-center gap-2">
-                <Printer className="w-5 h-5 text-m3-tertiaryContainer" />
+            <div className="px-6 py-3.5 border-b border-m3-outline flex flex-wrap items-center justify-between gap-3 bg-m3-surfaceLow text-m3-onSurface print:hidden">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-m3-surface border border-m3-outline shadow-m3-1 flex items-center justify-center shrink-0">
+                  <Printer className="w-4 h-4 text-m3-secondary" />
+                </div>
                 <div>
-                  <span id="modal-print-sd-title" className="font-semibold text-sm block">Pratinjau Cetak Rapor Resmi SD Sahabat Ilmu</span>
-                  <span className="text-[11px] text-white/75">
+                  <span id="modal-print-sd-title" className="font-semibold text-sm block text-m3-onSurface">Pratinjau Cetak Rapor Resmi SD Sahabat Ilmu</span>
+                  <span className="text-[11px] text-m3-onSurfaceVariant">
                     {selectedStudentReport.student.name} ({selectedStudentReport.student.className})
                   </span>
                 </div>
@@ -1411,15 +1413,15 @@ export default function RapotSDPage() {
                     setIsPrintModalOpen(false);
                     handleOpenEditor(selectedStudentReport);
                   }}
-                  className="min-h-[44px] px-3.5 py-2 bg-m3-tertiaryContainer hover:opacity-90 text-m3-onTertiaryContainer rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[40px] px-3.5 py-2 bg-m3-surface border border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow text-m3-onSurface rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Edit3 className="w-4 h-4" />
+                  <Edit3 className="w-4 h-4 text-m3-secondary" />
                   Edit Nilai
                 </button>
                 <button
                   onClick={handleDirectDownloadPDF}
                   disabled={isDownloadingPDF}
-                  className="min-h-[44px] px-3.5 py-2 bg-m3-primary hover:opacity-90 disabled:opacity-60 text-m3-onPrimary rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[40px] px-3.5 py-2 bg-m3-surface border border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow disabled:opacity-60 text-m3-onSurface rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   {isDownloadingPDF ? (
                     <>
@@ -1427,13 +1429,13 @@ export default function RapotSDPage() {
                     </>
                   ) : (
                     <>
-                      <Download className="w-4 h-4" /> Unduh PDF
+                      <Download className="w-4 h-4 text-m3-primary" /> Unduh PDF
                     </>
                   )}
                 </button>
                 <button
                   onClick={() => window.print()}
-                  className="min-h-[44px] px-4 py-2 bg-m3-secondary hover:opacity-90 text-m3-onSecondary rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer"
+                  className="min-h-[40px] px-4 py-2 bg-mti-navy hover:opacity-90 text-white rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer"
                 >
                   <Printer className="w-4 h-4" />
                   Cetak (Ctrl+P)
@@ -1441,7 +1443,7 @@ export default function RapotSDPage() {
                 <button
                   onClick={() => setIsPrintModalOpen(false)}
                   aria-label="Tutup pratinjau cetak rapor SD"
-                  className="min-w-[44px] min-h-[44px] p-2 rounded-xl text-white/75 hover:text-white hover:bg-white/10 flex items-center justify-center cursor-pointer"
+                  className="min-w-[40px] min-h-[40px] p-2 rounded-xl text-m3-onSurfaceVariant hover:text-m3-onSurface hover:bg-m3-surface flex items-center justify-center cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1553,7 +1555,7 @@ export default function RapotSDPage() {
                   />
                   <span>Tampilkan Rekap Kehadiran (Presensi) di Cetak/PDF</span>
                   <span className="text-[11px] text-m3-onSurfaceVariant hidden sm:inline">
-                    (Matikan jika ingin Catatan Wali Kelas penuh 1 kolom agar tanda tangan muat di halaman 1)
+                    (Matikan jika ingin bagian E Catatan Wali Kelas tampil penuh 1 kolom)
                   </span>
                 </label>
               </div>

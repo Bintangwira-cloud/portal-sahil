@@ -192,13 +192,18 @@ export function PullToRefresh({ children }: { children: React.ReactNode }) {
         </div>
       )}
       <div
-        className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-        style={{
-          transform:
-            !refreshing && !justRefreshed && pullDistance > 0
-              ? `translate3d(0, ${Math.min(18, Math.round(pullDistance * 0.2))}px, 0)`
-              : "translate3d(0, 0, 0)",
-        }}
+        className={
+          !refreshing && !justRefreshed && pullDistance > 0
+            ? "transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            : undefined
+        }
+        style={
+          !refreshing && !justRefreshed && pullDistance > 0
+            ? {
+                transform: `translate3d(0, ${Math.min(18, Math.round(pullDistance * 0.2))}px, 0)`,
+              }
+            : undefined
+        }
       >
         {children}
       </div>

@@ -1499,7 +1499,7 @@ export default function AdminRapotPage() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsPrintModalOpen(false);
           }}
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/65 p-2 sm:p-6 print:p-0 print:bg-white print:static print:h-auto print:overflow-visible"
+          className="fixed inset-0 z-50 overflow-y-auto bg-m3-background/60 backdrop-blur-md p-2 sm:p-6 print:p-0 print:bg-white print:backdrop-blur-none print:static print:h-auto print:overflow-visible"
         >
           {/* Floating Top-Right Close Button (Always visible on screen, never scrolled away) */}
           <button
