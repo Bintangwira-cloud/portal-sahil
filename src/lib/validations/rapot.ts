@@ -25,6 +25,12 @@ export const sdReportPrintMetaSchema = z.object({
   catatanWali: z.string().max(1500).default(""),
 });
 
+export const sdHabituationItemSchema = z.object({
+  aspect: z.string().min(1, "Aspek pembiasaan wajib diisi").max(160),
+  rating: z.string().min(1, "Capaian/predikat wajib diisi").max(80),
+  note: z.string().max(300).optional().default(""),
+});
+
 export const sdReportOverrideSchema = z.object({
   studentId: z.string().min(1, "ID siswa wajib diisi"),
   studentName: z.string().min(1, "Nama siswa wajib diisi"),
@@ -34,6 +40,7 @@ export const sdReportOverrideSchema = z.object({
     Number(v) === 2 ? (2 as const) : (1 as const)
   ),
   grades: z.array(sdReportGradeOverrideSchema).min(1, "Minimal 1 mata pelajaran wajib diisi"),
+  habituationRows: z.array(sdHabituationItemSchema).max(20).optional(),
   attendanceOverride: rapotAttendanceOverrideSchema.optional(),
   printMeta: sdReportPrintMetaSchema.optional(),
 });

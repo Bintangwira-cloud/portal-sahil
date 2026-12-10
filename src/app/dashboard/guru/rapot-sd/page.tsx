@@ -43,7 +43,8 @@ import {
   addCanvasToPdfA4Fit,
   captureA4SheetCanvas,
   resolveStudentNomorInduk,
-  normalizeSDPredicateScale
+  normalizeSDPredicateScale,
+  resolveSDHabituationRows
 } from "@/lib/utils/rapot";
 import { getSDReportsByPeriodAction, getRapotKopSettingsAction, getSDPredicateScaleAction } from "@/app/actions/rapot-actions";
 import { SDReportOverride, RapotKopSettings, SDPredicateScale } from "@/types";
@@ -1569,7 +1570,9 @@ export default function RapotSDPage() {
                   const cellPad = isDenseSD ? "px-2 py-1.5" : "px-2.5 py-2";
                   const tableText = isDenseSD ? "text-[10.5px]" : "text-[11px]";
                   const sdKop = resolveRapotKopUnit(kopSettings, "sd");
-                  const activeScale = normalizeSDPredicateScale(predicateScale);
+                  const habituationRows = resolveSDHabituationRows(
+                    selectedStudentReport.override?.habituationRows
+                  );
                   const semLabel = selectedSemester === 1 ? "Ganjil (1)" : "Genap (2)";
                   const studentNis = resolveStudentNomorInduk(selectedStudentReport.student);
 
@@ -1616,7 +1619,7 @@ export default function RapotSDPage() {
                             {groupARows.length > 0 && (
                               <div>
                                 <h4 className="text-[11.5px] font-black uppercase tracking-wide text-slate-800 mb-1.5">
-                                  A. Muatan Kurikulum Diniyyah &amp; Pembiasaan Islami
+                                  A. Muatan Kurikulum Diniyyah
                                 </h4>
                                 <table className={`w-full table-fixed border-collapse border border-slate-300 text-left ${tableText}`}>
                                   <thead>
@@ -1648,7 +1651,7 @@ export default function RapotSDPage() {
                             {groupBRows.length > 0 && (
                               <div>
                                 <h4 className="text-[11.5px] font-black uppercase tracking-wide text-slate-800 mb-1.5">
-                                  {groupARows.length > 0 ? "B." : "A."} Muatan Kurikulum Nasional (Diknas)
+                                  {groupARows.length > 0 ? "B." : "A."} Muatan Kurikulum Nasional
                                 </h4>
                                 <table className={`w-full table-fixed border-collapse border border-slate-300 text-left ${tableText}`}>
                                   <thead>
@@ -1716,12 +1719,39 @@ export default function RapotSDPage() {
                             </div>
                           </div>
 
-                          {/* Rekap Absensi & Catatan Wali Kelas */}
+                          {/* C. Perkembangan Pembiasaan dan Adab */}
+                          <div className="space-y-2 print-avoid-break">
+                            <h5 className="font-black text-xs uppercase tracking-wide text-slate-800">
+                              C. Perkembangan Pembiasaan dan Adab
+                            </h5>
+                            <table className="w-full table-fixed border-collapse border border-slate-300 text-left text-[11px]">
+                              <thead>
+                                <tr className="bg-slate-100 text-slate-800 font-bold border-b border-slate-300">
+                                  <th className="border border-slate-300 px-2.5 py-2 text-center w-9">No</th>
+                                  <th className="border border-slate-300 px-2.5 py-2 w-[42%]">Aspek Pembiasaan &amp; Adab</th>
+                                  <th className="border border-slate-300 px-2.5 py-2 text-center w-28">Capaian</th>
+                                  <th className="border border-slate-300 px-2.5 py-2">Keterangan</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {habituationRows.map((row, idx) => (
+                                  <tr key={`${row.aspect}_${idx}`} className="border-b border-slate-300">
+                                    <td className="border border-slate-300 px-2.5 py-2 text-center font-medium">{idx + 1}</td>
+                                    <td className="border border-slate-300 px-2.5 py-2 font-semibold text-slate-900">{row.aspect}</td>
+                                    <td className="border border-slate-300 px-2.5 py-2 text-center font-bold text-slate-800">{row.rating}</td>
+                                    <td className="border border-slate-300 px-2.5 py-2 text-[10.5px] text-slate-600">{row.note || "-"}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+
+                          {/* D. Rekap Kehadiran & E. Catatan Wali Kelas */}
                           <div className={`grid ${showAttendanceInPrint ? "grid-cols-2" : "grid-cols-1"} gap-4 print-avoid-break`}>
                             {showAttendanceInPrint && (
                               <div className="border border-slate-300 p-4 rounded-xl space-y-2 bg-slate-50/50">
                                 <h5 className="font-black text-xs uppercase tracking-wide text-slate-800 border-b border-slate-200 pb-1.5">
-                                  Rekap Kehadiran (Presensi)
+                                  D. Rekap Kehadiran
                                 </h5>
                                 <div className="flex justify-between text-xs py-1">
                                   <span className="text-slate-600">Sakit</span>
@@ -1744,7 +1774,7 @@ export default function RapotSDPage() {
 
                             <div className="border border-slate-300 p-4 rounded-xl bg-slate-50/50">
                               <h5 className="font-black text-xs uppercase tracking-wide text-slate-800 border-b border-slate-200 pb-1.5">
-                                Catatan Wali Kelas &amp; Perkembangan Karakter
+                                E. Catatan Wali Kelas dan Perkembangan Karakter
                               </h5>
                               <p className="text-xs text-slate-700 italic mt-2.5 leading-relaxed">
                                 &quot;{printCatatanWali}&quot;
@@ -1752,37 +1782,14 @@ export default function RapotSDPage() {
                             </div>
                           </div>
 
-                          {/* Keterangan Skala Predikat */}
-                          <div className="border border-slate-300 rounded-xl p-4 print-avoid-break">
-                            <h5 className="font-black text-xs uppercase tracking-wide text-slate-800 border-b border-slate-200 pb-1.5 mb-3">
-                              Keterangan Skala Predikat Nilai
+                          {/* F. Catatan Orangtua/Wali */}
+                          <div className="border border-slate-300 rounded-xl p-4 space-y-3 print-avoid-break">
+                            <h5 className="font-black text-xs uppercase tracking-wide text-slate-800 border-b border-slate-200 pb-1.5">
+                              F. Catatan Orangtua/Wali
                             </h5>
-                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2 text-[11px] text-slate-700">
-                              <div className="flex justify-between border-b border-dotted border-slate-200 pb-1">
-                                <span className="font-semibold">Mumtaz Murtafi&apos; (A+)</span>
-                                <span className="font-mono">{activeScale.mumtazMurtafiMin} – 100</span>
-                              </div>
-                              <div className="flex justify-between border-b border-dotted border-slate-200 pb-1">
-                                <span className="font-semibold">Mumtaz (A)</span>
-                                <span className="font-mono">{activeScale.mumtazMin} – {activeScale.mumtazMurtafiMin - 1}</span>
-                              </div>
-                              <div className="flex justify-between border-b border-dotted border-slate-200 pb-1">
-                                <span className="font-semibold">Jayyid Jiddan (B+)</span>
-                                <span className="font-mono">{activeScale.jayyidJiddanMin} – {activeScale.mumtazMin - 1}</span>
-                              </div>
-                              <div className="flex justify-between border-b border-dotted border-slate-200 pb-1">
-                                <span className="font-semibold">Jayyid (B)</span>
-                                <span className="font-mono">{activeScale.jayyidMin} – {activeScale.jayyidJiddanMin - 1}</span>
-                              </div>
-                              <div className="flex justify-between border-b border-dotted border-slate-200 pb-1">
-                                <span className="font-semibold">Maqbul (C)</span>
-                                <span className="font-mono">{activeScale.maqbulMin} – {activeScale.jayyidMin - 1}</span>
-                              </div>
-                              <div className="flex justify-between border-b border-dotted border-slate-200 pb-1">
-                                <span className="font-semibold">Rasib (D)</span>
-                                <span className="font-mono">≤ {activeScale.maqbulMin - 1}</span>
-                              </div>
-                            </div>
+                            <div className="border-b border-dotted border-slate-400 h-5" />
+                            <div className="border-b border-dotted border-slate-400 h-5" />
+                            <div className="border-b border-dotted border-slate-400 h-5" />
                           </div>
                         </div>
 

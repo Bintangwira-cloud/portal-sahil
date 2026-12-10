@@ -133,6 +133,7 @@ export async function saveSDReportOverrideAction(rawInput: unknown): Promise<{
       academicYear: input.academicYear,
       semester: input.semester,
       grades: input.grades,
+      ...(input.habituationRows ? { habituationRows: input.habituationRows } : {}),
       ...(input.attendanceOverride ? { attendanceOverride: input.attendanceOverride } : {}),
       ...(input.printMeta ? { printMeta: input.printMeta } : {}),
       createdAt: existing.exists() ? (existing.data()?.createdAt || now) : now,

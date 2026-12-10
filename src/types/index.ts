@@ -516,6 +516,12 @@ export interface SDReportPrintMeta {
   catatanWali: string;
 }
 
+export interface SDHabituationItem {
+  aspect: string;
+  rating: string;
+  note?: string;
+}
+
 export interface SDReportOverride {
   id: string;
   studentId: string;
@@ -524,6 +530,7 @@ export interface SDReportOverride {
   academicYear: string;
   semester: 1 | 2;
   grades: SDReportGradeOverride[];
+  habituationRows?: SDHabituationItem[];
   attendanceOverride?: RapotAttendanceOverride;
   printMeta?: SDReportPrintMeta;
   createdAt?: number;

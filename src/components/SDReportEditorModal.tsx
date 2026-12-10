@@ -19,6 +19,7 @@ import { useToast } from "@/context/ToastContext";
 import {
   SDReportOverride,
   SDReportGradeOverride,
+  SDHabituationItem,
   RapotAttendanceOverride,
   SDReportPrintMeta,
   SDPredicateScale,
@@ -29,6 +30,7 @@ import {
   getSDPredicate,
   calculateAttendancePercentage,
   clampScore,
+  resolveSDHabituationRows,
 } from "@/lib/utils/rapot";
 import {
   saveSDReportOverrideAction,
@@ -84,6 +86,9 @@ export default function SDReportEditorModal({
   const [activeTab, setActiveTab] = useState<"grades" | "attendance">("grades");
   const [autoComputeFinal, setAutoComputeFinal] = useState<boolean>(true);
   const [grades, setGrades] = useState<SDReportGradeOverride[]>([]);
+  const [habituationRows, setHabituationRows] = useState<SDHabituationItem[]>(() =>
+    resolveSDHabituationRows(null)
+  );
   const [newSubjectChoice, setNewSubjectChoice] = useState<string>("__custom__");
   const [newSubjectCustom, setNewSubjectCustom] = useState<string>("");
   const [newSubjectGroup, setNewSubjectGroup] = useState<"A" | "B">("A");
@@ -125,6 +130,8 @@ export default function SDReportEditorModal({
         achievementNote: g.achievementNote || getSDPredicate(g.finalScore).note,
       }))
     );
+
+    setHabituationRows(resolveSDHabituationRows(data.existingOverride?.habituationRows));
 
     const ovAtt = data.existingOverride?.attendanceOverride;
     setAttendanceOverride({
@@ -350,6 +357,11 @@ export default function SDReportEditorModal({
           finalScore: clampScore(g.finalScore),
           achievementNote: (g.achievementNote || "").trim(),
         })),
+        habituationRows: habituationRows.map((h) => ({
+          aspect: h.aspect.trim() || "Pembiasaan",
+          rating: h.rating.trim() || "Sangat Baik",
+          note: (h.note || "").trim(),
+        })),
         attendanceOverride: {
           enabled: attendanceOverride.enabled,
           hadir: Math.max(0, Math.round(attendanceOverride.hadir)),
@@ -485,7 +497,7 @@ export default function SDReportEditorModal({
               }`}
             >
               <UserCheck className="w-4 h-4" />
-              <span>Kehadiran &amp; Catatan Wali</span>
+              <span>Adab, Kehadiran &amp; Catatan</span>
             </button>
           </div>
 
@@ -853,6 +865,73 @@ export default function SDReportEditorModal({
               </div>
             ) : (
               <div className="space-y-6">
+                {/* C. Perkembangan Pembiasaan dan Adab */}
+                <div className="p-4 sm:p-5 rounded-2xl border border-m3-outline bg-m3-surfaceLow space-y-3">
+                  <div>
+                    <h3 className="text-sm font-extrabold text-m3-onSurface">
+                      C. Perkembangan Pembiasaan dan Adab
+                    </h3>
+                    <p className="text-xs text-m3-onSurfaceVariant mt-0.5">
+                      Penilaian 5 aspek pembiasaan harian dan adab santri di sekolah.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {habituationRows.map((row, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3 rounded-xl bg-m3-surface border border-m3-outline grid grid-cols-1 sm:grid-cols-[1fr_160px_1fr] gap-2.5 items-center"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-m3-onSurfaceVariant w-5 shrink-0 tabular-nums">
+                            {idx + 1}.
+                          </span>
+                          <input
+                            type="text"
+                            value={row.aspect}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setHabituationRows((prev) =>
+                                prev.map((item, i) => (i === idx ? { ...item, aspect: val } : item))
+                              );
+                            }}
+                            className="w-full min-h-[40px] px-2.5 text-xs font-semibold bg-m3-surfaceLow border border-m3-outline rounded-lg text-m3-onSurface"
+                          />
+                        </div>
+
+                        <select
+                          value={row.rating}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setHabituationRows((prev) =>
+                              prev.map((item, i) => (i === idx ? { ...item, rating: val } : item))
+                            );
+                          }}
+                          className="w-full min-h-[40px] px-2.5 text-xs font-semibold bg-m3-surfaceLow border border-m3-outline rounded-lg text-m3-onSurface"
+                        >
+                          <option value="Sangat Baik">Sangat Baik</option>
+                          <option value="Baik">Baik</option>
+                          <option value="Cukup">Cukup</option>
+                          <option value="Perlu Bimbingan">Perlu Bimbingan</option>
+                        </select>
+
+                        <input
+                          type="text"
+                          value={row.note || ""}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setHabituationRows((prev) =>
+                              prev.map((item, i) => (i === idx ? { ...item, note: val } : item))
+                            );
+                          }}
+                          placeholder="Catatan singkat (opsional)..."
+                          className="w-full min-h-[40px] px-2.5 text-xs bg-m3-surfaceLow border border-m3-outline rounded-lg text-m3-onSurface"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
                 {/* Attendance Override */}
                 <div className="p-4 sm:p-5 rounded-2xl border border-m3-outline bg-[#FBFAF7] dark:bg-slate-900/50 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

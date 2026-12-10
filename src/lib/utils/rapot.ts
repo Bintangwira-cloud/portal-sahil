@@ -511,3 +511,28 @@ export function findBestStudentAnswer(answers: any[], assignment: any): any | nu
     return curTime >= bestTime ? cur : best;
   });
 }
+
+export const DEFAULT_SD_HABITUATION_ASPECTS = [
+  "Adab kepada guru dan teman",
+  "Kedisiplinan",
+  "Kemandirian",
+  "Tanggungjawab dan kepedulian",
+  "Pengendalian diri",
+] as const;
+
+export function resolveSDHabituationRows(
+  existing?: Array<{ aspect: string; rating: string; note?: string }> | null
+): Array<{ aspect: string; rating: string; note: string }> {
+  if (Array.isArray(existing) && existing.length > 0) {
+    return existing.map((item) => ({
+      aspect: item.aspect,
+      rating: item.rating || "Sangat Baik",
+      note: item.note || "",
+    }));
+  }
+  return DEFAULT_SD_HABITUATION_ASPECTS.map((aspect) => ({
+    aspect,
+    rating: "Sangat Baik",
+    note: "",
+  }));
+}
