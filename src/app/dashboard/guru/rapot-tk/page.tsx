@@ -1176,24 +1176,14 @@ export default function RapotTKPage() {
                               <Printer className="w-4 h-4" />
                             </button>
                             {hasReport && (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() => handleTogglePublish(report)}
-                                  title={isPublished ? "Kembalikan ke Draf" : "Publikasikan ke Wali Murid"}
-                                  className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-m3-surfaceLow hover:bg-m3-outline/20 border border-m3-outline text-m3-onSurface transition-colors cursor-pointer flex items-center justify-center"
-                                >
-                                  <Send className="w-4 h-4" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteReport(report)}
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteReport(report)}
                                   title="Hapus Rapot"
                                   className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-m3-surfaceLow hover:bg-m3-errorContainer border border-m3-outline text-m3-error transition-colors cursor-pointer flex items-center justify-center"
                                 >
                                   <Trash2 className="w-4 h-4" />
                                 </button>
-                              </>
                             )}
                             {user?.role === "admin" && (
                               <button
@@ -2462,18 +2452,8 @@ export default function RapotTKPage() {
                 <button
                   type="button"
                   disabled={isSubmitting}
-                  onClick={() => handleSaveReport("draft")}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-m3-surface border border-m3-outline hover:bg-m3-surfaceLow text-m3-onSurface rounded-xl transition-colors cursor-pointer"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  Simpan Draf
-                </button>
-
-                <button
-                  type="button"
-                  disabled={isSubmitting}
                   onClick={() => handleSaveReport("draft", true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-m3-primaryContainer hover:opacity-90 text-m3-onPrimaryContainer border border-m3-outline rounded-xl transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-m3-surface border border-m3-outline hover:bg-m3-surfaceLow text-m3-onSurface rounded-xl transition-colors cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   Simpan &amp; Pratinjau
@@ -2482,15 +2462,15 @@ export default function RapotTKPage() {
                 <button
                   type="button"
                   disabled={isSubmitting}
-                  onClick={() => handleSaveReport("published")}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold bg-m3-secondary hover:opacity-90 text-m3-onSecondary rounded-xl shadow-m3-1 transition-colors cursor-pointer"
+                  onClick={() => handleSaveReport("draft")}
+                  className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold bg-mti-navy hover:opacity-90 text-white rounded-xl shadow-m3-1 transition-colors cursor-pointer"
                 >
                   {isSubmitting ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
-                    <Send className="w-3.5 h-3.5" />
+                    <Save className="w-3.5 h-3.5" />
                   )}
-                  Simpan &amp; Terbitkan ke Wali Murid
+                  Simpan Perubahan
                 </button>
               </div>
             </div>
