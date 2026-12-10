@@ -1384,14 +1384,14 @@ export default function RapotSDPage() {
       {/* ===================================================================== */}
       {isPrintModalOpen && selectedStudentReport && (
         <div
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 flex items-center justify-center p-2 sm:p-4"
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 flex items-center justify-center p-2 sm:p-4 print:static print:inset-auto print:bg-white print:p-0 print:block print:overflow-visible"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-print-sd-title"
           onClick={() => setIsPrintModalOpen(false)}
         >
           <div
-            className="bg-m3-surface w-full max-w-4xl max-h-[96vh] rounded-2xl border border-m3-outline shadow-m3-3 flex flex-col overflow-hidden"
+            className="bg-m3-surface print:bg-white w-full max-w-4xl max-h-[96vh] print:max-h-none rounded-2xl border border-m3-outline print:border-none shadow-m3-3 print:shadow-none flex flex-col overflow-hidden print:block print:overflow-visible"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Toolbar Print Control */}
@@ -1562,7 +1562,7 @@ export default function RapotSDPage() {
             {/* Printable A4 Document Sheet */}
             <div className="p-3 sm:p-6 overflow-y-auto bg-slate-100 dark:bg-slate-950 flex justify-center print:p-0 print:bg-white print:overflow-visible">
               <ResponsiveA4Preview disableScale={isDownloadingPDF}>
-                <div id="printable-rapot-container" className="w-full max-w-[210mm] mx-auto print:w-[210mm]">
+                <div id="printable-rapot-container" className="w-full max-w-[210mm] mx-auto print:w-full">
                 {(() => {
                   const groupARows = selectedStudentReport.grades.filter((g) => g.group === "A");
                   const groupBRows = selectedStudentReport.grades.filter((g) => g.group === "B");
@@ -1583,7 +1583,7 @@ export default function RapotSDPage() {
                       {/* ===================================================== */}
                       <div
                         id="rapot-sd-page-1"
-                        className="w-full max-w-[210mm] min-h-[1000px] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl p-7 sm:p-9 flex flex-col justify-between leading-snug print:shadow-none print:rounded-none print:p-[8mm] print:min-h-[258mm] print:m-0 print:w-[210mm]"
+                        className="w-full max-w-[210mm] min-h-[1000px] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl p-7 sm:p-9 flex flex-col justify-between leading-snug print:shadow-none print:rounded-none print:p-[8mm] print:min-h-[258mm] print:m-0 print:w-full"
                         style={{ pageBreakAfter: "always", breakAfter: "page" }}
                       >
                         <div className="space-y-4">
@@ -1700,7 +1700,7 @@ export default function RapotSDPage() {
                       {/* ===================================================== */}
                       <div
                         id="rapot-sd-page-2"
-                        className="w-full max-w-[210mm] min-h-[960px] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl p-7 sm:p-9 flex flex-col justify-between leading-snug print:shadow-none print:rounded-none print:p-[8mm] print:min-h-[244mm] print:m-0 print:w-[210mm]"
+                        className="w-full max-w-[210mm] min-h-[960px] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl p-7 sm:p-9 flex flex-col justify-between leading-snug print:shadow-none print:rounded-none print:p-[8mm] print:min-h-[244mm] print:m-0 print:w-full"
                       >
                         <div className="space-y-6">
                           {/* Header Ringkas Konteks Santri di Halaman 2 */}

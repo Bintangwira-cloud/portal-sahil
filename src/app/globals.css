@@ -496,6 +496,13 @@ body {
     margin-top: 0;
   }
 
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    color-scheme: light !important;
+  }
+
   body * {
     visibility: hidden !important;
   }
@@ -529,18 +536,23 @@ body {
     position: absolute !important;
     left: 0 !important;
     top: 0 !important;
-    width: 210mm !important;
-    max-width: 100% !important;
+    width: 100% !important;
+    max-width: 210mm !important;
     margin: 0 auto !important;
     padding: 0 !important;
     background: #ffffff !important;
     color: #0f172a !important;
+    color-scheme: light !important;
     box-shadow: none !important;
     border: none !important;
     z-index: 9999999 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     box-sizing: border-box !important;
+  }
+
+  #printable-rapot-container img {
+    max-width: 100% !important;
   }
 
   #printable-rapot-container table {
@@ -559,19 +571,27 @@ body {
     page-break-after: always !important;
     break-after: page !important;
     min-height: 258mm !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
     box-sizing: border-box !important;
   }
 
   #rapot-diniyah-page-2,
   #rapot-sd-page-2 {
     min-height: 244mm !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
     box-sizing: border-box !important;
   }
 
   #rapot-sd-print-sheet,
   #rapot-tk-print-sheet {
-    width: 210mm !important;
-    max-width: 100% !important;
+    width: 100% !important;
+    max-width: 210mm !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
     box-sizing: border-box !important;
   }
 
