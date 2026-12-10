@@ -15,6 +15,7 @@ import {
   ScrollText,
 } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
+import { getTodayRapotDatePlace, resolveRapotDatePlace } from "@/lib/utils/date";
 import {
   DiniyahReportOverride,
   DiniyahReportGradeOverride,
@@ -95,7 +96,7 @@ export default function DiniyahReportEditorModal({
     semester: "Semester 6",
     angkatan: "Angkatan 1",
     academicYear: "2025/2026",
-    datePlace: "Semarang, 03 Januari 2026",
+    datePlace: getTodayRapotDatePlace(),
     pembinaName: "Ustadz Abu Utsman Arifin",
     mudirName: "Ustadz Ryan R Hakim, S.pd",
     adabStatus: "Baik",

@@ -34,7 +34,7 @@ import {
   getEquivalentClasses,
   normalizeClassName
 } from "@/lib/constants";
-import { getWIBDateString } from "@/lib/utils/date";
+import { getWIBDateString, getTodayRapotDatePlace, resolveRapotDatePlace } from "@/lib/utils/date";
 import {
   DINIYAH_SD_SUBJECTS,
   UMUM_SD_SUBJECTS,
@@ -148,7 +148,7 @@ export default function RapotSDPage() {
   }, []);
 
   // Printable Editable Meta
-  const [printDatePlace, setPrintDatePlace] = useState("Semarang, 20 Desember 2024");
+  const [printDatePlace, setPrintDatePlace] = useState(() => getTodayRapotDatePlace());
   const [printWaliKelasName, setPrintWaliKelasName] = useState("Ustadz Muhammad Rizqi, S.Pd");
   const [printKepsekName, setPrintKepsekName] = useState("Ustadz Abu Hamzah, S.Pd.I");
   const [printCatatanWali, setPrintCatatanWali] = useState(
@@ -658,7 +658,7 @@ export default function RapotSDPage() {
   const handleOpenPrint = (item: SDStudentReportSummary) => {
     setSelectedStudentReport(item);
     const meta = item.override?.printMeta;
-    setPrintDatePlace(meta?.datePlace || "Semarang, 20 Desember 2024");
+    setPrintDatePlace(resolveRapotDatePlace(meta?.datePlace));
     setPrintWaliKelasName(
       meta?.waliKelasName || (user?.role === "wali_kelas" ? user.name : "Ustadz Muhammad Rizqi, S.Pd")
     );

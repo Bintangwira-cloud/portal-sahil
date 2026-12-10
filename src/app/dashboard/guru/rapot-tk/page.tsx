@@ -52,7 +52,7 @@ import {
   togglePublishTKReportAction,
   getTKReportsByClassAction
 } from "@/app/actions/tk-report-actions";
-import { getWIBDateString } from "@/lib/utils/date";
+import { getWIBDateString, formatIndonesianDate } from "@/lib/utils/date";
 import { resolveTKAspectRows, addCanvasToPdfA4Fit, captureA4SheetCanvas, resolveStudentNomorInduk } from "@/lib/utils/rapot";
 import { getRapotKopSettingsAction } from "@/app/actions/rapot-actions";
 import { RapotKopSettings } from "@/types";
@@ -733,7 +733,10 @@ export default function RapotTKPage() {
 
   // Open Print Preview
   const handleOpenPrint = (report: TKReport) => {
-    setPrintReport(report);
+    setPrintReport({
+      ...report,
+      reportDate: getWIBDateString(),
+    });
     setIsPrintOpen(true);
   };
 
@@ -2758,7 +2761,7 @@ export default function RapotTKPage() {
                             </div>
 
                             <div className="text-left min-w-[220px]">
-                              <p className="text-slate-700">{tkKop.city || "Semarang"}, {printReport.reportDate || getWIBDateString()}</p>
+                              <p className="text-slate-700">{tkKop.city || "Semarang"}, {formatIndonesianDate(printReport.reportDate || getWIBDateString())}</p>
                               <p className="font-semibold text-slate-900 mb-14">Kepala Sekolah</p>
                               <p className="font-bold text-slate-900">{printReport.headmasterName || tkKop.principalName || "Catur Krissetiyana, S.Pd."}</p>
                               <p className="text-[11px] text-slate-700">NIP : {printReport.headmasterNip || "0103280397100723"}</p>

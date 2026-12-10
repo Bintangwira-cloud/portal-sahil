@@ -103,6 +103,23 @@ export function formatIndonesianDate(input?: Date | number | string): string {
 /**
  * Returns human-readable Indonesian date format with day name, e.g. "Jumat, 28 Agustus 2026"
  */
+const LEGACY_RAPOT_DATES = new Set([
+  "semarang, 20 desember 2024",
+  "semarang, 03 januari 2026",
+]);
+
+export function getTodayRapotDatePlace(city = "Semarang"): string {
+  return `${city}, ${formatIndonesianDate()}`;
+}
+
+export function resolveRapotDatePlace(saved?: string, city = "Semarang"): string {
+  const trimmed = (saved || "").trim();
+  if (!trimmed || LEGACY_RAPOT_DATES.has(trimmed.toLowerCase())) {
+    return getTodayRapotDatePlace(city);
+  }
+  return trimmed;
+}
+
 export function formatIndonesianDateWithDay(input?: Date | number | string): string {
   if (!input) return "-";
   const d = getWIBDate(input);

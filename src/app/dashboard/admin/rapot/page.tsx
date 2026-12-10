@@ -37,7 +37,7 @@ import {
   parseSubjectAndBook,
   getDiniyahPredicate
 } from "@/lib/constants";
-import { getWIBDateString } from "@/lib/utils/date";
+import { getWIBDateString, getTodayRapotDatePlace, resolveRapotDatePlace } from "@/lib/utils/date";
 import {
   calculateAttendancePercentage,
   addCanvasToPdfA4Fit,
@@ -175,7 +175,7 @@ export default function AdminRapotPage() {
   const [printSemester, setPrintSemester] = useState("Semester 6");
   const [printAngkatan, setPrintAngkatan] = useState("Angkatan 1");
   const [printAcademicYear, setPrintAcademicYear] = useState("2025/2026");
-  const [printDatePlace, setPrintDatePlace] = useState("Semarang, 03 Januari 2026");
+  const [printDatePlace, setPrintDatePlace] = useState(() => getTodayRapotDatePlace());
   const [printPembinaTitle, setPrintPembinaTitle] = useState("Pembina");
   const [printPembinaName, setPrintPembinaName] = useState("Ustadz Abu Utsman Arifin");
   const [printMudirName, setPrintMudirName] = useState("Ustadz Ryan R Hakim, S.pd");
@@ -734,7 +734,7 @@ export default function AdminRapotPage() {
         semester: meta?.semester || "Semester 6",
         angkatan: meta?.angkatan || defaultAngkatan,
         academicYear: meta?.academicYear || "2025/2026",
-        datePlace: meta?.datePlace || "Semarang, 03 Januari 2026",
+        datePlace: resolveRapotDatePlace(meta?.datePlace),
         pembinaName: meta?.pembinaName || "Ustadz Abu Utsman Arifin",
         mudirName: meta?.mudirName || "Ustadz Ryan R Hakim, S.pd",
         adabStatus: meta?.adabStatus || "Baik",
@@ -755,7 +755,7 @@ export default function AdminRapotPage() {
     setPrintSemester(meta?.semester || "Semester 6");
     setPrintAngkatan(meta?.angkatan || defaultAngkatan);
     setPrintAcademicYear(meta?.academicYear || "2025/2026");
-    setPrintDatePlace(meta?.datePlace || "Semarang, 03 Januari 2026");
+    setPrintDatePlace(resolveRapotDatePlace(meta?.datePlace));
     setPrintPembinaName(meta?.pembinaName || "Ustadz Abu Utsman Arifin");
     setPrintMudirName(meta?.mudirName || "Ustadz Ryan R Hakim, S.pd");
     setPrintAdabStatus(meta?.adabStatus || "Baik");

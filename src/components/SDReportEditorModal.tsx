@@ -16,6 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
+import { getTodayRapotDatePlace, resolveRapotDatePlace } from "@/lib/utils/date";
 import {
   SDReportOverride,
   SDReportGradeOverride,
@@ -101,7 +102,7 @@ export default function SDReportEditorModal({
     alpa: 0,
   });
   const [printMeta, setPrintMeta] = useState<SDReportPrintMeta>({
-    datePlace: "Semarang, 20 Desember 2024",
+    datePlace: getTodayRapotDatePlace(),
     waliKelasName: "",
     kepsekName: "",
     catatanWali: "",
@@ -144,7 +145,7 @@ export default function SDReportEditorModal({
     });
 
     setPrintMeta({
-      datePlace: data.existingOverride?.printMeta?.datePlace || data.printMeta.datePlace,
+      datePlace: resolveRapotDatePlace(data.existingOverride?.printMeta?.datePlace || data.printMeta.datePlace),
       waliKelasName:
         data.existingOverride?.printMeta?.waliKelasName || data.printMeta.waliKelasName,
       kepsekName: data.existingOverride?.printMeta?.kepsekName || data.printMeta.kepsekName,
