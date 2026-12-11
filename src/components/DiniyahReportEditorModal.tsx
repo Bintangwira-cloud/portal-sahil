@@ -491,15 +491,15 @@ export default function DiniyahReportEditorModal({
             )}
 
             {activeTab === "grades" && (
-              <div className="space-y-4">
+              <div className="space-y-4 min-w-0 w-full">
                 {/* Add New Subject Row Bar */}
-                <div className="p-3.5 rounded-2xl bg-m3-surfaceLow border border-m3-outline space-y-2.5 min-w-0">
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 min-w-0">
+                <div className="p-3.5 rounded-2xl bg-m3-surfaceLow border border-m3-outline space-y-2.5 min-w-0 w-full overflow-hidden">
+                  <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-stretch sm:items-center gap-2.5 w-full min-w-0">
                     <select
                       value={newSubjectChoice}
                       onChange={(e) => setNewSubjectChoice(e.target.value)}
                       aria-label="Pilih mata pelajaran diniyyah untuk ditambahkan"
-                      className="flex-1 min-w-0 w-full max-w-full truncate min-h-[44px] px-3 py-2 text-xs font-semibold bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-primary"
+                      className="w-full min-w-0 max-w-full truncate min-h-[44px] px-3 py-2 text-xs font-semibold bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-primary"
                     >
                       <option value="">Pilih Mata Pelajaran Diniyyah untuk ditambahkan...</option>
                       {subjectCatalogOptions.map((subj) => (
@@ -512,7 +512,7 @@ export default function DiniyahReportEditorModal({
                     <button
                       type="button"
                       onClick={handleAddSubject}
-                      className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-m3-primary hover:opacity-95 text-m3-onPrimary flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-primary transition-opacity motion-reduce:transition-none cursor-pointer shrink-0"
+                      className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-m3-primary hover:opacity-95 text-m3-onPrimary flex items-center justify-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-primary transition-opacity motion-reduce:transition-none cursor-pointer shrink-0"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Tambah Mapel / Kitab</span>
