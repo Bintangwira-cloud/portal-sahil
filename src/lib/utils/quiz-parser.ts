@@ -46,11 +46,51 @@ const ARABIC_TO_LATIN: Record<string, string> = {
   "ه": "E",
 };
 
+const ARABIC_DIACRITICS_REGEX = /[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+
 /**
- * Pola regex untuk mendeteksi tanda Benar / Salah di akhir kalimat pertanyaan:
+ * Menghapus harakat/tasykil & tatweel Arab hanya untuk keperluan pencocokan pola/kunci,
+ * tanpa merusak harakat pada teks asli pertanyaan/jawaban.
+ */
+function stripArabicDiacritics(str: string): string {
+  return str ? str.replace(ARABIC_DIACRITICS_REGEX, "") : "";
+}
+
+/**
+ * Memetakan indeks karakter dari string tanpa harakat kembali ke string asli berharakat.
+ */
+function mapStrippedIndexToOriginal(original: string, strippedIdx: number): number {
+  if (strippedIdx <= 0) return 0;
+  let count = 0;
+  for (let i = 0; i < original.length; i++) {
+    if (count >= strippedIdx) return i;
+    const ch = original[i];
+    if (!/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/.test(ch)) {
+      count++;
+    }
+  }
+  return original.length;
+}
+
+/**
+ * Pola regex untuk mendeteksi tanda Benar / Salah di akhir kalimat pertanyaan (teks sudah bebas harakat):
  * Contoh: ( ✓ / ✗ ), ( صح / خطأ ), ( صواب / خطأ ), ( Benar / Salah ), ( B / S ), ( True / False )
  */
-const TF_SUFFIX_REGEX = /\s*[\(\[]\s*(?:[✓✔]\s*[\/|\\]\s*[✗✘xX]|[✗✘xX]\s*[\/|\\]\s*[✓✔]|(?:صح|صحيح|صواب|ص)\s*[\/|\\]\s*(?:خطأ|خ)|(?:خطأ|خ)\s*[\/|\\]\s*(?:صح|صحيح|صواب|ص)|(?:benar|b)\s*[\/|\\]\s*(?:salah|s)|(?:salah|s)\s*[\/|\\]\s*(?:benar|b)|(?:true|t)\s*[\/|\\]\s*(?:false|f)|(?:false|f)\s*[\/|\\]\s*(?:true|t))\s*[\)\]]\s*$/i;
+const TF_SUFFIX_INNER_REGEX = /^(?:[✓✔]\s*[\/|\\]\s*[✗✘xX]|[✗✘xX]\s*[\/|\\]\s*[✓✔]|(?:صح|صحيح|صواب|ص)\s*[\/|\\]\s*(?:خطأ|خ)|(?:خطأ|خ)\s*[\/|\\]\s*(?:صح|صحيح|صواب|ص)|(?:benar|b)\s*[\/|\\]\s*(?:salah|s)|(?:salah|s)\s*[\/|\\]\s*(?:benar|b)|(?:true|t)\s*[\/|\\]\s*(?:false|f)|(?:false|f)\s*[\/|\\]\s*(?:true|t))$/i;
+const TF_SUFFIX_TRAIL_REGEX = /\s*[\(\[]([^\)\]]{1,60})[\)\]]\s*$/;
+
+function stripTFSuffix(text: string): { text: string; matched: boolean } {
+  const m = text.match(TF_SUFFIX_TRAIL_REGEX);
+  if (!m) return { text, matched: false };
+  const strippedInner = stripArabicDiacritics(m[1]).trim();
+  if (!TF_SUFFIX_INNER_REGEX.test(strippedInner)) {
+    return { text, matched: false };
+  }
+  return {
+    text: text.slice(0, m.index).trim(),
+    matched: true,
+  };
+}
 
 /**
  * Pola regex untuk mendeteksi judul blok kunci jawaban terpisah di bagian bawah dokumen
@@ -63,13 +103,17 @@ const ANSWER_KEY_HEADER_REGEX = /^(?:#+\s*)?(?:مفتاح\s*(?:الإجابة|ا
  */
 export function detectIfExamText(rawText: string): boolean {
   if (!rawText || typeof rawText !== "string") return false;
-  const sample = rawText.replace(/^\uFEFF/, "").replace(/[\u200B\u200E\u200F]/g, "").slice(0, 3000);
-  
+  const sample = stripArabicDiacritics(
+    rawText.replace(/^\uFEFF/, "").replace(/[\u200B\u200E\u200F]/g, "").slice(0, 3000)
+  );
+
   // Mencari pola nomor soal (termasuk angka Arab dengan ٠ s.d. ٩)
   const hasQuestionNumbers = /(?:^|\n)\s*(?:(?:No\.?|Soal|Pertanyaan)\s*)?(?:[0-9]+|[٠-٩]+)[\.\)\:\-]\s+/i.test(sample);
   const hasOptions = /(?:^|\n)\s*(?:\*?\s*[A-Da-dأ-د][\.\)\:\-]\s+)/.test(sample);
   const hasKeys = /(?:Kunci(?:\s*Jawaban)?|Jawaban|Ans(?:wer)?|(?:ال)?جواب|(?:ال)?إجابة|(?:ال)?مفتاح(?:\s*الإجابة)?)\s*[\:\=\-]/i.test(sample);
-  const hasTFSuffix = TF_SUFFIX_REGEX.test(sample);
+  const hasTFSuffix = sample
+    .split(/\r?\n/)
+    .some((ln) => stripTFSuffix(ln.trim()).matched);
 
   return (hasQuestionNumbers && hasOptions) || (hasQuestionNumbers && hasKeys) || (hasQuestionNumbers && hasTFSuffix);
 }
@@ -92,7 +136,7 @@ export function parseQuestionsFromText(rawText: string): ParseResult {
   // 1. Cek apakah ada blok Kunci Jawaban terpisah di bagian bawah dokumen
   let keyHeaderIndex = -1;
   for (let i = 0; i < lines.length; i++) {
-    const trimmed = lines[i].trim();
+    const trimmed = stripArabicDiacritics(lines[i].trim());
     if (ANSWER_KEY_HEADER_REGEX.test(trimmed)) {
       keyHeaderIndex = i;
       break;
@@ -131,18 +175,20 @@ export function parseQuestionsFromText(rawText: string): ParseResult {
         let expPart = "";
 
         // Pemisah antara kunci jawaban dan penjelasan/pembahasan
-        const sepMatch = rest.match(/^(.*?)\s*(?:[—–\-:]|الصواب\s*:|Penjelasan\s*:)\s*(.*)$/);
+        const sepMatch = stripArabicDiacritics(rest).match(/^(.*?)\s*(?:[—–\-:]|الصواب\s*:|Penjelasan\s*:)\s*(.*)$/);
         if (sepMatch) {
-          ansPart = sepMatch[1].trim();
-          expPart = rest.slice(ansPart.length).replace(/^[\s—–\-:]+/, "").trim();
+          const origCut = mapStrippedIndexToOriginal(rest, sepMatch[1].length);
+          ansPart = rest.slice(0, origCut).trim();
+          expPart = rest.slice(origCut).replace(/^[\s—–\-:]+/, "").trim();
         }
 
+        const normAnsPart = stripArabicDiacritics(ansPart).trim();
         let isTF = false;
         let tfVal = false;
-        if (/^(صح|صحيح|صواب|benar|true|✓|✔|b)$/i.test(ansPart)) {
+        if (/^(صح|صحيح|صواب|benar|true|✓|✔|b)$/i.test(normAnsPart)) {
           isTF = true;
           tfVal = true;
-        } else if (/^(خطأ|غلط|salah|false|✗|✘|s)$/i.test(ansPart)) {
+        } else if (/^(خطأ|غلط|salah|false|✗|✘|s)$/i.test(normAnsPart)) {
           isTF = true;
           tfVal = false;
         }
@@ -153,9 +199,9 @@ export function parseQuestionsFromText(rawText: string): ParseResult {
         if (isTF) {
           qType = "tf";
           answerVal = tfVal;
-        } else if (/^[A-Ea-eأ-دإء]$/.test(ansPart)) {
+        } else if (/^[A-Ea-eأ-دإء]$/.test(normAnsPart)) {
           qType = "mc";
-          answerVal = ARABIC_TO_LATIN[ansPart] || ansPart.toUpperCase();
+          answerVal = ARABIC_TO_LATIN[normAnsPart] || normAnsPart.toUpperCase();
         }
 
         keyMap.set(currentKeyNum, {
@@ -196,7 +242,8 @@ export function parseQuestionsFromText(rawText: string): ParseResult {
   const expRegex = /^(?:\*{1,2})?(?:Pembahasan|Penjelasan|Keterangan|Catatan|(?:ال)?شرح)(?:\*{1,2})?\s*[\:\=\-]?\s*(.*)$/i;
 
   const parseKeyValue = (valRaw: string): { type?: "mc" | "tf" | "short"; answer: string | boolean } => {
-    const val = valRaw.trim();
+    const valOriginal = valRaw.trim();
+    const val = stripArabicDiacritics(valOriginal).trim();
     if (/^(benar|true|صحيح|صواب|صح|✓|✔)$/i.test(val)) {
       return { type: "tf", answer: true };
     }
@@ -213,7 +260,7 @@ export function parseQuestionsFromText(rawText: string): ParseResult {
       const char = prefixLetterMatch[1];
       return { answer: ARABIC_TO_LATIN[char] || char.toUpperCase() };
     }
-    return { answer: val };
+    return { answer: valOriginal };
   };
 
   const finalizeCurrentQ = () => {
@@ -223,20 +270,26 @@ export function parseQuestionsFromText(rawText: string): ParseResult {
 
     // Cek apakah ada kunci jawaban yang menempel di akhir baris pertanyaan (satu baris dengan soal)
     if (currentQ.answer === null || currentQ.answer === undefined) {
-      const inlineMatch = qText.match(inlineTrailingKeyRegex);
-      if (inlineMatch) {
-        const parsedInline = parseKeyValue(inlineMatch[1]);
+      const strippedQText = stripArabicDiacritics(qText);
+      const inlineMatch = strippedQText.match(inlineTrailingKeyRegex);
+      if (inlineMatch && inlineMatch.index !== undefined) {
+        const origCutIdx = mapStrippedIndexToOriginal(qText, inlineMatch.index);
+        const rawTrail = qText.slice(origCutIdx);
+        const colonIdx = rawTrail.search(/[\:\=]/);
+        const rawVal = colonIdx !== -1 ? rawTrail.slice(colonIdx + 1) : inlineMatch[1];
+        const parsedInline = parseKeyValue(rawVal);
         currentQ.answer = parsedInline.answer;
         if (parsedInline.type) currentQ.type = parsedInline.type;
-        qText = qText.slice(0, inlineMatch.index).trim();
+        qText = qText.slice(0, origCutIdx).trim();
       }
     }
 
     // Cek apakah pertanyaan memiliki penanda akhiran Benar/Salah: ( ✓ / ✗ ), ( صح / خطأ ), ( صواب / خطأ ), dll.
     let isTFBySuffix = false;
-    if (TF_SUFFIX_REGEX.test(qText)) {
+    const tfStripped = stripTFSuffix(qText);
+    if (tfStripped.matched) {
       isTFBySuffix = true;
-      qText = qText.replace(TF_SUFFIX_REGEX, "").trim();
+      qText = tfStripped.text;
     }
 
     let qType: "mc" | "tf" | "short" = currentQ.type || "mc";
@@ -248,8 +301,9 @@ export function parseQuestionsFromText(rawText: string): ParseResult {
     if (keyMap.has(qNum)) {
       const k = keyMap.get(qNum)!;
       if (answer === null || answer === undefined) {
-        if (currentQ.options.length >= 2 && /^[A-Ea-eأ-دإء]$/.test(k.rawAns)) {
-          answer = ARABIC_TO_LATIN[k.rawAns] || k.rawAns.toUpperCase();
+        const normKRaw = stripArabicDiacritics(k.rawAns).trim();
+        if (currentQ.options.length >= 2 && /^[A-Ea-eأ-دإء]$/.test(normKRaw)) {
+          answer = ARABIC_TO_LATIN[normKRaw] || normKRaw.toUpperCase();
           qType = "mc";
         } else {
           answer = k.answer;
@@ -263,25 +317,27 @@ export function parseQuestionsFromText(rawText: string): ParseResult {
 
     // Evaluasi tipe soal dan normalisasi jawaban
     if (currentQ.options.length >= 2) {
-      const opt0 = currentQ.options[0].toLowerCase().trim();
-      const opt1 = currentQ.options[1].toLowerCase().trim();
+      const opt0 = stripArabicDiacritics(currentQ.options[0]).toLowerCase().trim();
+      const opt1 = stripArabicDiacritics(currentQ.options[1]).toLowerCase().trim();
 
       // Cek apakah Benar / Salah
       if (
         (opt0 === "benar" && opt1 === "salah") ||
         (opt0 === "true" && opt1 === "false") ||
         (opt0 === "صحيح" && opt1 === "خطأ") ||
-        (opt0 === "صح" && opt1 === "خطأ")
+        (opt0 === "صح" && opt1 === "خطأ") ||
+        (opt0 === "صواب" && opt1 === "خطأ")
       ) {
         qType = "tf";
         if (typeof answer === "string") {
+          const normAns = stripArabicDiacritics(answer).trim();
           answer =
-            answer.toUpperCase() === "A" ||
-            answer.toLowerCase() === "benar" ||
-            answer.toLowerCase() === "true" ||
-            answer === "صحيح" ||
-            answer === "صواب" ||
-            answer === "صح";
+            normAns.toUpperCase() === "A" ||
+            normAns.toLowerCase() === "benar" ||
+            normAns.toLowerCase() === "true" ||
+            normAns === "صحيح" ||
+            normAns === "صواب" ||
+            normAns === "صح";
         } else if (typeof answer !== "boolean") {
           answer = true;
         }
@@ -298,34 +354,36 @@ export function parseQuestionsFromText(rawText: string): ParseResult {
       // Terindikasi kuat Benar / Salah
       qType = "tf";
       if (typeof answer === "string") {
-        const lowerAns = answer.toLowerCase().trim();
+        const normAns = stripArabicDiacritics(answer).trim();
+        const lowerAns = normAns.toLowerCase();
         answer =
           lowerAns === "benar" ||
           lowerAns === "true" ||
           lowerAns === "b" ||
           lowerAns === "t" ||
-          answer === "صحيح" ||
-          answer === "صواب" ||
-          answer === "صح" ||
-          answer === "✓";
+          normAns === "صحيح" ||
+          normAns === "صواب" ||
+          normAns === "صح" ||
+          normAns === "✓";
       } else if (typeof answer !== "boolean") {
         answer = true; // default true jika tidak ada kunci
       }
     } else if (currentQ.options.length === 0) {
       // Tidak ada opsi pilihan -> periksa apakah jawaban bernilai Benar/Salah
+      const normAns = typeof answer === "string" ? stripArabicDiacritics(answer).trim() : "";
       if (
         typeof answer === "string" &&
         ["benar", "salah", "true", "false", "صحيح", "صواب", "صح", "خطأ"].includes(
-          answer.toLowerCase()
+          normAns.toLowerCase()
         )
       ) {
         qType = "tf";
         answer =
-          answer.toLowerCase() === "benar" ||
-          answer.toLowerCase() === "true" ||
-          answer === "صحيح" ||
-          answer === "صواب" ||
-          answer === "صح";
+          normAns.toLowerCase() === "benar" ||
+          normAns.toLowerCase() === "true" ||
+          normAns === "صحيح" ||
+          normAns === "صواب" ||
+          normAns === "صح";
       } else {
         qType = "short";
         answer = typeof answer === "string" ? answer : "";
@@ -385,19 +443,27 @@ export function parseQuestionsFromText(rawText: string): ParseResult {
       continue;
     }
 
-    // B. Deteksi Baris Kunci Jawaban Inline
-    const keyMatch = line.match(keyRegex);
+    // B. Deteksi Baris Kunci Jawaban Inline (mendukung kata kunci Arab berharakat)
+    const strippedLine = stripArabicDiacritics(line);
+    const keyMatch = strippedLine.match(keyRegex);
     if (keyMatch) {
-      const parsedKey = parseKeyValue(keyMatch[1] ?? keyMatch[2] ?? "");
+      let rawKeyText = keyMatch[1] ?? keyMatch[2] ?? "";
+      const delimIdx = line.search(/[\:\=\-]/);
+      if (delimIdx !== -1 && keyMatch[1] !== undefined) {
+        rawKeyText = line.slice(delimIdx + 1);
+      }
+      const parsedKey = parseKeyValue(rawKeyText);
       currentQ.answer = parsedKey.answer;
       if (parsedKey.type) currentQ.type = parsedKey.type;
       continue;
     }
 
-    // C. Deteksi Baris Pembahasan / Penjelasan Inline
-    const expMatch = line.match(expRegex);
+    // C. Deteksi Baris Pembahasan / Penjelasan Inline (mendukung kata kunci Arab berharakat)
+    const expMatch = strippedLine.match(expRegex);
     if (expMatch) {
-      currentQ.explanation = expMatch[1].trim();
+      const delimIdx = line.search(/[\:\=\-]/);
+      currentQ.explanation =
+        delimIdx !== -1 ? line.slice(delimIdx + 1).trim() : expMatch[1].trim();
       continue;
     }
 

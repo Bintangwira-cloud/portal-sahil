@@ -1564,6 +1564,8 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
   - Menambahkan bagian *read-only* **Aset Muqorror Bawaan (16 Kitab MTI & SMA)** agar admin dapat melihat daftar kitab siap pakai beserta rentang halaman dan mapel terkait.
 
 #### Diubah & Diperkuat (Changed)
+- **Dukungan Naskah Soal Arab Berharakat Penuh (`src/lib/utils/quiz-parser.ts`)**:
+  - Menambahkan normalisasi harakat/tasykil Arab (`stripArabicDiacritics` & `mapStrippedIndexToOriginal`) untuk pencocokan kata kunci (`الْمِفْتَاحُ:`, `الْجَوَابُ:`, `مِفْتَاحُ الْإِجَابَةِ`, dll.), akhiran Benar/Salah `(صَوَابٌ / خَطَأٌ)` / `(صَحِيحٌ / خَطَأٌ)`, serta nilai kunci `صَوَابٌ` / `خَطَأٌ` agar soal berharakat otomatis terurai menjadi tipe Benar/Salah dengan harakat pada teks soal tetap utuh.
 - **Pratinjau & Edit Soal Per 4 Butir + Font Arab Diperbesar (`src/app/dashboard/guru/akademik/page.tsx`)**:
   - Menambahkan paginasi 4 soal per halaman (`REVIEW_PAGE_SIZE = 4`, komponen `QuestionPaginationBar`) lengkap dengan tombol `4 Sebelumnya` / `4 Selanjutnya`, pil rentang halaman (`1–4`, `5–8`, ...), serta opsi `Tampilkan Semua` pada tampilan Pratinjau Terbit Kuis maupun Modal Edit Butir Soal.
   - Menambahkan deteksi teks Arab otomatis (`hasArabicChars`) dengan `dir="rtl"` dan pengatur skala font Arab (**A / A+ / A++**) menggunakan `font-arabic` pada `<textarea>` soal, `<input>` opsi pilihan ganda, dan `<input>` pedoman jawaban singkat.
