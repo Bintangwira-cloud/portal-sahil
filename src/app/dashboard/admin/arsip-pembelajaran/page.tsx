@@ -19,6 +19,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { getCachedReferenceDataAction } from "@/app/actions/cached-data-actions";
 import { useToast } from "@/context/ToastContext";
+import { PageHeader, StatusBadge, SurfaceCard } from "@/components/ui";
 import {
   BookOpen,
   FileArchive,
@@ -964,50 +965,42 @@ export default function ArsipPembelajaranCommandCenter() {
       {/* ===================================================================== */}
       {/* 1. EXECUTIVE COMMAND HEADER BAR                                       */}
       {/* ===================================================================== */}
-      <div className="bg-m3-surface rounded-2xl p-6 md:p-8 border border-m3-outline flex flex-col md:flex-row md:items-center justify-between gap-5 transition-colors">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-m3-primaryContainer text-m3-onPrimaryContainer">
-              Pusat Arsip Akademik
-            </span>
-            <span className="text-xs font-medium text-m3-onSurfaceVariant">
-              • Ma&apos;had Sahil
-            </span>
-          </div>
+      <SurfaceCard padding="md" className="transition-colors motion-reduce:transition-none">
+        <PageHeader
+          title="Arsip Pembelajaran"
+          subtitle="Jurnal KBM, tugas & kuis siswa, mutabaah tahfidz, bank soal, dan rapot."
+          icon={<BookOpen className="w-5 h-5" />}
+          badge={
+            <StatusBadge variant="primary">
+              Pusat Arsip Akademik • Ma&apos;had Sahil
+            </StatusBadge>
+          }
+          actions={
+            <>
+              <div className="flex items-center gap-2 bg-m3-surfaceLow border border-m3-outline px-3.5 py-2 rounded-m3-md text-m3-onSurface">
+                <Clock className="w-4 h-4 text-m3-primary" />
+                <div className="flex flex-col">
+                  <span className="text-[11px] font-medium text-m3-onSurfaceVariant">Waktu KBM</span>
+                  <span className="text-xs font-semibold font-mono tabular-nums text-m3-onSurface">
+                    {currentTimeStr || "Memuat..."}
+                  </span>
+                </div>
+              </div>
 
-          <h1 className="text-2xl md:text-3xl font-bold text-m3-onSurface flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-mti-navy text-white flex items-center justify-center shrink-0">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            Arsip Pembelajaran
-          </h1>
-          <p className="text-m3-onSurfaceVariant font-medium text-xs md:text-sm mt-1 max-w-2xl">
-            Jurnal KBM, tugas &amp; kuis siswa, mutabaah tahfidz, bank soal, dan rapot.
-          </p>
-        </div>
-
-        {/* Live Clock & Action Bar */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-          <div className="flex items-center gap-2 bg-m3-surfaceLow border border-m3-outline px-3.5 py-2 rounded-xl text-m3-onSurface">
-            <Clock className="w-4 h-4 text-m3-primary" />
-            <div className="flex flex-col">
-              <span className="text-xs font-medium text-m3-onSurfaceVariant">Waktu KBM</span>
-              <span className="text-xs font-semibold font-mono tabular-nums text-m3-onSurface">{currentTimeStr || "Memuat..."}</span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleManualRefresh}
-            disabled={loading || refreshing}
-            className="flex items-center gap-2 px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-outline/30 border border-m3-outline rounded-xl font-semibold text-xs text-m3-onSurface transition-colors disabled:opacity-50 cursor-pointer"
-            title="Muat ulang seluruh data arsip"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 text-m3-onSurfaceVariant ${refreshing ? "animate-spin" : ""}`} />
-            <span>{refreshing ? "Menyinkronkan..." : "Sinkronkan"}</span>
-          </button>
-        </div>
-      </div>
+              <button
+                type="button"
+                onClick={handleManualRefresh}
+                disabled={loading || refreshing}
+                className="flex items-center gap-2 px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-outline/30 border border-m3-outline rounded-m3-md font-semibold text-xs text-m3-onSurface transition-colors motion-reduce:transition-none disabled:opacity-50 cursor-pointer"
+                title="Muat ulang seluruh data arsip"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 text-m3-onSurfaceVariant ${refreshing ? "animate-spin" : ""}`} />
+                <span>{refreshing ? "Menyinkronkan..." : "Sinkronkan"}</span>
+              </button>
+            </>
+          }
+        />
+      </SurfaceCard>
 
       {/* ===================================================================== */}
       {/* 2. PRIMARY TAB SWITCHER                                               */}

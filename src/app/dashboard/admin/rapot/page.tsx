@@ -28,6 +28,7 @@ import {
   Edit3
 } from "lucide-react";
 import * as XLSX from "xlsx";
+import { PageHeader, StatusBadge, SurfaceCard } from "@/components/ui";
 import {
   KATEGORI_SEKOLAH,
   KELAS_ANGKATAN,
@@ -865,60 +866,53 @@ export default function AdminRapotPage() {
       {/* ===================================================================== */}
       {/* HEADER UTAMA & LINK NAVIGASI CEPAT                                     */}
       {/* ===================================================================== */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-m3-surface text-m3-onSurface p-6 sm:p-8 rounded-2xl border border-m3-outline shadow-m3-1">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1 bg-m3-surfaceLow text-m3-onSurfaceVariant border border-m3-outline rounded-full text-xs font-semibold flex items-center gap-1.5">
-              Rapot Nilai Diniyyah Sahil
-            </span>
-          </div>
-          <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-m3-onSurface flex items-center gap-2.5">
-            <FileText className="w-5 h-5 text-m3-onSurfaceVariant shrink-0" />
-            Buku Rapot Diniyyah (SMA &amp; MTI)
-          </h1>
-          <p className="text-m3-onSurfaceVariant text-xs sm:text-sm max-w-xl leading-relaxed">
-            Evaluasi capaian kurikulum syar&apos;i Diniyyah Yayasan Islam Sahabat Sunnah.
-          </p>
-        </div>
+      <SurfaceCard padding="md">
+        <PageHeader
+          title="Buku Rapot Diniyyah (SMA & MTI)"
+          subtitle="Evaluasi capaian kurikulum syar'i Diniyyah Yayasan Islam Sahabat Sunnah."
+          icon={<FileText className="w-5 h-5" />}
+          badge={<StatusBadge variant="neutral">Rapot Nilai Diniyyah Sahil</StatusBadge>}
+          actions={
+            <>
+              <button
+                type="button"
+                onClick={() => setIsManualGradeModalOpen(true)}
+                className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface border border-m3-outline shadow-m3-1 rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors motion-reduce:transition-none cursor-pointer"
+                title="Input nilai manual untuk ujian tulis/lisan atau tugas offline santri"
+              >
+                <Edit3 className="w-4 h-4 text-m3-onSurfaceVariant" />
+                <span>+ Input Nilai Offline</span>
+              </button>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setIsManualGradeModalOpen(true)}
-            className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface border border-m3-outline shadow-m3-1 rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer"
-            title="Input nilai manual untuk ujian tulis/lisan atau tugas offline santri"
-          >
-            <Edit3 className="w-4 h-4 text-m3-onSurfaceVariant" />
-            <span>+ Input Nilai Offline</span>
-          </button>
+              <Link
+                href="/dashboard/admin/arsip-rapot"
+                className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors motion-reduce:transition-none border border-m3-outline shadow-m3-1 cursor-pointer"
+              >
+                <FileArchive className="w-4 h-4 text-m3-onSurfaceVariant" />
+                <span>Arsip Nilai Lampau</span>
+              </Link>
 
-          <Link
-            href="/dashboard/admin/arsip-rapot"
-            className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors border border-m3-outline shadow-m3-1 cursor-pointer"
-          >
-            <FileArchive className="w-4 h-4 text-m3-onSurfaceVariant" />
-            <span>Arsip Nilai Lampau</span>
-          </Link>
-
-          <button
-            type="button"
-            onClick={fetchData}
-            disabled={refreshing}
-            className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors border border-m3-outline shadow-m3-1 cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw className={`w-4 h-4 text-m3-onSurfaceVariant ${refreshing ? "animate-spin" : ""}`} />
-            Segarkan Data
-          </button>
-          <button
-            type="button"
-            onClick={handleExportExcel}
-            className="px-4 py-2.5 bg-m3-secondary hover:bg-m3-secondary/90 text-m3-onSecondary rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors shadow-m3-1 cursor-pointer"
-          >
-            <Download className="w-4 h-4" />
-            Ekspor Excel
-          </button>
-        </div>
-      </div>
+              <button
+                type="button"
+                onClick={fetchData}
+                disabled={refreshing}
+                className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors motion-reduce:transition-none border border-m3-outline shadow-m3-1 cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw className={`w-4 h-4 text-m3-onSurfaceVariant ${refreshing ? "animate-spin" : ""}`} />
+                Segarkan Data
+              </button>
+              <button
+                type="button"
+                onClick={handleExportExcel}
+                className="px-4 py-2.5 bg-m3-secondary hover:opacity-95 text-m3-onSecondary rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 transition-opacity motion-reduce:transition-none shadow-m3-1 cursor-pointer"
+              >
+                <Download className="w-4 h-4" />
+                Ekspor Excel
+              </button>
+            </>
+          }
+        />
+      </SurfaceCard>
 
       {/* ===================================================================== */}
       {/* METRIK STATISTIK SEKOLAH                                              */}

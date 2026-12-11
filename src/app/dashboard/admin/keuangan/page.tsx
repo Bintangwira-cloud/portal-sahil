@@ -30,6 +30,7 @@ import {
 } from "@/lib/constants";
 import { InventoryItem, Invoice, SystemSettings } from "@/types";
 import { getWIBDateString } from "@/lib/utils/date";
+import { PageHeader, StatusBadge, SurfaceCard } from "@/components/ui";
 
 const formatRupiah = (val: number | string) => {
   const num = typeof val === "string" ? Number(val.replace(/[^0-9]/g, "")) : val;
@@ -1354,41 +1355,29 @@ export default function KeuanganAdmin() {
       {/* ===================================================================== */}
       {/* 1. TOP HEADER & ALL-IN-ONE COMMAND CENTER TITLE */}
       {/* ===================================================================== */}
-      <div className="bg-m3-surface rounded-2xl p-6 sm:p-8 shadow-m3-1 border border-m3-outline relative overflow-hidden transition-colors">
-        <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="px-3 py-1 bg-m3-primaryContainer text-m3-onPrimaryContainer border border-m3-outline rounded-full text-xs font-semibold flex items-center gap-1.5">
-                <Landmark className="w-3.5 h-3.5" /> Keuangan &amp; Logistik
-              </span>
-              <span className="px-3 py-1 bg-m3-secondaryContainer text-m3-onSecondaryContainer border border-m3-outline rounded-full text-xs font-semibold">
-                TA Aktif
-              </span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-m3-onSurface flex items-center gap-3">
-              Keuangan &amp; Logistik
-            </h1>
-            <p className="text-m3-onSurfaceVariant text-xs sm:text-sm mt-1.5 max-w-2xl leading-relaxed">
-              Pusat kendali stok kitab, invoice siswa, kas SPP, dan aset sarpras.
-            </p>
-          </div>
-
-          {/* Quick Header Actions */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              onClick={() => openAddBookModal()}
-              className="bg-m3-secondary hover:bg-m3-secondary/90 text-m3-onSecondary font-semibold px-4 py-2.5 rounded-xl shadow-m3-1 transition flex items-center gap-2 text-xs sm:text-sm cursor-pointer"
-            >
-              <Plus className="w-4 h-4" /> Tambah Kitab
-            </button>
-            <button
-              onClick={openAddSarprasModal}
-              className="bg-mti-navy hover:bg-mti-navy/90 text-white font-semibold px-4 py-2.5 rounded-xl shadow-m3-1 transition flex items-center gap-2 text-xs sm:text-sm cursor-pointer"
-            >
-              <Boxes className="w-4 h-4" /> Tambah Sarpras
-            </button>
-          </div>
-        </div>
+      <SurfaceCard padding="md" className="relative overflow-hidden transition-colors motion-reduce:transition-none">
+        <PageHeader
+          title="Keuangan & Logistik"
+          subtitle="Pusat kendali stok kitab, invoice siswa, kas SPP, dan aset sarpras."
+          icon={<Landmark className="w-5 h-5" />}
+          badge={<StatusBadge variant="success">TA Aktif</StatusBadge>}
+          actions={
+            <>
+              <button
+                onClick={() => openAddBookModal()}
+                className="bg-m3-secondary hover:opacity-95 text-m3-onSecondary font-semibold px-4 py-2.5 rounded-m3-md shadow-m3-1 transition-opacity motion-reduce:transition-none flex items-center gap-2 text-xs sm:text-sm cursor-pointer"
+              >
+                <Plus className="w-4 h-4" /> Tambah Kitab
+              </button>
+              <button
+                onClick={openAddSarprasModal}
+                className="bg-m3-primary hover:opacity-95 text-m3-onPrimary font-semibold px-4 py-2.5 rounded-m3-md shadow-m3-1 transition-opacity motion-reduce:transition-none flex items-center gap-2 text-xs sm:text-sm cursor-pointer"
+              >
+                <Boxes className="w-4 h-4" /> Tambah Sarpras
+              </button>
+            </>
+          }
+        />
 
         {/* Real-Time KPI Cards Row */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-6 pt-6 border-t border-m3-outline">
@@ -1436,7 +1425,7 @@ export default function KeuanganAdmin() {
             </div>
           </div>
         </div>
-      </div>
+      </SurfaceCard>
 
       {/* ===================================================================== */}
       {/* 2. UNIFIED WORKSPACE TABS */}
@@ -3113,7 +3102,7 @@ export default function KeuanganAdmin() {
 
                     <button
                       onClick={() => window.print()}
-                      className="no-print w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition"
+                      className="no-print w-full py-2.5 bg-m3-primary hover:opacity-95 text-m3-onPrimary font-bold rounded-m3-md text-xs flex items-center justify-center gap-2 cursor-pointer transition-opacity motion-reduce:transition-none"
                     >
                       <Printer className="w-4 h-4" /> Cetak Kwitansi
                     </button>

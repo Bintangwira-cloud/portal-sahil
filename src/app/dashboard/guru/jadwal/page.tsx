@@ -16,6 +16,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { getCachedReferenceDataAction } from "@/app/actions/cached-data-actions";
 import { useToast } from "@/context/ToastContext";
+import { PageHeader, StatusBadge, SurfaceCard } from "@/components/ui";
 import {
   Calendar,
   Clock,
@@ -774,76 +775,71 @@ export default function GuruJadwalPage() {
       {/* ----------------------------------------------------------------- */}
       {/* 1. EXECUTIVE HERO HEADER & LIVE STATUS                            */}
       {/* ----------------------------------------------------------------- */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-m3-surface rounded-2xl p-5 sm:p-6 border border-m3-outline shadow-m3-1">
-        <div className="flex items-start gap-3.5 min-w-0">
-          <div className="p-2.5 rounded-xl bg-m3-primaryContainer text-m3-onPrimaryContainer shrink-0">
-            <BookMarked className="w-5 h-5 sm:w-6 sm:h-6" />
-          </div>
-          <div className="space-y-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-semibold text-m3-primary">
-                Jadwal KBM
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-m3-surfaceLow text-[11px] font-mono font-semibold tabular-nums text-m3-onSurfaceVariant border border-m3-outline">
-                <span className="w-1.5 h-1.5 rounded-full bg-m3-secondary" />
-                {todayWIBName}, {currentTime.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour12: false, hour: '2-digit', minute: '2-digit' })} WIB
-              </span>
-            </div>
-            <h1 className="text-lg sm:text-2xl font-bold text-m3-onSurface tracking-tight">
-              Jadwal Pelajaran
-            </h1>
-            <p className="text-xs sm:text-sm text-m3-onSurfaceVariant font-medium">
-              Jadwal KBM pribadi, jadwal kelas, dan badal mengajar.
-            </p>
-          </div>
-        </div>
+      <SurfaceCard padding="md">
+        <PageHeader
+          title="Jadwal Pelajaran"
+          subtitle="Jadwal KBM pribadi, jadwal kelas, dan badal mengajar."
+          icon={<BookMarked className="w-5 h-5 sm:w-6 sm:h-6" />}
+          badge={
+            <StatusBadge variant="neutral" className="font-mono tabular-nums">
+              Jadwal KBM • {todayWIBName},{" "}
+              {currentTime.toLocaleTimeString("id-ID", {
+                timeZone: "Asia/Jakarta",
+                hour12: false,
+                hour: "2-digit",
+                minute: "2-digit",
+              })}{" "}
+              WIB
+            </StatusBadge>
+          }
+          actions={
+            <>
+              <Link
+                href={
+                  todayActiveSession
+                    ? `/dashboard/guru/akademik?tab=jurnal&action=new&class=${encodeURIComponent(
+                        todayActiveSession.angkatan
+                      )}&subject=${encodeURIComponent(
+                        todayActiveSession.subject
+                      )}&slotId=${encodeURIComponent(todayActiveSession.slotId)}`
+                    : "/dashboard/guru/akademik?tab=jurnal&action=new"
+                }
+                className="px-3.5 py-2 bg-m3-primary hover:opacity-95 text-m3-onPrimary rounded-m3-md text-xs font-semibold transition motion-reduce:transition-none flex items-center gap-1.5 shadow-m3-1 cursor-pointer shrink-0"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Isi Jurnal</span>
+              </Link>
 
-        {/* Action Buttons: Prioritized by Primary Action & Utility */}
-        <div className="flex items-center gap-2 shrink-0 self-start lg:self-center flex-wrap sm:flex-nowrap">
-          <Link
-            href={
-              todayActiveSession
-                ? `/dashboard/guru/akademik?tab=jurnal&action=new&class=${encodeURIComponent(
-                    todayActiveSession.angkatan
-                  )}&subject=${encodeURIComponent(
-                    todayActiveSession.subject
-                  )}&slotId=${encodeURIComponent(todayActiveSession.slotId)}`
-                : "/dashboard/guru/akademik?tab=jurnal&action=new"
-            }
-            className="px-3.5 py-2 bg-mti-navy hover:opacity-95 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-m3-1 cursor-pointer shrink-0"
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Isi Jurnal</span>
-          </Link>
+              <button
+                onClick={exportMyScheduleExcel}
+                className="px-3 py-2 bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface border border-m3-outline rounded-m3-md text-xs font-semibold transition motion-reduce:transition-none flex items-center gap-1.5 cursor-pointer shrink-0"
+                title="Ekspor Jadwal ke Excel"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5 text-m3-secondary" />
+                <span>Ekspor</span>
+              </button>
 
-          <button
-            onClick={exportMyScheduleExcel}
-            className="px-3 py-2 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface border border-m3-outline rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0"
-            title="Ekspor Jadwal ke Excel"
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-m3-secondary" />
-            <span>Ekspor</span>
-          </button>
+              <button
+                onClick={handlePrint}
+                className="px-3 py-2 bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface border border-m3-outline rounded-m3-md text-xs font-semibold transition motion-reduce:transition-none flex items-center gap-1.5 cursor-pointer shrink-0"
+                title="Cetak Jadwal"
+              >
+                <Printer className="w-3.5 h-3.5 text-m3-onSurfaceVariant" />
+                <span className="hidden sm:inline">Cetak</span>
+              </button>
 
-          <button
-            onClick={handlePrint}
-            className="px-3 py-2 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface border border-m3-outline rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0"
-            title="Cetak Jadwal"
-          >
-            <Printer className="w-3.5 h-3.5 text-m3-onSurfaceVariant" />
-            <span className="hidden sm:inline">Cetak</span>
-          </button>
-
-          <button
-            onClick={fetchAllData}
-            disabled={loading}
-            className="p-2 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface border border-m3-outline rounded-xl text-xs font-semibold transition flex items-center justify-center cursor-pointer shrink-0"
-            title="Refresh Data"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-          </button>
-        </div>
-      </div>
+              <button
+                onClick={fetchAllData}
+                disabled={loading}
+                className="p-2 bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface border border-m3-outline rounded-m3-md text-xs font-semibold transition motion-reduce:transition-none flex items-center justify-center cursor-pointer shrink-0"
+                title="Refresh Data"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+              </button>
+            </>
+          }
+        />
+      </SurfaceCard>
 
       {/* ----------------------------------------------------------------- */}
       {/* 2. TOP BENTO KPI STATS GRID                                       */}

@@ -14,6 +14,7 @@ import {
   isDaurohSubject 
 } from "@/lib/constants";
 import { MUQORROR_CATALOG } from "@/lib/muqorror-catalog";
+import { PageHeader } from "@/components/ui";
 
 export default function BankMateriAdmin() {
   const { user } = useAuth();
@@ -139,34 +140,27 @@ export default function BankMateriAdmin() {
 
   return (
     <div className="p-4 md:p-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-m3-onSurfaceVariant mb-1.5">
-            <Link href="/dashboard/admin/arsip-pembelajaran" className="text-m3-primary hover:underline">
-              Pusat arsip pembelajaran
-            </Link>
-            <span>/</span>
-            <span>Bank materi</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-mti-navy rounded-xl text-white flex items-center justify-center shrink-0">
-              <Library className="w-5 h-5" strokeWidth={1.5} />
-            </div>
-            <div>
-              <h1 className="text-2xl font-semibold text-m3-onSurface">Kelola bank materi</h1>
-              <p className="text-m3-onSurfaceVariant text-xs sm:text-sm mt-0.5">
-                Unggah bahan ajar, modul dauroh, atau bank soal TXT untuk asatidzah dan ujian evaluasi.
-              </p>
-            </div>
-          </div>
+      <div className="space-y-2">
+        <div className="flex items-center gap-2 text-xs font-medium text-m3-onSurfaceVariant">
+          <Link href="/dashboard/admin/arsip-pembelajaran" className="text-m3-primary hover:underline">
+            Pusat arsip pembelajaran
+          </Link>
+          <span>/</span>
+          <span>Bank materi</span>
         </div>
-
-        <Link
-          href="/dashboard/admin/arsip-pembelajaran"
-          className="h-9 px-4 bg-m3-surface hover:bg-m3-surfaceLow border border-m3-outline text-m3-onSurface rounded-xl text-xs font-medium flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} /> Kembali ke pusat arsip
-        </Link>
+        <PageHeader
+          title="Kelola bank materi"
+          subtitle="Unggah bahan ajar, modul dauroh, atau bank soal TXT untuk asatidzah dan ujian evaluasi."
+          icon={<Library className="w-5 h-5" strokeWidth={1.5} />}
+          actions={
+            <Link
+              href="/dashboard/admin/arsip-pembelajaran"
+              className="h-9 px-4 bg-m3-surface hover:bg-m3-surfaceLow border border-m3-outline text-m3-onSurface rounded-m3-md text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors motion-reduce:transition-none"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} /> Kembali ke pusat arsip
+            </Link>
+          }
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

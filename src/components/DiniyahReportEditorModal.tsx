@@ -478,8 +478,8 @@ export default function DiniyahReportEditorModal({
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSave} className="flex-1 flex flex-col overflow-hidden">
-          <div className="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1">
+        <form onSubmit={handleSave} className="flex-1 flex flex-col overflow-hidden min-w-0">
+          <div className="p-4 sm:p-6 overflow-y-auto overflow-x-hidden space-y-5 flex-1 min-w-0">
             {errorMsg && (
               <div
                 role="alert"
@@ -493,13 +493,13 @@ export default function DiniyahReportEditorModal({
             {activeTab === "grades" && (
               <div className="space-y-4">
                 {/* Add New Subject Row Bar */}
-                <div className="p-3.5 rounded-2xl bg-[#FBFAF7] dark:bg-slate-900/60 border border-m3-outline space-y-2.5">
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <div className="p-3.5 rounded-2xl bg-m3-surfaceLow border border-m3-outline space-y-2.5 min-w-0">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 min-w-0">
                     <select
                       value={newSubjectChoice}
                       onChange={(e) => setNewSubjectChoice(e.target.value)}
                       aria-label="Pilih mata pelajaran diniyyah untuk ditambahkan"
-                      className="flex-1 min-h-[44px] px-3 py-2 text-xs font-semibold bg-m3-surface border border-m3-outline rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
+                      className="flex-1 min-w-0 w-full max-w-full truncate min-h-[44px] px-3 py-2 text-xs font-semibold bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-primary"
                     >
                       <option value="">Pilih Mata Pelajaran Diniyyah untuk ditambahkan...</option>
                       {subjectCatalogOptions.map((subj) => (
@@ -512,7 +512,7 @@ export default function DiniyahReportEditorModal({
                     <button
                       type="button"
                       onClick={handleAddSubject}
-                      className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-[#07364B] hover:bg-[#0A4A66] text-white flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B] cursor-pointer shrink-0"
+                      className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-m3-primary hover:opacity-95 text-m3-onPrimary flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-primary transition-opacity motion-reduce:transition-none cursor-pointer shrink-0"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Tambah Mapel / Kitab</span>
@@ -554,10 +554,10 @@ export default function DiniyahReportEditorModal({
                   <>
                     {/* Desktop Table */}
                     <div className="hidden md:block rounded-2xl border border-m3-outline overflow-hidden">
-                      <table className="w-full text-xs text-left border-collapse">
-                        <thead className="bg-[#F6F7F8] dark:bg-slate-800/80 text-m3-onSurface font-bold border-b border-m3-outline">
+                      <table className="w-full table-fixed text-xs text-left border-collapse">
+                        <thead className="bg-m3-surfaceLow text-m3-onSurface font-bold border-b border-m3-outline">
                           <tr>
-                            <th className="p-3 w-10 text-center">No</th>
+                            <th className="p-3 w-12 text-center">No</th>
                             <th className="p-3">Nama Pelajaran</th>
                             <th className="p-3">Nama Kitab</th>
                             <th className="p-3 text-center w-28">Nilai Rapot</th>
@@ -565,11 +565,11 @@ export default function DiniyahReportEditorModal({
                             <th className="p-3 text-center w-16">Hapus</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#EDF1F4] dark:divide-slate-800">
+                        <tbody className="divide-y divide-m3-outline">
                           {grades.map((g, idx) => {
                             const pred = getDiniyahPredicate(Number(g.score) || 0);
                             return (
-                              <tr key={`${g.subjectKey}_${idx}`} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
+                              <tr key={`${g.subjectKey}_${idx}`} className="hover:bg-m3-surfaceLow/60">
                                 <td className="p-3 text-center font-bold text-m3-onSurfaceVariant">
                                   {idx + 1}
                                 </td>

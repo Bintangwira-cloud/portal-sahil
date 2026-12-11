@@ -26,6 +26,7 @@ import {
 } from "@/app/actions/action-center-actions";
 import { getCachedAdminActionItems, invalidateAdminActionItemsCache } from "@/lib/client/action-center-cache";
 import { useToast } from "@/context/ToastContext";
+import { EmptyState, PageHeader, StatusBadge, SurfaceCard } from "@/components/ui";
 
 export default function AdminNotifikasiPage() {
   const toast = useToast();
@@ -130,39 +131,28 @@ export default function AdminNotifikasiPage() {
 
   return (
     <div className="space-y-6 pb-12">
-      {/* Page Header Banner */}
-      <div className="bg-mti-navy text-white rounded-2xl p-6 shadow-m3-1 flex flex-col md:flex-row md:items-center justify-between gap-4 border border-m3-outline/20">
-        <div className="flex items-center gap-4">
-          <div className="w-11 h-11 rounded-xl bg-white/10 text-[#ECC254] border border-white/15 flex items-center justify-center shrink-0">
-            <Bell className="w-5 h-5" strokeWidth={1.5} />
-          </div>
-          <div>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-semibold leading-tight">
-                Pusat tindakan &amp; notifikasi admin
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-m3-error text-white text-xs font-medium tabular-nums">
-                {counts.total} perlu tindakan
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-white/80 mt-1">
-              Ringkasan perizinan santri, usulan jadwal ustadz, follow-up jurnal kosong, dan tiket helpdesk.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
+      {/* Page Header */}
+      <PageHeader
+        title="Pusat tindakan & notifikasi admin"
+        subtitle="Ringkasan perizinan santri, usulan jadwal ustadz, follow-up jurnal kosong, dan tiket helpdesk."
+        icon={<Bell className="w-5 h-5" strokeWidth={1.5} />}
+        badge={
+          <StatusBadge variant={counts.total > 0 ? "error" : "success"} className="tabular-nums">
+            {counts.total} perlu tindakan
+          </StatusBadge>
+        }
+        actions={
           <button
             type="button"
             onClick={() => loadData(false, true)}
             disabled={loading}
-            className="h-9 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-medium flex items-center gap-2 cursor-pointer"
+            className="h-9 px-4 rounded-m3-md bg-m3-primary text-m3-onPrimary hover:opacity-95 text-xs font-semibold flex items-center gap-2 cursor-pointer transition-opacity motion-reduce:transition-none"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} strokeWidth={1.5} />
             <span>Segarkan data</span>
           </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Metric Cards Ringkasan */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -268,7 +258,7 @@ export default function AdminNotifikasiPage() {
       </div>
 
       {/* Filter Toolbar & Search Bar */}
-      <div className="bg-m3-surface border border-m3-outline rounded-2xl p-4 shadow-m3-1 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <SurfaceCard padding="sm" className="flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-m3-onSurfaceVariant" strokeWidth={1.5} />
           <input
@@ -337,7 +327,7 @@ export default function AdminNotifikasiPage() {
             Helpdesk ({counts.feedbacks})
           </button>
         </div>
-      </div>
+      </SurfaceCard>
 
       {/* Daftar Kartu Tugas Utama */}
       <div className="space-y-3">
@@ -347,61 +337,56 @@ export default function AdminNotifikasiPage() {
             <span className="text-xs font-medium">Memuat seluruh pengajuan dan rekap KBM...</span>
           </div>
         ) : filteredItems.length === 0 ? (
-          <div className="p-12 text-center text-m3-onSurfaceVariant bg-m3-surface border border-m3-outline rounded-2xl flex flex-col items-center shadow-m3-1">
-            <div className="w-12 h-12 rounded-2xl bg-m3-secondaryContainer text-m3-onSecondaryContainer flex items-center justify-center mb-3">
-              <CheckCircle2 className="w-6 h-6" strokeWidth={1.5} />
-            </div>
-            <h4 className="font-semibold text-m3-onSurface text-base">
-              Semua tugas sudah tertangani
-            </h4>
-            <p className="text-xs text-m3-onSurfaceVariant mt-1 max-w-sm">
-              {searchQuery
+          <EmptyState
+            icon={<CheckCircle2 className="w-6 h-6 text-m3-secondary" strokeWidth={1.5} />}
+            title="Semua tugas sudah tertangani"
+            description={
+              searchQuery
                 ? `Tidak ditemukan tugas yang sesuai dengan pencarian "${searchQuery}".`
-                : "Seluruh permohonan santri telah ditindaklanjuti dan KBM hari ini tercatat rapi."}
-            </p>
-          </div>
+                : "Seluruh permohonan santri telah ditindaklanjuti dan KBM hari ini tercatat rapi."
+            }
+          />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredItems.map((item) => {
               const isWorking = actionInProgress === item.id;
 
               return (
-                <div
+                <SurfaceCard
                   key={item.id}
-                  className="bg-m3-surface border border-m3-outline rounded-2xl p-5 flex flex-col justify-between shadow-m3-1 gap-4"
+                  padding="md"
+                  className="flex flex-col justify-between gap-4"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-medium ${
-                          item.category === "izin"
-                            ? "bg-m3-primaryContainer text-m3-onPrimaryContainer"
-                            : item.category === "jurnal"
-                            ? "bg-m3-tertiaryContainer text-m3-onTertiaryContainer"
-                            : item.category === "jadwal_muqorror"
-                            ? "bg-m3-primaryContainer text-m3-onPrimaryContainer"
-                            : "bg-m3-secondaryContainer text-m3-onSecondaryContainer"
-                        }`}
+                      <StatusBadge
+                        variant={
+                          item.category === "jurnal"
+                            ? "warning"
+                            : item.category === "helpdesk"
+                            ? "success"
+                            : "primary"
+                        }
+                        icon={
+                          <>
+                            {item.category === "izin" && <UserCheck className="w-3.5 h-3.5" strokeWidth={1.5} />}
+                            {item.category === "jurnal" && <BookOpen className="w-3.5 h-3.5" strokeWidth={1.5} />}
+                            {item.category === "jadwal_muqorror" && <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} />}
+                            {item.category === "helpdesk" && <MessageSquare className="w-3.5 h-3.5" strokeWidth={1.5} />}
+                          </>
+                        }
                       >
-                        {item.category === "izin" && <UserCheck className="w-3.5 h-3.5" strokeWidth={1.5} />}
-                        {item.category === "jurnal" && <BookOpen className="w-3.5 h-3.5" strokeWidth={1.5} />}
-                        {item.category === "jadwal_muqorror" && <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} />}
-                        {item.category === "helpdesk" && <MessageSquare className="w-3.5 h-3.5" strokeWidth={1.5} />}
-                        <span>
-                          {item.category === "izin"
-                            ? "Izin santri"
-                            : item.category === "jurnal"
-                            ? "Jurnal kosong"
-                            : item.category === "jadwal_muqorror"
-                            ? "Muqorror / jadwal"
-                            : "Helpdesk"}
-                        </span>
-                      </span>
+                        {item.category === "izin"
+                          ? "Izin santri"
+                          : item.category === "jurnal"
+                          ? "Jurnal kosong"
+                          : item.category === "jadwal_muqorror"
+                          ? "Muqorror / jadwal"
+                          : "Helpdesk"}
+                      </StatusBadge>
 
                       {item.priority === "high" && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-m3-errorContainer text-m3-onErrorContainer text-xs font-medium">
-                          Mendesak
-                        </span>
+                        <StatusBadge variant="error">Mendesak</StatusBadge>
                       )}
                     </div>
 
@@ -508,7 +493,7 @@ export default function AdminNotifikasiPage() {
                       )}
                     </div>
                   </div>
-                </div>
+                </SurfaceCard>
               );
             })}
           </div>

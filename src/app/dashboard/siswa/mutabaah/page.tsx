@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import { BookOpen, Loader2, Star, Target } from "lucide-react";
 import { TAHFIZH_SEMESTERS, TAHFIZH_PREDIKAT } from "@/lib/constants";
 import { MutabaahTahfizh } from "@/types";
+import { PageHeader, SurfaceCard } from "@/components/ui";
 
 export default function MutabaahSiswaTahfizh() {
   const { user } = useAuth();
@@ -54,7 +55,10 @@ export default function MutabaahSiswaTahfizh() {
   const currentSemesterDef = TAHFIZH_SEMESTERS.find(s => s.id === selectedSemester);
   
   const getPredikatColor = (code: string) => {
-    return TAHFIZH_PREDIKAT.find(p => p.code === code)?.color || 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400';
+    return (
+      TAHFIZH_PREDIKAT.find((p) => p.code === code)?.color ||
+      "bg-m3-surfaceLow text-m3-onSurfaceVariant border border-m3-outline"
+    );
   };
 
   const renderGrid = () => {
@@ -63,12 +67,12 @@ export default function MutabaahSiswaTahfizh() {
     if (selectedSemester === 6) {
       const p = records[999];
       return (
-        <div className="bg-m3-surface p-8 rounded-2xl shadow-m3-1 border border-m3-outline text-center">
+        <SurfaceCard padding="lg" className="text-center">
           <BookOpen className="w-16 h-16 text-m3-secondary mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-m3-onSurface mb-2">Ujian Setoran Gabungan 5 Juz</h2>
           <p className="text-m3-onSurfaceVariant mb-8">Bil ghaib, dilaksanakan sekaligus dalam satu majelis di hadapan penguji.</p>
 
-          <div className="max-w-md mx-auto bg-m3-surfaceLow p-6 rounded-2xl border border-m3-outline">
+          <SurfaceCard variant="low" padding="md" className="max-w-md mx-auto">
             <h3 className="text-xs font-semibold text-m3-onSurfaceVariant mb-2">Hasil Akhir Program</h3>
             {p ? (
               <div className="text-3xl font-bold text-m3-primary">
@@ -80,8 +84,8 @@ export default function MutabaahSiswaTahfizh() {
               </div>
             )}
             {p && <p className="mt-4 text-sm font-semibold text-m3-onSurfaceVariant">Penguji: Ustadz {p.teacherName}</p>}
-          </div>
-        </div>
+          </SurfaceCard>
+        </SurfaceCard>
       );
     }
 
@@ -106,8 +110,8 @@ export default function MutabaahSiswaTahfizh() {
     return (
       <div className="flex flex-col gap-6">
         {/* Progress Bar */}
-        <div className="bg-m3-surface p-5 sm:p-6 rounded-2xl shadow-m3-1 border border-m3-outline flex items-center gap-5">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-m3-primaryContainer text-m3-onPrimaryContainer flex items-center justify-center shrink-0">
+        <SurfaceCard padding="md" className="flex items-center gap-5">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-m3-card bg-m3-primaryContainer text-m3-onPrimaryContainer flex items-center justify-center shrink-0">
                 <Target className="w-7 h-7 sm:w-8 sm:h-8" />
             </div>
             <div className="flex-1">
@@ -116,13 +120,13 @@ export default function MutabaahSiswaTahfizh() {
                     <span className="font-bold tabular-nums text-m3-primary">{progressPercent}%</span>
                 </div>
                 <div className="h-3 w-full bg-m3-surfaceLow rounded-full overflow-hidden">
-                    <div className="h-full bg-mti-navy rounded-full transition-all duration-1000" style={{ width: `${progressPercent}%` }}></div>
+                    <div className="h-full bg-mti-navy dark:bg-m3-primary rounded-full transition-all duration-1000 motion-reduce:transition-none" style={{ width: `${progressPercent}%` }}></div>
                 </div>
                 <p className="text-xs font-semibold tabular-nums text-m3-onSurfaceVariant mt-2">{passedWeeks} dari {maxWeeks} halaman telah selesai</p>
             </div>
-        </div>
+        </SurfaceCard>
 
-        <div className="bg-m3-surface rounded-2xl shadow-m3-1 border border-m3-outline overflow-hidden">
+        <SurfaceCard padding="none" className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[540px]">
               <thead>
@@ -176,7 +180,7 @@ export default function MutabaahSiswaTahfizh() {
               </tbody>
             </table>
           </div>
-        </div>
+        </SurfaceCard>
       </div>
     );
   };
@@ -184,24 +188,16 @@ export default function MutabaahSiswaTahfizh() {
   return (
     <div className="w-full flex flex-col gap-6 pb-12">
       {/* Header Info */}
-      <div className="flex flex-col md:flex-row gap-4 justify-between md:items-center">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-m3-onSurface flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-m3-primaryContainer text-m3-onPrimaryContainer">
-              <BookOpen className="h-6 w-6" />
-            </div>
-            <span>Mutabaah Tahfidz</span>
-          </h1>
-          <p className="text-m3-onSurfaceVariant text-xs sm:text-sm font-medium mt-1">
-            Rekap setoran hafalan Al-Qur&apos;an santri (Juz 30 s/d 26).
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Mutabaah Tahfidz"
+        subtitle="Rekap setoran hafalan Al-Qur'an santri (Juz 30 s/d 26)."
+        icon={<BookOpen className="h-5 w-5" />}
+      />
 
       {/* Rambu Penilaian Legend */}
-      <div className="bg-mti-navy p-5 sm:p-6 rounded-2xl shadow-m3-1 flex flex-col md:flex-row gap-4 items-center">
-        <div className="text-white w-full md:w-auto shrink-0 flex items-center gap-2 font-semibold text-sm">
-          <Star className="w-4 h-4 text-m3-tertiaryContainer" /> Rambu Penilaian:
+      <SurfaceCard variant="low" padding="md" className="flex flex-col md:flex-row gap-4 items-start md:items-center">
+        <div className="text-m3-onSurface w-full md:w-auto shrink-0 flex items-center gap-2 font-semibold text-sm">
+          <Star className="w-4 h-4 text-m3-tertiary" /> Rambu Penilaian:
         </div>
         <div className="flex flex-wrap gap-2 w-full">
             {TAHFIZH_PREDIKAT.filter(p => p.code !== '-').map(p => (
@@ -210,7 +206,7 @@ export default function MutabaahSiswaTahfizh() {
                 </div>
             ))}
         </div>
-      </div>
+      </SurfaceCard>
 
       {/* Semester Selector */}
       <div className="flex flex-wrap gap-2">

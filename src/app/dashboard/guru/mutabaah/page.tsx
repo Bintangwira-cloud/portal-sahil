@@ -8,6 +8,7 @@ import { useToast } from "@/context/ToastContext";
 import { BookOpen, Search, Save, Loader2, CheckCircle2, AlertCircle, User, GraduationCap, ChevronRight, Check } from "lucide-react";
 import { KATEGORI_SEKOLAH, getClassesForCategory, TAHFIZH_SEMESTERS, TAHFIZH_PREDIKAT, getClassId, normalizeClassName } from "@/lib/constants";
 import { MutabaahTahfizh } from "@/types";
+import { PageHeader, StatusBadge, SurfaceCard } from "@/components/ui";
 
 export default function MutabaahGuruTahfizh() {
   const { user } = useAuth();
@@ -196,7 +197,7 @@ export default function MutabaahGuruTahfizh() {
       case "R":
         return "bg-rose-500 text-white border-rose-600";
       default:
-        return "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700";
+        return "bg-m3-surfaceLow text-m3-onSurfaceVariant border-m3-outline";
     }
   };
 
@@ -208,40 +209,36 @@ export default function MutabaahGuruTahfizh() {
   return (
     <div className="space-y-6">
       
-      {/* 1. Header Banner */}
-      <div className="bg-mti-navy rounded-2xl p-6 text-white shadow-m3-1 border border-m3-outline flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white border border-white/20 flex items-center gap-1.5">
-              <BookOpen className="w-3.5 h-3.5" /> Mutabaah Tahfizh
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-            Setoran Hafalan Siswa
-          </h1>
-          <p className="text-xs sm:text-sm text-white/80 mt-1">
-            Setoran pekanan siswa (Juz 30 s/d 26).
-          </p>
-        </div>
-
-        {selectedStudent && (
-          <div className="bg-white/10 rounded-xl p-4 border border-white/20 shrink-0 min-w-[220px]">
-            <span className="text-[11px] font-semibold text-m3-secondaryContainer block">
-              Progres {currentSemesterDef?.name}
-            </span>
-            <div className="flex items-baseline justify-between mt-1 tabular-nums">
-              <span className="text-2xl font-bold text-white">{completedWeeksCount} / {totalWeeksInSemester}</span>
-              <span className="text-xs font-semibold text-m3-secondaryContainer">{progressPercent}% Tuntas</span>
-            </div>
-            <div className="w-full bg-white/20 h-2 rounded-full overflow-hidden mt-2">
-              <div
-                className="bg-m3-secondaryContainer h-full rounded-full transition-all duration-300"
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
-          </div>
-        )}
-      </div>
+      {/* 1. Page Header */}
+      <PageHeader
+        title="Setoran Hafalan Siswa"
+        subtitle="Setoran pekanan siswa (Juz 30 s/d 26)."
+        icon={<BookOpen className="w-5 h-5" />}
+        badge={<StatusBadge variant="primary">Mutabaah Tahfizh</StatusBadge>}
+        actions={
+          selectedStudent ? (
+            <SurfaceCard padding="sm" className="min-w-[220px]">
+              <span className="text-[11px] font-semibold text-m3-onSurfaceVariant block">
+                Progres {currentSemesterDef?.name}
+              </span>
+              <div className="flex items-baseline justify-between mt-1 tabular-nums">
+                <span className="text-xl font-bold text-m3-onSurface">
+                  {completedWeeksCount} / {totalWeeksInSemester}
+                </span>
+                <span className="text-xs font-semibold text-m3-secondary">
+                  {progressPercent}% Tuntas
+                </span>
+              </div>
+              <div className="w-full bg-m3-surfaceLow h-2 rounded-full overflow-hidden mt-2">
+                <div
+                  className="bg-m3-secondary h-full rounded-full transition-all duration-300 motion-reduce:transition-none"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+            </SurfaceCard>
+          ) : undefined
+        }
+      />
 
       {/* 2. Filter & Student Selection Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

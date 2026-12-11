@@ -14,6 +14,7 @@ import * as XLSX from "xlsx";
 import { extractPageMarkers } from "@/lib/utils/book-extractor";
 import { generateDaurohCertificate } from "@/lib/utils/certificate";
 import { MUQORROR_CATALOG, isMuqorrorBookId, getMuqorrorById } from "@/lib/muqorror-catalog";
+import { PageHeader, SurfaceCard } from "@/components/ui";
 
 export default function DaurohAdmin() {
   const { user } = useAuth();
@@ -923,17 +924,13 @@ export default function DaurohAdmin() {
 
   return (
     <div className="space-y-8 pb-12">
-      <div className="flex items-center gap-3 mb-6 bg-m3-surface p-6 rounded-2xl border border-m3-outline transition-colors">
-        <div className="bg-mti-navy p-3 rounded-xl text-white">
-          <Megaphone className="w-6 h-6" />
-        </div>
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-m3-onSurface">Kajian &amp; Dauroh</h1>
-          <p className="text-m3-onSurfaceVariant text-xs sm:text-sm font-medium">
-            Event dauroh, pamflet poster, pendaftaran peserta, ujian evaluasi materi, dan e-sertifikat.
-          </p>
-        </div>
-      </div>
+      <SurfaceCard padding="md" className="transition-colors motion-reduce:transition-none">
+        <PageHeader
+          title="Kajian & Dauroh"
+          subtitle="Event dauroh, pamflet poster, pendaftaran peserta, ujian evaluasi materi, dan e-sertifikat."
+          icon={<Megaphone className="w-5 h-5" />}
+        />
+      </SurfaceCard>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         

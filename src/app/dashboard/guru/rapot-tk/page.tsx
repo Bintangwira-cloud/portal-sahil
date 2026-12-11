@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { getDb } from "@/lib/firebase";
 import { collection, query, where, getDocs } from "firebase/firestore";
+import { PageHeader, StatusBadge, SurfaceCard } from "@/components/ui";
 import {
   FileText,
   Search,
@@ -800,37 +801,30 @@ export default function RapotTKPage() {
       {/* ===================================================================== */}
       {/* HEADER UTAMA & LINK NAVIGASI CEPAT                                     */}
       {/* ===================================================================== */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-m3-surface text-m3-onSurface p-6 sm:p-8 rounded-2xl shadow-m3-1 border border-m3-outline">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1 bg-m3-surfaceLow text-m3-onSurfaceVariant border border-m3-outline rounded-full text-xs font-semibold flex items-center gap-1.5">
-              <Baby className="w-3.5 h-3.5" /> Rapot Perkembangan PAUD / TK Islam
-            </span>
-          </div>
-          <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-m3-onSurface flex items-center gap-2.5">
-            <Baby className="w-5 h-5 text-m3-onSurfaceVariant shrink-0" />
-            Buku Rapot Tumbuh Kembang (TK Sahil)
-          </h1>
-          <p className="text-m3-onSurfaceVariant text-xs sm:text-sm max-w-xl leading-relaxed">
-            Evaluasi holistik 7 aspek tumbuh kembang &amp; adab santri usia dini PAUD/TK.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            onClick={loadData}
-            disabled={loading}
-            className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition border border-m3-outline shadow-m3-1 cursor-pointer disabled:opacity-50"
-          >
-            <RotateCcw className={`w-4 h-4 text-m3-onSurfaceVariant ${loading ? "animate-spin" : ""}`} />
-            Segarkan Data
-          </button>
-          <div className="text-xs bg-m3-surfaceLow text-m3-onSurfaceVariant px-3.5 py-2.5 rounded-xl border border-m3-outline font-semibold flex items-center gap-2">
-            <span>Ustadzah:</span>
-            <span className="text-m3-onSurface">{user?.name || "Pengajar TK"}</span>
-          </div>
-        </div>
-      </div>
+      <SurfaceCard padding="md">
+        <PageHeader
+          title="Buku Rapot Tumbuh Kembang (TK Sahil)"
+          subtitle="Evaluasi holistik 7 aspek tumbuh kembang & adab santri usia dini PAUD/TK."
+          icon={<Baby className="w-5 h-5" />}
+          badge={<StatusBadge variant="neutral">Rapot Perkembangan PAUD / TK Islam</StatusBadge>}
+          actions={
+            <>
+              <button
+                onClick={loadData}
+                disabled={loading}
+                className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 transition motion-reduce:transition-none border border-m3-outline shadow-m3-1 cursor-pointer disabled:opacity-50"
+              >
+                <RotateCcw className={`w-4 h-4 text-m3-onSurfaceVariant ${loading ? "animate-spin" : ""}`} />
+                Segarkan Data
+              </button>
+              <div className="text-xs bg-m3-surfaceLow text-m3-onSurfaceVariant px-3.5 py-2.5 rounded-m3-md border border-m3-outline font-semibold flex items-center gap-2">
+                <span>Ustadzah:</span>
+                <span className="text-m3-onSurface">{user?.name || "Pengajar TK"}</span>
+              </div>
+            </>
+          }
+        />
+      </SurfaceCard>
 
       {/* ===================================================================== */}
       {/* METRIK STATISTIK TK                                                   */}
@@ -2717,7 +2711,7 @@ export default function RapotTKPage() {
             {/* Printable Area */}
             <div
               ref={printAreaRef}
-              className="p-3 sm:p-6 overflow-y-auto bg-m3-surfaceLow dark:bg-slate-950 flex justify-center print:overflow-visible print:p-0 print:bg-white"
+              className="p-3 sm:p-6 overflow-y-auto bg-m3-surfaceLow flex justify-center print:overflow-visible print:p-0 print:bg-white"
               style={{ minHeight: "100%" }}
             >
               <ResponsiveA4Preview disableScale={isDownloadingPDF}>

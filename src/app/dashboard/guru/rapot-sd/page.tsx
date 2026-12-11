@@ -29,6 +29,7 @@ import {
   SlidersHorizontal
 } from "lucide-react";
 import * as XLSX from "xlsx";
+import { PageHeader, StatusBadge, SurfaceCard } from "@/components/ui";
 import {
   KELAS_SD,
   getEquivalentClasses,
@@ -743,51 +744,44 @@ export default function RapotSDPage() {
       {/* ===================================================================== */}
       {/* HEADER UTAMA & LINK NAVIGASI CEPAT                                     */}
       {/* ===================================================================== */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-m3-surface text-m3-onSurface p-6 sm:p-8 rounded-2xl shadow-m3-1 border border-m3-outline">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1 bg-m3-surfaceLow text-m3-onSurfaceVariant border border-m3-outline rounded-full text-xs font-semibold flex items-center gap-1.5">
-              <GraduationCap className="w-3.5 h-3.5" /> Rapot Akademik &amp; Karakter SD
-            </span>
-          </div>
-          <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-m3-onSurface flex items-center gap-2.5">
-            <BookOpen className="w-5 h-5 text-m3-onSurfaceVariant shrink-0" />
-            Buku Rapot Sekolah Dasar (SD Sahabat Ilmu)
-          </h1>
-          <p className="text-m3-onSurfaceVariant text-xs sm:text-sm max-w-xl leading-relaxed">
-            Evaluasi terpadu muatan Diniyyah &amp; Kurikulum Nasional Diknas SD Sahabat Ilmu.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          {user?.role === "admin" && (
-            <button
-              type="button"
-              onClick={() => setIsPredicateScaleModalOpen(true)}
-              className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition border border-m3-outline shadow-m3-1 cursor-pointer"
-              title="Ubah rentang nilai Mumtaz, Jayyid Jiddan, dll."
-            >
-              <SlidersHorizontal className="w-4 h-4 text-m3-onSurfaceVariant" />
-              Acuan Predikat
-            </button>
-          )}
-          <button
-            onClick={fetchData}
-            disabled={refreshing}
-            className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition border border-m3-outline shadow-m3-1 cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw className={`w-4 h-4 text-m3-onSurfaceVariant ${refreshing ? "animate-spin" : ""}`} />
-            Segarkan Data
-          </button>
-          <button
-            onClick={handleExportExcel}
-            className="px-4 py-2.5 bg-m3-secondary hover:opacity-90 text-m3-onSecondary rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition shadow-m3-1 cursor-pointer"
-          >
-            <Download className="w-4 h-4" />
-            Ekspor Excel
-          </button>
-        </div>
-      </div>
+      <SurfaceCard padding="md">
+        <PageHeader
+          title="Buku Rapot Sekolah Dasar (SD Sahabat Ilmu)"
+          subtitle="Evaluasi terpadu muatan Diniyyah & Kurikulum Nasional Diknas SD Sahabat Ilmu."
+          icon={<BookOpen className="w-5 h-5" />}
+          badge={<StatusBadge variant="neutral">Rapot Akademik &amp; Karakter SD</StatusBadge>}
+          actions={
+            <>
+              {user?.role === "admin" && (
+                <button
+                  type="button"
+                  onClick={() => setIsPredicateScaleModalOpen(true)}
+                  className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 transition motion-reduce:transition-none border border-m3-outline shadow-m3-1 cursor-pointer"
+                  title="Ubah rentang nilai Mumtaz, Jayyid Jiddan, dll."
+                >
+                  <SlidersHorizontal className="w-4 h-4 text-m3-onSurfaceVariant" />
+                  Acuan Predikat
+                </button>
+              )}
+              <button
+                onClick={fetchData}
+                disabled={refreshing}
+                className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 transition motion-reduce:transition-none border border-m3-outline shadow-m3-1 cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw className={`w-4 h-4 text-m3-onSurfaceVariant ${refreshing ? "animate-spin" : ""}`} />
+                Segarkan Data
+              </button>
+              <button
+                onClick={handleExportExcel}
+                className="px-4 py-2.5 bg-m3-secondary hover:opacity-95 text-m3-onSecondary rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 transition-opacity motion-reduce:transition-none shadow-m3-1 cursor-pointer"
+              >
+                <Download className="w-4 h-4" />
+                Ekspor Excel
+              </button>
+            </>
+          }
+        />
+      </SurfaceCard>
 
       {/* ===================================================================== */}
       {/* METRIK STATISTIK SD                                                   */}
@@ -1545,7 +1539,7 @@ export default function RapotSDPage() {
             </div>
 
             {/* Printable A4 Document Sheet */}
-            <div className="p-3 sm:p-6 overflow-y-auto bg-slate-100 dark:bg-slate-950 flex justify-center print:p-0 print:bg-white print:overflow-visible">
+            <div className="p-3 sm:p-6 overflow-y-auto bg-m3-surfaceLow flex justify-center print:p-0 print:bg-white print:overflow-visible">
               <ResponsiveA4Preview disableScale={isDownloadingPDF}>
                 <div id="printable-rapot-container" className="w-full max-w-[210mm] mx-auto print:w-full">
                 {(() => {
@@ -1594,8 +1588,8 @@ export default function RapotSDPage() {
                               <span className="font-bold text-slate-900">: {studentNis}</span>
                             </div>
                             <div className="flex">
-                              <span className="w-32 text-slate-500 font-medium">Peringkat Kelas</span>
-                              <span className="font-bold text-slate-900">: #{selectedStudentReport.ranking}</span>
+                              <span className="w-32 text-slate-500 font-medium">Semester</span>
+                              <span className="font-bold text-slate-900">: {semLabel}</span>
                             </div>
                           </div>
 

@@ -7,6 +7,47 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [11 Desember 2026 - Rilis 14] Penghapusan Peringkat Kelas pada Kertas Cetak Rapot SD
+**Target Audiens**: Seluruh Asatidzah & Admin Akademik SD Sahabat Ilmu  
+**Kategori**: Penyempurnaan Format Cetak Rapot
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah dan Admin SD Sahabat Ilmu yang dirahmati Allah Ta'ala, 🌿
+
+Sebagai penyempurnaan format cetak **Buku Rapot Sekolah Dasar**, baris **Peringkat Kelas** kini telah dihilangkan dari lembar kertas cetak rapot (digantikan tampilan informasi **Semester** agar kolom identitas tetap rapi).
+
+Catatan peringkat tetap tersedia pada rekap internal guru/admin apabila dibutuhkan, sementara lembaran rapot yang dicetak atau dibagikan ke wali murid bersih tanpa pencantuman peringkat.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
+### 📌 [11 Desember 2026 - Rilis 13] Design System Figma, Primitif UI Bersama, & Standardisasi Menyeluruh Halaman Dashboard
+**Target Audiens**: Tim Admin & Pengelola Portal Belajar Sahil  
+**Kategori**: Konsistensi Antarmuka (UI/UX) & Design System
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, seluruh halaman dashboard Portal Belajar Sahil kini telah diselaraskan dengan **Figma Design System** dan **komponen UI bersama** agar tampil konsisten di Mode Terang maupun Gelap:
+
+🎨 *1. FIGMA DESIGN SYSTEM & BLUEPRINT HALAMAN* 🎨
+- Seluruh token warna Mode Terang & Gelap (`bg/surface`, `brand/primary`, `semantic/*`), radius sudut, komponen standar (`Button`, `StatusBadge`, `Input`, `PageHeader`, `SurfaceCard`, `EmptyState`), dan blueprint tata letak halaman standar kini terdokumentasi rapi di Figma.
+
+🧩 *2. KOMPONEN BERSAMA & STANDARDISASI 15 HALAMAN DASHBOARD* 🧩
+- Komponen bersama (`SurfaceCard`, `PageHeader`, `StatusBadge`, `EmptyState`) tersedia di `src/components/ui/` untuk menjaga konsistensi jarak, kartu, header, lencana status, dan state kosong/error.
+- Seluruh 15 halaman dashboard prioritas (mulai dari Pusat Notifikasi Admin, Mutabaah & Keuangan Santri/Guru, Jadwal, Bank Materi, Akademik, Dauroh, Arsip Pembelajaran, Keuangan & Logistik, hingga header & viewport Rapot Diniyyah/TK/SD) kini memakai token `m3-*` dan komponen bersama, sementara layout cetak kertas putih A4/kwitansi tetap terjaga rapi.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [11 Desember 2026 - Rilis 12] Pratinjau Soal Per 4 Butir & Teks Arab Lebih Besar pada Pembuat/Edit Ujian
 **Target Audiens**: Seluruh Asatidzah (Ustadz & Ustadzah) Portal Belajar Sahil  
 **Kategori**: Kenyamanan Review Soal Ujian & Tugas Akhir Pekan
@@ -1555,6 +1596,9 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-11]
 #### Ditambahkan (Added)
+- **Design System Figma & Primitif UI Bersama (`src/components/ui/SurfaceCard.tsx`, `PageHeader.tsx`, `StatusBadge.tsx`, `EmptyState.tsx`, `index.ts`)**:
+  - Membuat berkas **Portal Sahil - Design System** di Figma (`Semantic Colors` mode Light/Dark + `Dimensions`, halaman `01 · Foundations & Components`, dan `02 · Standard Page Blueprint`).
+  - Menambahkan 4 komponen primitif UI bersama (`SurfaceCard`, `PageHeader`, `StatusBadge`, `EmptyState`) di `src/components/ui/` yang selaras dengan token M3 Soft-UI (`globals.css`, `UI_STANDARDS.md`) serta dukungan aksesibilitas (`motion-reduce:transition-none`) dan status kosong/galat.
 - **Aset 16 Kitab Muqorror MTI & SMA (`public/muqorror/*.txt`, `src/lib/muqorror-catalog.ts`)**:
   - Menambahkan 16 naskah `.txt` muqorror MTI & SMA ke `public/muqorror/` beserta katalog terpusat `MUQORROR_CATALOG` (pemetaan mapel MTI/SMA, rentang halaman valid, `quickSections` per bab, serta helper `isMuqorrorBookId`, `getMuqorrorById`, dan `findMuqorrorForSubject`).
 - **Pintasan Klik Cepat Capaian Harian Jurnal (`src/components/syllabus/MuqorrorJournalShortcut.tsx`)**:
@@ -1564,6 +1608,10 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
   - Menambahkan bagian *read-only* **Aset Muqorror Bawaan (16 Kitab MTI & SMA)** agar admin dapat melihat daftar kitab siap pakai beserta rentang halaman dan mapel terkait.
 
 #### Diubah & Diperkuat (Changed)
+- **Penghapusan Peringkat pada Lembar Cetak Rapot SD (`src/app/dashboard/guru/rapot-sd/page.tsx`)**:
+  - Menghapus entri `Peringkat Kelas` pada grid identitas kertas cetak A4 `#rapot-sd-page-1` dan menggantinya dengan `Semester` (`semLabel`), menyamakan lembar cetak SD dengan rapot Diniyyah (SMA/MTI), TK, dan Siswa yang tidak menampilkan peringkat pada kertas rapot.
+- **Standardisasi UI Menyeluruh Halaman Dashboard (`15 halaman`)**:
+  - Menerapkan `PageHeader`, `SurfaceCard`, `StatusBadge`, dan `EmptyState` serta membersihkan sisa kelas `slate-*` non-cetak menjadi token semantik `m3-*` pada halaman `admin/notifikasi`, `siswa/mutabaah`, `guru/tugas`, `admin/users`, `siswa/keuangan`, `guru/mutabaah`, `admin/bank-materi`, `admin/akademik`, `admin/dauroh`, `admin/arsip-pembelajaran`, `guru/jadwal`, `admin/keuangan` (termasuk tombol non-cetak), `admin/rapot`, `guru/rapot-tk` (chrome & container preview), dan `guru/rapot-sd` (chrome & container preview), dengan tetap mempertahankan dokumen cetak fisik putih `#ffffff` / A4 / kwitansi sesuai `UI_STANDARDS.md`.
 - **Dukungan Naskah Soal Arab Berharakat Penuh (`src/lib/utils/quiz-parser.ts`)**:
   - Menambahkan normalisasi harakat/tasykil Arab (`stripArabicDiacritics` & `mapStrippedIndexToOriginal`) untuk pencocokan kata kunci (`الْمِفْتَاحُ:`, `الْجَوَابُ:`, `مِفْتَاحُ الْإِجَابَةِ`, dll.), akhiran Benar/Salah `(صَوَابٌ / خَطَأٌ)` / `(صَحِيحٌ / خَطَأٌ)`, serta nilai kunci `صَوَابٌ` / `خَطَأٌ` agar soal berharakat otomatis terurai menjadi tipe Benar/Salah dengan harakat pada teks soal tetap utuh.
 - **Pratinjau & Edit Soal Per 4 Butir + Font Arab Diperbesar (`src/app/dashboard/guru/akademik/page.tsx`)**:

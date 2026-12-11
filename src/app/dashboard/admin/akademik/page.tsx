@@ -48,6 +48,7 @@ import {
   getEquivalentClasses,
 } from "@/lib/constants";
 import { getWIBDate, getWIBDateString, getWIBDayName, compareScheduleSlots } from "@/lib/utils/date";
+import { PageHeader, StatusBadge, SurfaceCard } from "@/components/ui";
 
 const DAYS_IN_WEEK = ["Ah", "Sn", "Sl", "Rb", "Km", "Jm", "Sb"];
 const MONTH_NAMES = [
@@ -547,62 +548,48 @@ export default function AkademikDashboard() {
       {/* ----------------------------------------------------------------- */}
       {/* EXECUTIVE HEADER: PUSAT AKADEMIK & LIVE CLOCK                     */}
       {/* ----------------------------------------------------------------- */}
-      <div className="bg-m3-surface rounded-2xl p-5 sm:p-7 border border-m3-outline flex flex-col lg:flex-row lg:items-center justify-between gap-5 transition-colors">
-        
-        <div>
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <div className="w-10 h-10 rounded-xl bg-mti-navy text-white flex items-center justify-center">
-              <GraduationCap className="w-5 h-5" />
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-m3-onSurface">
-              Pusat Akademik Ma&apos;had
-            </h1>
-            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-m3-primaryContainer text-m3-onPrimaryContainer">
-              TA 2026/2027 • Semester Ganjil
-            </span>
-          </div>
-          <p className="text-xs text-m3-onSurfaceVariant font-medium mt-1">
-            Monitoring jadwal KBM, kalender pendidikan, dan persebaran asatidzah.
-          </p>
-        </div>
+      <SurfaceCard padding="md" className="transition-colors motion-reduce:transition-none">
+        <PageHeader
+          title="Pusat Akademik Ma'had"
+          subtitle="Monitoring jadwal KBM, kalender pendidikan, dan persebaran asatidzah."
+          icon={<GraduationCap className="w-5 h-5" />}
+          badge={<StatusBadge variant="primary">TA 2026/2027 • Semester Ganjil</StatusBadge>}
+          actions={
+            <>
+              <div className="flex items-center gap-2 px-3.5 py-2 rounded-m3-md bg-m3-surfaceLow border border-m3-outline text-xs font-semibold text-m3-onSurface tabular-nums">
+                <Clock className="w-4 h-4 text-m3-secondary" />
+                <span>{currentTimeStr || "WIB"}</span>
+              </div>
 
-        {/* Live Clock & Action Shortlinks */}
-        <div className="flex items-center gap-3 flex-wrap">
-          
-          <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-m3-surfaceLow border border-m3-outline text-xs font-semibold text-m3-onSurface tabular-nums">
-            <Clock className="w-4 h-4 text-m3-secondary" />
-            <span>{currentTimeStr || "WIB"}</span>
-          </div>
+              <Link
+                href="/dashboard/admin/jadwal"
+                className="px-3.5 py-2 bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface text-xs font-semibold rounded-m3-md transition-colors motion-reduce:transition-none flex items-center gap-1.5 border border-m3-outline"
+              >
+                <Clock className="w-3.5 h-3.5 text-m3-onSurfaceVariant" />
+                <span>Kelola Jadwal</span>
+                <ChevronRight className="w-3.5 h-3.5 text-m3-onSurfaceVariant" />
+              </Link>
 
-          <Link
-            href="/dashboard/admin/jadwal"
-            className="px-3.5 py-2 bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface text-xs font-semibold rounded-xl transition-colors flex items-center gap-1.5 border border-m3-outline"
-          >
-            <Clock className="w-3.5 h-3.5 text-m3-onSurfaceVariant" />
-            <span>Kelola Jadwal</span>
-            <ChevronRight className="w-3.5 h-3.5 text-m3-onSurfaceVariant" />
-          </Link>
+              <Link
+                href="/dashboard/admin/bank-materi"
+                className="px-3.5 py-2 bg-m3-secondaryContainer hover:bg-m3-secondaryContainer/80 text-m3-onSecondaryContainer text-xs font-semibold rounded-m3-md transition-colors motion-reduce:transition-none flex items-center gap-1.5"
+              >
+                <Library className="w-3.5 h-3.5" />
+                <span>Bank Materi</span>
+              </Link>
 
-          <Link
-            href="/dashboard/admin/bank-materi"
-            className="px-3.5 py-2 bg-m3-secondaryContainer hover:bg-m3-secondaryContainer/80 text-m3-onSecondaryContainer text-xs font-semibold rounded-xl transition-colors flex items-center gap-1.5"
-          >
-            <Library className="w-3.5 h-3.5" />
-            <span>Bank Materi</span>
-          </Link>
-
-          <Link
-            href="/dashboard/admin/kaldik"
-            className="px-3.5 py-2 bg-mti-navy hover:bg-mti-navy/90 text-white text-xs font-semibold rounded-xl transition-colors flex items-center gap-1.5"
-          >
-            <Calendar className="w-3.5 h-3.5" />
-            <span>Kelola Kaldik</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </Link>
-
-        </div>
-
-      </div>
+              <Link
+                href="/dashboard/admin/kaldik"
+                className="px-3.5 py-2 bg-m3-primary hover:opacity-95 text-m3-onPrimary text-xs font-semibold rounded-m3-md transition-opacity motion-reduce:transition-none flex items-center gap-1.5"
+              >
+                <Calendar className="w-3.5 h-3.5" />
+                <span>Kelola Kaldik</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </Link>
+            </>
+          }
+        />
+      </SurfaceCard>
 
       {/* ----------------------------------------------------------------- */}
       {/* LIVE ACTIVE PERIOD BANNER (IF KBM IS IN SESSION)                  */}

@@ -12,8 +12,8 @@ export default function UsersRedirect() {
   }, [router]);
 
   return (
-    <div className="p-12 text-center text-xs text-slate-400 space-y-3">
-      <Loader2 className="w-6 h-6 animate-spin mx-auto text-blue-500" />
+    <div className="p-12 text-center text-xs text-m3-onSurfaceVariant space-y-3">
+      <Loader2 className="w-6 h-6 animate-spin mx-auto text-m3-primary" />
       <p>Mengalihkan ke Pusat Manajemen Pengguna &amp; Kehadiran...</p>
     </div>
   );
