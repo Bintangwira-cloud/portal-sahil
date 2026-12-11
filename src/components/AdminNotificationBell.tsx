@@ -86,11 +86,6 @@ export function AdminNotificationBell({
 
   useEffect(() => {
     loadActionItems();
-    const interval = setInterval(() => {
-      if (typeof document !== "undefined" && document.hidden) return;
-      loadActionItems(true, true);
-    }, 60000);
-    return () => clearInterval(interval);
   }, [loadActionItems]);
 
   const totalCount = data?.counts.total || 0;

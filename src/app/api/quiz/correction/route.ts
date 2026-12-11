@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { getServerDb } from "@/lib/server/db";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { AUTH_COOKIE_NAME, verifySessionToken } from "@/lib/server/jwt";
@@ -69,6 +70,7 @@ export async function POST(req: NextRequest) {
     }
 
     await updateDoc(ansRef, updateData);
+    revalidateTag("rapot-dataset");
 
     return NextResponse.json({
       success: true,

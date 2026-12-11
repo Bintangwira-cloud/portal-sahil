@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import fs from 'fs';
+import path from 'path';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { AUTH_COOKIE_NAME, verifySessionToken } from '@/lib/server/jwt';
 import { sliceBookByPages } from '@/lib/utils/book-extractor';
+import { getMuqorrorById, isMuqorrorBookId } from '@/lib/muqorror-catalog';
 import { getServerDb } from '@/lib/server/db';
 import { doc, getDoc } from 'firebase/firestore';
 
@@ -44,27 +47,44 @@ export async function POST(req: NextRequest) {
     let rawText = (typeof text === 'string' && text.trim()) ? text : '';
     let resolvedSubject = subject || 'Umum';
 
-    // If bookId is provided, fetch book content directly on the server for maximum reliability
+    // If bookId is provided, resolve built-in muqorror asset or fetch book content from Firestore
     if (bookId && typeof bookId === 'string') {
-      try {
-        const db = getServerDb();
-        const contentSnap = await getDoc(doc(db, "books_content", bookId));
-        if (contentSnap.exists()) {
-          const bData = contentSnap.data();
-          if (bData.chunks && Array.isArray(bData.chunks) && bData.chunks.length > 0) {
-            rawText = bData.chunks.join("");
-          } else if (bData.content) {
-            rawText = bData.content;
-          }
+      if (isMuqorrorBookId(bookId)) {
+        const asset = getMuqorrorById(bookId);
+        if (!asset) {
+          return NextResponse.json({ error: 'Kitab muqorror tidak ditemukan dalam katalog resmi.' }, { status: 404 });
         }
-        if (!subject) {
-          const metaSnap = await getDoc(doc(db, "books", bookId));
-          if (metaSnap.exists()) {
-            resolvedSubject = metaSnap.data().subject || "Materi Pelajaran Dauroh";
+        try {
+          const filePath = path.join(process.cwd(), 'public', 'muqorror', asset.fileName);
+          rawText = fs.readFileSync(filePath, 'utf8');
+          if (!subject) {
+            resolvedSubject = asset.subject;
           }
+        } catch (fsErr) {
+          console.error('Gagal membaca file muqorror dari server:', fsErr);
+          return NextResponse.json({ error: 'Berkas muqorror gagal dibaca di server.' }, { status: 500 });
         }
-      } catch (dbErr) {
-        console.warn("Gagal mengambil teks buku di server Firestore:", dbErr);
+      } else {
+        try {
+          const db = getServerDb();
+          const contentSnap = await getDoc(doc(db, "books_content", bookId));
+          if (contentSnap.exists()) {
+            const bData = contentSnap.data();
+            if (bData.chunks && Array.isArray(bData.chunks) && bData.chunks.length > 0) {
+              rawText = bData.chunks.join("");
+            } else if (bData.content) {
+              rawText = bData.content;
+            }
+          }
+          if (!subject) {
+            const metaSnap = await getDoc(doc(db, "books", bookId));
+            if (metaSnap.exists()) {
+              resolvedSubject = metaSnap.data().subject || "Materi Pelajaran Dauroh";
+            }
+          }
+        } catch (dbErr) {
+          console.warn("Gagal mengambil teks buku di server Firestore:", dbErr);
+        }
       }
     }
 

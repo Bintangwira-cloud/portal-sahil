@@ -90,6 +90,8 @@ import {
 import { Syllabus, SyllabusTopic } from "@/types";
 import { DEFAULT_SEED_SYLLABI, SEED_KASYFU_SYUBHAT_TOPICS, findMatchingSyllabus } from "@/lib/syllabus";
 import KasyfuSyubhatJournalShortcut from "@/components/syllabus/KasyfuSyubhatJournalShortcut";
+import MuqorrorJournalShortcut from "@/components/syllabus/MuqorrorJournalShortcut";
+import { findMuqorrorForSubject } from "@/lib/muqorror-catalog";
 import MtiJournalAttendanceSection, { MtiJournalDraftRecord } from "@/components/MtiJournalAttendanceSection";
 import { saveMtiTeacherAttendanceAction } from "@/app/actions/mti-attendance-actions";
 import { isMtiOrMarwahClass } from "@/lib/utils/mti-attendance";
@@ -1493,6 +1495,17 @@ export function GuruDashboardView() {
     });
     return set;
   }, [myAllJournals]);
+
+  const coveredActiveSyllabusMeetings = useMemo(() => {
+    const set = new Set<number>();
+    if (!currentActiveSyllabus) return set;
+    myAllJournals.forEach((j: any) => {
+      if (j.syllabusId === currentActiveSyllabus.id && typeof j.meetingNo === "number") {
+        set.add(j.meetingNo);
+      }
+    });
+    return set;
+  }, [myAllJournals, currentActiveSyllabus]);
 
   const handleSelectKasyfuTopic = (topic: SyllabusTopic) => {
     setJournalFormData((prev) => {
@@ -4135,6 +4148,32 @@ export function GuruDashboardView() {
                     </div>
                   )}
                 </div>
+              )}
+
+              {(journalFormData.category === "MTI" ||
+                journalFormData.category === "SMA" ||
+                journalFormData.category === "Marwah" ||
+                Boolean(findMuqorrorForSubject(journalFormData.subject))) && (
+                <MuqorrorJournalShortcut
+                  subject={journalFormData.subject}
+                  category={journalFormData.category}
+                  activeSyllabus={currentActiveSyllabus}
+                  coveredMeetingNos={coveredActiveSyllabusMeetings}
+                  currentMeetingNo={journalFormData.meetingNo}
+                  onApplyTopic={(payload) => {
+                    setJournalFormData((prev) => ({
+                      ...prev,
+                      subject: payload.subject || prev.subject,
+                      topic: payload.topic,
+                      chapter: payload.chapter || payload.topic,
+                      pageOrAyah: payload.pageOrAyah || prev.pageOrAyah,
+                      notes: payload.notes ? payload.notes : prev.notes,
+                      meetingNo: payload.meetingNo ?? prev.meetingNo,
+                      syllabusId: payload.syllabusId || prev.syllabusId,
+                    }));
+                    toast.success("Capaian materi muqorror dimuat ke form jurnal!");
+                  }}
+                />
               )}
 
               <div>

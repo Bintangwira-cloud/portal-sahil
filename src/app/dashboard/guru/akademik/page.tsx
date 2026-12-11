@@ -78,7 +78,9 @@ import { DailyProgress, Assignment, Quiz, StudentAnswer, SchoolCategory, Syllabu
 import GuruSyllabusTab from "@/components/syllabus/GuruSyllabusTab";
 import SubmissionCorrectionModal from "@/components/quiz/SubmissionCorrectionModal";
 import { DEFAULT_SEED_SYLLABI, SEED_KASYFU_SYUBHAT_TOPICS, findMatchingSyllabus } from "@/lib/syllabus";
+import { MUQORROR_CATALOG, isMuqorrorBookId, getMuqorrorById, findMuqorrorForSubject } from "@/lib/muqorror-catalog";
 import KasyfuSyubhatJournalShortcut from "@/components/syllabus/KasyfuSyubhatJournalShortcut";
+import MuqorrorJournalShortcut from "@/components/syllabus/MuqorrorJournalShortcut";
 import MtiJournalAttendanceSection, { MtiJournalDraftRecord } from "@/components/MtiJournalAttendanceSection";
 import { saveMtiTeacherAttendanceAction } from "@/app/actions/mti-attendance-actions";
 import { isMtiOrMarwahClass } from "@/lib/utils/mti-attendance";
@@ -136,6 +138,147 @@ export interface TaughtCombination {
   classId: string;
   subject: string;
   days: string[];
+}
+
+const REVIEW_PAGE_SIZE = 4;
+
+type ArabicFontScale = "md" | "lg" | "xl";
+
+const hasArabicChars = (text?: string): boolean =>
+  typeof text === "string" && /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(text);
+
+const ARABIC_TEXTAREA_SCALE: Record<ArabicFontScale, string> = {
+  md: "font-arabic text-lg sm:text-xl leading-[2] text-right",
+  lg: "font-arabic text-xl sm:text-2xl leading-[2.15] text-right",
+  xl: "font-arabic text-2xl sm:text-3xl leading-[2.25] text-right",
+};
+
+const ARABIC_INPUT_SCALE: Record<ArabicFontScale, string> = {
+  md: "font-arabic text-base sm:text-lg leading-relaxed text-right py-2.5",
+  lg: "font-arabic text-lg sm:text-xl leading-relaxed text-right py-2.5",
+  xl: "font-arabic text-xl sm:text-2xl leading-relaxed text-right py-3",
+};
+
+function QuestionPaginationBar({
+  totalCount,
+  currentPage,
+  onPageChange,
+  showAll,
+  onToggleShowAll,
+  arabicFontScale,
+  onChangeFontScale,
+  variant = "top",
+}: {
+  totalCount: number;
+  currentPage: number;
+  onPageChange: (page: number) => void;
+  showAll: boolean;
+  onToggleShowAll?: () => void;
+  arabicFontScale?: ArabicFontScale;
+  onChangeFontScale?: (scale: ArabicFontScale) => void;
+  variant?: "top" | "bottom";
+}) {
+  if (totalCount === 0) return null;
+  const totalPages = Math.max(1, Math.ceil(totalCount / REVIEW_PAGE_SIZE));
+  const safePage = Math.min(Math.max(0, currentPage), totalPages - 1);
+  const startNum = showAll ? 1 : safePage * REVIEW_PAGE_SIZE + 1;
+  const endNum = showAll ? totalCount : Math.min(totalCount, (safePage + 1) * REVIEW_PAGE_SIZE);
+
+  return (
+    <div className="p-3 bg-m3-surfaceLow rounded-xl border border-m3-outline space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-semibold text-m3-onSurface tabular-nums">
+          Menampilkan soal {startNum}–{endNum} dari {totalCount}
+        </span>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {variant === "top" && arabicFontScale && onChangeFontScale && (
+            <div className="flex items-center gap-1 bg-m3-surface border border-m3-outline rounded-lg p-0.5">
+              <span className="text-[11px] font-medium text-m3-onSurfaceVariant px-1.5">
+                Arab:
+              </span>
+              {(
+                [
+                  { id: "md", label: "A" },
+                  { id: "lg", label: "A+" },
+                  { id: "xl", label: "A++" },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => onChangeFontScale(opt.id)}
+                  className={`px-2 py-0.5 rounded-md text-[11px] font-semibold cursor-pointer transition-colors ${
+                    arabicFontScale === opt.id
+                      ? "bg-mti-navy text-white"
+                      : "text-m3-onSurfaceVariant hover:text-m3-onSurface"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {variant === "top" && onToggleShowAll && totalCount > REVIEW_PAGE_SIZE && (
+            <button
+              type="button"
+              onClick={onToggleShowAll}
+              className="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-m3-outline bg-m3-surface text-m3-onSurface hover:bg-m3-primaryContainer cursor-pointer transition-colors"
+            >
+              {showAll ? "4 per Halaman" : "Tampilkan Semua"}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {!showAll && totalPages > 1 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-m3-outline/60">
+          <button
+            type="button"
+            disabled={safePage === 0}
+            onClick={() => onPageChange(Math.max(0, safePage - 1))}
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-m3-outline bg-m3-surface text-m3-onSurface hover:bg-m3-primaryContainer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer transition-colors"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+            <span>4 Sebelumnya</span>
+          </button>
+
+          <div className="flex items-center gap-1 overflow-x-auto max-w-full py-0.5 custom-scrollbar">
+            {Array.from({ length: totalPages }, (_, pIdx) => {
+              const pStart = pIdx * REVIEW_PAGE_SIZE + 1;
+              const pEnd = Math.min(totalCount, (pIdx + 1) * REVIEW_PAGE_SIZE);
+              const isActive = pIdx === safePage;
+              return (
+                <button
+                  key={pIdx}
+                  type="button"
+                  onClick={() => onPageChange(pIdx)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold tabular-nums border cursor-pointer transition-colors shrink-0 ${
+                    isActive
+                      ? "bg-mti-navy text-white border-mti-navy"
+                      : "bg-m3-surface text-m3-onSurfaceVariant border-m3-outline hover:bg-m3-primaryContainer hover:text-m3-onSurface"
+                  }`}
+                >
+                  {pStart}–{pEnd}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            disabled={safePage >= totalPages - 1}
+            onClick={() => onPageChange(Math.min(totalPages - 1, safePage + 1))}
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-m3-outline bg-m3-surface text-m3-onSurface hover:bg-m3-primaryContainer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer transition-colors"
+          >
+            <span>4 Selanjutnya</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function GuruAkademikPage() {
@@ -322,6 +465,11 @@ export default function GuruAkademikPage() {
   const [genProgress, setGenProgress] = useState<{ current: number; total: number; message: string } | null>(null);
   const [generatedQuestions, setGeneratedQuestions] = useState<any[]>([]);
   const [reviewMode, setReviewMode] = useState(false);
+  const [reviewPage, setReviewPage] = useState<number>(0);
+  const [reviewShowAll, setReviewShowAll] = useState<boolean>(false);
+  const [editModalPage, setEditModalPage] = useState<number>(0);
+  const [editModalShowAll, setEditModalShowAll] = useState<boolean>(false);
+  const [arabicFontScale, setArabicFontScale] = useState<ArabicFontScale>("lg");
   const [isEditingQuestionIdx, setIsEditingQuestionIdx] = useState<number | null>(null);
   const [isSavingQuiz, setIsSavingQuiz] = useState(false);
 
@@ -894,6 +1042,17 @@ export default function GuruAkademikPage() {
     });
     return set;
   }, [journals]);
+
+  const coveredActiveSyllabusMeetings = useMemo(() => {
+    const set = new Set<number>();
+    if (!currentActiveSyllabus) return set;
+    journals.forEach((j) => {
+      if (j.syllabusId === currentActiveSyllabus.id && typeof j.meetingNo === "number") {
+        set.add(j.meetingNo);
+      }
+    });
+    return set;
+  }, [journals, currentActiveSyllabus]);
 
   const nextKasyfuMeeting = useMemo(() => {
     return (
@@ -1574,6 +1733,8 @@ export default function GuruAkademikPage() {
       qArr = Object.values(qArr);
     }
     setEditQuestionsList(JSON.parse(JSON.stringify(qArr)));
+    setEditModalPage(0);
+    setEditModalShowAll(false);
     setIsEditQuestionsModalOpen(true);
   };
 
@@ -1609,7 +1770,9 @@ export default function GuruAkademikPage() {
             correctAnswer: "A",
             answer: "A",
           };
-    setEditQuestionsList([...editQuestionsList, newQ]);
+    const nextList = [...editQuestionsList, newQ];
+    setEditQuestionsList(nextList);
+    setEditModalPage(Math.floor((nextList.length - 1) / REVIEW_PAGE_SIZE));
   };
 
   const handleDeleteQuestion = (idx: number) => {
@@ -1733,6 +1896,15 @@ export default function GuruAkademikPage() {
   const handleBookChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const bookId = e.target.value;
     setSelectedBook(bookId);
+    if (isMuqorrorBookId(bookId)) {
+      const asset = getMuqorrorById(bookId);
+      if (asset) {
+        setGenSubject(asset.subject);
+        setGenStartPage(String(asset.minPage));
+        setGenEndPage(String(asset.maxPage));
+      }
+      return;
+    }
     const bookObj = books.find((b) => b.id === bookId);
     if (bookObj && bookObj.subject) setGenSubject(bookObj.subject);
   };
@@ -1778,6 +1950,8 @@ export default function GuruAkademikPage() {
 
     setGeneratedQuestions(result.questions);
     setQuizType(result.detectedQuizType);
+    setReviewPage(0);
+    setReviewShowAll(false);
     setReviewMode(true);
 
     if (result.warnings.length > 0) {
@@ -1810,6 +1984,7 @@ export default function GuruAkademikPage() {
     setLoadingGen(true);
     setGenProgress(null);
     try {
+      const useServerMuqorror = createMode === "bank" && isMuqorrorBookId(selectedBook);
       let text = "";
       if (createMode === "custom") {
         let rawCustom = "";
@@ -1820,7 +1995,7 @@ export default function GuruAkademikPage() {
         }
         const extraction = sliceBookByPages(rawCustom, genStartPage, genEndPage, genTemaPembahasan);
         text = extraction.text;
-      } else if (createMode === "bank" && selectedBook) {
+      } else if (createMode === "bank" && selectedBook && !useServerMuqorror) {
         const db = getDb();
         if (!db) return;
         const docSnap = await getDoc(doc(db, "books_content", selectedBook));
@@ -1865,7 +2040,8 @@ export default function GuruAkademikPage() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            text,
+            bookId: useServerMuqorror ? selectedBook : undefined,
+            text: useServerMuqorror ? undefined : text,
             subject: genSubject,
             topic: genTemaPembahasan.trim(),
             startPage: genStartPage,
@@ -1929,6 +2105,8 @@ export default function GuruAkademikPage() {
 
       if (accumulatedQuestions.length > 0) {
         setGeneratedQuestions(accumulatedQuestions);
+        setReviewPage(0);
+        setReviewShowAll(false);
         setReviewMode(true);
         if (accumulatedQuestions.length === totalQuestionsRequested) {
           toast.success(`Berhasil meracik ${accumulatedQuestions.length} butir soal dengan AI!`, "Kuis Siap Ditinjau");
@@ -1955,6 +2133,8 @@ export default function GuruAkademikPage() {
       toast.warning("Harap isi Mata Pelajaran dan Kelas.");
       return;
     }
+    setReviewPage(0);
+    setReviewShowAll(false);
     setReviewMode(true);
     if (quizType === "mix") {
       setGeneratedQuestions([
@@ -3369,6 +3549,13 @@ Kunci Jawaban:
                         className="w-full p-2.5 bg-m3-surface border border-m3-outline rounded-xl text-base sm:text-xs font-medium text-m3-onSurface outline-none cursor-pointer"
                       >
                         <option value="">-- Pilih Buku / Kitab --</option>
+                        <optgroup label="Kitab Muqorror MTI & SMA (16 Kitab Siap Pakai)">
+                          {MUQORROR_CATALOG.map((asset) => (
+                            <option key={asset.id} value={asset.id}>
+                              {asset.title} (hlm. {asset.minPage}–{asset.maxPage})
+                            </option>
+                          ))}
+                        </optgroup>
                         {books.some((b) => isDaurohSubject(b.subject)) && (
                           <optgroup label="Materi Pelajaran Dauroh (Bebas Jadwal)">
                             {books
@@ -3418,6 +3605,53 @@ Kunci Jawaban:
                         />
                       </div>
                     </div>
+
+                    {isMuqorrorBookId(selectedBook) && (() => {
+                      const activeAsset = getMuqorrorById(selectedBook);
+                      if (!activeAsset) return null;
+                      return (
+                        <div className="pt-2 border-t border-m3-outline/60 space-y-1.5">
+                          <div className="flex items-center justify-between gap-2 text-[11px] text-m3-onSurfaceVariant">
+                            <span className="font-semibold text-m3-onSurface">Klik Cepat Bab / Rentang Halaman:</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setGenStartPage(String(activeAsset.minPage));
+                                setGenEndPage(String(activeAsset.maxPage));
+                              }}
+                              className="text-m3-primary font-semibold hover:underline cursor-pointer tabular-nums"
+                            >
+                              Seluruh Kitab ({activeAsset.minPage}–{activeAsset.maxPage})
+                            </button>
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {activeAsset.quickSections.map((sec) => {
+                              const isActiveSec =
+                                genStartPage === String(sec.startPage) &&
+                                genEndPage === String(sec.endPage);
+                              return (
+                                <button
+                                  key={`${activeAsset.id}-${sec.label}`}
+                                  type="button"
+                                  onClick={() => {
+                                    setGenStartPage(String(sec.startPage));
+                                    setGenEndPage(String(sec.endPage));
+                                    setGenTemaPembahasan(sec.label);
+                                  }}
+                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer text-left tabular-nums ${
+                                    isActiveSec
+                                      ? "bg-mti-navy text-white border-mti-navy"
+                                      : "bg-m3-surface text-m3-onSurface border-m3-outline hover:bg-m3-primaryContainer"
+                                  }`}
+                                >
+                                  {sec.label} ({sec.startPage}–{sec.endPage})
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
                 ) : (
                   <div className="p-4 bg-m3-surfaceLow rounded-2xl border border-m3-outline space-y-3">
@@ -3491,7 +3725,18 @@ Kunci Jawaban:
                     </label>
                     <select
                       value={genSubject}
-                      onChange={(e) => setGenSubject(e.target.value)}
+                      onChange={(e) => {
+                        const newSub = e.target.value;
+                        setGenSubject(newSub);
+                        if (createMode === "bank" && (!selectedBook || isMuqorrorBookId(selectedBook))) {
+                          const matched = findMuqorrorForSubject(newSub);
+                          if (matched) {
+                            setSelectedBook(matched.id);
+                            setGenStartPage(String(matched.minPage));
+                            setGenEndPage(String(matched.maxPage));
+                          }
+                        }
+                      }}
                       className="w-full p-2.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-[13px] sm:text-xs font-medium text-m3-onSurface outline-none cursor-pointer"
                     >
                       {getSubjectListForCategory(getCategoryFromClassName(genAngkatan)).map((sub) => (
@@ -3741,240 +3986,309 @@ Kunci Jawaban:
                 </div>
               </div>
 
-              {/* Questions List */}
-              <div className="space-y-4">
-                {generatedQuestions.map((q, idx) => {
-                  const itemType = getQuestionItemType(q, quizType);
-                  const opts =
-                    itemType === "pilgan"
-                      ? Array.isArray(q.options) && q.options.length > 0
-                        ? q.options
-                        : ["", "", ""]
-                      : [];
-                  return (
-                    <div
-                      key={idx}
-                      className="p-4 sm:p-5 bg-m3-surfaceLow rounded-2xl border border-m3-outline space-y-3"
-                    >
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="w-6 h-6 rounded-full bg-mti-navy text-white font-semibold tabular-nums text-xs flex items-center justify-center">
-                            {idx + 1}
-                          </span>
-                          {/* Selector Tipe Butir Soal */}
-                          <select
-                            value={itemType}
-                            onChange={(e) => {
-                              const nextType = e.target.value as "pilgan" | "bs" | "isian";
-                              const updated = [...generatedQuestions];
-                              if (nextType === "pilgan") {
-                                updated[idx] = {
-                                  ...updated[idx],
-                                  type: "mc",
-                                  options:
-                                    Array.isArray(updated[idx].options) && updated[idx].options.length >= 3
-                                      ? updated[idx].options.slice(0, 3)
-                                      : ["Pilihan A", "Pilihan B", "Pilihan C"],
-                                  answer: "A",
-                                };
-                              } else if (nextType === "bs") {
-                                updated[idx] = {
-                                  ...updated[idx],
-                                  type: "tf",
-                                  options: undefined,
-                                  answer: true,
-                                };
-                              } else {
-                                updated[idx] = {
-                                  ...updated[idx],
-                                  type: "short",
-                                  options: undefined,
-                                  answer: typeof updated[idx].answer === "string" && !["A", "B", "C", "D"].includes(updated[idx].answer) ? updated[idx].answer : "",
-                                };
-                              }
-                              setGeneratedQuestions(updated);
-                            }}
-                            className={`px-2.5 py-1 rounded-lg text-base sm:text-[11px] font-semibold border border-m3-outline outline-none cursor-pointer ${
-                              itemType === "isian"
-                                ? "bg-m3-tertiaryContainer text-m3-onTertiaryContainer"
-                                : "bg-m3-primaryContainer text-m3-onPrimaryContainer"
-                            }`}
-                          >
-                            <option value="pilgan">Pilihan Ganda (A, B, C)</option>
-                            <option value="bs">Benar / Salah</option>
-                            <option value="isian">Jawaban Singkat (Dikoreksi Ustadz)</option>
-                          </select>
-                        </div>
+              {/* Questions List (4 per halaman + huruf Arab besar) */}
+              {(() => {
+                const totalReviewPages = Math.max(1, Math.ceil(generatedQuestions.length / REVIEW_PAGE_SIZE));
+                const safeReviewPage = Math.min(reviewPage, totalReviewPages - 1);
+                const visibleReviewQuestions = reviewShowAll
+                  ? generatedQuestions.map((q, idx) => ({ q, idx }))
+                  : generatedQuestions
+                      .slice(
+                        safeReviewPage * REVIEW_PAGE_SIZE,
+                        (safeReviewPage + 1) * REVIEW_PAGE_SIZE
+                      )
+                      .map((q, localIdx) => ({
+                        q,
+                        idx: safeReviewPage * REVIEW_PAGE_SIZE + localIdx,
+                      }));
 
-                        <button
-                          onClick={() => {
-                            setGeneratedQuestions(generatedQuestions.filter((_, i) => i !== idx));
-                          }}
-                          className="text-m3-onSurfaceVariant hover:text-m3-error cursor-pointer p-1"
-                          title="Hapus Butir Soal"
+                return (
+                  <div className="space-y-4">
+                    <QuestionPaginationBar
+                      totalCount={generatedQuestions.length}
+                      currentPage={safeReviewPage}
+                      onPageChange={setReviewPage}
+                      showAll={reviewShowAll}
+                      onToggleShowAll={() => setReviewShowAll((prev) => !prev)}
+                      arabicFontScale={arabicFontScale}
+                      onChangeFontScale={setArabicFontScale}
+                      variant="top"
+                    />
+
+                    {visibleReviewQuestions.map(({ q, idx }) => {
+                      const itemType = getQuestionItemType(q, quizType);
+                      const opts =
+                        itemType === "pilgan"
+                          ? Array.isArray(q.options) && q.options.length > 0
+                            ? q.options
+                            : ["", "", ""]
+                          : [];
+                      const qText = q.question || q.text || "";
+                      const isQArabic = genLanguage === "ar" || hasArabicChars(qText);
+                      return (
+                        <div
+                          key={idx}
+                          className="p-4 sm:p-5 bg-m3-surfaceLow rounded-2xl border border-m3-outline space-y-3"
                         >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-
-                      {/* Question Text */}
-                      <div>
-                        <textarea
-                          rows={2}
-                          value={q.question || q.text || ""}
-                          onChange={(e) => {
-                            const updated = [...generatedQuestions];
-                            updated[idx].question = e.target.value;
-                            updated[idx].text = e.target.value;
-                            setGeneratedQuestions(updated);
-                          }}
-                          placeholder={`Tuliskan pertanyaan nomor ${idx + 1}...`}
-                          className="w-full p-2.5 bg-m3-surface border border-m3-outline rounded-xl text-base sm:text-xs font-medium text-m3-onSurface outline-none"
-                        />
-                      </div>
-
-                      {/* Options for MC (Default 3 Options A, B, C) */}
-                      {itemType === "pilgan" ? (
-                        <div className="space-y-2 text-xs">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-semibold text-m3-onSurfaceVariant">
-                              Pilihan Jawaban ({opts.length} Opsi) & Kunci:
-                            </span>
-                            <div className="flex items-center gap-2">
-                              {opts.length > 3 && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const updated = [...generatedQuestions];
-                                    updated[idx].options = opts.slice(0, 3);
-                                    if (updated[idx].answer === "D") updated[idx].answer = "A";
-                                    setGeneratedQuestions(updated);
-                                  }}
-                                  className="text-[11px] font-semibold text-m3-tertiary hover:underline cursor-pointer"
-                                >
-                                  Jadikan 3 Opsi (A-B-C)
-                                </button>
-                              )}
-                              {opts.length < 4 && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const updated = [...generatedQuestions];
-                                    updated[idx].options = [...opts, ""];
-                                    setGeneratedQuestions(updated);
-                                  }}
-                                  className="text-[11px] font-semibold text-m3-primary hover:underline cursor-pointer"
-                                >
-                                  + Opsi D
-                                </button>
-                              )}
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="w-6 h-6 rounded-full bg-mti-navy text-white font-semibold tabular-nums text-xs flex items-center justify-center">
+                                {idx + 1}
+                              </span>
+                              {/* Selector Tipe Butir Soal */}
+                              <select
+                                value={itemType}
+                                onChange={(e) => {
+                                  const nextType = e.target.value as "pilgan" | "bs" | "isian";
+                                  const updated = [...generatedQuestions];
+                                  if (nextType === "pilgan") {
+                                    updated[idx] = {
+                                      ...updated[idx],
+                                      type: "mc",
+                                      options:
+                                        Array.isArray(updated[idx].options) && updated[idx].options.length >= 3
+                                          ? updated[idx].options.slice(0, 3)
+                                          : ["Pilihan A", "Pilihan B", "Pilihan C"],
+                                      answer: "A",
+                                    };
+                                  } else if (nextType === "bs") {
+                                    updated[idx] = {
+                                      ...updated[idx],
+                                      type: "tf",
+                                      options: undefined,
+                                      answer: true,
+                                    };
+                                  } else {
+                                    updated[idx] = {
+                                      ...updated[idx],
+                                      type: "short",
+                                      options: undefined,
+                                      answer:
+                                        typeof updated[idx].answer === "string" &&
+                                        !["A", "B", "C", "D"].includes(updated[idx].answer)
+                                          ? updated[idx].answer
+                                          : "",
+                                    };
+                                  }
+                                  setGeneratedQuestions(updated);
+                                }}
+                                className={`px-2.5 py-1 rounded-lg text-base sm:text-[11px] font-semibold border border-m3-outline outline-none cursor-pointer ${
+                                  itemType === "isian"
+                                    ? "bg-m3-tertiaryContainer text-m3-onTertiaryContainer"
+                                    : "bg-m3-primaryContainer text-m3-onPrimaryContainer"
+                                }`}
+                              >
+                                <option value="pilgan">Pilihan Ganda (A, B, C)</option>
+                                <option value="bs">Benar / Salah</option>
+                                <option value="isian">Jawaban Singkat (Dikoreksi Ustadz)</option>
+                              </select>
                             </div>
+
+                            <button
+                              onClick={() => {
+                                setGeneratedQuestions(generatedQuestions.filter((_, i) => i !== idx));
+                              }}
+                              className="text-m3-onSurfaceVariant hover:text-m3-error cursor-pointer p-1"
+                              title="Hapus Butir Soal"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
                           </div>
-                          {opts.map((optVal: string, optIdx: number) => {
-                            const letter = String.fromCharCode(65 + optIdx);
-                            return (
-                              <div key={letter} className="flex items-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const updated = [...generatedQuestions];
-                                    updated[idx].answer = letter;
-                                    setGeneratedQuestions(updated);
-                                  }}
-                                  className={`w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center transition cursor-pointer ${
-                                    String(q.answer || "A").toUpperCase() === letter
-                                      ? "bg-m3-secondary text-white"
-                                      : "bg-m3-surface text-m3-onSurfaceVariant border border-m3-outline hover:bg-m3-secondaryContainer"
-                                  }`}
-                                  title="Set sebagai kunci jawaban"
-                                >
-                                  {letter}
-                                </button>
-                                <input
-                                  type="text"
-                                  value={optVal || ""}
-                                  onChange={(e) => {
-                                    const updated = [...generatedQuestions];
-                                    if (!Array.isArray(updated[idx].options)) updated[idx].options = [...opts];
-                                    updated[idx].options[optIdx] = e.target.value;
-                                    setGeneratedQuestions(updated);
-                                  }}
-                                  placeholder={`Pilihan ${letter}`}
-                                  className="w-full p-2 bg-m3-surface border border-m3-outline rounded-xl text-base sm:text-xs font-medium text-m3-onSurface outline-none"
-                                />
+
+                          {/* Question Text */}
+                          <div>
+                            <textarea
+                              rows={isQArabic ? 3 : 2}
+                              dir={isQArabic ? "rtl" : "ltr"}
+                              value={qText}
+                              onChange={(e) => {
+                                const updated = [...generatedQuestions];
+                                updated[idx].question = e.target.value;
+                                updated[idx].text = e.target.value;
+                                setGeneratedQuestions(updated);
+                              }}
+                              placeholder={`Tuliskan pertanyaan nomor ${idx + 1}...`}
+                              className={`w-full p-3 bg-m3-surface border border-m3-outline rounded-xl font-medium text-m3-onSurface outline-none focus:border-m3-primary ${
+                                isQArabic
+                                  ? ARABIC_TEXTAREA_SCALE[arabicFontScale]
+                                  : "text-base sm:text-sm leading-relaxed"
+                              }`}
+                            />
+                          </div>
+
+                          {/* Options for MC (Default 3 Options A, B, C) */}
+                          {itemType === "pilgan" ? (
+                            <div className="space-y-2 text-xs">
+                              <div className="flex items-center justify-between">
+                                <span className="text-[11px] font-semibold text-m3-onSurfaceVariant">
+                                  Pilihan Jawaban ({opts.length} Opsi) &amp; Kunci:
+                                </span>
+                                <div className="flex items-center gap-2">
+                                  {opts.length > 3 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const updated = [...generatedQuestions];
+                                        updated[idx].options = opts.slice(0, 3);
+                                        if (updated[idx].answer === "D") updated[idx].answer = "A";
+                                        setGeneratedQuestions(updated);
+                                      }}
+                                      className="text-[11px] font-semibold text-m3-tertiary hover:underline cursor-pointer"
+                                    >
+                                      Jadikan 3 Opsi (A-B-C)
+                                    </button>
+                                  )}
+                                  {opts.length < 4 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const updated = [...generatedQuestions];
+                                        updated[idx].options = [...opts, ""];
+                                        setGeneratedQuestions(updated);
+                                      }}
+                                      className="text-[11px] font-semibold text-m3-primary hover:underline cursor-pointer"
+                                    >
+                                      + Opsi D
+                                    </button>
+                                  )}
+                                </div>
                               </div>
-                            );
-                          })}
+                              {opts.map((optVal: string, optIdx: number) => {
+                                const letter = String.fromCharCode(65 + optIdx);
+                                const isOptArabic = genLanguage === "ar" || hasArabicChars(optVal);
+                                return (
+                                  <div key={letter} className="flex items-center gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const updated = [...generatedQuestions];
+                                        updated[idx].answer = letter;
+                                        setGeneratedQuestions(updated);
+                                      }}
+                                      className={`w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center transition cursor-pointer shrink-0 ${
+                                        String(q.answer || "A").toUpperCase() === letter
+                                          ? "bg-m3-secondary text-white"
+                                          : "bg-m3-surface text-m3-onSurfaceVariant border border-m3-outline hover:bg-m3-secondaryContainer"
+                                      }`}
+                                      title="Set sebagai kunci jawaban"
+                                    >
+                                      {letter}
+                                    </button>
+                                    <input
+                                      type="text"
+                                      dir={isOptArabic ? "rtl" : "ltr"}
+                                      value={optVal || ""}
+                                      onChange={(e) => {
+                                        const updated = [...generatedQuestions];
+                                        if (!Array.isArray(updated[idx].options)) updated[idx].options = [...opts];
+                                        updated[idx].options[optIdx] = e.target.value;
+                                        setGeneratedQuestions(updated);
+                                      }}
+                                      placeholder={`Pilihan ${letter}`}
+                                      className={`w-full px-3 bg-m3-surface border border-m3-outline rounded-xl font-medium text-m3-onSurface outline-none focus:border-m3-primary ${
+                                        isOptArabic
+                                          ? ARABIC_INPUT_SCALE[arabicFontScale]
+                                          : "py-2 text-base sm:text-sm"
+                                      }`}
+                                    />
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : itemType === "bs" ? (
+                            /* True / False Selection */
+                            <div className="flex items-center gap-3 text-xs">
+                              <span className="text-[11px] font-semibold text-m3-onSurfaceVariant">Kunci Jawaban:</span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const updated = [...generatedQuestions];
+                                  updated[idx].answer = true;
+                                  setGeneratedQuestions(updated);
+                                }}
+                                className={`px-3 py-1.5 rounded-xl font-semibold cursor-pointer transition ${
+                                  q.answer === true || q.answer === "Benar"
+                                    ? "bg-m3-secondary text-white"
+                                    : "bg-m3-surface text-m3-onSurfaceVariant border border-m3-outline"
+                                }`}
+                              >
+                                Benar (True)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const updated = [...generatedQuestions];
+                                  updated[idx].answer = false;
+                                  setGeneratedQuestions(updated);
+                                }}
+                                className={`px-3 py-1.5 rounded-xl font-semibold cursor-pointer transition ${
+                                  q.answer === false || q.answer === "Salah"
+                                    ? "bg-m3-error text-white"
+                                    : "bg-m3-surface text-m3-onSurfaceVariant border border-m3-outline"
+                                }`}
+                              >
+                                Salah (False)
+                              </button>
+                            </div>
+                          ) : (
+                            /* Jawaban Singkat / Isian (Dikoreksi Ustadz) */
+                            (() => {
+                              const shortVal = typeof q.answer === "string" ? q.answer : q.expectedAnswer || "";
+                              const isShortArabic = genLanguage === "ar" || hasArabicChars(shortVal);
+                              return (
+                                <div className="space-y-1.5 text-xs bg-m3-tertiaryContainer/40 p-3 rounded-xl border border-m3-outline">
+                                  <label className="block text-[11px] font-semibold text-m3-onTertiaryContainer">
+                                    Pedoman / Kunci Jawaban Singkat (Untuk Pegangan Koreksi Ustadz):
+                                  </label>
+                                  <input
+                                    type="text"
+                                    dir={isShortArabic ? "rtl" : "ltr"}
+                                    value={shortVal}
+                                    onChange={(e) => {
+                                      const updated = [...generatedQuestions];
+                                      updated[idx].answer = e.target.value;
+                                      updated[idx].expectedAnswer = e.target.value;
+                                      setGeneratedQuestions(updated);
+                                    }}
+                                    placeholder="Ketik pedoman jawaban singkat yang diharapkan (tidak ditampilkan ke santri saat ujian)..."
+                                    className={`w-full px-3 bg-m3-surface border border-m3-outline rounded-xl font-medium text-m3-onSurface outline-none focus:border-m3-primary ${
+                                      isShortArabic
+                                        ? ARABIC_INPUT_SCALE[arabicFontScale]
+                                        : "py-2 text-base sm:text-sm"
+                                    }`}
+                                  />
+                                </div>
+                              );
+                            })()
+                          )}
                         </div>
-                      ) : itemType === "bs" ? (
-                        /* True / False Selection */
-                        <div className="flex items-center gap-3 text-xs">
-                          <span className="text-[11px] font-semibold text-m3-onSurfaceVariant">Kunci Jawaban:</span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const updated = [...generatedQuestions];
-                              updated[idx].answer = true;
-                              setGeneratedQuestions(updated);
-                            }}
-                            className={`px-3 py-1.5 rounded-xl font-semibold cursor-pointer transition ${
-                              q.answer === true || q.answer === "Benar"
-                                ? "bg-m3-secondary text-white"
-                                : "bg-m3-surface text-m3-onSurfaceVariant border border-m3-outline"
-                            }`}
-                          >
-                            Benar (True)
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const updated = [...generatedQuestions];
-                              updated[idx].answer = false;
-                              setGeneratedQuestions(updated);
-                            }}
-                            className={`px-3 py-1.5 rounded-xl font-semibold cursor-pointer transition ${
-                              q.answer === false || q.answer === "Salah"
-                                ? "bg-m3-error text-white"
-                                : "bg-m3-surface text-m3-onSurfaceVariant border border-m3-outline"
-                            }`}
-                          >
-                            Salah (False)
-                          </button>
-                        </div>
-                      ) : (
-                        /* Jawaban Singkat / Isian (Dikoreksi Ustadz) */
-                        <div className="space-y-1.5 text-xs bg-m3-tertiaryContainer/40 p-3 rounded-xl border border-m3-outline">
-                          <label className="block text-[11px] font-semibold text-m3-onTertiaryContainer">
-                            Pedoman / Kunci Jawaban Singkat (Untuk Pegangan Koreksi Ustadz):
-                          </label>
-                          <input
-                            type="text"
-                            value={typeof q.answer === "string" ? q.answer : q.expectedAnswer || ""}
-                            onChange={(e) => {
-                              const updated = [...generatedQuestions];
-                              updated[idx].answer = e.target.value;
-                              updated[idx].expectedAnswer = e.target.value;
-                              setGeneratedQuestions(updated);
-                            }}
-                            placeholder="Ketik pedoman jawaban singkat yang diharapkan (tidak ditampilkan ke santri saat ujian)..."
-                            className="w-full p-2 bg-m3-surface border border-m3-outline rounded-xl text-base sm:text-xs font-medium text-m3-onSurface outline-none"
-                          />
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                      );
+                    })}
+
+                    {!reviewShowAll && totalReviewPages > 1 && (
+                      <QuestionPaginationBar
+                        totalCount={generatedQuestions.length}
+                        currentPage={safeReviewPage}
+                        onPageChange={setReviewPage}
+                        showAll={reviewShowAll}
+                        variant="bottom"
+                      />
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* Add New Blank Question (Support Multi-Model / Mixed Session) */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <button
                   type="button"
                   onClick={() => {
-                    setGeneratedQuestions([
+                    const nextList = [
                       ...generatedQuestions,
                       { type: "mc", question: "", options: ["", "", ""], answer: "A" },
-                    ]);
+                    ];
+                    setGeneratedQuestions(nextList);
+                    setReviewPage(Math.floor((nextList.length - 1) / REVIEW_PAGE_SIZE));
                   }}
                   className="py-2.5 px-3 bg-m3-primaryContainer/50 hover:bg-m3-primaryContainer text-m3-onPrimaryContainer rounded-xl text-xs font-semibold border border-dashed border-m3-outline flex items-center justify-center gap-1.5 cursor-pointer transition"
                 >
@@ -3984,10 +4298,12 @@ Kunci Jawaban:
                 <button
                   type="button"
                   onClick={() => {
-                    setGeneratedQuestions([
+                    const nextList = [
                       ...generatedQuestions,
                       { type: "tf", question: "", answer: true },
-                    ]);
+                    ];
+                    setGeneratedQuestions(nextList);
+                    setReviewPage(Math.floor((nextList.length - 1) / REVIEW_PAGE_SIZE));
                   }}
                   className="py-2.5 px-3 bg-m3-secondaryContainer/50 hover:bg-m3-secondaryContainer text-m3-onSecondaryContainer rounded-xl text-xs font-semibold border border-dashed border-m3-outline flex items-center justify-center gap-1.5 cursor-pointer transition"
                 >
@@ -3997,10 +4313,12 @@ Kunci Jawaban:
                 <button
                   type="button"
                   onClick={() => {
-                    setGeneratedQuestions([
+                    const nextList = [
                       ...generatedQuestions,
                       { type: "short", question: "", answer: "" },
-                    ]);
+                    ];
+                    setGeneratedQuestions(nextList);
+                    setReviewPage(Math.floor((nextList.length - 1) / REVIEW_PAGE_SIZE));
                   }}
                   className="py-2.5 px-3 bg-m3-tertiaryContainer/50 hover:bg-m3-tertiaryContainer text-m3-onTertiaryContainer rounded-xl text-xs font-semibold border border-dashed border-m3-outline flex items-center justify-center gap-1.5 cursor-pointer transition"
                 >
@@ -4416,6 +4734,31 @@ Kunci Jawaban:
                     </div>
                   )}
                 </div>
+              )}
+
+              {(formData.category === "MTI" ||
+                formData.category === "SMA" ||
+                formData.category === "Marwah" ||
+                Boolean(findMuqorrorForSubject(formData.subject))) && (
+                <MuqorrorJournalShortcut
+                  subject={formData.subject}
+                  category={formData.category}
+                  activeSyllabus={currentActiveSyllabus}
+                  coveredMeetingNos={coveredActiveSyllabusMeetings}
+                  currentMeetingNo={formData.meetingNo}
+                  onApplyTopic={(payload) => {
+                    setFormData((prev) => ({
+                      ...prev,
+                      subject: payload.subject || prev.subject,
+                      chapter: payload.chapter || payload.topic,
+                      pageOrAyah: payload.pageOrAyah || prev.pageOrAyah,
+                      notes: payload.notes ? payload.notes : prev.notes,
+                      meetingNo: payload.meetingNo ?? prev.meetingNo,
+                      syllabusId: payload.syllabusId || prev.syllabusId,
+                    }));
+                    toast.success("Capaian materi muqorror dimuat ke form jurnal!");
+                  }}
+                />
               )}
 
               {/* Materi & Halaman */}
@@ -5448,253 +5791,321 @@ Kunci Jawaban:
                 </div>
               </div>
 
-              {editQuestionsList.map((q, idx) => {
-                const type = getQuestionItemType(q, selectedAssignmentQuiz?.quizType);
-                const correctKey = getQuestionCorrectKey(q, type);
-                return (
-                  <div
-                    key={idx}
-                    className="p-4 bg-m3-surfaceLow rounded-xl border border-m3-outline space-y-3"
-                  >
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold tabular-nums text-xs text-m3-primary">
-                          Soal #{idx + 1}
-                        </span>
-                        <select
-                          value={type}
-                          onChange={(e) => {
-                            const nextType = e.target.value as "pilgan" | "bs" | "isian";
-                            const updated = [...editQuestionsList];
-                            if (nextType === "pilgan") {
-                              updated[idx] = {
-                                ...updated[idx],
-                                type: "mc",
-                                options:
-                                  Array.isArray(updated[idx].options) && updated[idx].options.length >= 3
-                                    ? updated[idx].options.slice(0, 3)
-                                    : ["Pilihan A", "Pilihan B", "Pilihan C"],
-                                correctIndex: 0,
-                                correctAnswer: "A",
-                                answer: "A",
-                              };
-                            } else if (nextType === "bs") {
-                              updated[idx] = {
-                                ...updated[idx],
-                                type: "tf",
-                                options: undefined,
-                                isTrue: true,
-                                correctAnswer: "Benar",
-                                answer: true,
-                              };
-                            } else {
-                              updated[idx] = {
-                                ...updated[idx],
-                                type: "short",
-                                options: undefined,
-                                expectedAnswer: "",
-                                correctAnswer: "",
-                                answer: "",
-                              };
-                            }
-                            setEditQuestionsList(updated);
-                          }}
-                          className={`px-2 py-0.5 rounded-lg text-base sm:text-[11px] font-semibold border border-m3-outline outline-none cursor-pointer ${
-                            type === "isian"
-                              ? "bg-m3-tertiaryContainer text-m3-onTertiaryContainer"
-                              : "bg-m3-primaryContainer text-m3-onPrimaryContainer"
-                          }`}
-                        >
-                          <option value="pilgan">Pilihan Ganda (A, B, C)</option>
-                          <option value="bs">Benar / Salah</option>
-                          <option value="isian">Jawaban Singkat</option>
-                        </select>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <label className="flex items-center gap-1.5 text-xs font-semibold text-m3-tertiary cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={!!q.isBonus}
-                            onChange={(e) => {
-                              const updated = [...editQuestionsList];
-                              updated[idx].isBonus = e.target.checked;
-                              setEditQuestionsList(updated);
-                            }}
-                            className="rounded cursor-pointer"
-                          />
-                          <span>Tandai Soal Bonus (Semua Benar)</span>
-                        </label>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteQuestion(idx)}
-                          className="p-1 text-m3-onSurfaceVariant hover:text-m3-error hover:bg-m3-errorContainer rounded-lg transition cursor-pointer"
-                          title="Hapus butir soal ini"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
+              {(() => {
+                const totalEditPages = Math.max(1, Math.ceil(editQuestionsList.length / REVIEW_PAGE_SIZE));
+                const safeEditPage = Math.min(editModalPage, totalEditPages - 1);
+                const visibleEditQuestions = editModalShowAll
+                  ? editQuestionsList.map((q, idx) => ({ q, idx }))
+                  : editQuestionsList
+                      .slice(
+                        safeEditPage * REVIEW_PAGE_SIZE,
+                        (safeEditPage + 1) * REVIEW_PAGE_SIZE
+                      )
+                      .map((q, localIdx) => ({
+                        q,
+                        idx: safeEditPage * REVIEW_PAGE_SIZE + localIdx,
+                      }));
 
-                    <textarea
-                      rows={2}
-                      value={q.text || q.question || ""}
-                      onChange={(e) => {
-                        const updated = [...editQuestionsList];
-                        updated[idx].text = e.target.value;
-                        updated[idx].question = e.target.value;
-                        setEditQuestionsList(updated);
-                      }}
-                      placeholder={`Tuliskan pertanyaan untuk soal #${idx + 1}...`}
-                      className="w-full p-2.5 bg-m3-surface border border-m3-outline rounded-xl text-base sm:text-xs font-medium text-m3-onSurface outline-none transition"
+                return (
+                  <div className="space-y-4">
+                    <QuestionPaginationBar
+                      totalCount={editQuestionsList.length}
+                      currentPage={safeEditPage}
+                      onPageChange={setEditModalPage}
+                      showAll={editModalShowAll}
+                      onToggleShowAll={() => setEditModalShowAll((prev) => !prev)}
+                      arabicFontScale={arabicFontScale}
+                      onChangeFontScale={setArabicFontScale}
+                      variant="top"
                     />
 
-                    {/* Options & Answer Key */}
-                    {type === "pilgan" ? (
-                      (() => {
-                        const opts =
-                          Array.isArray(q.options) && q.options.length > 0
-                            ? q.options
-                            : ["Pilihan A", "Pilihan B", "Pilihan C"];
-                        return (
-                          <div className="space-y-2 text-xs">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[11px] font-semibold text-m3-onSurfaceVariant">
-                                Pilihan ({opts.length} Opsi) & Kunci Jawaban:
+                    {visibleEditQuestions.map(({ q, idx }) => {
+                      const type = getQuestionItemType(q, selectedAssignmentQuiz?.quizType);
+                      const correctKey = getQuestionCorrectKey(q, type);
+                      const qText = q.text || q.question || "";
+                      const isQArabic = hasArabicChars(qText);
+                      return (
+                        <div
+                          key={idx}
+                          className="p-4 bg-m3-surfaceLow rounded-xl border border-m3-outline space-y-3"
+                        >
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-bold tabular-nums text-xs text-m3-primary">
+                                Soal #{idx + 1}
                               </span>
-                              <div className="flex items-center gap-2">
-                                {opts.length > 3 && (
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      const updated = [...editQuestionsList];
-                                      updated[idx].options = opts.slice(0, 3);
-                                      if (updated[idx].correctIndex >= 3) {
-                                        updated[idx].correctIndex = 0;
-                                        updated[idx].correctAnswer = "A";
-                                        updated[idx].answer = "A";
-                                      }
-                                      setEditQuestionsList(updated);
-                                    }}
-                                    className="text-[11px] font-semibold text-m3-tertiary hover:underline cursor-pointer"
-                                  >
-                                    Jadikan 3 Opsi (A-B-C)
-                                  </button>
-                                )}
-                                {opts.length < 5 && (
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      const updated = [...editQuestionsList];
-                                      if (!Array.isArray(updated[idx].options)) updated[idx].options = [...opts];
-                                      updated[idx].options.push(`Pilihan ${String.fromCharCode(65 + opts.length)}`);
-                                      setEditQuestionsList(updated);
-                                    }}
-                                    className="text-[11px] font-semibold text-m3-primary hover:underline flex items-center gap-1 cursor-pointer"
-                                  >
-                                    <Plus className="w-3 h-3" /> Tambah Opsi
-                                  </button>
-                                )}
+                              <select
+                                value={type}
+                                onChange={(e) => {
+                                  const nextType = e.target.value as "pilgan" | "bs" | "isian";
+                                  const updated = [...editQuestionsList];
+                                  if (nextType === "pilgan") {
+                                    updated[idx] = {
+                                      ...updated[idx],
+                                      type: "mc",
+                                      options:
+                                        Array.isArray(updated[idx].options) && updated[idx].options.length >= 3
+                                          ? updated[idx].options.slice(0, 3)
+                                          : ["Pilihan A", "Pilihan B", "Pilihan C"],
+                                      correctIndex: 0,
+                                      correctAnswer: "A",
+                                      answer: "A",
+                                    };
+                                  } else if (nextType === "bs") {
+                                    updated[idx] = {
+                                      ...updated[idx],
+                                      type: "tf",
+                                      options: undefined,
+                                      isTrue: true,
+                                      correctAnswer: "Benar",
+                                      answer: true,
+                                    };
+                                  } else {
+                                    updated[idx] = {
+                                      ...updated[idx],
+                                      type: "short",
+                                      options: undefined,
+                                      expectedAnswer: "",
+                                      correctAnswer: "",
+                                      answer: "",
+                                    };
+                                  }
+                                  setEditQuestionsList(updated);
+                                }}
+                                className={`px-2 py-0.5 rounded-lg text-base sm:text-[11px] font-semibold border border-m3-outline outline-none cursor-pointer ${
+                                  type === "isian"
+                                    ? "bg-m3-tertiaryContainer text-m3-onTertiaryContainer"
+                                    : "bg-m3-primaryContainer text-m3-onPrimaryContainer"
+                                }`}
+                              >
+                                <option value="pilgan">Pilihan Ganda (A, B, C)</option>
+                                <option value="bs">Benar / Salah</option>
+                                <option value="isian">Jawaban Singkat</option>
+                              </select>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <label className="flex items-center gap-1.5 text-xs font-semibold text-m3-tertiary cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={!!q.isBonus}
+                                  onChange={(e) => {
+                                    const updated = [...editQuestionsList];
+                                    updated[idx].isBonus = e.target.checked;
+                                    setEditQuestionsList(updated);
+                                  }}
+                                  className="rounded cursor-pointer"
+                                />
+                                <span>Tandai Soal Bonus (Semua Benar)</span>
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteQuestion(idx)}
+                                className="p-1 text-m3-onSurfaceVariant hover:text-m3-error hover:bg-m3-errorContainer rounded-lg transition cursor-pointer"
+                                title="Hapus butir soal ini"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <textarea
+                            rows={isQArabic ? 3 : 2}
+                            dir={isQArabic ? "rtl" : "ltr"}
+                            value={qText}
+                            onChange={(e) => {
+                              const updated = [...editQuestionsList];
+                              updated[idx].text = e.target.value;
+                              updated[idx].question = e.target.value;
+                              setEditQuestionsList(updated);
+                            }}
+                            placeholder={`Tuliskan pertanyaan untuk soal #${idx + 1}...`}
+                            className={`w-full p-3 bg-m3-surface border border-m3-outline rounded-xl font-medium text-m3-onSurface outline-none focus:border-m3-primary transition ${
+                              isQArabic
+                                ? ARABIC_TEXTAREA_SCALE[arabicFontScale]
+                                : "text-base sm:text-sm leading-relaxed"
+                            }`}
+                          />
+
+                          {/* Options & Answer Key */}
+                          {type === "pilgan" ? (
+                            (() => {
+                              const opts =
+                                Array.isArray(q.options) && q.options.length > 0
+                                  ? q.options
+                                  : ["Pilihan A", "Pilihan B", "Pilihan C"];
+                              return (
+                                <div className="space-y-2 text-xs">
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-[11px] font-semibold text-m3-onSurfaceVariant">
+                                      Pilihan ({opts.length} Opsi) &amp; Kunci Jawaban:
+                                    </span>
+                                    <div className="flex items-center gap-2">
+                                      {opts.length > 3 && (
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            const updated = [...editQuestionsList];
+                                            updated[idx].options = opts.slice(0, 3);
+                                            if (updated[idx].correctIndex >= 3) {
+                                              updated[idx].correctIndex = 0;
+                                              updated[idx].correctAnswer = "A";
+                                              updated[idx].answer = "A";
+                                            }
+                                            setEditQuestionsList(updated);
+                                          }}
+                                          className="text-[11px] font-semibold text-m3-tertiary hover:underline cursor-pointer"
+                                        >
+                                          Jadikan 3 Opsi (A-B-C)
+                                        </button>
+                                      )}
+                                      {opts.length < 5 && (
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            const updated = [...editQuestionsList];
+                                            if (!Array.isArray(updated[idx].options)) updated[idx].options = [...opts];
+                                            updated[idx].options.push(`Pilihan ${String.fromCharCode(65 + opts.length)}`);
+                                            setEditQuestionsList(updated);
+                                          }}
+                                          className="text-[11px] font-semibold text-m3-primary hover:underline flex items-center gap-1 cursor-pointer"
+                                        >
+                                          <Plus className="w-3 h-3" /> Tambah Opsi
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                  {opts.map((opt: string, optIdx: number) => {
+                                    const letter = String.fromCharCode(65 + optIdx);
+                                    const isCorrect = correctKey === letter;
+                                    const isOptArabic = hasArabicChars(opt);
+                                    return (
+                                      <div key={optIdx} className="flex items-center gap-2">
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            const updated = [...editQuestionsList];
+                                            updated[idx].correctIndex = optIdx;
+                                            updated[idx].correctAnswer = letter;
+                                            updated[idx].answer = letter;
+                                            setEditQuestionsList(updated);
+                                          }}
+                                          className={`w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center transition cursor-pointer shrink-0 ${
+                                            isCorrect
+                                              ? "bg-m3-secondary text-white shadow-m3-1"
+                                              : "bg-m3-surface text-m3-onSurfaceVariant border border-m3-outline hover:bg-m3-secondaryContainer"
+                                          }`}
+                                          title="Klik untuk jadikan kunci jawaban"
+                                        >
+                                          {letter}
+                                        </button>
+                                        <input
+                                          type="text"
+                                          dir={isOptArabic ? "rtl" : "ltr"}
+                                          value={opt || ""}
+                                          onChange={(e) => {
+                                            const updated = [...editQuestionsList];
+                                            if (!Array.isArray(updated[idx].options)) updated[idx].options = [...opts];
+                                            updated[idx].options[optIdx] = e.target.value;
+                                            setEditQuestionsList(updated);
+                                          }}
+                                          placeholder={`Teks pilihan ${letter}`}
+                                          className={`w-full px-3 bg-m3-surface border border-m3-outline rounded-xl font-medium text-m3-onSurface outline-none focus:border-m3-primary transition ${
+                                            isOptArabic
+                                              ? ARABIC_INPUT_SCALE[arabicFontScale]
+                                              : "py-2 text-base sm:text-sm"
+                                          }`}
+                                        />
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              );
+                            })()
+                          ) : type === "bs" ? (
+                            <div className="space-y-2 text-xs">
+                              <span className="text-[11px] font-semibold text-m3-onSurfaceVariant">Kunci Jawaban Benar / Salah:</span>
+                              <div className="grid grid-cols-2 gap-2">
+                                {["Benar", "Salah"].map((opt) => {
+                                  const isCorrect = correctKey === opt;
+                                  return (
+                                    <button
+                                      key={opt}
+                                      type="button"
+                                      onClick={() => {
+                                        const updated = [...editQuestionsList];
+                                        const isTrueBool = opt === "Benar";
+                                        updated[idx].isTrue = isTrueBool;
+                                        updated[idx].correctAnswer = opt;
+                                        updated[idx].answer = isTrueBool;
+                                        setEditQuestionsList(updated);
+                                      }}
+                                      className={`p-2.5 rounded-xl font-semibold text-xs border flex items-center justify-center gap-2 transition cursor-pointer ${
+                                        isCorrect
+                                          ? opt === "Benar"
+                                            ? "border-m3-secondary bg-m3-secondaryContainer text-m3-onSecondaryContainer"
+                                            : "border-m3-error bg-m3-errorContainer text-m3-onErrorContainer"
+                                          : "border-m3-outline bg-m3-surface text-m3-onSurfaceVariant"
+                                      }`}
+                                    >
+                                      <span className={`w-2 h-2 rounded-full ${isCorrect ? (opt === "Benar" ? "bg-m3-secondary" : "bg-m3-error") : "bg-m3-outline"}`} />
+                                      <span>{opt}</span>
+                                      {isCorrect && <CheckCircle2 className="w-3.5 h-3.5" />}
+                                    </button>
+                                  );
+                                })}
                               </div>
                             </div>
-                            {opts.map((opt: string, optIdx: number) => {
-                              const letter = String.fromCharCode(65 + optIdx);
-                              const isCorrect = correctKey === letter;
+                          ) : (
+                            /* Jawaban Singkat / Isian (Dikoreksi Ustadz) */
+                            (() => {
+                              const shortVal =
+                                correctKey ||
+                                q.expectedAnswer ||
+                                (typeof q.answer === "string" ? q.answer : "");
+                              const isShortArabic = hasArabicChars(shortVal);
                               return (
-                                <div key={optIdx} className="flex items-center gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      const updated = [...editQuestionsList];
-                                      updated[idx].correctIndex = optIdx;
-                                      updated[idx].correctAnswer = letter;
-                                      updated[idx].answer = letter;
-                                      setEditQuestionsList(updated);
-                                    }}
-                                    className={`w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center transition cursor-pointer ${
-                                      isCorrect
-                                        ? "bg-m3-secondary text-white shadow-m3-1"
-                                        : "bg-m3-surface text-m3-onSurfaceVariant border border-m3-outline hover:bg-m3-secondaryContainer"
-                                    }`}
-                                    title="Klik untuk jadikan kunci jawaban"
-                                  >
-                                    {letter}
-                                  </button>
+                                <div className="space-y-1.5 text-xs bg-m3-tertiaryContainer/40 p-3 rounded-xl border border-m3-outline">
+                                  <label className="block text-[11px] font-semibold text-m3-onTertiaryContainer">
+                                    Pedoman / Kunci Jawaban Singkat Ustadz:
+                                  </label>
                                   <input
                                     type="text"
-                                    value={opt || ""}
+                                    dir={isShortArabic ? "rtl" : "ltr"}
+                                    value={shortVal}
                                     onChange={(e) => {
                                       const updated = [...editQuestionsList];
-                                      if (!Array.isArray(updated[idx].options)) updated[idx].options = [...opts];
-                                      updated[idx].options[optIdx] = e.target.value;
+                                      updated[idx].expectedAnswer = e.target.value;
+                                      updated[idx].correctAnswer = e.target.value;
+                                      updated[idx].answer = e.target.value;
                                       setEditQuestionsList(updated);
                                     }}
-                                    placeholder={`Teks pilihan ${letter}`}
-                                    className="w-full p-2 bg-m3-surface border border-m3-outline rounded-xl text-base sm:text-xs font-medium text-m3-onSurface outline-none transition"
+                                    placeholder="Ketik pedoman jawaban singkat untuk pegangan Ustadz saat mengoreksi..."
+                                    className={`w-full px-3 bg-m3-surface border border-m3-outline rounded-xl font-medium text-m3-onSurface outline-none focus:border-m3-primary ${
+                                      isShortArabic
+                                        ? ARABIC_INPUT_SCALE[arabicFontScale]
+                                        : "py-2 text-base sm:text-sm"
+                                    }`}
                                   />
                                 </div>
                               );
-                            })}
-                          </div>
-                        );
-                      })()
-                    ) : type === "bs" ? (
-                      <div className="space-y-2 text-xs">
-                        <span className="text-[11px] font-semibold text-m3-onSurfaceVariant">Kunci Jawaban Benar / Salah:</span>
-                        <div className="grid grid-cols-2 gap-2">
-                          {["Benar", "Salah"].map((opt) => {
-                            const isCorrect = correctKey === opt;
-                            return (
-                              <button
-                                key={opt}
-                                type="button"
-                                onClick={() => {
-                                  const updated = [...editQuestionsList];
-                                  const isTrueBool = opt === "Benar";
-                                  updated[idx].isTrue = isTrueBool;
-                                  updated[idx].correctAnswer = opt;
-                                  updated[idx].answer = isTrueBool;
-                                  setEditQuestionsList(updated);
-                                }}
-                                className={`p-2.5 rounded-xl font-semibold text-xs border flex items-center justify-center gap-2 transition cursor-pointer ${
-                                  isCorrect
-                                    ? opt === "Benar"
-                                      ? "border-m3-secondary bg-m3-secondaryContainer text-m3-onSecondaryContainer"
-                                      : "border-m3-error bg-m3-errorContainer text-m3-onErrorContainer"
-                                    : "border-m3-outline bg-m3-surface text-m3-onSurfaceVariant"
-                                }`}
-                              >
-                                <span className={`w-2 h-2 rounded-full ${isCorrect ? (opt === "Benar" ? "bg-m3-secondary" : "bg-m3-error") : "bg-m3-outline"}`} />
-                                <span>{opt}</span>
-                                {isCorrect && <CheckCircle2 className="w-3.5 h-3.5" />}
-                              </button>
-                            );
-                          })}
+                            })()
+                          )}
                         </div>
-                      </div>
-                    ) : (
-                      /* Jawaban Singkat / Isian (Dikoreksi Ustadz) */
-                      <div className="space-y-1.5 text-xs bg-m3-tertiaryContainer/40 p-3 rounded-xl border border-m3-outline">
-                        <label className="block text-[11px] font-semibold text-m3-onTertiaryContainer">
-                          Pedoman / Kunci Jawaban Singkat Ustadz:
-                        </label>
-                        <input
-                          type="text"
-                          value={correctKey || q.expectedAnswer || (typeof q.answer === "string" ? q.answer : "")}
-                          onChange={(e) => {
-                            const updated = [...editQuestionsList];
-                            updated[idx].expectedAnswer = e.target.value;
-                            updated[idx].correctAnswer = e.target.value;
-                            updated[idx].answer = e.target.value;
-                            setEditQuestionsList(updated);
-                          }}
-                          placeholder="Ketik pedoman jawaban singkat untuk pegangan Ustadz saat mengoreksi..."
-                          className="w-full p-2 bg-m3-surface border border-m3-outline rounded-xl text-base sm:text-xs font-medium text-m3-onSurface outline-none"
-                        />
-                      </div>
+                      );
+                    })}
+
+                    {!editModalShowAll && totalEditPages > 1 && (
+                      <QuestionPaginationBar
+                        totalCount={editQuestionsList.length}
+                        currentPage={safeEditPage}
+                        onPageChange={setEditModalPage}
+                        showAll={editModalShowAll}
+                        variant="bottom"
+                      />
                     )}
                   </div>
                 );
-              })}
+              })()}
 
               {/* Tambah Soal Baru Buttons */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">

@@ -53,11 +53,6 @@ export default function AdminNotifikasiPage() {
 
   useEffect(() => {
     loadData();
-    const interval = setInterval(() => {
-      if (typeof document !== "undefined" && document.hidden) return;
-      loadData(true, true);
-    }, 60000);
-    return () => clearInterval(interval);
   }, [loadData]);
 
   const counts = data?.counts || { total: 0, leaves: 0, journals: 0, scheduleRequests: 0, feedbacks: 0 };

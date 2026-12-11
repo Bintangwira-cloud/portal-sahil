@@ -9,7 +9,7 @@ type FetchResult = {
 let cachedResult: FetchResult | null = null;
 let cachedAt = 0;
 let inFlightPromise: Promise<FetchResult> | null = null;
-const CACHE_TTL_MS = 15_000;
+const CACHE_TTL_MS = 180_000;
 
 /**
  * Deduplicates simultaneous client fetches from AdminNotificationBell and AdminActionCenterWidget.

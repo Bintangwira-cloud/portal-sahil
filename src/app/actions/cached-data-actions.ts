@@ -48,6 +48,20 @@ function sanitizeDoc(id: string, data: Record<string, unknown>): Record<string, 
   return out;
 }
 
+function pickFields(
+  id: string,
+  data: Record<string, unknown>,
+  fields: readonly string[]
+): Record<string, unknown> {
+  const out: Record<string, unknown> = { id };
+  for (const key of fields) {
+    if (data[key] !== undefined) {
+      out[key] = toPlainValue(data[key]);
+    }
+  }
+  return out;
+}
+
 async function verifySession(): Promise<SessionUser | null> {
   const token = cookies().get(AUTH_COOKIE_NAME)?.value;
   if (!token) return null;
@@ -76,18 +90,40 @@ const fetchCachedStudents = unstable_cache(
     });
   },
   ["rapot-students-v1"],
-  { revalidate: 300, tags: ["rapot-dataset"] }
+  { revalidate: 1800, tags: ["rapot-dataset"] }
 );
+
+const ATTENDANCE_SUMMARY_FIELDS = [
+  "studentId",
+  "username",
+  "studentName",
+  "date",
+  "status",
+  "className",
+  "category",
+] as const;
 
 const fetchCachedAttendance = unstable_cache(
   async () => {
     const db = getServerDb();
     const snap = await getDocs(collection(db, "attendance"));
-    return snap.docs.map((d) => sanitizeDoc(d.id, d.data() as Record<string, unknown>));
+    return snap.docs.map((d) =>
+      pickFields(d.id, d.data() as Record<string, unknown>, ATTENDANCE_SUMMARY_FIELDS)
+    );
   },
-  ["rapot-attendance-v1"],
-  { revalidate: 300, tags: ["rapot-dataset"] }
+  ["rapot-attendance-v2"],
+  { revalidate: 1800, tags: ["rapot-dataset"] }
 );
+
+const LEAVE_SUMMARY_FIELDS = [
+  "studentId",
+  "username",
+  "studentName",
+  "startDate",
+  "endDate",
+  "reason",
+  "status",
+] as const;
 
 const fetchCachedApprovedLeaves = unstable_cache(
   async () => {
@@ -95,30 +131,67 @@ const fetchCachedApprovedLeaves = unstable_cache(
     const snap = await getDocs(
       query(collection(db, "leave_requests"), where("status", "in", ["approved", "disetujui"]))
     );
-    return snap.docs.map((d) => sanitizeDoc(d.id, d.data() as Record<string, unknown>));
+    return snap.docs.map((d) =>
+      pickFields(d.id, d.data() as Record<string, unknown>, LEAVE_SUMMARY_FIELDS)
+    );
   },
-  ["rapot-leaves-v1"],
-  { revalidate: 300, tags: ["rapot-dataset"] }
+  ["rapot-leaves-v2"],
+  { revalidate: 1800, tags: ["rapot-dataset"] }
 );
+
+const ASSIGNMENT_SUMMARY_FIELDS = [
+  "quizId",
+  "quizTitle",
+  "title",
+  "subject",
+  "category",
+  "type",
+  "quizType",
+  "targetClass",
+  "targetClasses",
+  "className",
+  "timestamp",
+] as const;
 
 const fetchCachedAssignments = unstable_cache(
   async () => {
     const db = getServerDb();
     const snap = await getDocs(collection(db, "assignments"));
-    return snap.docs.map((d) => sanitizeDoc(d.id, d.data() as Record<string, unknown>));
+    return snap.docs.map((d) =>
+      pickFields(d.id, d.data() as Record<string, unknown>, ASSIGNMENT_SUMMARY_FIELDS)
+    );
   },
-  ["rapot-assignments-v1"],
-  { revalidate: 300, tags: ["rapot-dataset"] }
+  ["rapot-assignments-v2"],
+  { revalidate: 1800, tags: ["rapot-dataset"] }
 );
+
+const ANSWER_SUMMARY_FIELDS = [
+  "studentId",
+  "username",
+  "studentName",
+  "assignmentId",
+  "quizId",
+  "quizTitle",
+  "subject",
+  "category",
+  "type",
+  "score",
+  "finalScore",
+  "grade",
+  "submittedAt",
+  "timestamp",
+] as const;
 
 const fetchCachedAnswerSummaries = unstable_cache(
   async () => {
     const db = getServerDb();
     const snap = await getDocs(collection(db, "student_answers"));
-    return snap.docs.map((d) => sanitizeDoc(d.id, d.data() as Record<string, unknown>));
+    return snap.docs.map((d) =>
+      pickFields(d.id, d.data() as Record<string, unknown>, ANSWER_SUMMARY_FIELDS)
+    );
   },
-  ["rapot-answers-v1"],
-  { revalidate: 300, tags: ["rapot-dataset"] }
+  ["rapot-answers-v2"],
+  { revalidate: 1800, tags: ["rapot-dataset"] }
 );
 
 export async function getCachedRapotDatasetAction(forceRefresh = false) {
@@ -152,7 +225,7 @@ const fetchCachedSchedules = unstable_cache(
     return snap.docs.map((d) => sanitizeDoc(d.id, d.data() as Record<string, unknown>));
   },
   ["ref-schedules-v1"],
-  { revalidate: 300, tags: ["reference-data"] }
+  { revalidate: 3600, tags: ["reference-data"] }
 );
 
 const fetchCachedKaldik = unstable_cache(
@@ -162,7 +235,7 @@ const fetchCachedKaldik = unstable_cache(
     return snap.docs.map((d) => sanitizeDoc(d.id, d.data() as Record<string, unknown>));
   },
   ["ref-kaldik-v1"],
-  { revalidate: 300, tags: ["reference-data"] }
+  { revalidate: 3600, tags: ["reference-data"] }
 );
 
 const fetchCachedSyllabi = unstable_cache(
@@ -172,7 +245,7 @@ const fetchCachedSyllabi = unstable_cache(
     return snap.docs.map((d) => sanitizeDoc(d.id, d.data() as Record<string, unknown>));
   },
   ["ref-syllabi-v1"],
-  { revalidate: 300, tags: ["reference-data"] }
+  { revalidate: 3600, tags: ["reference-data"] }
 );
 
 const fetchCachedBooks = unstable_cache(
@@ -182,7 +255,7 @@ const fetchCachedBooks = unstable_cache(
     return snap.docs.map((d) => sanitizeDoc(d.id, d.data() as Record<string, unknown>));
   },
   ["ref-books-v1"],
-  { revalidate: 300, tags: ["reference-data"] }
+  { revalidate: 3600, tags: ["reference-data"] }
 );
 
 async function safeCache<T>(cachedFn: () => Promise<T>, directFn: () => Promise<T>): Promise<T> {
@@ -308,7 +381,7 @@ const fetchCachedDaurohList = unstable_cache(
     return snap.docs.map((d) => sanitizeDoc(d.id, d.data() as Record<string, unknown>));
   },
   ["public-dauroh-list-v1"],
-  { revalidate: 300, tags: ["dauroh-data"] }
+  { revalidate: 3600, tags: ["dauroh-data"] }
 );
 
 export async function getCachedDaurohListAction() {
@@ -361,7 +434,7 @@ const fetchCachedAdminChartsRaw = unstable_cache(
     );
   },
   ["admin-charts-raw-v1"],
-  { revalidate: 300, tags: ["admin-charts"] }
+  { revalidate: 900, tags: ["admin-charts"] }
 );
 
 export async function getCachedAdminChartsRawAction(

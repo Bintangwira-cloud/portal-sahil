@@ -3011,6 +3011,415 @@ export const SEED_TAFSIR_USHUL_TOPICS: SyllabusTopic[] = [
   },
 ];
 
+/**
+ * Data Silabus: Sharaf (Mukhtashar 'Ilm Ash-Sharfi)
+ */
+export const SEED_SHARAF_TOPICS: SyllabusTopic[] = [
+  {
+    meetingNo: 1,
+    title: "Muqaddimah, Fi'il Shahih & Fi'il Mu'tal",
+    referencePage: "Hal. 1-3",
+    subTopics: ["Ta'rif Ilmu Sharaf", "Pembagian Fi'il Shahih & Mu'tal"],
+    description: "Pengenalan dasar ilmu sharaf dan klasifikasi kata kerja shahih serta mu'tal.",
+  },
+  {
+    meetingNo: 2,
+    title: "Fi'il Tsulatsi Mujarrad & Tsulatsi Mazid",
+    referencePage: "Hal. 4",
+    subTopics: ["6 Bab Tsulatsi Mujarrad", "Tambahan 1, 2, dan 3 Huruf"],
+    description: "Wazan-wazan dasar fi'il tiga huruf dan pola penambahannya.",
+  },
+  {
+    meetingNo: 3,
+    title: "Tashrif Ishthilahi & Tashrif Lughawi",
+    referencePage: "Hal. 5-6",
+    subTopics: ["Madhi hingga Isim Alat", "Tasrif Berdasarkan Dhamir"],
+    description: "Latihan perubahan bentuk kata secara ishthilahi dan lughawi.",
+  },
+  {
+    meetingNo: 4,
+    title: "Ruba'i Mujarrad, Mazid & Mulhaq",
+    referencePage: "Hal. 7-8",
+    subTopics: ["Wazan Ruba'i Mujarrad", "Ruba'i Mazid & Kaedah Ibdal Ifta'ala"],
+    description: "Memahami fi'il empat huruf dan kaidah perubahan ta' ifta'ala.",
+  },
+  {
+    meetingNo: 5,
+    title: "Fawa'id Wazan & Ma'ani Huruf Ziyadah",
+    referencePage: "Hal. 9-10",
+    subTopics: ["Faedah Muthawwa'ah, Musyarakah, Ta'diyah, dan Thalab"],
+    description: "Memahami perubahan makna akibat tambahan huruf pada wazan fi'il.",
+  },
+  {
+    meetingNo: 6,
+    title: "Qawa'id I'lal: Mudha'af, Mitsal & Ajwaf",
+    referencePage: "Hal. 11-14",
+    subTopics: ["Idgham Mudha'af", "I'lal Mitsal & Ajwaf"],
+    description: "Kaidah perubahan huruf illat pada kata kerja mudha'af, mitsal, dan ajwaf.",
+  },
+  {
+    meetingNo: 7,
+    title: "Qawa'id I'lal: Naqish, Lafif & Mahmuz",
+    referencePage: "Hal. 15-17",
+    subTopics: ["I'lal Naqish & Lafif", "Hukum Hamzah (Mahmuz)"],
+    description: "Penyempurnaan kaidah i'lal pada kata kerja naqish, lafif, dan mahmuz.",
+  },
+];
+
+/**
+ * Data Silabus: Fiqh (Matan Manhajus Salikin wa Taudhihul Fiqh fid Din)
+ */
+export const SEED_MANHAJUS_SALIKIN_TOPICS: SyllabusTopic[] = [
+  {
+    meetingNo: 1,
+    title: "Kitab Thaharah (Air, Najis, Wudhu, Mandi & Tayamum)",
+    referencePage: "Hal. 1-14",
+    subTopics: ["Macam-macam Air", "Sunnah & Pembatal Wudhu", "Mandi Wajib & Tayamum"],
+    description: "Pembahasan hukum bersuci sebagai syarat sah ibadah shalat.",
+  },
+  {
+    meetingNo: 2,
+    title: "Kitab Shalat (Syarat, Rukun, Sujud Sahwi & Jumat)",
+    referencePage: "Hal. 15-33",
+    subTopics: ["Syarat, Rukun & Wajib Shalat", "Sujud Sahwi & Shalat Tathawwu'", "Shalat Berjamaah & Jumat"],
+    description: "Tata cara shalat sesuai sunnah dan hukum-hukum seputar shalat berjamaah.",
+  },
+  {
+    meetingNo: 3,
+    title: "Kitab Jana'iz & Kitab Zakat",
+    referencePage: "Hal. 34-42",
+    subTopics: ["Pengurusan Jenazah", "Nisab & Golongan Penerima Zakat", "Zakat Fitrah"],
+    description: "Kewajiban terhadap jenazah muslim dan aturan zakat harta serta fitrah.",
+  },
+  {
+    meetingNo: 4,
+    title: "Kitab Shiyam & Kitab Manasik (Haji, Udhiyah, Aqiqah)",
+    referencePage: "Hal. 43-57",
+    subTopics: ["Puasa Ramadhan & Sunnah", "I'tikaf", "Rukun Haji, Kurban & Aqiqah"],
+    description: "Hukum puasa wajib/sunnah dan manasik haji, umrah, serta kurban.",
+  },
+  {
+    meetingNo: 5,
+    title: "Kitab Buyu' (Jual Beli, Riba, Gadai, Syirkah & Wakaf)",
+    referencePage: "Hal. 58-75",
+    subTopics: ["Jual Beli Terlarang & Riba", "Khiyar, Salam, Rahn & Wakaf"],
+    description: "Prinsip muamalah syar'iyah, transaksi jual beli, dan larangan riba.",
+  },
+  {
+    meetingNo: 6,
+    title: "Kitab Mawarith (Faraidh/Waris) & Kitab Nikah",
+    referencePage: "Hal. 76-93",
+    subTopics: ["Ashabul Furudh & Ashabah", "Rukun & Syarat Nikah", "Mahram & Mahar"],
+    description: "Kaidah pembagian harta waris serta hukum pernikahan dalam Islam.",
+  },
+  {
+    meetingNo: 7,
+    title: "Kitab Thalaq, 'Iddah, Nafkah & Hadhanah",
+    referencePage: "Hal. 94-105",
+    subTopics: ["Macam-macam Talak, Khulu' & Ila'", "Masa 'Iddah & Kewajiban Nafkah"],
+    description: "Hukum perceraian, masa tunggu, nafkah keluarga, dan pengasuhan anak.",
+  },
+  {
+    meetingNo: 8,
+    title: "Kitab Jinayat, Hudud, Sumpah, Qadha & 'Itq",
+    referencePage: "Hal. 106-118",
+    subTopics: ["Qishash & Diyat", "Hudud & Ta'zir", "Sumpah, Nazar & Peradilan"],
+    description: "Penutup kitab mencakup hukum pidana Islam, sumpah, dan peradilan.",
+  },
+];
+
+/**
+ * Data Silabus: Sirah Nabawiyah (Syarah Al-Munirah fi Muhimmi 'Ilmis Sirah)
+ */
+export const SEED_SIRAH_MUNIRAH_TOPICS: SyllabusTopic[] = [
+  {
+    meetingNo: 1,
+    title: "Muqaddimah, Definisi Sirah & Nasab Mulia Nabi ﷺ",
+    referencePage: "Hal. 1-10",
+    subTopics: ["Pengertian Sirah Nabawiyah", "Silsilah Nasab dari Pihak Ayah & Ibu"],
+    description: "Mengenal urgensi mempelajari sirah dan kemuliaan nasab Rasulullah ﷺ.",
+  },
+  {
+    meetingNo: 2,
+    title: "Kelahiran, Pengasuhan & Masa Muda Nabi ﷺ",
+    referencePage: "Hal. 11-16",
+    subTopics: ["Tahun Gajah & Makkah", "Pengasuhan Halimah, Kakek & Paman", "Perjalanan ke Syam"],
+    description: "Fase kelahiran, masa kanak-kanak, dan penjagaan Allah terhadap masa muda Nabi ﷺ.",
+  },
+  {
+    meetingNo: 3,
+    title: "Kenabian, Dakwah Makkah, Hijrah & Wafat Nabi ﷺ",
+    referencePage: "Hal. 17-19",
+    subTopics: ["Usia 40 Tahun & Wahyu", "13 Tahun di Makkah & 10 Tahun di Madinah", "Wafat Usia 63 Tahun"],
+    description: "Ringkasan garis waktu dakwah Makkah, hijrah ke Madinah, hingga wafatnya beliau.",
+  },
+  {
+    meetingNo: 4,
+    title: "Istri-istri Nabi ﷺ (Ummahatul Mukminin)",
+    referencePage: "Hal. 20-23",
+    subTopics: ["Khadijah binti Khuwailid", "Saudah, 'Aisyah & Ummahatul Mukminin Lainnya"],
+    description: "Mengenal Ummahatul Mukminin beserta keutamaan dan hikmah pernikahan beliau.",
+  },
+  {
+    meetingNo: 5,
+    title: "Putra-putri Nabi ﷺ & Fawa'id Sirah",
+    referencePage: "Hal. 24-30",
+    subTopics: ["Tiga Putra & Empat Putri Nabi ﷺ", "Fawa'id Penting dari Matan Al-Munirah"],
+    description: "Mengenal keturunan Rasulullah ﷺ dan intisari pelajaran dari kitab Al-Munirah.",
+  },
+];
+
+/**
+ * Data Silabus: Fiqh Dakwah (Risalah fid Da'wah ilallah)
+ */
+export const SEED_FIQH_DAKWAH_TOPICS: SyllabusTopic[] = [
+  {
+    meetingNo: 1,
+    title: "Muqaddimah & Hakikat Dakwah Ilallah",
+    referencePage: "Hal. 1-12",
+    subTopics: ["Keutamaan Berdakwah", "Ikhlas & Mengajak kepada Syariat Allah"],
+    description: "Kedudukan mulia dakwah di jalan Allah dan prinsip dasarnya.",
+  },
+  {
+    meetingNo: 2,
+    title: "Metode Dakwah (Hikmah, Mau'izhah Hasanah, Jidal)",
+    referencePage: "Hal. 13-20",
+    subTopics: ["Dakwah dengan Hikmah", "Nasihat Lembut & Bantahan Terbaik"],
+    description: "Memahami tiga manhaj dakwah Al-Qur'an dalam surat An-Nahl ayat 125.",
+  },
+  {
+    meetingNo: 3,
+    title: "Fasal 3: Medan & Sasaran Dakwah Ilallah",
+    referencePage: "Hal. 21-30",
+    subTopics: ["Dakwah kepada Muslim & Non-Muslim", "Menyesuaikan Kondisi Mad'u"],
+    description: "Mengenali sasaran dakwah dan prioritas materi yang disampaikan.",
+  },
+  {
+    meetingNo: 4,
+    title: "Bekal Ilmu, Sifat & Adab Wajib bagi Da'i",
+    referencePage: "Hal. 31-40",
+    subTopics: ["Berilmu Sebelum Berbicara", "Keteladanan Akhlak & Kasih Sayang"],
+    description: "Kualifikasi keilmuan dan keteladanan akhlak seorang penyeru kebaikan.",
+  },
+  {
+    meetingNo: 5,
+    title: "Kesabaran Menghadapi Ujian Dakwah & Penutup",
+    referencePage: "Hal. 41-47",
+    subTopics: ["Meneladani Kesabaran Para Nabi", "Istiqamah di Atas Sunnah"],
+    description: "Penguatan mental da'i dalam menghadapi penolakan dan rintangan dakwah.",
+  },
+];
+
+/**
+ * Data Silabus: Ushul Fiqh (Risalah Lathifah Jami'ah fi Ushul Al-Fiqh)
+ */
+export const SEED_USHUL_FIQH_TOPICS: SyllabusTopic[] = [
+  {
+    meetingNo: 1,
+    title: "Muqaddimah & Ahkam Taklifiyah (Hukum Lima)",
+    referencePage: "Hal. 1-5",
+    subTopics: ["Definisi Ushul Fiqh", "Wajib, Sunnah, Haram, Makruh & Mubah", "Hukum Wadh'i"],
+    description: "Pengantar ushul fiqh dan pembagian hukum syariat menurut Syaikh As-Sa'di.",
+  },
+  {
+    meetingNo: 2,
+    title: "Sumber Hukum: Al-Kitab, As-Sunnah & Dalalah Lafazh",
+    referencePage: "Hal. 6-8",
+    subTopics: ["Dalalah Muthabaqah, Tadhammun & Iltizam", "Mantuuq & Mafhum"],
+    description: "Memahami sumber utama syariat dan cara penunjukan makna dari lafazh nash.",
+  },
+  {
+    meetingNo: 3,
+    title: "Kaidah Al-Amr, An-Nahyu & Nushush Syariat",
+    referencePage: "Hal. 9-11",
+    subTopics: ["Hukum Asal Perintah & Larangan", "'Am, Khas, Muthlaq & Muqayyad"],
+    description: "Kaidah memahami teks perintah, larangan, serta keumuman dan kekhususan nash.",
+  },
+  {
+    meetingNo: 4,
+    title: "Ijma', Qiyas & Qaulush Shahabi",
+    referencePage: "Hal. 12-16",
+    subTopics: ["Kehujjahan Ijma'", "Rukun & Syarat Qiyas", "Kedudukan Perkataan Sahabat"],
+    description: "Dalil-dalil syariat setelah Al-Qur'an dan As-Sunnah beserta syarat penggunaannya.",
+  },
+  {
+    meetingNo: 5,
+    title: "Qawa'id & Dhawabith Ushuliyyah-Fiqhiyyah",
+    referencePage: "Hal. 17-18",
+    subTopics: ["Kaidah Ibadah vs Muamalah", "Tarjih & Penutup Risalah"],
+    description: "Kaidah-kaidah kunci ushuliyah dan penutup kitab Risalah Lathifah.",
+  },
+];
+
+/**
+ * Data Silabus: Al-Qawaid Al-Fiqhiyah (Mandzumah 49 Bait As-Sa'di)
+ */
+export const SEED_QAWAID_FIQHIYYAH_TOPICS: SyllabusTopic[] = [
+  {
+    meetingNo: 1,
+    title: "Bait 1–10: Muqaddimah & Keutamaan Memahami Kaidah Fiqih",
+    referencePage: "Hal. 4-12",
+    subTopics: ["Khutbatul Kitab", "Urgensi Menghimpun Cabang Fiqih dalam Kaidah"],
+    description: "Pembukaan mandzumah dan motivasi penguasaan kaidah fiqih.",
+  },
+  {
+    meetingNo: 2,
+    title: "Bait 11–17: Niat, Mashalih-Mafasid & Kaidah Taysir",
+    referencePage: "Hal. 13-27",
+    subTopics: ["Al-Umur bi Maqashidiha", "Jalb al-Mashalih wa Dar'ul Mafasid", "Al-Masyaqqah Tajlibut Taysir"],
+    description: "Kaidah inti niat, pertimbangan maslahat-mafsadat, dan kemudahan syariat.",
+  },
+  {
+    meetingNo: 3,
+    title: "Bait 18–26: Keyakinan, Asal Hukum & Uzur Syar'i",
+    referencePage: "Hal. 28-38",
+    subTopics: ["Al-Yaqin la Yazulu bisy Syak", "Asal Air, Adat & Kemiskinan", "Khatha', Ikrah & Nisyan"],
+    description: "Kaidah keyakinan tidak hilang oleh keraguan dan keringanan bagi yang tersalah/lupa.",
+  },
+  {
+    meetingNo: 4,
+    title: "Bait 27–35: At-Tabi', 'Urf & Lafazh Umum",
+    referencePage: "Hal. 39-52",
+    subTopics: ["At-Tabi' Tabi'", "Al-'Adah Muhakkamah", "Shighat Keumuman dalam Syariat"],
+    description: "Kaidah pengikutan hukum, adat kebiasaan yang diakui, dan lafazh umum.",
+  },
+  {
+    meetingNo: 5,
+    title: "Bait 36–49: Syarat Hukum, 'Illah, Syarat Aqad & Khatimah",
+    referencePage: "Hal. 53-70",
+    subTopics: ["Al-Hukmu Yaduru ma'a 'Illatihi", "Syarat Sah dalam Muamalah", "Qur'ah & Khatimah"],
+    description: "Kaidah kausalitas hukum, keabsahan syarat transaksi, dan penutup mandzumah.",
+  },
+];
+
+interface MuqorrorSeedSpec {
+  idSuffix: string;
+  subject: string;
+  kitabRujukan: string;
+  description: string;
+  learningObjectives: string[];
+  topics: SyllabusTopic[];
+  semester: 1 | 2;
+}
+
+const EXTRA_MUQORROR_SPECS: MuqorrorSeedSpec[] = [
+  {
+    idSuffix: "sharaf_mukhtashar",
+    subject: "Sharaf - Pengantar Ilmu Sharaf / Mukhtashar Ilm Sharfi",
+    kitabRujukan: "Mukhtashar 'Ilm Ash-Sharfi (Syaikh Abu 'Izzi Masm'in Zubaidi)",
+    description:
+      "Pelajaran ilmu sharaf membahas perubahan bentuk kata bahasa Arab (tashrif ishthilahi dan lughawi), wazan tsulatsi maupun ruba'i, makna huruf tambahan, serta kaidah i'lal untuk bekal membaca kitab gundul.",
+    learningObjectives: [
+      "Membedakan fi'il shahih dan mu'tal serta pola tsulatsi mujarrad dan mazid",
+      "Menguasai tashrif ishthilahi dan lughawi secara lancar",
+      "Memahami kaidah i'lal dasar pada mudha'af, mitsal, ajwaf, naqish, dan mahmuz",
+    ],
+    topics: SEED_SHARAF_TOPICS,
+    semester: 1,
+  },
+  {
+    idSuffix: "fiqh_manhajus_salikin",
+    subject: "Fiqh 01 (Syarh Manhajus Salikin)",
+    kitabRujukan: "Matan Manhajus Salikin wa Taudhihul Fiqh fid Din (Syaikh Abdurrahman bin Nashir As-Sa'di)",
+    description:
+      "Pelajaran fiqh terstruktur mencakup thaharah, shalat, jenazah, zakat, puasa, haji, muamalah jual beli, waris, munakahat, hingga jinayat beserta dalil-dalil ringkas Al-Qur'an dan As-Sunnah.",
+    learningObjectives: [
+      "Memahami hukum-hukum thaharah dan tata cara shalat sesuai tuntunan sunnah",
+      "Menguasai pokok fiqh zakat, puasa, haji, dan prinsip muamalah syar'iyah",
+      "Memahami pokok hukum keluarga Islam (nikah, talak, waris) dan peradilan",
+    ],
+    topics: SEED_MANHAJUS_SALIKIN_TOPICS,
+    semester: 1,
+  },
+  {
+    idSuffix: "sirah_munirah",
+    subject: "Sirah / Khulashah Nur Al-Yaqin",
+    kitabRujukan: "Syarah Al-Munirah fi Muhimmi 'Ilmis Sirah (Syaikh Shalih Al-Ushaimi)",
+    description:
+      "Pelajaran sirah nabawiyah yang merangkum nasab mulia Nabi Muhammad ﷺ, kelahiran dan masa pengasuhan, fase kenabian di Makkah dan Madinah, Ummahatul Mukminin, serta putra-putri beliau.",
+    learningObjectives: [
+      "Menghafal dan memahami ringkasan nasab serta linimasa kehidupan Rasulullah ﷺ",
+      "Mengenal Ummahatul Mukminin dan keturunan Nabi ﷺ",
+      "Mengambil ibrah dakwah Makkah dan Madinah dalam kehidupan sehari-hari",
+    ],
+    topics: SEED_SIRAH_MUNIRAH_TOPICS,
+    semester: 1,
+  },
+  {
+    idSuffix: "fiqh_dakwah",
+    subject: "Fiqh Dakwah / Risalah Fi Dakwah Ilallah",
+    kitabRujukan: "Risalah fid Da'wah ilallah (Syaikh Muhammad bin Shalih Al-'Utsaimin)",
+    description:
+      "Pelajaran fiqh dakwah membahas hakikat dakwah di jalan Allah, metode hikmah-mau'izhah hasanah-jidal, medan sasaran dakwah, adab dan bekal ilmu seorang da'i, serta kesabaran di jalan dakwah.",
+    learningObjectives: [
+      "Memahami keutamaan, keikhlasan, dan tujuan dakwah ilallah",
+      "Menerapkan metode hikmah dan mau'izhah hasanah sesuai kondisi mad'u",
+      "Meneladani adab, bekal ilmu, dan kesabaran da'i",
+    ],
+    topics: SEED_FIQH_DAKWAH_TOPICS,
+    semester: 2,
+  },
+  {
+    idSuffix: "ushul_fiqh_lathifah",
+    subject: "Ushul Fiqh / Al-Ushul Min Ilmil Ushul",
+    kitabRujukan: "Risalah Lathifah Jami'ah fi Ushul Al-Fiqh Al-Muhimmah (Syaikh As-Sa'di)",
+    description:
+      "Pelajaran ushul fiqh membahas pembagian hukum taklifiyah dan wadh'i, dalil-dalil syariat (Al-Qur'an, Sunnah, Ijma', Qiyas), kaidah perintah-larangan, serta kaidah ushuliyah pokok.",
+    learningObjectives: [
+      "Memahami pembagian ahkam taklifiyah dan kedudukan sumber hukum Islam",
+      "Menguasai kaidah dasar penunjukan lafazh (dalalah, amr-nahyu, 'am-khas)",
+      "Memahami fungsi ijma', qiyas, dan dhawabith ushuliyah dalam beristidlal",
+    ],
+    topics: SEED_USHUL_FIQH_TOPICS,
+    semester: 2,
+  },
+  {
+    idSuffix: "qawaid_fiqhiyyah",
+    subject: "Al-Qawaid Al-Fiqhiyah / Syarah Mandhumah Al-Qawaid Al-Fiqhiyah",
+    kitabRujukan: "Mandzumah Al-Qawa'id Al-Fiqhiyyah 49 Bait (Syaikh Abdurrahman As-Sa'di)",
+    description:
+      "Pelajaran kaidah fiqih melalui hafalan dan pemahaman 49 bait mandzumah As-Sa'di: kaidah niat, mashalih-mafasid, taysir, keyakinan, 'urf, hingga kausalitas hukum.",
+    learningObjectives: [
+      "Memahami dan menghafal bait-bait kaidah fiqih pokok As-Sa'di",
+      "Mengaitkan cabang masalah fiqih dengan kaidah induknya secara tepat",
+      "Menerapkan kaidah maslahat, keyakinan, dan taysir dalam kasus keseharian",
+    ],
+    topics: SEED_QAWAID_FIQHIYYAH_TOPICS,
+    semester: 2,
+  },
+];
+
+const EXTRA_MUQORROR_CLASSES: Array<{
+  prefix: string;
+  category: "MTI" | "SMA";
+  className: string;
+  classId: string;
+}> = [
+  { prefix: "mti_1", category: "MTI", className: "MTI - Angkatan 1", classId: "MTI-1" },
+  { prefix: "mti_2", category: "MTI", className: "MTI - Angkatan 2", classId: "MTI-2" },
+  { prefix: "sma_1", category: "SMA", className: "SMA Kelas 1", classId: "SMA-1" },
+  { prefix: "sma_2", category: "SMA", className: "SMA Kelas 2", classId: "SMA-2" },
+];
+
+const EXTRA_MUQORROR_SYLLABI: Syllabus[] = EXTRA_MUQORROR_CLASSES.flatMap((cls) =>
+  EXTRA_MUQORROR_SPECS.map((spec) => ({
+    id: `syllabus_${cls.prefix}_${spec.idSuffix}`,
+    category: cls.category,
+    className: cls.className,
+    classId: cls.classId,
+    subject: spec.subject,
+    semester: spec.semester,
+    academicYear: "2025/2026",
+    kitabRujukan: spec.kitabRujukan,
+    description: spec.description,
+    learningObjectives: spec.learningObjectives,
+    targetMeetings: spec.topics.length,
+    topics: spec.topics,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  }))
+);
+
 export const DEFAULT_SEED_SYLLABI: Syllabus[] = [
   {
     id: "syllabus_mti_1_nahwu_khulashah",
@@ -4066,6 +4475,7 @@ export const DEFAULT_SEED_SYLLABI: Syllabus[] = [
     createdAt: Date.now(),
     updatedAt: Date.now(),
   },
+  ...EXTRA_MUQORROR_SYLLABI,
 ];
 
 export interface SyllabusProgressResult {
@@ -4391,7 +4801,93 @@ export function findMatchingSyllabus(
     if (found) return found;
   }
 
-  // F. Fiqh / Manhajus Salikin
+  // F. Fiqh / Manhajus Salikin, Sharaf, Sirah, Dakwah, Ushul Fiqh, Qawaid Fiqhiyah
+  if (
+    formSub.includes("sharaf") ||
+    formSub.includes("shorf") ||
+    formSub.includes("tashrif")
+  ) {
+    const found = classSyllabi.find(
+      (s) => s.id.includes("sharaf") || s.subject.toLowerCase().includes("sharaf")
+    );
+    if (found) return found;
+  }
+
+  if (
+    formSub.includes("sirah") ||
+    formSub.includes("munirah") ||
+    formSub.includes("nur al-yaqin")
+  ) {
+    const found = classSyllabi.find(
+      (s) => s.id.includes("sirah") || s.subject.toLowerCase().includes("sirah")
+    );
+    if (found) return found;
+  }
+
+  if (formSub.includes("dakwah") || formSub.includes("dawah")) {
+    const found = classSyllabi.find(
+      (s) => s.id.includes("fiqh_dakwah") || s.subject.toLowerCase().includes("dakwah")
+    );
+    if (found) return found;
+  }
+
+  if (
+    formSub.includes("ushul fiqh") ||
+    formSub.includes("ilmil ushul") ||
+    formSub.includes("lathifah")
+  ) {
+    const found = classSyllabi.find(
+      (s) => s.id.includes("ushul_fiqh") || s.subject.toLowerCase().includes("ushul fiqh")
+    );
+    if (found) return found;
+  }
+
+  if (
+    (formSub.includes("qawaid") && formSub.includes("fiq")) ||
+    formSub.includes("mandhumah") ||
+    formSub.includes("mandzumah")
+  ) {
+    const found = classSyllabi.find(
+      (s) =>
+        s.id.includes("qawaid_fiqhiyyah") ||
+        s.subject.toLowerCase().includes("qawaid al-fiqhiyah")
+    );
+    if (found) return found;
+  }
+
+  if (formSub.includes("fiqh 02") || formSub.includes("fiqh 2")) {
+    const found = classSyllabi.find(
+      (s) =>
+        s.id.includes("fiqh_02") ||
+        s.id.includes("manhajus_salikin_2") ||
+        s.subject.toLowerCase().includes("fiqh 02") ||
+        s.id.includes("manhajus_salikin")
+    );
+    if (found) return found;
+  }
+
+  if (formSub.includes("fiqh 03") || formSub.includes("fiqh 3")) {
+    const found = classSyllabi.find(
+      (s) =>
+        s.id.includes("fiqh_03") ||
+        s.id.includes("manhajus_salikin_3") ||
+        s.subject.toLowerCase().includes("fiqh 03") ||
+        s.id.includes("manhajus_salikin")
+    );
+    if (found) return found;
+  }
+
+  if (formSub.includes("fiqh 04") || formSub.includes("fiqh 4")) {
+    const found = classSyllabi.find(
+      (s) =>
+        s.id.includes("fiqh_04") ||
+        s.id.includes("manhajus_salikin_4") ||
+        s.subject.toLowerCase().includes("fiqh 04") ||
+        s.id.includes("manhajus_salikin")
+    );
+    if (found) return found;
+  }
+
   if (
     formSub.includes("manhaj") ||
     formSub.includes("salikin") ||
@@ -4406,36 +4902,6 @@ export function findMatchingSyllabus(
         s.subject.toLowerCase().includes("manhaj") ||
         s.subject.toLowerCase().includes("salikin") ||
         s.subject.toLowerCase().includes("fiqh 01")
-    );
-    if (found) return found;
-  }
-
-  if (formSub.includes("fiqh 02") || formSub.includes("fiqh 2")) {
-    const found = classSyllabi.find(
-      (s) =>
-        s.id.includes("fiqh_02") ||
-        s.id.includes("manhajus_salikin_2") ||
-        s.subject.toLowerCase().includes("fiqh 02")
-    );
-    if (found) return found;
-  }
-
-  if (formSub.includes("fiqh 03") || formSub.includes("fiqh 3")) {
-    const found = classSyllabi.find(
-      (s) =>
-        s.id.includes("fiqh_03") ||
-        s.id.includes("manhajus_salikin_3") ||
-        s.subject.toLowerCase().includes("fiqh 03")
-    );
-    if (found) return found;
-  }
-
-  if (formSub.includes("fiqh 04") || formSub.includes("fiqh 4")) {
-    const found = classSyllabi.find(
-      (s) =>
-        s.id.includes("fiqh_04") ||
-        s.id.includes("manhajus_salikin_4") ||
-        s.subject.toLowerCase().includes("fiqh 04")
     );
     if (found) return found;
   }

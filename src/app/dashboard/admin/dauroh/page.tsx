@@ -13,6 +13,7 @@ import jsPDF from "jspdf";
 import * as XLSX from "xlsx";
 import { extractPageMarkers } from "@/lib/utils/book-extractor";
 import { generateDaurohCertificate } from "@/lib/utils/certificate";
+import { MUQORROR_CATALOG, isMuqorrorBookId, getMuqorrorById } from "@/lib/muqorror-catalog";
 
 export default function DaurohAdmin() {
   const { user } = useAuth();
@@ -60,12 +61,23 @@ export default function DaurohAdmin() {
   const [quizLanguage, setQuizLanguage] = useState<"id" | "ar">("id"); // Default: Bahasa Indonesia ("id")
   const [copiedDaurohId, setCopiedDaurohId] = useState<string | null>(null);
 
-  // Helper: auto-detect page markers from selected Bank Materi book
+  // Helper: auto-detect page markers from selected Bank Materi or Muqorror book
   const detectPagesForBook = async (bookId: string) => {
     if (!bookId) {
       setDetectedPages(null);
       setAiStartPage("");
       setAiEndPage("");
+      return;
+    }
+    if (isMuqorrorBookId(bookId)) {
+      const asset = getMuqorrorById(bookId);
+      if (asset) {
+        setDetectedPages({ min: asset.minPage, max: asset.maxPage, count: asset.totalPages });
+        setAiStartPage(String(asset.minPage));
+        setAiEndPage(String(asset.maxPage));
+      } else {
+        setDetectedPages(null);
+      }
       return;
     }
     setDetectingBookPages(true);
@@ -648,18 +660,25 @@ export default function DaurohAdmin() {
         alert("Harap pilih kitab atau modul dauroh dari Bank Materi terlebih dahulu.");
         return;
       }
-      const bMeta = bankBooks.find((b: any) => b.id === selectedBookId);
-      if (bMeta?.subject) materialSubject = bMeta.subject;
-      if (bMeta?.title) materialSubject += ` - ${bMeta.title}`;
-
-      try {
-        const docSnap = await getDoc(doc(db, "books_content", selectedBookId));
-        if (docSnap.exists()) {
-          const bData = docSnap.data();
-          material = bData.chunks && Array.isArray(bData.chunks) ? bData.chunks.join("") : bData.content || "";
+      if (isMuqorrorBookId(selectedBookId)) {
+        const asset = getMuqorrorById(selectedBookId);
+        if (asset) {
+          materialSubject = `${asset.subject} - ${asset.title}`;
         }
-      } catch (err) {
-        console.warn("Gagal memuat teks Bank Materi di klien, server akan membaca langsung:", err);
+      } else {
+        const bMeta = bankBooks.find((b: any) => b.id === selectedBookId);
+        if (bMeta?.subject) materialSubject = bMeta.subject;
+        if (bMeta?.title) materialSubject += ` - ${bMeta.title}`;
+
+        try {
+          const docSnap = await getDoc(doc(db, "books_content", selectedBookId));
+          if (docSnap.exists()) {
+            const bData = docSnap.data();
+            material = bData.chunks && Array.isArray(bData.chunks) ? bData.chunks.join("") : bData.content || "";
+          }
+        } catch (err) {
+          console.warn("Gagal memuat teks Bank Materi di klien, server akan membaca langsung:", err);
+        }
       }
     } else {
       material = (managingExamDauroh.description || "") + (aiPromptTopic ? "\n" + aiPromptTopic : "");
@@ -1581,11 +1600,20 @@ export default function DaurohAdmin() {
                       className="w-full p-2.5 text-base sm:text-xs border rounded-xl bg-m3-surface text-m3-onSurface outline-none font-semibold cursor-pointer border-m3-outline focus:ring-2 focus:ring-m3-primary"
                     >
                       <option value="">-- Pilih Buku / Modul Dauroh dari Bank Materi --</option>
-                      {bankBooks.map((b: any) => (
-                        <option key={b.id} value={b.id}>
-                          {b.title} ({b.subject}) {b.fileSize ? `• ${(b.fileSize / 1024).toFixed(0)} KB` : ""}
-                        </option>
-                      ))}
+                      <optgroup label="Kitab Muqorror MTI & SMA (16 Kitab Siap Pakai)">
+                        {MUQORROR_CATALOG.map((asset) => (
+                          <option key={asset.id} value={asset.id}>
+                            {asset.title} (hlm. {asset.minPage}–{asset.maxPage})
+                          </option>
+                        ))}
+                      </optgroup>
+                      <optgroup label="Bank Materi Tersimpan">
+                        {bankBooks.map((b: any) => (
+                          <option key={b.id} value={b.id}>
+                            {b.title} ({b.subject}) {b.fileSize ? `• ${(b.fileSize / 1024).toFixed(0)} KB` : ""}
+                          </option>
+                        ))}
+                      </optgroup>
                     </select>
 
                     {/* Filter Batasan Halaman (Standar Portal Belajar SMA & MTI) */}
@@ -1689,12 +1717,46 @@ export default function DaurohAdmin() {
 
                         <div className="text-xs bg-m3-surfaceLow p-2 rounded-xl text-m3-onSurface flex flex-col sm:flex-row sm:items-center justify-between gap-1 border border-m3-outline">
                           <span className="truncate">
-                            <strong>Kitab:</strong> {bankBooks.find((b: any) => b.id === selectedBookId)?.title || "Kitab Terpilih"}
+                            <strong>Kitab:</strong>{" "}
+                            {isMuqorrorBookId(selectedBookId)
+                              ? getMuqorrorById(selectedBookId)?.title || "Kitab Muqorror"
+                              : bankBooks.find((b: any) => b.id === selectedBookId)?.title || "Kitab Terpilih"}
                           </span>
                           <span className="text-xs font-medium text-m3-secondary shrink-0">
                             Soal disebar proporsional ke seluruh bab
                           </span>
                         </div>
+                        {isMuqorrorBookId(selectedBookId) && (() => {
+                          const activeAsset = getMuqorrorById(selectedBookId);
+                          if (!activeAsset) return null;
+                          return (
+                            <div className="flex flex-wrap gap-1.5 pt-1 border-t border-m3-outline/60">
+                              {activeAsset.quickSections.map((sec) => {
+                                const isActiveSec =
+                                  aiStartPage === String(sec.startPage) &&
+                                  aiEndPage === String(sec.endPage);
+                                return (
+                                  <button
+                                    key={`${activeAsset.id}-${sec.label}`}
+                                    type="button"
+                                    onClick={() => {
+                                      setAiStartPage(String(sec.startPage));
+                                      setAiEndPage(String(sec.endPage));
+                                      setAiPromptTopic(sec.label);
+                                    }}
+                                    className={`text-xs font-medium px-2.5 py-1 rounded-lg border cursor-pointer transition-colors tabular-nums ${
+                                      isActiveSec
+                                        ? "bg-mti-navy text-white border-mti-navy"
+                                        : "bg-m3-surfaceLow text-m3-onSurface border-m3-outline hover:bg-m3-primaryContainer"
+                                    }`}
+                                  >
+                                    {sec.label} ({sec.startPage}–{sec.endPage})
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          );
+                        })()}
                       </div>
                     )}
                   </div>

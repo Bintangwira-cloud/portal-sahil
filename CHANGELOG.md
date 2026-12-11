@@ -7,6 +7,59 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [11 Desember 2026 - Rilis 12] Pratinjau Soal Per 4 Butir & Teks Arab Lebih Besar pada Pembuat/Edit Ujian
+**Target Audiens**: Seluruh Asatidzah (Ustadz & Ustadzah) Portal Belajar Sahil  
+**Kategori**: Kenyamanan Review Soal Ujian & Tugas Akhir Pekan
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, tampilan **Pratinjau & Edit Butir Soal** di menu **Akademik Guru (Buat Tugas / Ujian & Edit Soal)** kini telah diperbarui agar jauh lebih nyaman saat memeriksa soal berbahasa Arab maupun soal berjumlah banyak:
+
+✨ *1. HURUF ARAB LEBIH BESAR & RATA KANAN OTOMATIS (RTL)* ✨
+- Teks soal, pilihan jawaban, hingga pedoman isian yang memuat huruf Arab otomatis tampil dengan **font Arab yang lebih besar dan jelas** (`font-arabic` + arah kanan-ke-kiri / RTL) agar asatidzah mudah mengecek harakat dan mencegah typo sebelum soal diterbitkan.
+- Tersedia pengatur ukuran huruf cepat (**Arab: A / A+ / A++**) di bagian atas pratinjau sesuai kenyamanan mata.
+
+✨ *2. TAMPILAN RINGKAS PER 4 SOAL (GESER HALAMAN)* ✨
+- Daftar soal kini ditampilkan **4 butir per halaman** (`1–4`, `5–8`, `9–12`, dst.) lengkap dengan tombol **4 Sebelumnya** & **4 Selanjutnya** serta pil lompat nomor soal, sehingga tidak perlu lagi menggulir layar terlalu panjang ke bawah.
+- Jika diperlukan, tetap tersedia tombol **Tampilkan Semua** untuk melihat seluruh soal dalam satu daftar.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
+### 📌 [11 Desember 2026 - Rilis 11] Aset 16 Kitab Muqorror MTI & SMA: Klik Cepat Capaian Harian Jurnal & Rujukan Ujian AI
+**Target Audiens**: Seluruh Asatidzah MTI, SMA, Marwah, dan Tim Admin Portal Belajar Sahil  
+**Kategori**: Pintasan Jurnal KBM 16 Kitab Muqorror & Generator Ujian AI Berbasis Kitab
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah Pengampu MTI, SMA, Marwah, dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, seluruh **16 kitab muqorror utama MTI & SMA** kini sudah terintegrasi langsung ke dalam Portal Belajar Sahil untuk mempercepat pengisian jurnal harian maupun pembuatan soal ujian AI:
+
+✨ *1. KLIK CEPAT CAPAIAN HARIAN DI JURNAL KBM* ✨
+- Saat mengisi **Jurnal KBM** (di Beranda Guru maupun menu Aktivitas Akademik), ustadz/ustadzah jenjang **MTI, SMA, dan Marwah** kini mendapatkan panel **Klik Cepat Muqorror (16 Kitab)**.
+- Sistem otomatis mengenali kitab sesuai mata pelajaran yang dipilih (termasuk *Al-Khulashah Nahwiyah, Al-Ajurumiyyah, Mukhtashar Sharaf, Qawaid Arba' & Ushul Tsalatsah, Ta'lim Al-Ahibb, Tafsir Fatihah & Qishar, Manhajus Salikin, Al-Munirah Sirah, Kitab Tauhid, Ushul fi At-Tafsir, Risalah Da'wah, Risalah Lathifah, Al-Wasithiyyah, Kasyfu Syubhat, Mandzumah Qawaid Fiqhiyyah 49 Bait, dan Musthalah Hadits*).
+- Cukup **1 klik pada bab atau rentang halaman** untuk mengisi otomatis judul topik dan nomor halaman jurnal, lengkap dengan tombol **Pratinjau Teks Kitab** untuk mengecek matan Arabnya secara langsung.
+
+✨ *2. ASET RUJUKAN SIAP PAKAI UNTUK UJIAN AI* ✨
+- Saat membuat tugas/ujian pada mode **Generator AI (Dari Bank Materi)** di menu **Akademik Guru** maupun **Ujian Dauroh Admin**, tersedia grup **Kitab Muqorror MTI & SMA (16 Kitab Siap Pakai)**.
+- Ustadz/ustadzah tinggal memilih kitab dan menekan chip **Klik Cepat Bab / Rentang Halaman** — AI akan meracik soal merata dari rentang halaman matan kitab yang dipilih tanpa perlu mengunggah file `.txt` secara manual lagi.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+```
+
+---
+
 ### 📌 [09 Desember 2026 - Rilis 10] Pembaruan Format Resmi Rapot (MTI, SD, dan TK 6 Halaman) & Fitur Tarik-untuk-Segarkan
 **Target Audiens**: Seluruh Asatidzah, Wali Kelas TK/SD/MTI, dan Admin Portal Belajar Sahil  
 **Kategori**: Format Resmi Rapot Lembaga, Upload Dokumentasi TK, & Performa Portal
@@ -1499,6 +1552,37 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 ---
 
 ## 🛠️ RIWAYAT LOG TEKNIS PEMBARUAN (CHANGELOG)
+
+### [2026-12-11]
+#### Ditambahkan (Added)
+- **Aset 16 Kitab Muqorror MTI & SMA (`public/muqorror/*.txt`, `src/lib/muqorror-catalog.ts`)**:
+  - Menambahkan 16 naskah `.txt` muqorror MTI & SMA ke `public/muqorror/` beserta katalog terpusat `MUQORROR_CATALOG` (pemetaan mapel MTI/SMA, rentang halaman valid, `quickSections` per bab, serta helper `isMuqorrorBookId`, `getMuqorrorById`, dan `findMuqorrorForSubject`).
+- **Pintasan Klik Cepat Capaian Harian Jurnal (`src/components/syllabus/MuqorrorJournalShortcut.tsx`)**:
+  - Membuat komponen `MuqorrorJournalShortcut` dengan deteksi otomatis kitab dari mata pelajaran, daftar bab & rentang halaman siap klik, pengisian rentang halaman manual, pratinjau teks matan Arab *on-demand* dengan cache sesi, serta tab Sesi Silabus saat silabus aktif tersedia.
+  - Mengintegrasikan `MuqorrorJournalShortcut` ke form Jurnal KBM di `src/components/GuruDashboardView.tsx` dan `src/app/dashboard/guru/akademik/page.tsx`.
+- **Tampilan Aset Muqorror di Bank Materi (`src/app/dashboard/admin/bank-materi/page.tsx`)**:
+  - Menambahkan bagian *read-only* **Aset Muqorror Bawaan (16 Kitab MTI & SMA)** agar admin dapat melihat daftar kitab siap pakai beserta rentang halaman dan mapel terkait.
+
+#### Diubah & Diperkuat (Changed)
+- **Pratinjau & Edit Soal Per 4 Butir + Font Arab Diperbesar (`src/app/dashboard/guru/akademik/page.tsx`)**:
+  - Menambahkan paginasi 4 soal per halaman (`REVIEW_PAGE_SIZE = 4`, komponen `QuestionPaginationBar`) lengkap dengan tombol `4 Sebelumnya` / `4 Selanjutnya`, pil rentang halaman (`1–4`, `5–8`, ...), serta opsi `Tampilkan Semua` pada tampilan Pratinjau Terbit Kuis maupun Modal Edit Butir Soal.
+  - Menambahkan deteksi teks Arab otomatis (`hasArabicChars`) dengan `dir="rtl"` dan pengatur skala font Arab (**A / A+ / A++**) menggunakan `font-arabic` pada `<textarea>` soal, `<input>` opsi pilihan ganda, dan `<input>` pedoman jawaban singkat.
+- **Parser Halaman Muqorror (`src/lib/utils/book-extractor.ts`)**:
+  - Menambahkan prioritas *Pattern 0* di `extractPageMarkers()` untuk mengenali penanda halaman `〔hlm. N〕` secara presisi tanpa mengganggu format penanda halaman lama.
+- **Generator Soal AI (`src/app/api/generate/route.ts`, `next.config.mjs`, `src/app/dashboard/guru/akademik/page.tsx`, `src/app/dashboard/admin/dauroh/page.tsx`)**:
+  - Menambahkan `experimental.outputFileTracingIncludes` untuk `/api/generate` agar seluruh berkas `public/muqorror/**/*` terbawa di serverless Vercel.
+  - Memperbarui `POST /api/generate` untuk membaca berkas `muqorror:*` secara langsung dari sistem berkas server melalui katalog resmi tanpa query `books_content` Firestore.
+  - Menambahkan pilihan 16 Kitab Muqorror, sinkronisasi otomatis mapel ke kitab rujukan saat `genSubject` berubah, dan chip klik cepat bab/halaman pada antarmuka Generator Ujian AI di `guru/akademik` dan `admin/dauroh`.
+- **Kelengkapan Silabus & Precision Matcher 16 Kitab (`src/lib/syllabus.ts`, `src/lib/muqorror-catalog.ts`, `src/components/syllabus/MuqorrorJournalShortcut.tsx`)**:
+  - Menambahkan 6 kitab yang sebelumnya belum masuk `DEFAULT_SEED_SYLLABI` (`Sharaf / Mukhtashar`, `Fiqh / Manhajus Salikin`, `Sirah / Al-Munirah`, `Fiqh Dakwah / Risalah fid Da'wah`, `Ushul Fiqh / Risalah Lathifah`, dan `Al-Qawaid Al-Fiqhiyah / Mandzumah 49 Bait`) untuk kelas MTI 1–2 & SMA 1–2 serta memperluas `findMatchingSyllabus`.
+  - Memperbaiki matcher `findMuqorrorForSubject` agar bebas tabrakan kata kunci ambigu (`ushul`, `qawaid`, `nahwu dasar`) dan menjaga nama mapel spesifik (`Aqidah 02`, `Fiqh 02–04`, `Sharaf - Tashrif`) tetap utuh saat menerapkan pintasan jurnal.
+
+#### Dioptimalkan (Optimized)
+- **Penghematan Firestore Reads & Percepatan Loading Halaman Rapot (`src/app/actions/cached-data-actions.ts`, `src/lib/client/action-center-cache.ts`, `src/components/AdminNotificationBell.tsx`, `src/components/AdminActionCenterWidget.tsx`, `src/app/dashboard/admin/notifikasi/page.tsx`, `src/components/AdminLiveCharts.tsx`, `src/app/actions/rapot-actions.ts`, `src/app/api/quiz/submit/route.ts`, `src/app/api/quiz/correction/route.ts`, `src/app/dashboard/admin/arsip-pembelajaran/page.tsx`)**:
+  - Mematikan polling interval otomatis 60 detik (`AdminNotificationBell`, `AdminActionCenterWidget`, `admin/notifikasi`) dan polling 5 menit + *visibility auto-refresh* (`AdminLiveCharts`), serta memperpanjang cache klien `action-center-cache` dari 15 detik menjadi 3 menit.
+  - Memangkas payload `rapot-dataset` menggunakan proyeksi field inti (`pickFields`) pada `attendance`, `leave_requests`, `assignments`, dan `student_answers` agar transfer data ke halaman Rapot jauh lebih ringan dan cepat.
+  - Menaikkan TTL `unstable_cache` server (`rapot-dataset` menjadi 30 menit, data referensi & dauroh menjadi 60 menit, grafik admin menjadi 15 menit) dan menambahkan *on-demand revalidation* (`revalidateTag("rapot-dataset")`) setiap kali santri mengirim kuis, guru mengoreksi nilai, atau admin/wali kelas menyimpan edit rapot & identitas santri.
+  - Membatasi *unbounded collection scan* pada `admin/arsip-pembelajaran` (`users` limit 500, `assignments` limit 300, `student_answers` limit 500).
 
 ### [2026-12-09]
 #### Ditambahkan (Added)

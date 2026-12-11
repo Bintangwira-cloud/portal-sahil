@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { revalidateTag } from "next/cache";
 import { getServerDb } from "@/lib/server/db";
 import { AUTH_COOKIE_NAME, verifySessionToken, SessionUser } from "@/lib/server/jwt";
 import {
@@ -143,6 +144,7 @@ export async function saveSDReportOverrideAction(rawInput: unknown): Promise<{
     };
 
     await setDoc(ref, payload);
+    revalidateTag("rapot-dataset");
 
     return {
       success: true,
@@ -171,6 +173,7 @@ export async function resetSDReportOverrideAction(
     const db = getServerDb();
     const docId = buildSDReportDocId(studentId, academicYear, semester);
     await deleteDoc(doc(db, "sd_reports", docId));
+    revalidateTag("rapot-dataset");
 
     return {
       success: true,
@@ -251,6 +254,7 @@ export async function saveDiniyahReportOverrideAction(rawInput: unknown): Promis
     };
 
     await setDoc(ref, payload);
+    revalidateTag("rapot-dataset");
 
     return {
       success: true,
@@ -276,6 +280,7 @@ export async function resetDiniyahReportOverrideAction(
 
     const db = getServerDb();
     await deleteDoc(doc(db, "diniyah_reports", studentId));
+    revalidateTag("rapot-dataset");
 
     return {
       success: true,
@@ -456,6 +461,7 @@ export async function bulkSaveStudentNomorIndukAction(rawInput: unknown): Promis
     }
 
     await batch.commit();
+    revalidateTag("rapot-dataset");
 
     return {
       success: true,
@@ -508,6 +514,7 @@ export async function updateStudentPrintIdentityAction(rawInput: unknown): Promi
       },
       { merge: true }
     );
+    revalidateTag("rapot-dataset");
 
     return {
       success: true,

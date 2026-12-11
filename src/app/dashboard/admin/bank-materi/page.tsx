@@ -13,6 +13,7 @@ import {
   MATA_PELAJARAN_SD,
   isDaurohSubject 
 } from "@/lib/constants";
+import { MUQORROR_CATALOG } from "@/lib/muqorror-catalog";
 
 export default function BankMateriAdmin() {
   const { user } = useAuth();
@@ -387,6 +388,46 @@ export default function BankMateriAdmin() {
                 })}
               </div>
             )}
+          </div>
+
+          {/* Aset Muqorror Bawaan (16 Kitab MTI & SMA) */}
+          <div className="bg-m3-surface rounded-2xl p-5 sm:p-6 border border-m3-outline shadow-m3-1 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-m3-outline">
+              <div>
+                <h2 className="text-base font-bold text-m3-onSurface flex items-center gap-2">
+                  <BookOpen className="w-5 h-5 text-m3-primary" strokeWidth={1.5} />
+                  Aset Muqorror Bawaan (16 Kitab MTI &amp; SMA)
+                </h2>
+                <p className="text-xs text-m3-onSurfaceVariant mt-0.5">
+                  Tersedia otomatis untuk klik cepat capaian harian jurnal KBM &amp; rujukan pembuatan soal Ujian AI tanpa perlu unggah ulang.
+                </p>
+              </div>
+              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-m3-secondaryContainer text-m3-onSecondaryContainer w-fit shrink-0 tabular-nums">
+                {MUQORROR_CATALOG.length} Kitab Aktif
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {MUQORROR_CATALOG.map((asset) => (
+                <div
+                  key={asset.id}
+                  className="p-3.5 rounded-xl border border-m3-outline bg-m3-surfaceLow flex items-start justify-between gap-3"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-semibold text-sm text-m3-onSurface truncate">{asset.title}</h3>
+                    </div>
+                    <p className="text-xs text-m3-primary font-medium truncate">{asset.subject}</p>
+                    <p className="text-xs text-m3-onSurfaceVariant tabular-nums">
+                      {asset.author} • Hal. {asset.minPage}–{asset.maxPage} ({asset.quickSections.length} bab cepat)
+                    </p>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-m3-primaryContainer text-m3-onPrimaryContainer shrink-0">
+                    Aktif untuk Ujian AI &amp; Jurnal
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

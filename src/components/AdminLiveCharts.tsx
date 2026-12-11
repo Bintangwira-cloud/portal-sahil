@@ -1132,35 +1132,9 @@ export function AdminLiveChartsProvider({ children }: { children: React.ReactNod
     }
   }, [timeframe]);
 
-  // Eksekusi data fetch saat inisiasi & Smart Adaptive Polling (5 menit saat tab aktif)
+  // Eksekusi data fetch saat inisiasi atau perubahan timeframe (tanpa polling background)
   useEffect(() => {
     fetchFirebaseData();
-
-    // 1. Polling setiap 5 menit (300.000 ms) hanya jika tab aktif/terlihat
-    const interval = setInterval(() => {
-      if (typeof document !== "undefined" && document.visibilityState === "visible") {
-        fetchFirebaseData();
-      }
-    }, 300000);
-
-    // 2. Event visibilitychange: Refresh otomatis jika user kembali ke tab setelah > 3 menit
-    let lastFetchTime = Date.now();
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
-        const elapsed = Date.now() - lastFetchTime;
-        if (elapsed > 180000) { // 3 menit
-          lastFetchTime = Date.now();
-          fetchFirebaseData();
-        }
-      }
-    };
-
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    return () => {
-      clearInterval(interval);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
   }, [fetchFirebaseData]);
 
   // Tombol Refresh Manual

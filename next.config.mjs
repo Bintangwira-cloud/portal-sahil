@@ -4,6 +4,9 @@ const nextConfig = {
   experimental: {
     serverComponentsExternalPackages: ["node-edge-tts", "ws"],
     optimizePackageImports: ["lucide-react", "recharts"],
+    outputFileTracingIncludes: {
+      "/api/generate": ["./public/muqorror/**/*"],
+    },
   },
 };
 

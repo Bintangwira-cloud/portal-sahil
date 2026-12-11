@@ -250,8 +250,8 @@ export default function ArsipPembelajaranCommandCenter() {
     if (!db) return;
     setLoading(true);
     try {
-      // 1. Fetch Users
-      const uSnap = await getDocs(collection(db, "users"));
+      // 1. Fetch Users (bounded)
+      const uSnap = await getDocs(query(collection(db, "users"), limit(500)));
       setUsersList(uSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
 
       // 2. Fetch Jurnals (daily_progress)
@@ -275,12 +275,12 @@ export default function ArsipPembelajaranCommandCenter() {
 
       // 3. Fetch Assignments (Tugas & Kuis Guru)
       const aSnap = await getDocs(
-        query(collection(db, "assignments"), orderBy("timestamp", "desc"))
+        query(collection(db, "assignments"), orderBy("timestamp", "desc"), limit(300))
       );
       setAssignments(aSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
 
-      // 4. Fetch Student Answers (Submissions)
-      const ansSnap = await getDocs(collection(db, "student_answers"));
+      // 4. Fetch Student Answers (Submissions, bounded)
+      const ansSnap = await getDocs(query(collection(db, "student_answers"), limit(500)));
       const answersData = ansSnap.docs.map((d) => {
         const raw = d.data();
         return {

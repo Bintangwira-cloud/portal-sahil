@@ -20,6 +20,7 @@ export interface SlicedBookResult {
 /**
  * Extracts page markers from text.
  * Supports various formats:
+ * - "〔hlm. 12〕" (Muqorror MTI & SMA clean text format)
  * - "--- Halaman 70 [OCR Language: ar-SA] ---"
  * - "### **Halaman 165**" or "## Halaman 12"
  * - "Halaman 70" / "Hal 70" / "Hal. 70" / "Hlm 70" / "Page 70"
@@ -31,20 +32,38 @@ export function extractPageMarkers(text: string): PageMarker[] {
   const pages: PageMarker[] = [];
   const seenPages = new Set<number>();
 
-  // Pattern 1: Explicit page keywords (Halaman, Hal, Hlm, Page)
-  // Handles prefixes like "---", "###", "**", "[", etc.
-  const explicitRegex = /(?:^|\r?\n)[^\n\r]*?\b(?:halaman|hal\.?|hlm\.?|page)\s*:?\s*(\d+)[^\n\r]*/gi;
-
   let m: RegExpExecArray | null;
-  while ((m = explicitRegex.exec(text)) !== null) {
+
+  // Pattern 0: Dedicated Muqorror delimiter `〔hlm. N〕` at line start
+  // Checked first so in-text mentions like "hlm. 73" never override real page delimiters
+  const bracketHlmRegex = /(?:^|\r?\n)[ \t]*〔\s*(?:hlm|hal|halaman|page)\.?\s*(\d+)\s*〕[^\n\r]*/gi;
+  while ((m = bracketHlmRegex.exec(text)) !== null) {
     const pageNum = parseInt(m[1], 10);
-    if (!isNaN(pageNum) && pageNum > 0 && pageNum < 10000) {
+    if (!isNaN(pageNum) && pageNum > 0 && pageNum < 10000 && !seenPages.has(pageNum)) {
       pages.push({
         pageNumber: pageNum,
         index: m.index,
         matchText: m[0].trim().slice(0, 80),
       });
       seenPages.add(pageNum);
+    }
+  }
+
+  // Pattern 1: Explicit page keywords (Halaman, Hal, Hlm, Page)
+  // Handles prefixes like "---", "###", "**", "[", etc.
+  if (pages.length === 0) {
+    const explicitRegex = /(?:^|\r?\n)[^\n\r]*?\b(?:halaman|hal\.?|hlm\.?|page)\s*:?\s*(\d+)[^\n\r]*/gi;
+
+    while ((m = explicitRegex.exec(text)) !== null) {
+      const pageNum = parseInt(m[1], 10);
+      if (!isNaN(pageNum) && pageNum > 0 && pageNum < 10000) {
+        pages.push({
+          pageNumber: pageNum,
+          index: m.index,
+          matchText: m[0].trim().slice(0, 80),
+        });
+        seenPages.add(pageNum);
+      }
     }
   }
 
