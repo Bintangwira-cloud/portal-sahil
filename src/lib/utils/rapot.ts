@@ -590,108 +590,142 @@ export function findBestStudentAnswer(answers: any[], assignment: any): any | nu
   });
 }
 
+export const SD_HABITUATION_RATINGS = [
+  "Berkembang dengan Baik",
+  "Berkembang Sesuai Harapan",
+  "Memerlukan Pendampingan",
+] as const;
+
 export const DEFAULT_SD_HABITUATION_ASPECTS = [
-  "Adab kepada guru dan teman",
+  "Adab Islami",
+  "Adab kepada Guru dan Teman",
   "Kedisiplinan",
   "Kemandirian",
-  "Tanggungjawab dan kepedulian",
-  "Pengendalian diri",
+  "Tanggung Jawab dan Kepedulian",
+  "Pengendalian Diri",
 ] as const;
 
 const SD_HABITUATION_RATING_TEMPLATES: Record<
   string,
-  { sangatBaik: string; baik: string; cukup: string; perluBimbingan: string }
+  { berkembangBaik: string; sesuaiHarapan: string; perluPendampingan: string }
 > = {
+  "adab islami": {
+    berkembangBaik:
+      "Terbiasa mengucapkan salam, membaca doa, mengikuti dzikir pagi, dan melaksanakan pembiasaan ibadah dengan tertib dan mandiri.",
+    sesuaiHarapan:
+      "Mulai terbiasa mengikuti pembiasaan ibadah dan adab Islami, meskipun terkadang masih perlu diingatkan.",
+    perluPendampingan:
+      "Masih memerlukan arahan dan pendampingan dalam mengikuti pembiasaan ibadah dan menerapkan adab Islami.",
+  },
   "adab kepada guru dan teman": {
-    sangatBaik:
-      "Ananda sudah menunjukkan sikap hormat kepada guru, berkata santun, serta bergaul ramah dan saling menghargai dengan teman.",
-    baik:
-      "Ananda terbiasa bersikap sopan kepada guru dan menjalin hubungan baik dengan teman sebaya di kelas.",
-    cukup:
-      "Ananda cukup santun dalam bersikap, namun sesekali perlu diingatkan untuk menjaga ucapan dan adab terhadap guru maupun teman.",
-    perluBimbingan:
-      "Ananda masih memerlukan pendampingan rutin dalam membiasakan sikap hormat kepada guru serta adab bergaul dengan teman.",
+    berkembangBaik:
+      "Menunjukkan sikap hormat kepada guru, berbicara santun, menghargai teman, mau berbagi, dan tidak mengganggu orang lain.",
+    sesuaiHarapan:
+      "Mulai menunjukkan sikap santun kepada guru dan teman, meskipun terkadang masih perlu diingatkan.",
+    perluPendampingan:
+      "Masih memerlukan arahan dalam berbicara santun, menghargai teman, mengikuti arahan guru, dan menjaga sikap dalam pergaulan.",
   },
   kedisiplinan: {
-    sangatBaik:
-      "Ananda sangat tertib mengikuti jadwal kegiatan, hadir tepat waktu, serta menaati peraturan kelas dengan kesadaran sendiri.",
-    baik:
-      "Ananda sudah membiasakan hadir tepat waktu dan mengikuti tata tertib kelas dengan baik.",
-    cukup:
-      "Ananda cukup tertib dalam kegiatan harian, namun masih sesekali memerlukan arahan untuk mematuhi aturan tepat waktu.",
-    perluBimbingan:
-      "Ananda memerlukan pembiasaan dan pengawasan lebih lanjut agar lebih tertib waktu serta konsisten menaati aturan sekolah.",
+    berkembangBaik:
+      "Terbiasa mengikuti aturan sekolah, datang tepat waktu, tertib dalam kegiatan, dan mengikuti instruksi guru.",
+    sesuaiHarapan:
+      "Mulai terbiasa mengikuti aturan dan kegiatan sekolah, meskipun terkadang masih perlu diingatkan.",
+    perluPendampingan:
+      "Masih memerlukan arahan secara berulang untuk mengikuti aturan, tertib dalam kegiatan, dan menjalankan instruksi guru.",
   },
   kemandirian: {
-    sangatBaik:
-      "Ananda sudah mampu menyiapkan perlengkapan belajar, menyelesaikan tugas, dan merapikan barang pribadi secara mandiri.",
-    baik:
-      "Ananda mampu mengerjakan tugas harian dan merawat barang pribadinya dengan baik dan sedikit arahan.",
-    cukup:
-      "Ananda mulai berlatih mandiri dalam aktivitas belajar, namun masih sering perlu diingatkan saat menyiapkan atau menyelesaikan tugas.",
-    perluBimbingan:
-      "Ananda masih membutuhkan bimbingan intensif untuk menumbuhkan kemandirian dalam aktivitas belajar dan tanggung jawab pribadi.",
+    berkembangBaik:
+      "Mampu menyiapkan dan merapikan perlengkapan sendiri, menjaga barang pribadi, serta melakukan kegiatan sehari-hari secara mandiri.",
+    sesuaiHarapan:
+      "Mulai mampu melakukan kegiatan pribadi secara mandiri, meskipun masih membutuhkan bantuan dalam beberapa hal.",
+    perluPendampingan:
+      "Masih memerlukan bantuan dan arahan dalam menyiapkan perlengkapan, merapikan barang, dan melakukan kegiatan pribadi.",
   },
-  "tanggungjawab dan kepedulian": {
-    sangatBaik:
-      "Ananda amanah dalam menjalankan tugas piket maupun amanah belajar serta peka membantu teman yang membutuhkan.",
-    baik:
-      "Ananda bertanggung jawab menyelesaikan amanah yang diberikan dan menunjukkan kepedulian terhadap lingkungan kelas.",
-    cukup:
-      "Ananda cukup mau menjalankan tugas kelompok, namun kepedulian dan ketuntasan amanahnya masih perlu terus ditingkatkan.",
-    perluBimbingan:
-      "Ananda masih perlu bimbingan berkesinambungan agar lebih bertanggung jawab menyelesaikan tugas serta peduli terhadap sesama.",
+  "tanggung jawab dan kepedulian": {
+    berkembangBaik:
+      "Menyelesaikan tugas, menjaga barang pribadi, menjaga kebersihan, dan menunjukkan kepedulian terhadap teman serta lingkungan.",
+    sesuaiHarapan:
+      "Mulai menunjukkan tanggung jawab terhadap tugas dan barang pribadi, meskipun terkadang masih perlu diingatkan.",
+    perluPendampingan:
+      "Masih memerlukan arahan untuk menyelesaikan tugas, menjaga barang pribadi, dan membiasakan diri menjaga kebersihan lingkungan.",
   },
   "pengendalian diri": {
-    sangatBaik:
-      "Ananda mampu mengendalikan emosi dengan tenang, bersabar saat menunggu giliran, dan menyikapi perbedaan secara bijak.",
-    baik:
-      "Ananda umumnya dapat menjaga ketenangan diri, bersabar, dan menahan diri dalam interaksi harian di sekolah.",
-    cukup:
-      "Ananda cukup bisa menahan diri, meskipun sesekali masih mudah terpancing emosi ketika menghadapi situasi yang kurang nyaman.",
-    perluBimbingan:
-      "Ananda memerlukan bimbingan khusus untuk melatih kesabaran, ketenangan emosi, serta pengendalian diri di lingkungan belajar.",
+    berkembangBaik:
+      "Mampu menunggu giliran, mengendalikan emosi, menerima arahan, dan mengikuti kegiatan tanpa mengganggu orang lain.",
+    sesuaiHarapan:
+      "Mulai mampu menunggu giliran dan mengendalikan emosi, meskipun terkadang masih membutuhkan pengingat.",
+    perluPendampingan:
+      "Masih memerlukan bantuan untuk mengelola emosi, menunggu giliran, menerima arahan, dan mengendalikan perilaku saat bermain maupun belajar.",
   },
 };
 
 const ALL_SD_HABITUATION_AUTO_NOTES = new Set(
   Object.values(SD_HABITUATION_RATING_TEMPLATES).flatMap((item) => [
-    item.sangatBaik,
-    item.baik,
-    item.cukup,
-    item.perluBimbingan,
+    item.berkembangBaik,
+    item.sesuaiHarapan,
+    item.perluPendampingan,
   ])
 );
 
-function getGenericSDHabituationNote(aspect: string, rating: string): string {
-  const cleanAspect = (aspect || "pembiasaan harian").trim().toLowerCase();
+/**
+ * Normalizes SD habituation category ratings (including legacy labels) into the 3 official categories.
+ */
+export function normalizeSDHabituationRating(rating?: string | null): string {
   const r = (rating || "").trim().toLowerCase();
-  if (r === "sangat baik") {
-    return `Ananda sudah menunjukkan ${cleanAspect} dengan sangat baik dan konsisten dalam keseharian di sekolah.`;
+  if (r === "berkembang dengan baik" || r === "sangat baik") {
+    return "Berkembang dengan Baik";
   }
-  if (r === "baik") {
-    return `Ananda sudah menunjukkan ${cleanAspect} dengan baik serta terus berkembang positif.`;
+  if (r === "berkembang sesuai harapan" || r === "baik") {
+    return "Berkembang Sesuai Harapan";
   }
-  if (r === "cukup") {
-    return `Ananda cukup menunjukkan ${cleanAspect}, namun masih perlu penguatan dan pembiasaan rutin.`;
+  if (r === "memerlukan pendampingan" || r === "cukup" || r === "perlu bimbingan") {
+    return "Memerlukan Pendampingan";
   }
-  return `Ananda masih memerlukan bimbingan dan pendampingan khusus dalam membiasakan ${cleanAspect}.`;
+  return "Berkembang dengan Baik";
 }
 
 /**
- * Generates an automatic Indonesian description matching the SD habituation aspect and rating.
+ * Normalizes SD habituation aspect names into the official casing/spelling.
+ */
+export function normalizeSDHabituationAspect(aspect?: string | null): string {
+  const trimmed = (aspect || "").trim();
+  const lower = trimmed.toLowerCase();
+  if (lower === "adab islami") return "Adab Islami";
+  if (lower === "adab kepada guru dan teman") return "Adab kepada Guru dan Teman";
+  if (lower === "kedisiplinan") return "Kedisiplinan";
+  if (lower === "kemandirian") return "Kemandirian";
+  if (lower === "tanggungjawab dan kepedulian" || lower === "tanggung jawab dan kepedulian") {
+    return "Tanggung Jawab dan Kepedulian";
+  }
+  if (lower === "pengendalian diri") return "Pengendalian Diri";
+  return trimmed;
+}
+
+function getGenericSDHabituationNote(aspect: string, rating: string): string {
+  const cleanAspect = (aspect || "pembiasaan harian").trim().toLowerCase();
+  const normRating = normalizeSDHabituationRating(rating);
+  if (normRating === "Berkembang dengan Baik") {
+    return `Terbiasa menunjukkan ${cleanAspect} dengan tertib dan konsisten dalam kegiatan sekolah.`;
+  }
+  if (normRating === "Berkembang Sesuai Harapan") {
+    return `Mulai terbiasa menunjukkan ${cleanAspect}, meskipun terkadang masih perlu diingatkan.`;
+  }
+  return `Masih memerlukan arahan dan pendampingan dalam membiasakan ${cleanAspect}.`;
+}
+
+/**
+ * Generates an official Indonesian description matching the SD habituation aspect and category.
  */
 export function getSDHabituationAutoNote(aspect: string, rating: string): string {
-  const key = (aspect || "").trim().toLowerCase();
+  const key = normalizeSDHabituationAspect(aspect).toLowerCase();
+  const normRating = normalizeSDHabituationRating(rating);
   const template = SD_HABITUATION_RATING_TEMPLATES[key];
   if (!template) {
-    return getGenericSDHabituationNote(aspect, rating);
+    return getGenericSDHabituationNote(aspect, normRating);
   }
-  const r = (rating || "").trim().toLowerCase();
-  if (r === "sangat baik") return template.sangatBaik;
-  if (r === "baik") return template.baik;
-  if (r === "cukup") return template.cukup;
-  return template.perluBimbingan;
+  if (normRating === "Berkembang dengan Baik") return template.berkembangBaik;
+  if (normRating === "Berkembang Sesuai Harapan") return template.sesuaiHarapan;
+  return template.perluPendampingan;
 }
 
 /**
@@ -702,29 +736,50 @@ export function isAutoGeneratedSDHabituationNote(aspect: string, note?: string |
   if (!trimmed || trimmed === "-") return true;
   if (ALL_SD_HABITUATION_AUTO_NOTES.has(trimmed)) return true;
   const cleanAspect = (aspect || "pembiasaan harian").trim().toLowerCase();
-  return trimmed.startsWith(`Ananda sudah menunjukkan ${cleanAspect}`) ||
-    trimmed.startsWith(`Ananda cukup menunjukkan ${cleanAspect}`) ||
-    trimmed.startsWith(`Ananda masih memerlukan bimbingan dan pendampingan khusus dalam membiasakan ${cleanAspect}`);
+  return (
+    trimmed.startsWith(`Terbiasa menunjukkan ${cleanAspect}`) ||
+    trimmed.startsWith(`Mulai terbiasa menunjukkan ${cleanAspect}`) ||
+    trimmed.startsWith(`Masih memerlukan arahan dan pendampingan dalam membiasakan ${cleanAspect}`)
+  );
 }
 
 export function resolveSDHabituationRows(
   existing?: Array<{ aspect: string; rating: string; note?: string }> | null
 ): Array<{ aspect: string; rating: string; note: string }> {
   if (Array.isArray(existing) && existing.length > 0) {
-    return existing.map((item) => {
-      const aspect = item.aspect;
-      const rating = item.rating || "Sangat Baik";
+    const normalizedRows = existing.map((item) => {
+      const aspect = normalizeSDHabituationAspect(item.aspect);
+      const rating = normalizeSDHabituationRating(item.rating);
       const rawNote = (item.note || "").trim();
+      const useAuto = !rawNote || rawNote === "-";
       return {
         aspect,
         rating,
-        note: rawNote && rawNote !== "-" ? rawNote : getSDHabituationAutoNote(aspect, rating),
+        note: useAuto ? getSDHabituationAutoNote(aspect, rating) : rawNote,
       };
     });
+
+    const hasAdabIslami = normalizedRows.some(
+      (r) => r.aspect.toLowerCase() === "adab islami"
+    );
+    if (!hasAdabIslami) {
+      const guruTemanRow = normalizedRows.find(
+        (r) => r.aspect.toLowerCase() === "adab kepada guru dan teman"
+      );
+      const initialRating = guruTemanRow?.rating || "Berkembang dengan Baik";
+      normalizedRows.unshift({
+        aspect: "Adab Islami",
+        rating: initialRating,
+        note: getSDHabituationAutoNote("Adab Islami", initialRating),
+      });
+    }
+
+    return normalizedRows;
   }
+
   return DEFAULT_SD_HABITUATION_ASPECTS.map((aspect) => ({
     aspect,
-    rating: "Sangat Baik",
-    note: getSDHabituationAutoNote(aspect, "Sangat Baik"),
+    rating: "Berkembang dengan Baik",
+    note: getSDHabituationAutoNote(aspect, "Berkembang dengan Baik"),
   }));
 }

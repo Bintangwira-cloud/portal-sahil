@@ -1702,9 +1702,9 @@ export default function RapotSDPage() {
                         id="rapot-sd-page-2"
                         className="w-full max-w-[210mm] min-h-[960px] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl p-6 sm:p-8 flex flex-col justify-between leading-snug print:shadow-none print:rounded-none print:p-[5mm] print:min-h-0 print:m-0 print:w-full"
                       >
-                        <div className="space-y-6">
+                        <div className="space-y-4">
                           {/* Header Ringkas Konteks Santri di Halaman 2 */}
-                          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-slate-800 text-[11px]">
+                          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-slate-800 text-[11px]">
                             <div>
                               <p className="font-black uppercase tracking-wide text-slate-900 text-xs">
                                 Laporan Hasil Belajar Peserta Didik
@@ -1720,26 +1720,26 @@ export default function RapotSDPage() {
                           </div>
 
                           {/* C. Perkembangan Pembiasaan dan Adab */}
-                          <div className="space-y-2 print-avoid-break">
+                          <div className="space-y-1.5 print-avoid-break">
                             <h5 className="font-black text-xs uppercase tracking-wide text-slate-800">
                               C. Perkembangan Pembiasaan dan Adab
                             </h5>
-                            <table className="w-full table-fixed border-collapse border border-slate-300 text-left text-[11px]">
+                            <table className="w-full table-fixed border-collapse border border-slate-300 text-left text-[10.5px]">
                               <thead>
                                 <tr className="bg-slate-100 text-slate-800 font-bold border-b border-slate-300">
-                                  <th className="border border-slate-300 px-2.5 py-2 text-center w-9">No</th>
-                                  <th className="border border-slate-300 px-2.5 py-2 w-[30%]">Aspek Pembiasaan &amp; Adab</th>
-                                  <th className="border border-slate-300 px-2.5 py-2 text-center w-24">Capaian</th>
-                                  <th className="border border-slate-300 px-2.5 py-2">Keterangan</th>
+                                  <th className="border border-slate-300 px-2 py-1.5 text-center w-8">No</th>
+                                  <th className="border border-slate-300 px-2 py-1.5 w-[25%]">Aspek Pembiasaan &amp; Adab</th>
+                                  <th className="border border-slate-300 px-2 py-1.5 text-center w-[22%]">Capaian</th>
+                                  <th className="border border-slate-300 px-2 py-1.5">Keterangan</th>
                                 </tr>
                               </thead>
                               <tbody>
                                 {habituationRows.map((row, idx) => (
                                   <tr key={`${row.aspect}_${idx}`} className="border-b border-slate-300">
-                                    <td className="border border-slate-300 px-2.5 py-2 text-center font-medium">{idx + 1}</td>
-                                    <td className="border border-slate-300 px-2.5 py-2 font-semibold text-slate-900">{row.aspect}</td>
-                                    <td className="border border-slate-300 px-2.5 py-2 text-center font-bold text-slate-800">{row.rating}</td>
-                                    <td className="border border-slate-300 px-2.5 py-2 text-[10px] leading-snug text-slate-600">
+                                    <td className="border border-slate-300 px-2 py-1.5 text-center font-medium">{idx + 1}</td>
+                                    <td className="border border-slate-300 px-2 py-1.5 font-semibold text-slate-900 break-words">{row.aspect}</td>
+                                    <td className="border border-slate-300 px-2 py-1.5 text-center font-bold text-slate-800 break-words">{row.rating}</td>
+                                    <td className="border border-slate-300 px-2 py-1.5 text-[10px] leading-snug text-slate-600 break-words">
                                       {row.note?.trim() && row.note.trim() !== "-"
                                         ? row.note
                                         : getSDHabituationAutoNote(row.aspect, row.rating)}

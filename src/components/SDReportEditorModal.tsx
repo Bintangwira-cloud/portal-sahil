@@ -28,6 +28,7 @@ import {
 import {
   DINIYAH_SD_SUBJECTS,
   UMUM_SD_SUBJECTS,
+  SD_HABITUATION_RATINGS,
   getSDPredicate,
   calculateAttendancePercentage,
   clampScore,
@@ -881,7 +882,7 @@ export default function SDReportEditorModal({
                       C. Perkembangan Pembiasaan dan Adab
                     </h3>
                     <p className="text-xs text-m3-onSurfaceVariant mt-0.5">
-                      Penilaian 5 aspek pembiasaan harian dan adab santri di sekolah.
+                      Penilaian 6 aspek karakter &amp; pembiasaan satu semester penuh (3 kategori resmi).
                     </p>
                   </div>
 
@@ -889,7 +890,7 @@ export default function SDReportEditorModal({
                     {habituationRows.map((row, idx) => (
                       <div
                         key={idx}
-                        className="p-3 rounded-xl bg-m3-surface border border-m3-outline grid grid-cols-1 sm:grid-cols-[1fr_160px_1fr] gap-2.5 items-center"
+                        className="p-3 rounded-xl bg-m3-surface border border-m3-outline grid grid-cols-1 sm:grid-cols-[1fr_215px_1.25fr] gap-2.5 items-center"
                       >
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-bold text-m3-onSurfaceVariant w-5 shrink-0 tabular-nums">
@@ -930,10 +931,11 @@ export default function SDReportEditorModal({
                           }}
                           className="w-full min-h-[40px] px-2.5 text-xs font-semibold bg-m3-surfaceLow border border-m3-outline rounded-lg text-m3-onSurface"
                         >
-                          <option value="Sangat Baik">Sangat Baik</option>
-                          <option value="Baik">Baik</option>
-                          <option value="Cukup">Cukup</option>
-                          <option value="Perlu Bimbingan">Perlu Bimbingan</option>
+                          {SD_HABITUATION_RATINGS.map((option) => (
+                            <option key={option} value={option}>
+                              {option}
+                            </option>
+                          ))}
                         </select>
 
                         <input
@@ -951,6 +953,10 @@ export default function SDReportEditorModal({
                       </div>
                     ))}
                   </div>
+
+                  <p className="text-[11px] text-m3-onSurfaceVariant leading-relaxed pt-1">
+                    <strong>Panduan Guru:</strong> Nilai berdasarkan pengamatan selama satu semester penuh, evaluasi tiap aspek secara terpisah &amp; objektif, dan pilih kategori yang paling menggambarkan perkembangan ananda.
+                  </p>
                 </div>
 
                 {/* Attendance Override */}

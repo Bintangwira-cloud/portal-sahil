@@ -7,6 +7,34 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [12 Desember 2026 - Rilis 18] Rubrik Resmi Karakter & Pembiasaan SD (6 Aspek × 3 Kategori)
+**Target Audiens**: Kepala Sekolah, Wali Kelas, & Asatidzah SD Sahabat Ilmu  
+**Kategori**: Standardisasi Rubrik Penilaian Karakter Rapot SD
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ustadzah dan Admin SD Sahabat Ilmu yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, bagian **C. Perkembangan Pembiasaan dan Adab** pada **Buku Rapot SD** kini telah disesuaikan sepenuhnya dengan **Panduan Resmi Penilaian Karakter dan Pembiasaan Siswa** dari Kepala Sekolah:
+
+📋 *1. 6 ASPEK RESMI PEMBIASAAN & KARAKTER* 📋
+1. Adab Islami
+2. Adab kepada Guru dan Teman
+3. Kedisiplinan
+4. Kemandirian
+5. Tanggung Jawab dan Kepedulian
+6. Pengendalian Diri
+
+🏷️ *2. 3 KATEGORI RESMI & KETERANGAN BAKU OTOMATIS* 🏷️
+- Setiap aspek menggunakan 3 kategori baku: **Berkembang dengan Baik**, **Berkembang Sesuai Harapan**, dan **Memerlukan Pendampingan**.
+- Kolom **Keterangan** otomatis terisi sesuai kalimat resmi panduan saat kategori dipilih maupun pada seluruh 26 data rapot SD yang sudah tersimpan (tinggal disesuaikan pada aspek *Adab Islami* jika perlu perubahan kategori per santri).
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [12 Desember 2026 - Rilis 17] Perbaikan Cetak Langsung Anti-Blank, PDF SD Pas 2 Halaman A4, & Keterangan Otomatis Adab/Pembiasaan
 **Target Audiens**: Wali Kelas, Asatidzah, & Admin Akademik Portal Belajar Sahil  
 **Kategori**: Penyempurnaan Cetak Langsung, Unduh PDF, & Rapot SD
@@ -1667,6 +1695,10 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-12]
 #### Diperbaiki & Diperkuat (Fixed)
+- **Rubrik Resmi Karakter & Pembiasaan SD 6 Aspek × 3 Kategori (`src/lib/utils/rapot.ts`, `src/components/SDReportEditorModal.tsx`, `src/app/dashboard/guru/rapot-sd/page.tsx`)**:
+  - Memperbarui `DEFAULT_SD_HABITUATION_ASPECTS` menjadi 6 aspek resmi (*Adab Islami*, *Adab kepada Guru dan Teman*, *Kedisiplinan*, *Kemandirian*, *Tanggung Jawab dan Kepedulian*, *Pengendalian Diri*) beserta `SD_HABITUATION_RATINGS` 3 kategori (*Berkembang dengan Baik*, *Berkembang Sesuai Harapan*, *Memerlukan Pendampingan*).
+  - Mengisi templat deskripsi baku `getSDHabituationAutoNote()`, normalizer aspek/kategori lama (`normalizeSDHabituationAspect`, `normalizeSDHabituationRating`), dan panduan guru di editor modal serta penyesuaian lebar kolom tabel Bagian C pada Halaman 2 cetak SD.
+  - Memigrasikan seluruh 26 dokumen `sd_reports` di Firestore ke format resmi 6 aspek × 3 kategori beserta teks keterangan baku.
 - **Perbaikan Cetak Langsung Anti-Blank, PDF SD Pas 2 Halaman, & Keterangan Otomatis Bagian C (`src/app/globals.css`, `src/lib/utils/rapot.ts`, `src/app/dashboard/guru/rapot-sd/page.tsx`, `src/components/SDReportEditorModal.tsx`)**:
   - Memperbarui aturan `@media print` menggunakan `body:has(#printable-rapot-container)` untuk membuka bungkus `flex`/`fixed`/`overflow-hidden`/`transform` pada ancestor layout sehingga `window.print()` tidak lagi menghasilkan halaman kosong putih (*blank*).
   - Menambahkan mode `fitSinglePage` pada `addCanvasToPdfA4Fit()` dan merapikan kepadatan tabel `#rapot-sd-page-1` (`isDenseSD` untuk `>= 11` mapel + `RapotKopHeader compact`) agar unduh PDF rapot SD pas 2 halaman penuh tanpa memotong baris tabel ke halaman ke-3.
