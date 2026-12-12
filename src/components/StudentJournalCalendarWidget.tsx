@@ -726,7 +726,7 @@ export function StudentJournalCalendarWidget({
                   return (
                     <Link
                       key={task.id}
-                      href={`/dashboard/siswa/tugas/${task.id}`}
+                      href={isDone ? `/dashboard/siswa/tugas/${task.id}?view=result` : `/dashboard/siswa/tugas/${task.id}`}
                       className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-m3-surface hover:bg-m3-tertiaryContainer/30 border border-m3-outline transition-colors"
                     >
                       <div className="min-w-0">

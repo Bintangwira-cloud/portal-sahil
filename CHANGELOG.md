@@ -7,6 +7,29 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [12 Desember 2026 - Rilis 15] Perlindungan Anti-Timpa Jawaban Ujian, Auto-Deteksi Mode Review, & Tampilan Waktu Submit WIB
+**Target Audiens**: Seluruh Asatidzah, Santri, & Wali Murid Portal Belajar Sahil  
+**Kategori**: Keamanan & Integritas Pengerjaan Ujian/Tugas
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah, Santri, dan Wali Murid Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, kami telah memperbarui sistem pengerjaan **Tugas & Ujian Online** agar jauh lebih aman dari risiko jawaban tertimpa secara tidak sengaja:
+
+🛡️ *1. PENGAMAN ANTI-TIMPA (1 KALI KIRIM)* 🛡️
+- Jawaban yang sudah berhasil dikirim tidak lagi bisa tertimpa apabila halaman ujian terbuka kembali tanpa sengaja (misal melalui tombol Back browser atau widget kalender).
+
+🔍 *2. OTOMATIS MASUK MODE HASIL & INFO WAKTU WIB* 🔍
+- Setiap kali santri membuka kembali halaman tugas/ujian yang sudah dikumpulkan, sistem otomatis menampilkan **Mode Review (Hasil & Pembahasan)** beserta informasi durasi dan **jam pengiriman dalam WIB**, bukan lembar soal kosong lagi.
+- Jika terdapat riwayat timer lokal yang sudah kedaluwarsa, penghitung waktu otomatis disetel ulang secara akurat.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [11 Desember 2026 - Rilis 14] Penghapusan Peringkat Kelas pada Kertas Cetak Rapot SD
 **Target Audiens**: Seluruh Asatidzah & Admin Akademik SD Sahabat Ilmu  
 **Kategori**: Penyempurnaan Format Cetak Rapot
@@ -1593,6 +1616,15 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 ---
 
 ## 🛠️ RIWAYAT LOG TEKNIS PEMBARUAN (CHANGELOG)
+
+### [2026-12-12]
+#### Diperbaiki & Diperkuat (Fixed)
+- **Perlindungan Anti-Timpa Jawaban Kuis (`src/app/api/quiz/submit/route.ts`)**:
+  - Menambahkan validasi status penugasan (`ditutup`/`belum_dibuka`), pengecekan kiriman sebelumnya, serta `runTransaction()` atomik agar submit kedua untuk `assignmentId` & `studentId` yang sama ditolak (`409 Conflict`) sehingga waktu submit, durasi, dan nilai pertama tidak tertimpa.
+- **Auto-Deteksi Mode Review & Perbaikan Timer (`src/app/dashboard/siswa/tugas/[id]/page.tsx`, `src/app/api/quiz/[id]/route.ts`, `src/components/StudentJournalCalendarWidget.tsx`)**:
+  - Halaman `siswa/tugas/[id]` kini selalu memeriksa Firestore saat dimuat untuk mendeteksi apakah santri sudah pernah submit meskipun URL tidak membawa `?view=result`, lalu otomatis beralih ke Mode Review, membersihkan sisa cache `localStorage`, menangani respons `409`, serta menampilkan stempel waktu pengiriman WIB pada panel hasil.
+  - Menambahkan validasi timestamp `quiz_start_*` (>24 jam tanpa progres/invalid/masa depan) agar durasi pengerjaan tidak membengkak akibat data sesi lama, dan menambahkan `hasAcknowledged` ke dependency timer.
+  - Memperbarui `/api/quiz/[id]` agar `view=result&assignmentId=...` memverifikasi dokumen jawaban di Firestore berdasarkan `assignmentId`, `quizId`, maupun query fallback sebelum melepas kunci pembahasan, serta mengarahkan link tugas selesai di `StudentJournalCalendarWidget.tsx` langsung ke `?view=result`.
 
 ### [2026-12-11]
 #### Ditambahkan (Added)

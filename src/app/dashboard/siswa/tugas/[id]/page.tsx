@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { getDb } from "@/lib/firebase";
-import { doc, getDoc, collection, addDoc, query, where, getDocs } from "firebase/firestore";
+import { doc, getDoc, collection, query, where, getDocs, limit } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Send, CheckCircle, Clock, MessageSquare, Award, AlertCircle, BookOpen, Calendar, User, ShieldCheck } from "lucide-react";
@@ -51,11 +51,19 @@ export default function KerjakanKuis({ params }: { params: { id: string } }) {
       setHasAcknowledged(alreadyAcked);
 
       if (alreadyAcked) {
+        const now = Date.now();
+        const ONE_DAY_MS = 24 * 60 * 60 * 1000;
         const savedStart = localStorage.getItem(`quiz_start_${assignment.id}_${user.id}`);
-        if (savedStart) {
-          setStartTime(parseInt(savedStart, 10));
+        const parsedStart = savedStart ? parseInt(savedStart, 10) : NaN;
+        const isValidSavedStart =
+          Number.isFinite(parsedStart) &&
+          parsedStart > 0 &&
+          parsedStart <= now &&
+          (saved ? true : now - parsedStart < ONE_DAY_MS);
+
+        if (isValidSavedStart) {
+          setStartTime(parsedStart);
         } else {
-          const now = Date.now();
           setStartTime(now);
           localStorage.setItem(`quiz_start_${assignment.id}_${user.id}`, now.toString());
         }
@@ -105,30 +113,64 @@ export default function KerjakanKuis({ params }: { params: { id: string } }) {
 
       if (aData) {
         setAssignment(aData);
-        
+
         const searchParams = new URLSearchParams(window.location.search);
         const isReview = searchParams.get("view") === "result";
         const isOffline = (aData as any).type === "offline";
-        if (isReview || isOffline) {
-          setViewMode(true);
-          const ansQ = query(collection(db, "student_answers"), where("assignmentId", "==", aData.id), where("studentId", "==", user?.id || ""));
-          let ansSnap = await getDocs(ansQ);
-          if (ansSnap.empty && aData.quizId) {
-            const fallbackQ = query(collection(db, "student_answers"), where("quizId", "==", aData.quizId), where("studentId", "==", user?.id || ""));
-            ansSnap = await getDocs(fallbackQ);
-          }
-          if (!ansSnap.empty) {
-            const data = ansSnap.docs[0].data();
-            setPastResult(data);
-            if (data.answers) setAnswers(data.answers);
+        const studentId = user?.id || "";
+
+        let existingResult: Record<string, any> | null = null;
+        if (studentId) {
+          const directAnsDoc = await getDoc(doc(db, "student_answers", `${aData.id}_${studentId}`));
+          if (directAnsDoc.exists()) {
+            existingResult = directAnsDoc.data();
+          } else {
+            let ansSnap = await getDocs(
+              query(
+                collection(db, "student_answers"),
+                where("assignmentId", "==", aData.id),
+                where("studentId", "==", studentId),
+                limit(1)
+              )
+            );
+            if (ansSnap.empty && aData.quizId) {
+              ansSnap = await getDocs(
+                query(
+                  collection(db, "student_answers"),
+                  where("quizId", "==", aData.quizId),
+                  where("studentId", "==", studentId),
+                  limit(1)
+                )
+              );
+            }
+            if (!ansSnap.empty) {
+              existingResult = ansSnap.docs[0].data();
+            }
           }
         }
-        
+
+        const effectiveViewMode = isReview || isOffline || Boolean(existingResult);
+        if (effectiveViewMode) {
+          setViewMode(true);
+          if (existingResult) {
+            setPastResult(existingResult);
+            if (existingResult.answers) setAnswers(existingResult.answers);
+          }
+          try {
+            localStorage.removeItem(`quiz_progress_${aData.id}_${studentId}`);
+            localStorage.removeItem(`quiz_start_${aData.id}_${studentId}`);
+            localStorage.removeItem(`quiz_ack_${aData.id}_${studentId}`);
+          } catch {}
+        }
+
         // Fetch sanitized quiz from secure server endpoint (Hanya untuk kuis online)
         const targetQuizId: string = (aData.quizId || aData.id || "") as string;
         if (targetQuizId && !isOffline) {
           try {
-            const qRes = await fetch(`/api/quiz/${targetQuizId}${isReview ? "?view=result" : ""}`);
+            const quizQuery = effectiveViewMode
+              ? `?view=result&assignmentId=${encodeURIComponent(aData.id || params.id)}`
+              : "";
+            const qRes = await fetch(`/api/quiz/${targetQuizId}${quizQuery}`);
             if (qRes.ok) {
               const qData = await qRes.json();
               setQuiz(qData.quiz as Quiz);
@@ -167,7 +209,7 @@ export default function KerjakanKuis({ params }: { params: { id: string } }) {
     return () => {
       if (timer) clearInterval(timer);
     };
-  }, [loading, viewMode, assignment, quiz, startTime]);
+  }, [loading, viewMode, assignment, quiz, hasAcknowledged, startTime]);
 
   const handleSelectOption = (qIndex: number, val: string) => {
     if (viewMode) return;
@@ -195,6 +237,22 @@ export default function KerjakanKuis({ params }: { params: { id: string } }) {
       });
 
       const resData = await res.json();
+      if (res.status === 409 && resData.alreadySubmitted) {
+        try {
+          localStorage.removeItem(`quiz_progress_${assignment.id}_${user.id}`);
+          localStorage.removeItem(`quiz_start_${assignment.id}_${user.id}`);
+          localStorage.removeItem(`quiz_ack_${assignment.id}_${user.id}`);
+        } catch {}
+        toast.info(
+          resData.error || "Jawaban Anda sudah tercatat sebelumnya. Menampilkan hasil ujian.",
+          "Sudah Dikumpulkan"
+        );
+        router.replace(`/dashboard/siswa/tugas/${assignment.id}?view=result`);
+        await fetchData();
+        setSubmitting(false);
+        return;
+      }
+
       if (!res.ok || !resData.success) {
         throw new Error(resData.error || "Gagal mengumpulkan tugas.");
       }
@@ -475,12 +533,26 @@ export default function KerjakanKuis({ params }: { params: { id: string } }) {
                 </div>
               )}
 
-              {viewMode && pastResult?.timeSpent && (
-                <div className="bg-m3-surfaceLow rounded-2xl p-5 text-m3-onSurface flex flex-col items-center justify-center border border-m3-outline min-w-[200px]">
-                  <span className="text-m3-onSurfaceVariant text-sm font-semibold mb-1">Total Waktu</span>
-                  <div className="text-2xl font-mono font-bold tabular-nums">
-                    {formatTime(pastResult.timeSpent)}
+              {viewMode && pastResult && (
+                <div className="bg-m3-surfaceLow rounded-2xl p-4 sm:p-5 text-m3-onSurface flex flex-col items-center justify-center border border-m3-outline min-w-[220px] gap-1">
+                  <span className="text-m3-onSurfaceVariant text-xs font-semibold">Total Waktu</span>
+                  <div className="text-xl sm:text-2xl font-mono font-bold tabular-nums">
+                    {formatTime(Number(pastResult.timeSpent) || 0)}
                   </div>
+                  {(pastResult.submittedAt || pastResult.timestamp) && (
+                    <span className="text-[11px] text-m3-onSurfaceVariant tabular-nums">
+                      Dikumpulkan:{" "}
+                      {new Date(pastResult.submittedAt || pastResult.timestamp).toLocaleString("id-ID", {
+                        timeZone: "Asia/Jakarta",
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}{" "}
+                      WIB
+                    </span>
+                  )}
                 </div>
               )}
             </div>

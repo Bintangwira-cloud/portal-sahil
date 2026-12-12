@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerDb } from "@/lib/server/db";
-import { doc, getDoc } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, limit, query, where } from "firebase/firestore";
 import { AUTH_COOKIE_NAME, verifySessionToken } from "@/lib/server/jwt";
 
 export const dynamic = "force-dynamic";
@@ -46,14 +46,50 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     if (sessionUser.role === "siswa" || sessionUser.role === "wali_murid") {
       const url = new URL(req.url);
       const isReviewRequest = url.searchParams.get("view") === "result";
+      const assignmentIdParam = url.searchParams.get("assignmentId");
 
-      // Check if student has completed this assignment
+      // Check if student has completed this assignment or quiz before releasing review keys
       let isAlreadySubmitted = false;
       if (isReviewRequest) {
-        const answerDocId = `${quizId}_${sessionUser.id}`;
-        const directAnsDoc = await getDoc(doc(db, "student_answers", answerDocId));
-        if (directAnsDoc.exists()) {
-          isAlreadySubmitted = true;
+        const candidateDocIds = Array.from(
+          new Set(
+            [
+              assignmentIdParam ? `${assignmentIdParam}_${sessionUser.id}` : "",
+              `${quizId}_${sessionUser.id}`,
+              `${quizDoc.id}_${sessionUser.id}`,
+            ].filter(Boolean)
+          )
+        );
+        for (const docId of candidateDocIds) {
+          const directAnsDoc = await getDoc(doc(db, "student_answers", docId));
+          if (directAnsDoc.exists()) {
+            isAlreadySubmitted = true;
+            break;
+          }
+        }
+
+        if (!isAlreadySubmitted && assignmentIdParam) {
+          const byAssignmentSnap = await getDocs(
+            query(
+              collection(db, "student_answers"),
+              where("assignmentId", "==", assignmentIdParam),
+              where("studentId", "==", sessionUser.id),
+              limit(1)
+            )
+          );
+          if (!byAssignmentSnap.empty) isAlreadySubmitted = true;
+        }
+
+        if (!isAlreadySubmitted) {
+          const byQuizSnap = await getDocs(
+            query(
+              collection(db, "student_answers"),
+              where("quizId", "==", quizDoc.id),
+              where("studentId", "==", sessionUser.id),
+              limit(1)
+            )
+          );
+          if (!byQuizSnap.empty) isAlreadySubmitted = true;
         }
       }
 
