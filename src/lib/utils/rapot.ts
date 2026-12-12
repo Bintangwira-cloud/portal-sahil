@@ -324,7 +324,8 @@ function findCleanBreakY(
 export function addCanvasToPdfA4Fit(
   pdf: jsPDF,
   canvas: HTMLCanvasElement,
-  addPageBefore = false
+  addPageBefore = false,
+  options?: { fitSinglePage?: boolean }
 ): void {
   if (addPageBefore) {
     pdf.addPage("a4", "portrait");
@@ -332,11 +333,32 @@ export function addCanvasToPdfA4Fit(
 
   const pageWidthMm = 210;
   const pageHeightMm = 297;
-  const bottomMarginMm = 30; // 3 cm bottom margin
-  const nextPageTopMarginMm = 15; // 1.5 cm top margin on continuation pages
   const pxPerMm = canvas.width / pageWidthMm;
   const naturalHeightMm = canvas.height / pxPerMm;
 
+  if (options?.fitSinglePage) {
+    const marginY = 4;
+    const maxUsableHeightMm = pageHeightMm - marginY * 2;
+    const scale = naturalHeightMm > maxUsableHeightMm ? maxUsableHeightMm / naturalHeightMm : 1;
+    const renderWidthMm = pageWidthMm * scale;
+    const renderHeightMm = naturalHeightMm * scale;
+    const offsetX = (pageWidthMm - renderWidthMm) / 2;
+    const imgData = canvas.toDataURL("image/jpeg", 0.95);
+    pdf.addImage(
+      imgData,
+      "JPEG",
+      offsetX,
+      scale < 1 ? marginY : 0,
+      renderWidthMm,
+      Math.min(renderHeightMm, pageHeightMm),
+      undefined,
+      "FAST"
+    );
+    return;
+  }
+
+  const bottomMarginMm = 30; // 3 cm bottom margin
+  const nextPageTopMarginMm = 15; // 1.5 cm top margin on continuation pages
   const firstPageMaxMm = pageHeightMm - bottomMarginMm; // 267mm
 
   // Fits on a single A4 page with 3cm bottom margin (2mm tolerance)
@@ -576,19 +598,133 @@ export const DEFAULT_SD_HABITUATION_ASPECTS = [
   "Pengendalian diri",
 ] as const;
 
+const SD_HABITUATION_RATING_TEMPLATES: Record<
+  string,
+  { sangatBaik: string; baik: string; cukup: string; perluBimbingan: string }
+> = {
+  "adab kepada guru dan teman": {
+    sangatBaik:
+      "Ananda sudah menunjukkan sikap hormat kepada guru, berkata santun, serta bergaul ramah dan saling menghargai dengan teman.",
+    baik:
+      "Ananda terbiasa bersikap sopan kepada guru dan menjalin hubungan baik dengan teman sebaya di kelas.",
+    cukup:
+      "Ananda cukup santun dalam bersikap, namun sesekali perlu diingatkan untuk menjaga ucapan dan adab terhadap guru maupun teman.",
+    perluBimbingan:
+      "Ananda masih memerlukan pendampingan rutin dalam membiasakan sikap hormat kepada guru serta adab bergaul dengan teman.",
+  },
+  kedisiplinan: {
+    sangatBaik:
+      "Ananda sangat tertib mengikuti jadwal kegiatan, hadir tepat waktu, serta menaati peraturan kelas dengan kesadaran sendiri.",
+    baik:
+      "Ananda sudah membiasakan hadir tepat waktu dan mengikuti tata tertib kelas dengan baik.",
+    cukup:
+      "Ananda cukup tertib dalam kegiatan harian, namun masih sesekali memerlukan arahan untuk mematuhi aturan tepat waktu.",
+    perluBimbingan:
+      "Ananda memerlukan pembiasaan dan pengawasan lebih lanjut agar lebih tertib waktu serta konsisten menaati aturan sekolah.",
+  },
+  kemandirian: {
+    sangatBaik:
+      "Ananda sudah mampu menyiapkan perlengkapan belajar, menyelesaikan tugas, dan merapikan barang pribadi secara mandiri.",
+    baik:
+      "Ananda mampu mengerjakan tugas harian dan merawat barang pribadinya dengan baik dan sedikit arahan.",
+    cukup:
+      "Ananda mulai berlatih mandiri dalam aktivitas belajar, namun masih sering perlu diingatkan saat menyiapkan atau menyelesaikan tugas.",
+    perluBimbingan:
+      "Ananda masih membutuhkan bimbingan intensif untuk menumbuhkan kemandirian dalam aktivitas belajar dan tanggung jawab pribadi.",
+  },
+  "tanggungjawab dan kepedulian": {
+    sangatBaik:
+      "Ananda amanah dalam menjalankan tugas piket maupun amanah belajar serta peka membantu teman yang membutuhkan.",
+    baik:
+      "Ananda bertanggung jawab menyelesaikan amanah yang diberikan dan menunjukkan kepedulian terhadap lingkungan kelas.",
+    cukup:
+      "Ananda cukup mau menjalankan tugas kelompok, namun kepedulian dan ketuntasan amanahnya masih perlu terus ditingkatkan.",
+    perluBimbingan:
+      "Ananda masih perlu bimbingan berkesinambungan agar lebih bertanggung jawab menyelesaikan tugas serta peduli terhadap sesama.",
+  },
+  "pengendalian diri": {
+    sangatBaik:
+      "Ananda mampu mengendalikan emosi dengan tenang, bersabar saat menunggu giliran, dan menyikapi perbedaan secara bijak.",
+    baik:
+      "Ananda umumnya dapat menjaga ketenangan diri, bersabar, dan menahan diri dalam interaksi harian di sekolah.",
+    cukup:
+      "Ananda cukup bisa menahan diri, meskipun sesekali masih mudah terpancing emosi ketika menghadapi situasi yang kurang nyaman.",
+    perluBimbingan:
+      "Ananda memerlukan bimbingan khusus untuk melatih kesabaran, ketenangan emosi, serta pengendalian diri di lingkungan belajar.",
+  },
+};
+
+const ALL_SD_HABITUATION_AUTO_NOTES = new Set(
+  Object.values(SD_HABITUATION_RATING_TEMPLATES).flatMap((item) => [
+    item.sangatBaik,
+    item.baik,
+    item.cukup,
+    item.perluBimbingan,
+  ])
+);
+
+function getGenericSDHabituationNote(aspect: string, rating: string): string {
+  const cleanAspect = (aspect || "pembiasaan harian").trim().toLowerCase();
+  const r = (rating || "").trim().toLowerCase();
+  if (r === "sangat baik") {
+    return `Ananda sudah menunjukkan ${cleanAspect} dengan sangat baik dan konsisten dalam keseharian di sekolah.`;
+  }
+  if (r === "baik") {
+    return `Ananda sudah menunjukkan ${cleanAspect} dengan baik serta terus berkembang positif.`;
+  }
+  if (r === "cukup") {
+    return `Ananda cukup menunjukkan ${cleanAspect}, namun masih perlu penguatan dan pembiasaan rutin.`;
+  }
+  return `Ananda masih memerlukan bimbingan dan pendampingan khusus dalam membiasakan ${cleanAspect}.`;
+}
+
+/**
+ * Generates an automatic Indonesian description matching the SD habituation aspect and rating.
+ */
+export function getSDHabituationAutoNote(aspect: string, rating: string): string {
+  const key = (aspect || "").trim().toLowerCase();
+  const template = SD_HABITUATION_RATING_TEMPLATES[key];
+  if (!template) {
+    return getGenericSDHabituationNote(aspect, rating);
+  }
+  const r = (rating || "").trim().toLowerCase();
+  if (r === "sangat baik") return template.sangatBaik;
+  if (r === "baik") return template.baik;
+  if (r === "cukup") return template.cukup;
+  return template.perluBimbingan;
+}
+
+/**
+ * Checks whether a habituation note is empty, "-", or matches a built-in auto-generated template.
+ */
+export function isAutoGeneratedSDHabituationNote(aspect: string, note?: string | null): boolean {
+  const trimmed = (note || "").trim();
+  if (!trimmed || trimmed === "-") return true;
+  if (ALL_SD_HABITUATION_AUTO_NOTES.has(trimmed)) return true;
+  const cleanAspect = (aspect || "pembiasaan harian").trim().toLowerCase();
+  return trimmed.startsWith(`Ananda sudah menunjukkan ${cleanAspect}`) ||
+    trimmed.startsWith(`Ananda cukup menunjukkan ${cleanAspect}`) ||
+    trimmed.startsWith(`Ananda masih memerlukan bimbingan dan pendampingan khusus dalam membiasakan ${cleanAspect}`);
+}
+
 export function resolveSDHabituationRows(
   existing?: Array<{ aspect: string; rating: string; note?: string }> | null
 ): Array<{ aspect: string; rating: string; note: string }> {
   if (Array.isArray(existing) && existing.length > 0) {
-    return existing.map((item) => ({
-      aspect: item.aspect,
-      rating: item.rating || "Sangat Baik",
-      note: item.note || "",
-    }));
+    return existing.map((item) => {
+      const aspect = item.aspect;
+      const rating = item.rating || "Sangat Baik";
+      const rawNote = (item.note || "").trim();
+      return {
+        aspect,
+        rating,
+        note: rawNote && rawNote !== "-" ? rawNote : getSDHabituationAutoNote(aspect, rating),
+      };
+    });
   }
   return DEFAULT_SD_HABITUATION_ASPECTS.map((aspect) => ({
     aspect,
     rating: "Sangat Baik",
-    note: "",
+    note: getSDHabituationAutoNote(aspect, "Sangat Baik"),
   }));
 }

@@ -496,10 +496,7 @@ body {
 @media print {
   @page {
     size: A4 portrait;
-    margin: 15mm 0 30mm 0;
-  }
-  @page :first {
-    margin-top: 0;
+    margin: 6mm 0;
   }
 
   html,
@@ -507,6 +504,8 @@ body {
     background: #ffffff !important;
     color: #0f172a !important;
     color-scheme: light !important;
+    overflow: visible !important;
+    height: auto !important;
   }
 
   body * {
@@ -520,6 +519,29 @@ body {
   #printable-rapot-container,
   #printable-rapot-container * {
     visibility: visible !important;
+  }
+
+  /* Unwrap nested flex/fixed/overflow ancestors so Chromium/Edge never prints blank pages */
+  body:has(#printable-rapot-container) *:has(#printable-rapot-container) {
+    display: block !important;
+    position: static !important;
+    overflow: visible !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    transform: none !important;
+    visibility: visible !important;
+  }
+
+  body:has(#printable-rapot-container) *:not(:has(#printable-rapot-container)):not(#printable-rapot-container):not(#printable-rapot-container *) {
+    display: none !important;
   }
 
   #printable-invoice,
@@ -539,9 +561,8 @@ body {
   }
 
   #printable-rapot-container {
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
+    display: block !important;
+    position: static !important;
     width: 100% !important;
     max-width: 210mm !important;
     margin: 0 auto !important;
@@ -551,7 +572,7 @@ body {
     color-scheme: light !important;
     box-shadow: none !important;
     border: none !important;
-    z-index: 9999999 !important;
+    overflow: visible !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     box-sizing: border-box !important;
@@ -576,7 +597,8 @@ body {
   #rapot-sd-page-1 {
     page-break-after: always !important;
     break-after: page !important;
-    min-height: 258mm !important;
+    min-height: 0 !important;
+    height: auto !important;
     width: 100% !important;
     background: #ffffff !important;
     color: #0f172a !important;
@@ -585,7 +607,8 @@ body {
 
   #rapot-diniyah-page-2,
   #rapot-sd-page-2 {
-    min-height: 244mm !important;
+    min-height: 0 !important;
+    height: auto !important;
     width: 100% !important;
     background: #ffffff !important;
     color: #0f172a !important;
