@@ -15,6 +15,9 @@ import { SDReportOverride, SDPredicateScale } from "@/types";
 import {
   calculateAttendancePercentage,
   getSDPredicate,
+  normalizeSDSubjectName,
+  resolveSDKepsekName,
+  resolveSDWaliKelasName,
 } from "@/lib/utils/rapot";
 import { getSDPredicateScaleAction } from "@/app/actions/rapot-actions";
 
@@ -98,12 +101,22 @@ export default function SDStudentReportView({
   }, [activeReport, predicateScale]);
 
   const groupAGrades = useMemo(
-    () => (activeReport ? activeReport.grades.filter((g) => g.group === "A") : []),
+    () =>
+      activeReport
+        ? activeReport.grades
+            .filter((g) => g.group === "A")
+            .map((g) => ({ ...g, subject: normalizeSDSubjectName(g.subject) }))
+        : [],
     [activeReport]
   );
 
   const groupBGrades = useMemo(
-    () => (activeReport ? activeReport.grades.filter((g) => g.group === "B") : []),
+    () =>
+      activeReport
+        ? activeReport.grades
+            .filter((g) => g.group === "B")
+            .map((g) => ({ ...g, subject: normalizeSDSubjectName(g.subject) }))
+        : [],
     [activeReport]
   );
 
@@ -413,13 +426,13 @@ export default function SDStudentReportView({
           <div className="flex justify-between py-2 border-b border-m3-outline">
             <span className="text-m3-onSurfaceVariant">Wali Kelas</span>
             <span className="font-semibold text-m3-onSurface">
-              {activeReport.printMeta?.waliKelasName || "-"}
+              {resolveSDWaliKelasName(activeReport.printMeta?.waliKelasName)}
             </span>
           </div>
           <div className="flex justify-between py-2">
             <span className="text-m3-onSurfaceVariant">Kepala Sekolah SD</span>
             <span className="font-semibold text-m3-onSurface">
-              {activeReport.printMeta?.kepsekName || "-"}
+              {resolveSDKepsekName(activeReport.printMeta?.kepsekName)}
             </span>
           </div>
         </div>

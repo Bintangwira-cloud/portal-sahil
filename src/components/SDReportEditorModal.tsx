@@ -31,7 +31,10 @@ import {
   getSDPredicate,
   calculateAttendancePercentage,
   clampScore,
+  normalizeSDSubjectName,
   resolveSDHabituationRows,
+  resolveSDKepsekName,
+  resolveSDWaliKelasName,
 } from "@/lib/utils/rapot";
 import {
   saveSDReportOverrideAction,
@@ -123,7 +126,7 @@ export default function SDReportEditorModal({
 
     setGrades(
       data.grades.map((g) => ({
-        subject: g.subject,
+        subject: normalizeSDSubjectName(g.subject),
         group: g.group,
         tugasAvg: g.tugasAvg,
         ujianAvg: g.ujianAvg,
@@ -146,9 +149,12 @@ export default function SDReportEditorModal({
 
     setPrintMeta({
       datePlace: resolveRapotDatePlace(data.existingOverride?.printMeta?.datePlace || data.printMeta.datePlace),
-      waliKelasName:
-        data.existingOverride?.printMeta?.waliKelasName || data.printMeta.waliKelasName,
-      kepsekName: data.existingOverride?.printMeta?.kepsekName || data.printMeta.kepsekName,
+      waliKelasName: resolveSDWaliKelasName(
+        data.existingOverride?.printMeta?.waliKelasName || data.printMeta.waliKelasName
+      ),
+      kepsekName: resolveSDKepsekName(
+        data.existingOverride?.printMeta?.kepsekName || data.printMeta.kepsekName
+      ),
       catatanWali: data.existingOverride?.printMeta?.catatanWali || data.printMeta.catatanWali,
     });
   }, [isOpen, data]);

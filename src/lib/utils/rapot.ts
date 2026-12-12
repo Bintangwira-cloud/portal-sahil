@@ -6,14 +6,70 @@ import { TKAspectRow, TKReport, SDPredicateScale } from "@/types";
 import { TK_ASPECT_DEFINITIONS, normalizeTKDevelopmentRating } from "@/lib/constants-tk";
 import { normalizeClassName } from "@/lib/constants";
 
+export const DEFAULT_SD_WALI_KELAS_NAME = "Ustadzah Maryam Dzubyan, S.E";
+export const DEFAULT_SD_KEPSEK_NAME = "Ustadzah Nisa Taqina, S.Gz., S.Pd., M.M.";
+
+const LEGACY_SD_WALI_KELAS_NAMES = new Set([
+  "ustadz muhammad rizqi, s.pd",
+  "muhammad rizqi",
+]);
+
+const LEGACY_SD_KEPSEK_NAMES = new Set([
+  "ustadz abu hamzah, s.pd.i",
+  "abu hamzah",
+]);
+
+/**
+ * Resolves SD homeroom teacher name, replacing empty or legacy placeholders with the official SD Wali Kelas.
+ */
+export function resolveSDWaliKelasName(raw?: string | null): string {
+  const trimmed = (raw || "").trim();
+  if (!trimmed || LEGACY_SD_WALI_KELAS_NAMES.has(trimmed.toLowerCase())) {
+    return DEFAULT_SD_WALI_KELAS_NAME;
+  }
+  return trimmed;
+}
+
+/**
+ * Resolves SD principal name, replacing empty or legacy placeholders with the official SD Kepala Sekolah.
+ */
+export function resolveSDKepsekName(raw?: string | null): string {
+  const trimmed = (raw || "").trim();
+  if (!trimmed || LEGACY_SD_KEPSEK_NAMES.has(trimmed.toLowerCase())) {
+    return DEFAULT_SD_KEPSEK_NAME;
+  }
+  return trimmed;
+}
+
+/**
+ * Normalizes legacy SD Diniyyah subject titles (such as "Tahsin & Tilawah (Metode Asy-Syafi'i)")
+ * into uniform report card subject names.
+ */
+export function normalizeSDSubjectName(subject: string): string {
+  const trimmed = (subject || "").trim();
+  const lower = trimmed.toLowerCase();
+  if (lower === "dzikir pagi petang & tahfidz" || lower === "dzikir dan tahfidz") {
+    return "Tahfidz";
+  }
+  if (lower.includes("tahsin") && lower.includes("syafi")) {
+    return "Tahsin";
+  }
+  if (lower === "fiqh ibadah dasar") {
+    return "Fiqih";
+  }
+  if (lower === "bahasa arab sd") {
+    return "Bahasa Arab";
+  }
+  return trimmed;
+}
+
 export const DINIYAH_SD_SUBJECTS = [
-  "Dzikir Pagi Petang & Tahfidz",
-  "Tahsin & Tilawah (Metode Asy-Syafi'i)",
+  "Tahfidz",
+  "Tahsin",
   "Aqidah Akhlak",
-  "Fiqh Ibadah Dasar",
-  "Hadits Pilihan",
-  "Adab & Doa Harian",
-  "Bahasa Arab SD",
+  "Fiqih",
+  "Al-Quran Hadits",
+  "Bahasa Arab",
 ] as const;
 
 export const UMUM_SD_SUBJECTS = [

@@ -7,6 +7,29 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [12 Desember 2026 - Rilis 16] Penyeragaman Wali Kelas, Kepala Sekolah, & Nama Mapel Diniyyah Rapot SD
+**Target Audiens**: Wali Kelas, Asatidzah, & Admin SD Islam Sahabat Ilmu  
+**Kategori**: Penyempurnaan Data & Format Buku Rapot SD
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah dan Admin SD Sahabat Ilmu yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, data pengesahan dan daftar mata pelajaran pada **Buku Rapot SD** kini telah diseragamkan secara menyeluruh:
+
+✍️ *1. DATA PENGESAHAN RESMI RAPOT SD* ✍️
+- **Wali Kelas**: Ustadzah Maryam Dzubyan, S.E
+- **Kepala Sekolah**: Ustadzah Nisa Taqina, S.Gz., S.Pd., M.M.
+
+📚 *2. PENYERAGAMAN NAMA MAPEL DINIYYAH* 📚
+- Penamaan mata pelajaran Diniyyah untuk seluruh santri SD kini seragam (**Tahfidz**, **Tahsin**, **Aqidah Akhlak**, **Fiqih**, **Al-Quran Hadits**, dan **Bahasa Arab**) termasuk data rapot yang sudah tersimpan sebelumnya.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [12 Desember 2026 - Rilis 15] Perlindungan Anti-Timpa Jawaban Ujian, Auto-Deteksi Mode Review, & Tampilan Waktu Submit WIB
 **Target Audiens**: Seluruh Asatidzah, Santri, & Wali Murid Portal Belajar Sahil  
 **Kategori**: Keamanan & Integritas Pengerjaan Ujian/Tugas
@@ -1619,6 +1642,10 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-12]
 #### Diperbaiki & Diperkuat (Fixed)
+- **Penyeragaman Pengesahan & Mapel Diniyyah Rapot SD (`src/lib/utils/rapot.ts`, `src/lib/utils/rapot-kop.ts`, `src/app/dashboard/guru/rapot-sd/page.tsx`, `src/components/SDStudentReportView.tsx`, `src/components/SDReportEditorModal.tsx`)**:
+  - Memperbarui default resmi pengesahan SD ke **Ustadzah Maryam Dzubyan, S.E** (Wali Kelas) dan **Ustadzah Nisa Taqina, S.Gz., S.Pd., M.M.** (Kepala Sekolah SD), lengkap dengan resolver agar data placeholder lama otomatis terganti di modal edit, preview cetak, dan tampilan siswa.
+  - Menyeragamkan `DINIYAH_SD_SUBJECTS` dan menambahkan `normalizeSDSubjectName()` (`Dzikir Pagi Petang & Tahfidz` → `Tahfidz`, `Tahsin & Tilawah (Metode Asy-Syafi'i)` → `Tahsin`, `Fiqh Ibadah Dasar` → `Fiqih`, `Bahasa Arab SD` → `Bahasa Arab`).
+  - Memigrasikan seluruh 26 dokumen `sd_reports` dan `settings/rapot_kop` di Firestore agar seluruh santri SD menggunakan data yang seragam.
 - **Perlindungan Anti-Timpa Jawaban Kuis (`src/app/api/quiz/submit/route.ts`)**:
   - Menambahkan validasi status penugasan (`ditutup`/`belum_dibuka`), pengecekan kiriman sebelumnya, serta `runTransaction()` atomik agar submit kedua untuk `assignmentId` & `studentId` yang sama ditolak (`409 Conflict`) sehingga waktu submit, durasi, dan nilai pertama tidak tertimpa.
 - **Auto-Deteksi Mode Review & Perbaikan Timer (`src/app/dashboard/siswa/tugas/[id]/page.tsx`, `src/app/api/quiz/[id]/route.ts`, `src/components/StudentJournalCalendarWidget.tsx`)**:

@@ -37,6 +37,8 @@ import {
 } from "@/lib/constants";
 import { getWIBDateString, getTodayRapotDatePlace, resolveRapotDatePlace } from "@/lib/utils/date";
 import {
+  DEFAULT_SD_WALI_KELAS_NAME,
+  DEFAULT_SD_KEPSEK_NAME,
   DINIYAH_SD_SUBJECTS,
   UMUM_SD_SUBJECTS,
   getSDPredicate,
@@ -45,7 +47,10 @@ import {
   captureA4SheetCanvas,
   resolveStudentNomorInduk,
   normalizeSDPredicateScale,
-  resolveSDHabituationRows
+  normalizeSDSubjectName,
+  resolveSDHabituationRows,
+  resolveSDWaliKelasName,
+  resolveSDKepsekName,
 } from "@/lib/utils/rapot";
 import { getSDReportsByPeriodAction, getRapotKopSettingsAction, getSDPredicateScaleAction } from "@/app/actions/rapot-actions";
 import { SDReportOverride, RapotKopSettings, SDPredicateScale } from "@/types";
@@ -150,8 +155,8 @@ export default function RapotSDPage() {
 
   // Printable Editable Meta
   const [printDatePlace, setPrintDatePlace] = useState(() => getTodayRapotDatePlace());
-  const [printWaliKelasName, setPrintWaliKelasName] = useState("Ustadz Muhammad Rizqi, S.Pd");
-  const [printKepsekName, setPrintKepsekName] = useState("Ustadz Abu Hamzah, S.Pd.I");
+  const [printWaliKelasName, setPrintWaliKelasName] = useState(DEFAULT_SD_WALI_KELAS_NAME);
+  const [printKepsekName, setPrintKepsekName] = useState(DEFAULT_SD_KEPSEK_NAME);
   const [printCatatanWali, setPrintCatatanWali] = useState(
     "Alhamdulillah ananda menunjukkan semangat belajar dan adab yang baik di sekolah. Diharapkan terus istiqomah dalam muroja'ah tahfidz dan sholat berjamaah di rumah."
   );
@@ -392,10 +397,17 @@ export default function RapotSDPage() {
       let cumulativeFinalSum = 0;
 
       const countSubjectCompletions = (subjectName: string) => {
-        const subjLower = subjectName.toLowerCase();
+        const canonicalSubj = normalizeSDSubjectName(subjectName);
+        const subjLower = canonicalSubj.toLowerCase();
+        const aliases = [subjLower];
+        if (subjLower === "fiqih") aliases.push("fiqh");
+        if (subjLower === "al-quran hadits") aliases.push("hadits");
         const matchingAssigns = myClassAssignments.filter((a) => {
           const assignSubj = (a.subject || a.quizTitle || "").toLowerCase();
-          return assignSubj && (assignSubj.includes(subjLower) || subjLower.includes(assignSubj));
+          return (
+            assignSubj &&
+            aliases.some((alias) => assignSubj.includes(alias) || alias.includes(assignSubj))
+          );
         });
         const tugasAssigns = matchingAssigns.filter((a) => a.category !== "Ujian");
         const ujianAssigns = matchingAssigns.filter((a) => a.category === "Ujian");
@@ -425,7 +437,8 @@ export default function RapotSDPage() {
 
       if (override && Array.isArray(override.grades) && override.grades.length > 0) {
         override.grades.forEach((ovGrade) => {
-          const counts = countSubjectCompletions(ovGrade.subject);
+          const normalizedSubject = normalizeSDSubjectName(ovGrade.subject);
+          const counts = countSubjectCompletions(normalizedSubject);
           const pred = getSDPredicate(ovGrade.finalScore, predicateScale);
 
           cumulativeTugasSum += ovGrade.tugasAvg;
@@ -435,7 +448,7 @@ export default function RapotSDPage() {
           cumulativeFinalSum += ovGrade.finalScore;
 
           grades.push({
-            subject: ovGrade.subject,
+            subject: normalizedSubject,
             group: ovGrade.group,
             tugasAvg: ovGrade.tugasAvg,
             tugasCount: counts.tugasDone,
@@ -616,9 +629,13 @@ export default function RapotSDPage() {
 
   // Open Editor Modal
   const handleOpenEditor = (item: SDStudentReportSummary) => {
-    const defaultWali =
+    const defaultWali = resolveSDWaliKelasName(
       item.override?.printMeta?.waliKelasName ||
-      (user?.role === "wali_kelas" ? user.name : printWaliKelasName);
+        (user?.role === "wali_kelas" ? user.name : printWaliKelasName)
+    );
+    const defaultKepsek = resolveSDKepsekName(
+      item.override?.printMeta?.kepsekName || printKepsekName
+    );
     setEditorInitialData({
       student: {
         id: item.student.id,
@@ -637,7 +654,7 @@ export default function RapotSDPage() {
         alpa: item.attStats.alpa,
       },
       grades: item.grades.map((g) => ({
-        subject: g.subject,
+        subject: normalizeSDSubjectName(g.subject),
         group: g.group,
         tugasAvg: g.tugasAvg,
         ujianAvg: g.ujianAvg,
@@ -647,7 +664,7 @@ export default function RapotSDPage() {
       printMeta: {
         datePlace: item.override?.printMeta?.datePlace || printDatePlace,
         waliKelasName: defaultWali,
-        kepsekName: item.override?.printMeta?.kepsekName || printKepsekName,
+        kepsekName: defaultKepsek,
         catatanWali: item.override?.printMeta?.catatanWali || printCatatanWali,
       },
       existingOverride: item.override || null,
@@ -661,9 +678,11 @@ export default function RapotSDPage() {
     const meta = item.override?.printMeta;
     setPrintDatePlace(resolveRapotDatePlace(meta?.datePlace));
     setPrintWaliKelasName(
-      meta?.waliKelasName || (user?.role === "wali_kelas" ? user.name : "Ustadz Muhammad Rizqi, S.Pd")
+      resolveSDWaliKelasName(
+        meta?.waliKelasName || (user?.role === "wali_kelas" ? user.name : DEFAULT_SD_WALI_KELAS_NAME)
+      )
     );
-    setPrintKepsekName(meta?.kepsekName || "Ustadz Abu Hamzah, S.Pd.I");
+    setPrintKepsekName(resolveSDKepsekName(meta?.kepsekName || kopSettings?.sd?.principalName));
     setPrintCatatanWali(
       meta?.catatanWali ||
         "Alhamdulillah ananda menunjukkan semangat belajar dan adab yang baik di sekolah. Diharapkan terus istiqomah dalam muroja'ah tahfidz dan sholat berjamaah di rumah."
@@ -1782,12 +1801,12 @@ export default function RapotSDPage() {
 
                             <div>
                               <p className="text-slate-600 mb-16">Mengetahui,<br />{sdKop.principalTitle || "Kepala Sekolah SD Sahil"}</p>
-                              <p className="font-bold underline text-slate-900">({printKepsekName || sdKop.principalName || "Kepala Sekolah"})</p>
+                              <p className="font-bold underline text-slate-900">({resolveSDKepsekName(printKepsekName || sdKop.principalName)})</p>
                             </div>
 
                             <div>
                               <p className="text-slate-600 mb-16">{printDatePlace}<br />Guru / Wali Kelas</p>
-                              <p className="font-bold underline text-slate-900">({printWaliKelasName})</p>
+                              <p className="font-bold underline text-slate-900">({resolveSDWaliKelasName(printWaliKelasName)})</p>
                             </div>
                           </div>
 
