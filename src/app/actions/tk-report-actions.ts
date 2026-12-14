@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { revalidateTag } from "next/cache";
 import { getServerDb } from "@/lib/server/db";
 import { AUTH_COOKIE_NAME, verifySessionToken, SessionUser } from "@/lib/server/jwt";
 import {
@@ -34,6 +35,7 @@ const tkReportSchema = z.object({
   id: z.string().optional(),
   studentId: z.string().min(1, "ID siswa wajib diisi"),
   studentName: z.string().min(1, "Nama siswa wajib diisi"),
+  studentNis: z.string().max(40).optional().default(""),
   className: z.string().min(1, "Kelas wajib diisi"),
   category: z.literal("TK").default("TK"),
   academicYear: z.string().min(1, "Tahun ajaran wajib diisi"),
@@ -197,6 +199,20 @@ export async function saveTKReportAction(rawInput: unknown): Promise<{ success: 
     };
 
     await setDoc(reportDocRef, payload, { merge: true });
+
+    const cleanNis = (data.studentNis || "").trim();
+    if (cleanNis) {
+      await setDoc(
+        doc(db, "users", data.studentId),
+        {
+          nomorInduk: cleanNis,
+          nomorIndukUpdatedAt: now,
+          nomorIndukUpdatedBy: authCheck.user.id,
+        },
+        { merge: true }
+      );
+      revalidateTag("rapot-dataset");
+    }
 
     return {
       success: true,

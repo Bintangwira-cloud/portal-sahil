@@ -7,6 +7,27 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [14 Desember 2026 - Rilis 35] Sinkronisasi NIS Manual Rapot TK ke Database Utama & Pembaruan NIS 12 Santri SMA
+**Target Audiens**: Admin Akademik, Kepala Sekolah & Ustadzah TK, serta Wali Kelas SMA  
+**Kategori**: Pengelolaan Nomor Induk (NIS) Terpusat & Sinkronisasi Rapot TK
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Kepala Sekolah TK, Ustadzah, Wali Kelas SMA, dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, kami telah memperbarui pengelolaan **Nomor Induk (NIS)** di Portal Belajar Sahil:
+
+🪪 *PEMBARUAN NIS SMA & SINKRONISASI NIS RAPOT TK* 🪪
+1. **Update NIS 12 Santri SMA (`R301`–`R503`)**: Seluruh 12 data NIS santri SMA Reguler Angkatan III, IV, dan V (`R301` s/d `R503`) telah diperbarui langsung di database utama dan otomatis tampil di rapot tanpa mengubah username login.
+2. **Edit NIS Manual di Rapot TK Otomatis Masuk Database Utama**: Ustadzah / Kepala Sekolah TK maupun Admin kini dapat mengisi **Nomor Induk / NIS** langsung pada tab *5. Biodata & Parenting* di Editor Rapot TK maupun di panel identitas **Pratinjau Cetak Rapot TK**.
+3. **Prioritas NIS Manual Lebih Kuat dari Default Sistem**: Setiap NIS manual yang disimpan dari rapot TK langsung tersimpan ke profil akun utama santri (`users.nomorInduk`) dan selalu diprioritaskan di atas ID/username bawaan sistem pada daftar siswa, lembar cetak cover/biodata PDF, maupun tampilan akun santri.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [14 Desember 2026 - Rilis 34] Penyederhanaan Pengesahan Rapot MTI (Tanpa Kolom Orang Tua / Wali Santri)
 **Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah MTI / Marwah  
 **Kategori**: Tata Letak Pengesahan Rapot MTI
@@ -2027,6 +2048,10 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-14]
 #### Diperbaiki & Diperkuat (Fixed & Enhanced)
+- **Sinkronisasi NIS Manual Rapot TK ke Database Utama & Update NIS 12 Santri SMA (`src/types/index.ts`, `src/app/actions/tk-report-actions.ts`, `src/app/actions/rapot-actions.ts`, `src/components/RapotPrintIdentityEditor.tsx`, `src/app/dashboard/guru/rapot-tk/page.tsx`, `src/components/TKStudentReportView.tsx`)**:
+  - Menambahkan field `studentNis` pada `TKReport` dan `tkReportSchema`, serta menyinkronkan nilai non-kosong langsung ke `users/{studentId}.nomorInduk` (beserta `revalidateTag("rapot-dataset")`) di `saveTKReportAction`.
+  - Memperluas izin `updateStudentPrintIdentityAction` bagi Guru/Wali Kelas (`STAFF_ROLES`) selain Admin, menambahkan input manual NIS pada Tab 5 Biodata Editor Rapot TK, membuka `RapotPrintIdentityEditor` di Pratinjau Cetak Rapot TK untuk pengajar TK, serta memastikan `studentNis` rapot/database utama selalu diprioritaskan di atas default `username`/`studentId`.
+  - Memperbarui field `nomorInduk` pada 12 akun santri SMA di Firestore (`R301`, `R303`, `R304`, `R306`, `R307`, `R308`, `R401`, `R402`, `R403`, `R501`, `R502`, `R503`) secara atomik.
 - **Penghapusan Kolom Tanda Tangan Orang Tua / Wali Santri pada Rapot MTI (`src/app/dashboard/admin/rapot/page.tsx`)**:
   - Menghilangkan kolom `Mengetahui, Orang Tua / Wali Santri` serta menyembunyikan input `Nama Wali Santri (Opsional)` pada bar kustomisasi pratinjau cetak khusus untuk santri MTI/Marwah (`isMtiReportStudent`), dan menata blok tanda tangan menjadi 2 kolom sejajar (`Pembina` dan `Tanggal + Direktur MTI`) sementara rapot SMA tetap 3 kolom.
 - **Migrasi Tahun Ajaran Rapot SD ke `2026/2027` (`src/app/dashboard/guru/rapot-sd/page.tsx`)**:

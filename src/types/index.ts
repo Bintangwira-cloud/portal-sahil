@@ -347,6 +347,7 @@ export interface TKReport {
   id?: string;
   studentId: string;
   studentName: string;
+  studentNis?: string;
   className: "TK A" | "TK B" | string;
   category: "TK";
   academicYear: string; // e.g. "2024/2025" or "2025/2026"

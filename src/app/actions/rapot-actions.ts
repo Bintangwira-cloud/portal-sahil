@@ -489,10 +489,10 @@ export async function updateStudentPrintIdentityAction(rawInput: unknown): Promi
     const auth = await verifySession();
     if (!auth.success || !auth.user) return { success: false, error: auth.error };
 
-    if (auth.user.role !== "admin") {
+    if (!STAFF_ROLES.has(auth.user.role)) {
       return {
         success: false,
-        error: "Akses ditolak. Hanya Admin yang dapat mengubah identitas santri.",
+        error: "Akses ditolak. Hanya Admin dan Guru/Wali Kelas yang dapat mengubah identitas santri.",
       };
     }
 

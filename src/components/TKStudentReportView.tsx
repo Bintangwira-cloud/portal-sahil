@@ -207,7 +207,7 @@ export default function TKStudentReportView({
                   <tr>
                     <td className="py-0.5 text-slate-500">Nomor Induk (ID)</td>
                     <td className="text-slate-500">:</td>
-                    <td className="font-medium text-slate-800">{nomorInduk?.trim() || activeReport.studentId}</td>
+                    <td className="font-medium text-slate-800">{activeReport.studentNis?.trim() || nomorInduk?.trim() || activeReport.studentId}</td>
                   </tr>
                   <tr>
                     <td className="py-0.5 text-slate-500">Kelompok / Kelas</td>

@@ -86,7 +86,7 @@ export function RapotPrintIdentityEditor({
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
         <span className="text-xs font-bold text-m3-onSurface flex items-center gap-1.5">
           <UserCheck className="w-4 h-4 text-m3-tertiary" />
-          Identitas Khusus Santri Ini (Admin)
+          Identitas &amp; NIS Santri (Tersimpan ke Database Utama)
         </span>
         <button
           type="button"

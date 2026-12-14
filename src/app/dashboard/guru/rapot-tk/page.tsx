@@ -84,6 +84,7 @@ const DEFAULT_ASPECT_ITEM: TKAspectItem = {
 const INITIAL_REPORT_FORM: Omit<TKReport, "id"> = {
   studentId: "",
   studentName: "",
+  studentNis: "",
   className: "TK A",
   category: "TK",
   academicYear: "2024/2025",
@@ -332,6 +333,7 @@ export default function RapotTKPage() {
       setFormData({
         ...existing,
         studentName: student.name,
+        studentNis: existing.studentNis?.trim() || student.nomorInduk?.trim() || "",
         className: selectedClass,
         academicYear,
         semester,
@@ -379,6 +381,7 @@ export default function RapotTKPage() {
         ...(INITIAL_REPORT_FORM as TKReport),
         studentId: student.id,
         studentName: student.name,
+        studentNis: student.nomorInduk?.trim() || "",
         className: selectedClass,
         academicYear,
         semester,
@@ -622,6 +625,12 @@ export default function RapotTKPage() {
         };
         toast.success(res.message || "Rapot TK berhasil disimpan!");
         setIsEditorOpen(false);
+        const syncedNis = (payload.studentNis || "").trim();
+        if (syncedNis) {
+          setStudents((prev) =>
+            prev.map((s) => (s.id === formData.studentId ? { ...s, nomorInduk: syncedNis } : s))
+          );
+        }
         // Refresh local reports map
         setReportsMap((prev) => ({
           ...prev,
@@ -1018,7 +1027,7 @@ export default function RapotTKPage() {
                       <div className="min-w-0">
                         <p className="font-semibold text-m3-onSurface text-sm truncate">{student.name}</p>
                         <p className="text-xs text-m3-onSurfaceVariant truncate tabular-nums">
-                          NIS: {resolveStudentNomorInduk(student, student.id.slice(0, 8))} &bull; {isPublished ? "Terbit" : hasReport ? "Draf" : "Belum Diisi"}
+                          NIS: {report?.studentNis?.trim() || resolveStudentNomorInduk(student, student.id.slice(0, 8))} &bull; {isPublished ? "Terbit" : hasReport ? "Draf" : "Belum Diisi"}
                         </p>
                       </div>
                     </div>
@@ -1101,7 +1110,7 @@ export default function RapotTKPage() {
                             <div>
                               <p className="font-semibold text-m3-onSurface leading-tight">{student.name}</p>
                               <span className="text-xs font-mono text-m3-onSurfaceVariant tabular-nums">
-                                NIS: {resolveStudentNomorInduk(student, student.id.slice(0, 8))}
+                                NIS: {report?.studentNis?.trim() || resolveStudentNomorInduk(student, student.id.slice(0, 8))}
                               </span>
                             </div>
                           </div>
@@ -2147,6 +2156,27 @@ export default function RapotTKPage() {
                     </h4>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-medium text-m3-onSurface mb-1">
+                          2. Nomor Induk / NIS (Tersimpan Otomatis ke Database Utama)
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={40}
+                          value={formData.studentNis || ""}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              studentNis: e.target.value
+                            }))
+                          }
+                          placeholder={`Default: ${currentEditingStudent?.username || "-"}`}
+                          className="w-full px-3 py-2 text-base sm:text-sm font-mono bg-m3-surface border border-m3-outline rounded-xl text-m3-onSurface"
+                        />
+                        <p className="text-[11px] text-m3-onSurfaceVariant mt-1">
+                          NIS yang diisi manual di rapot TK otomatis disimpan ke database utama siswa dan memprioritaskannya di atas default sistem.
+                        </p>
+                      </div>
                       <div>
                         <label className="block text-xs font-medium text-m3-onSurface mb-1">3. Jenis Kelamin</label>
                         <input
@@ -2667,12 +2697,12 @@ export default function RapotTKPage() {
                 const targetStudent = students.find((s) => s.id === printReport.studentId);
                 return (
                   <RapotPrintIdentityEditor
-                    isAdmin={user?.role === "admin"}
+                    isAdmin={Boolean(user && (user.role === "admin" || user.role === "guru" || user.role === "wali_kelas"))}
                     student={{
                       studentId: printReport.studentId,
                       name: printReport.studentName,
                       username: targetStudent?.username || printReport.studentId,
-                      nomorInduk: targetStudent?.nomorInduk || "",
+                      nomorInduk: printReport.studentNis?.trim() || targetStudent?.nomorInduk || "",
                       address: targetStudent?.address || "",
                     }}
                     onDraftChange={(draft) => {
@@ -2685,7 +2715,7 @@ export default function RapotTKPage() {
                       );
                       setPrintReport((prev) =>
                         prev && prev.studentId === draft.studentId
-                          ? { ...prev, studentName: draft.name }
+                          ? { ...prev, studentName: draft.name, studentNis: draft.nomorInduk }
                           : prev
                       );
                     }}
@@ -2699,7 +2729,7 @@ export default function RapotTKPage() {
                       );
                       setPrintReport((prev) =>
                         prev && prev.studentId === saved.studentId
-                          ? { ...prev, studentName: saved.name }
+                          ? { ...prev, studentName: saved.name, studentNis: saved.nomorInduk }
                           : prev
                       );
                     }}
@@ -2720,7 +2750,7 @@ export default function RapotTKPage() {
                   const tkPrintRows = resolveTKAspectRows(printReport);
                   const tkKop = resolveRapotKopUnit(kopSettings, "tk");
                   const targetStudent = students.find((s) => s.id === printReport.studentId);
-                  const studentNis = resolveStudentNomorInduk(targetStudent, printReport.studentId);
+                  const studentNis = printReport.studentNis?.trim() || resolveStudentNomorInduk(targetStudent, printReport.studentId);
                   const semLabel = printReport.semester === 1 ? "I (Ganjil)" : "II (Genap)";
 
                   return (
