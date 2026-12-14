@@ -7,6 +7,26 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [14 Desember 2026 - Rilis 28] Perapihan Posisi Tanda Tangan & Footer Rapot MTI Mepet Batas Bawah A4
+**Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah MTI / Marwah  
+**Kategori**: Presisi Tata Letak Cetak PDF Rapot MTI
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah dan Tim Admin Ma'had Ta'shil Ilmu (MTI) & Marwah yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, tata letak **Buku Rapot MTI & Marwah (1 Halaman A4)** telah dirapikan lagi agar hasil cetak maupun unduhan PDF tampil lebih proporsional:
+
+🖨️ *PERAPIHAN TATA LETAK CETAK RAPOT MTI* 🖨️
+- **Tanda Tangan & Footer Mepet Batas Bawah Kertas**: Kolom tanda tangan Pembina, Direktur MTI (`Bintang Wira Dharma, B.A`), Wali Santri, serta footer Arab kini otomatis menempel rapi di bagian bawah halaman A4 tanpa jarak kosong berlebih.
+- **Label `RAPOT NILAI` Utuh**: Judul `RAPOT NILAI` di kanan atas tidak lagi terpotong saat diekspor ke PDF.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [14 Desember 2026 - Rilis 27] Penyesuaian Nama & Jabatan Direktur MTI pada Buku Rapot
 **Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah MTI / Marwah  
 **Kategori**: Pengesahan Tanda Tangan Rapot MTI
@@ -1884,6 +1904,9 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-14]
 #### Diperbaiki & Diperkuat (Fixed & Enhanced)
+- **Perapihan Posisi Bawah Tanda Tangan & Footer Rapot MTI 1 Halaman A4 (`src/app/dashboard/admin/rapot/page.tsx`, `src/lib/utils/rapot.ts`)**:
+  - Memperbarui `min-h-[1116px]` (`print:min-h-[282mm]`) dan mengurangi padding bawah (`pb-2.5 sm:pb-3 print:pb-[2mm]`, `pb-0` pada footer Arab) agar tanda tangan & footer Arab menempel rapi di batas bawah kertas A4 tanpa meluap ke halaman 2.
+  - Memperbarui mode `fitSinglePage` pada `addCanvasToPdfA4Fit()` di `src/lib/utils/rapot.ts` agar kanvas setinggi `<= 297mm` dirender skala 1:1 mulai `y = 0` hingga batas bawah kertas A4, serta memperbaiki tinggi/perataan bar judul `RAPOT NILAI` agar tidak terpotong di PDF.
 - **Penyesuaian Jabatan & Nama Direktur MTI pada Rapot (`src/lib/utils/rapot.ts`, `src/lib/utils/rapot-kop.ts`, `src/app/dashboard/admin/rapot/page.tsx`, `src/components/DiniyahReportEditorModal.tsx`, `src/app/dashboard/siswa/rapot/page.tsx`)**:
   - Menambahkan konstanta `DEFAULT_MTI_DIRECTOR_TITLE` (`"Direktur MTI"`), `DEFAULT_MTI_DIRECTOR_NAME` (`"Bintang Wira Dharma, B.A"`), dan helper `resolveDiniyahPrincipalName()` agar unit MTI/Marwah otomatis memakai nama Direktur MTI tanpa memengaruhi unit SMA.
   - Memperbarui `DEFAULT_RAPOT_KOP_SETTINGS.mti` serta fallback `normalizeRapotKopSettings()` dan memperbarui dokumen `settings/rapot_kop` (`mti.principalTitle` & `mti.principalName`) di Firestore.

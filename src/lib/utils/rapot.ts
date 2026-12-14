@@ -471,9 +471,10 @@ export function addCanvasToPdfA4Fit(
   const naturalHeightMm = canvas.height / pxPerMm;
 
   if (options?.fitSinglePage) {
-    const marginY = 4;
+    const exceedsPage = naturalHeightMm > pageHeightMm;
+    const marginY = exceedsPage ? 2 : 0;
     const maxUsableHeightMm = pageHeightMm - marginY * 2;
-    const scale = naturalHeightMm > maxUsableHeightMm ? maxUsableHeightMm / naturalHeightMm : 1;
+    const scale = exceedsPage ? maxUsableHeightMm / naturalHeightMm : 1;
     const renderWidthMm = pageWidthMm * scale;
     const renderHeightMm = naturalHeightMm * scale;
     const offsetX = (pageWidthMm - renderWidthMm) / 2;
@@ -482,7 +483,7 @@ export function addCanvasToPdfA4Fit(
       imgData,
       "JPEG",
       offsetX,
-      scale < 1 ? marginY : 0,
+      marginY,
       renderWidthMm,
       Math.min(renderHeightMm, pageHeightMm),
       undefined,

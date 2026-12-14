@@ -1879,7 +1879,7 @@ export default function AdminRapotPage() {
                   return (
                     <div
                       id="rapot-diniyah-page-1"
-                      className="w-full max-w-[210mm] mx-auto box-border flex flex-col justify-between bg-white p-6 sm:p-8 print:p-[7mm] min-h-[1040px] print:min-h-[268mm] space-y-2.5"
+                      className="w-full max-w-[210mm] mx-auto box-border flex flex-col justify-between bg-white pt-5 px-6 pb-2.5 sm:pt-6 sm:px-8 sm:pb-3 print:pt-[4mm] print:px-[7mm] print:pb-[2mm] min-h-[1116px] print:min-h-[282mm] space-y-2.5"
                     >
                       <div className="space-y-2.5">
                         {/* KOP SURAT RESMI + BAR RAPOT NILAI */}
@@ -1891,8 +1891,8 @@ export default function AdminRapotPage() {
                           hideDocumentTitle
                         />
 
-                        <div className="-mx-6 sm:-mx-8 print:-mx-[7mm] bg-[#0B354B] h-6 flex items-center justify-end pr-8">
-                          <span className="bg-white text-[#0B354B] font-serif font-bold text-base tracking-wide px-3 leading-none py-0.5">
+                        <div className="-mx-6 sm:-mx-8 print:-mx-[7mm] bg-[#0B354B] h-7 flex items-center justify-end pr-8">
+                          <span className="bg-white text-[#0B354B] font-serif font-bold text-base tracking-wide px-3 h-full inline-flex items-center leading-normal">
                             RAPOT NILAI
                           </span>
                         </div>
@@ -2107,7 +2107,7 @@ export default function AdminRapotPage() {
                           </div>
                         </div>
 
-                        <div className="pt-2 pb-1 text-center border-t border-slate-200">
+                        <div className="pt-2 pb-0 text-center border-t border-slate-200">
                           <p className="font-arabic text-xs text-slate-800 font-bold" dir="rtl">
                             معهد صاحب العلم لتعليم العلوم الشرعية و اللغة العربية
                           </p>
