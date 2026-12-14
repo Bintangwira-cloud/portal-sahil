@@ -1032,6 +1032,7 @@ export function getDiniyahCanonicalSubjectKey(rawSubject: string): string {
   if (raw.includes("balaghah")) return "balaghah";
   if (raw.includes("istima") || raw.includes("tafrigh")) return "istima-tafrigh";
   if (raw.includes("hiwar") || raw.includes("ta'bir") || raw.includes("tabir")) return "hiwar-tabir";
+  if (raw.includes("inggris") || raw.includes("english")) return "bahasa-inggris";
   if (raw.includes("khat") || raw.includes("khot") || raw.includes("imla")) return "khat-imla";
 
   if (raw.includes("akhlaq") || raw.includes("al-baraq")) return "akhlaq-adab";

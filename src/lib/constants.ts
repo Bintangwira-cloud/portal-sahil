@@ -918,7 +918,6 @@ export const TAHFIZH_PREDIKAT = [
 export const MAPEL_UMUM_KEYWORDS = [
   "bahasa indonesia",
   "matematika",
-  "bahasa inggris",
   "pendidikan pancasila",
   "pancasila",
   "sejarah indonesia",
@@ -982,6 +981,7 @@ export const DINIYAH_SUBJECT_BOOK_MAP: Record<string, { lessonName: string; book
   "al-istima' wa tafrigh": { lessonName: "Al-Istima' wa Tafrigh", bookName: "Maqāṭiʿ al-Masyāyikh" },
   "khat - imla'": { lessonName: "Khat - Imla'", bookName: "Buku Panduan Khat & Imla'" },
   "hiwar/ta'bir": { lessonName: "Hiwar/Ta'bir", bookName: "Durus Al-Lughah Al-Arabiyyah" },
+  "bahasa inggris": { lessonName: "Bahasa Inggris", bookName: "Modul Bahasa Inggris" },
   "tahfidz al-qur'an": { lessonName: "Tahfidz Al-Qur'an", bookName: "Mushaf Al-Qur'an Al-Karim" },
   "tahfidz matan ilmiah": { lessonName: "Tahfidz Matan Ilmiah", bookName: "Matan Thullabul Ilmi" },
 };

@@ -7,6 +7,26 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [14 Desember 2026 - Rilis 25] Penambahan Mata Pelajaran Bahasa Inggris dari Jadwal ke Rapot SMA
+**Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah SMA Sahabat Ilmu  
+**Kategori**: Kelengkapan Mata Pelajaran Rapot SMA
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, mata pelajaran **Bahasa Inggris** (jadwal *Ustadz Mohammed Shamim Hanif, Lc* pada **SMA Kelas 1, Kelas 2, dan Kelas 3**) kini otomatis ditampilkan pada **Buku Rapot SMA** (halaman Admin Rapot & Rapot Belajar Siswa):
+
+📘 *PEMBARUAN MAPEL BAHASA INGGRIS RAPOT SMA* 📘
+- **Otomatis Muncul dari Jadwal**: Mapel *Bahasa Inggris* tidak lagi tersaring dari daftar rapot SMA.
+- **Siap Diinput Nilainya**: Karena belum ada penugasan/ujian online *Bahasa Inggris* di portal, sementara tampil sebagai **Belum Dinilai (`-`)** dan tidak memengaruhi rata-rata akhir sampai nilai diisi lewat **Edit Nilai** atau **Input Nilai Manual Offline**.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [14 Desember 2026 - Rilis 24] Penyesuaian Penulisan Nama Tanda Tangan Wali Kelas & Kepala Sekolah pada Rapot SD
 **Target Audiens**: Kepala Sekolah, Wali Kelas, & Admin SD Sahabat Ilmu  
 **Kategori**: Format Penulisan Pengesahan Rapot SD
@@ -1821,6 +1841,9 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-14]
 #### Diperbaiki & Diperkuat (Fixed & Enhanced)
+- **Menampilkan Bahasa Inggris dari Jadwal pada Rapot SMA (`src/lib/constants.ts`, `src/lib/utils/rapot.ts`)**:
+  - Menghapus `"bahasa inggris"` dari `MAPEL_UMUM_KEYWORDS` sehingga tidak tersaring oleh `isMapelUmum()`, menambahkan entri bawaan `"bahasa inggris"` di `DINIYAH_SUBJECT_BOOK_MAP` (`Modul Bahasa Inggris`), serta menambahkan normalisasi kunci kanonik `"bahasa-inggris"` di `getDiniyahCanonicalSubjectKey()`.
+  - Memperbarui `hiddenSubjectKeys` pada 2 dokumen siswa *Mustami'* SMA Kelas 3 di Firestore (`diniyah_reports`) agar tetap menampilkan khusus `Balaghah`.
 - **Penulisan Nama Pengesahan Rapot SD Tanpa Predikat "Ustadzah" (`src/lib/utils/rapot.ts`, `src/lib/utils/rapot-kop.ts`)**:
   - Memperbarui `DEFAULT_SD_WALI_KELAS_NAME` (`Maryam Dzubyan, S.E`), `DEFAULT_SD_KEPSEK_NAME` (`Nisa Taqina, S.Gz., S.Pd., M.M.`), `DEFAULT_RAPOT_KOP_SETTINGS.sd.principalName`, serta menambahkan `stripSDHonorificPrefix()` pada `resolveSDWaliKelasName()` dan `resolveSDKepsekName()` agar sapaan `Ustadzah`/`Ustadz` di awal nama otomatis dihapus pada tampilan cetak PDF, editor, maupun halaman siswa.
   - Memigrasikan seluruh 26 dokumen `sd_reports` dan `settings/rapot_kop` di Firestore secara atomik.
