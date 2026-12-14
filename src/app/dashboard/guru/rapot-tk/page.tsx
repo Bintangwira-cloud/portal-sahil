@@ -1212,11 +1212,11 @@ export default function RapotTKPage() {
           onClick={() => setIsEditorOpen(false)}
         >
           <div
-            className="bg-m3-surface w-full max-w-5xl max-h-[92vh] rounded-2xl border border-m3-outline shadow-m3-3 flex flex-col overflow-hidden"
+            className="bg-m3-surface w-full max-w-5xl max-h-[92dvh] rounded-2xl border border-m3-outline shadow-m3-3 flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="px-6 py-4 border-b border-m3-outline flex items-center justify-between bg-m3-surfaceLow">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-m3-outline flex items-center justify-between gap-3 bg-m3-surfaceLow shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-m3-secondary text-m3-onSecondary flex items-center justify-center font-bold">
                   <Baby className="w-6 h-6" />
@@ -1244,75 +1244,75 @@ export default function RapotTKPage() {
             </div>
 
             {/* Navigation Tabs */}
-            <div className="flex border-b border-m3-outline px-4 sm:px-6 bg-m3-surfaceLow overflow-x-auto gap-2 scrollbar-none">
+            <div className="flex flex-wrap shrink-0 border-b border-m3-outline px-3 sm:px-6 py-1.5 sm:py-0 bg-m3-surfaceLow gap-1 sm:gap-2">
               <button
                 type="button"
                 onClick={() => setActiveTab("aspects")}
-                className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 -mb-[1px] cursor-pointer ${
+                className={`px-3 py-2 sm:py-2.5 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 -mb-[1px] cursor-pointer rounded-t-lg ${
                   activeTab === "aspects"
                     ? "border-m3-secondary text-m3-secondary bg-m3-surface"
                     : "border-transparent text-m3-onSurfaceVariant hover:text-m3-onSurface"
                 }`}
               >
-                <Award className="w-4 h-4 shrink-0" />
+                <Award className="w-3.5 h-3.5 shrink-0" />
                 1. 7 Aspek Perkembangan PAUD
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab("memorization")}
-                className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 -mb-[1px] cursor-pointer ${
+                className={`px-3 py-2 sm:py-2.5 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 -mb-[1px] cursor-pointer rounded-t-lg ${
                   activeTab === "memorization"
                     ? "border-m3-secondary text-m3-secondary bg-m3-surface"
                     : "border-transparent text-m3-onSurfaceVariant hover:text-m3-onSurface"
                 }`}
               >
-                <BookOpen className="w-4 h-4 shrink-0" />
+                <BookOpen className="w-3.5 h-3.5 shrink-0" />
                 2. Hafalan Surat &amp; Doa
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab("physical")}
-                className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 -mb-[1px] cursor-pointer ${
+                className={`px-3 py-2 sm:py-2.5 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 -mb-[1px] cursor-pointer rounded-t-lg ${
                   activeTab === "physical"
                     ? "border-m3-secondary text-m3-secondary bg-m3-surface"
                     : "border-transparent text-m3-onSurfaceVariant hover:text-m3-onSurface"
                 }`}
               >
-                <Activity className="w-4 h-4 shrink-0" />
+                <Activity className="w-3.5 h-3.5 shrink-0" />
                 3. Pertumbuhan Fisik
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab("notes")}
-                className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 -mb-[1px] cursor-pointer ${
+                className={`px-3 py-2 sm:py-2.5 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 -mb-[1px] cursor-pointer rounded-t-lg ${
                   activeTab === "notes"
                     ? "border-m3-secondary text-m3-secondary bg-m3-surface"
                     : "border-transparent text-m3-onSurfaceVariant hover:text-m3-onSurface"
                 }`}
               >
-                <Heart className="w-4 h-4 shrink-0" />
+                <Heart className="w-3.5 h-3.5 shrink-0" />
                 4. Kehadiran &amp; Catatan Ustadzah
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab("biodata")}
-                className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 -mb-[1px] cursor-pointer ${
+                className={`px-3 py-2 sm:py-2.5 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 -mb-[1px] cursor-pointer rounded-t-lg ${
                   activeTab === "biodata"
                     ? "border-m3-secondary text-m3-secondary bg-m3-surface"
                     : "border-transparent text-m3-onSurfaceVariant hover:text-m3-onSurface"
                 }`}
               >
-                <FileText className="w-4 h-4 shrink-0" />
+                <FileText className="w-3.5 h-3.5 shrink-0" />
                 5. Biodata &amp; Parenting
               </button>
             </div>
 
             {/* Modal Body - Tab Contents */}
-            <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6 pb-14">
+            <div className="p-4 sm:p-6 overflow-y-auto flex-1 min-h-0 space-y-6 pb-14">
               {/* ============================================================= */}
               {/* TAB 1: ASPEK & MUATAN PERKEMBANGAN PAUD (EDIT / TAMBAH / HAPUS) */}
               {/* ============================================================= */}
@@ -2433,7 +2433,7 @@ export default function RapotTKPage() {
             </div>
 
             {/* Modal Footer */}
-            <div className="px-6 py-4 border-t border-m3-outline bg-m3-surfaceLow flex flex-wrap items-center justify-between gap-3">
+            <div className="px-4 sm:px-6 py-3.5 border-t border-m3-outline bg-m3-surfaceLow flex flex-wrap items-center justify-between gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => setIsEditorOpen(false)}
@@ -2588,12 +2588,12 @@ export default function RapotTKPage() {
                   Tanggal Rapot
                 </label>
                 <input
-                  type="text"
-                  value={printReport.reportDate || ""}
+                  type="date"
+                  value={printReport.reportDate || getWIBDateString()}
                   onChange={(e) =>
                     setPrintReport((prev) => (prev ? { ...prev, reportDate: e.target.value } : prev))
                   }
-                  className="w-full min-h-[44px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
+                  className="w-full min-h-[44px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs tabular-nums"
                 />
               </div>
               <div className="sm:col-span-3">
@@ -2649,7 +2649,7 @@ export default function RapotTKPage() {
                       onChange={(e) => setPrintSections((p) => ({ ...p, penutup: e.target.checked }))}
                       className="w-4 h-4 rounded border-m3-outline text-m3-secondary cursor-pointer"
                     />
-                    <span>Kesehatan, Parenting &amp; TTD (Hal. 6)</span>
+                    <span>Hafalan, Kehadiran, Parenting &amp; TTD (Hal. 6)</span>
                   </label>
                   <label className="inline-flex items-center gap-2 text-xs font-medium text-m3-onSurfaceVariant cursor-pointer select-none">
                     <input
@@ -2919,9 +2919,17 @@ export default function RapotTKPage() {
                               );
                             })}
                           </div>
+                        </div>
+                      )}
 
+                      {/* HALAMAN 6: HAFALAN, KEHADIRAN, KESEHATAN, PARENTING & TANDA TANGAN */}
+                      {printSections.penutup && (
+                        <div
+                          id="rapot-tk-sec-penutup"
+                          className="w-full max-w-[210mm] mx-auto box-border bg-white text-slate-900 shadow-sm rounded-xl p-8 sm:p-10 space-y-3.5 text-xs print:shadow-none print:rounded-none print:w-[210mm] print:p-[8mm]"
+                        >
                           {(printReport.memorization.suratList.length > 0 || printReport.memorization.doaList.length > 0 || (printReport.memorization.haditsList?.length || 0) > 0) && (
-                            <div className="grid grid-cols-2 gap-3 text-[11.5px] pt-1 print-avoid-break">
+                            <div className="grid grid-cols-2 gap-3 text-[11px] print-avoid-break">
                               <div className="border border-slate-400 p-2.5">
                                 <p className="font-bold text-slate-800 mb-1">Surat-Surat Pendek Terhafal:</p>
                                 <p className="text-slate-700 leading-relaxed">
@@ -2936,15 +2944,6 @@ export default function RapotTKPage() {
                               </div>
                             </div>
                           )}
-                        </div>
-                      )}
-
-                      {/* HALAMAN 6: KEHADIRAN, KESEHATAN, PARENTING & TANDA TANGAN */}
-                      {printSections.penutup && (
-                        <div
-                          id="rapot-tk-sec-penutup"
-                          className="w-full max-w-[210mm] mx-auto box-border bg-white text-slate-900 shadow-sm rounded-xl p-8 sm:p-10 space-y-5 text-xs print:shadow-none print:rounded-none print:w-[210mm] print:p-[8mm]"
-                        >
                           {showAttendanceInPrint && (
                             <div className="grid grid-cols-2 gap-6 text-[11px] print-avoid-break">
                               <div className="space-y-1">
@@ -3033,20 +3032,25 @@ export default function RapotTKPage() {
                           </div>
 
                           {/* Tanda Tangan */}
-                          <div className="grid grid-cols-3 gap-4 text-[11px] text-center pt-4 print-avoid-break">
+                          <div className="grid grid-cols-3 gap-4 text-[11px] text-center pt-3 print-avoid-break">
                             <div>
-                              <p className="font-semibold text-slate-900 mb-14">Tanda Tangan<br />Orang Tua/Wali</p>
+                              <p className="text-[11px] text-slate-700">&nbsp;</p>
+                              <p className="font-semibold text-slate-900 mb-12">Tanda Tangan<br />Orang Tua/Wali</p>
                               <p className="text-slate-500">(Nama Terang)</p>
                             </div>
                             <div>
-                              <p className="font-semibold text-slate-900 mb-14">Guru Kelas<br />&nbsp;</p>
+                              <p className="text-[11px] text-slate-700">&nbsp;</p>
+                              <p className="font-semibold text-slate-900 mb-12">Guru Kelas<br />&nbsp;</p>
                               <p className="font-bold underline text-slate-900">{printReport.teacherName}</p>
                               {printReport.teacherNip && (
                                 <p className="text-[10px] text-slate-600">NIP. {printReport.teacherNip}</p>
                               )}
                             </div>
                             <div>
-                              <p className="font-semibold text-slate-900 mb-14">Kepala Sekolah<br />&nbsp;</p>
+                              <p className="text-[11px] text-slate-700">
+                                {tkKop.city || "Semarang"}, {formatIndonesianDate(printReport.reportDate || getWIBDateString())}
+                              </p>
+                              <p className="font-semibold text-slate-900 mb-12">Kepala Sekolah<br />&nbsp;</p>
                               <p className="font-bold text-slate-900">{printReport.headmasterName || tkKop.principalName || "Catur Krissetiyana, S.Pd"}</p>
                               <p className="text-[10px] text-slate-600">NIP. {printReport.headmasterNip || "0103280397100723"}</p>
                             </div>
