@@ -1071,7 +1071,11 @@ export function getDiniyahCanonicalSubjectKey(rawSubject: string): string {
   if (raw.includes("istima") || raw.includes("tafrigh")) return "istima-tafrigh";
   if (raw.includes("hiwar") || raw.includes("ta'bir") || raw.includes("tabir")) return "hiwar-tabir";
   if (raw.includes("inggris") || raw.includes("english")) return "bahasa-inggris";
-  if (raw.includes("khat") || raw.includes("khot") || raw.includes("imla")) return "khat-imla";
+  const hasKhat = raw.includes("khat") || raw.includes("khot");
+  const hasImla = raw.includes("imla");
+  if (hasKhat && hasImla) return "khat-imla";
+  if (hasKhat) return "khat";
+  if (hasImla) return "imla";
 
   if (raw.includes("akhlaq") || raw.includes("al-baraq")) return "akhlaq-adab";
   if (
@@ -1128,6 +1132,11 @@ export function extractScheduledDiniyahSubjectsForClass(
       }
 
       const canonicalKey = getDiniyahCanonicalSubjectKey(subj);
+      if (canonicalTarget === "SMA Kelas 1" && canonicalKey === "khat-imla") {
+        if (!byCanonicalKey.has("khat")) byCanonicalKey.set("khat", "Khat");
+        if (!byCanonicalKey.has("imla")) byCanonicalKey.set("imla", "Imla'");
+        return;
+      }
       const existing = byCanonicalKey.get(canonicalKey);
       if (!existing || subj.length > existing.length) {
         byCanonicalKey.set(canonicalKey, subj);

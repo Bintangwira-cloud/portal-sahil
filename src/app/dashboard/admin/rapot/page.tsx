@@ -2015,7 +2015,7 @@ export default function AdminRapotPage() {
                               <div className="flex justify-between">
                                 <span>4. Terlambat</span>
                                 <span className="font-bold">
-                                  {selectedStudentReport.attStats.terlambat > 0 ? `${selectedStudentReport.attStats.terlambat} Hari` : "- Hari"}
+                                  {selectedStudentReport.attStats.terlambat > 0 ? `${selectedStudentReport.attStats.terlambat} Kali` : "- Kali"}
                                 </span>
                               </div>
                             </div>
@@ -2380,7 +2380,7 @@ export default function AdminRapotPage() {
                         </div>
                         <div className="flex justify-between">
                           <span>4. Terlambat</span>
-                          <span className="font-bold">{selectedStudentReport.attStats.terlambat > 0 ? `${selectedStudentReport.attStats.terlambat} Hari` : "- Hari"}</span>
+                          <span className="font-bold">{selectedStudentReport.attStats.terlambat > 0 ? `${selectedStudentReport.attStats.terlambat} Kali` : "- Kali"}</span>
                         </div>
                       </div>
                     </div>

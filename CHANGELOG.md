@@ -7,6 +7,26 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [14 Desember 2026 - Rilis 30] Pemisahan Mapel Khat & Imla' Rapot SMA Kelas 1 serta Satuan Terlambat "Kali"
+**Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah Portal Belajar Sahil  
+**Kategori**: Kelengkapan Nilai Rapot SMA Kelas 1 & Akurasi Satuan Keterlambatan
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, kami telah memperbarui dua hal pada **Buku Rapot**:
+
+📘 *PEMISAHAN KHAT & IMLA' (SMA KELAS 1) & SATUAN TERLAMBAT* 📘
+1. **Mapel Khat & Imla' Dipisah (SMA Kelas 1)**: Nilai *Khat* dan *Imla'* kini tampil pada dua baris terpisah di Rapot SMA Kelas 1 (`Imla'` otomatis mengambil nilai kuis Imla' yang sudah ada, sedangkan `Khat` siap diisi tersendiri lewat Edit Nilai atau Input Nilai Manual Offline).
+2. **Satuan Terlambat Menjadi "Kali"**: Pada bagian *Laporan Kehadiran* di cetakan PDF maupun modal edit rapot (Diniyyah & SD), hitungan keterlambatan kini tertulis dengan satuan **Kali** (misal: `28 Kali`), bukan *Hari*.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [14 Desember 2026 - Rilis 29] Perapihan Posisi Tanda Tangan & Footer Rapot SD Mepet Batas Bawah A4
 **Target Audiens**: Kepala Sekolah, Wali Kelas, & Admin SD Sahabat Ilmu  
 **Kategori**: Presisi Tata Letak Cetak PDF Rapot SD
@@ -1923,6 +1943,10 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-14]
 #### Diperbaiki & Diperkuat (Fixed & Enhanced)
+- **Pemisahan Mapel Khat & Imla' untuk Rapot SMA Kelas 1 dan Satuan Terlambat "Kali" (`src/lib/constants.ts`, `src/lib/utils/rapot.ts`, `src/app/dashboard/admin/rapot/page.tsx`, `src/components/DiniyahReportEditorModal.tsx`, `src/components/SDReportEditorModal.tsx`)**:
+  - Menambahkan `"Khat"` dan `"Imla'"` pada `MATA_PELAJARAN_SMA` serta `DINIYAH_SUBJECT_BOOK_MAP`, memisahkan kunci kanonik `"khat"` vs `"imla"` di `getDiniyahCanonicalSubjectKey()`, dan memecah slot jadwal `"Khat - Imla'"` pada `extractScheduledDiniyahSubjectsForClass()` khusus `SMA Kelas 1` menjadi `"Khat"` dan `"Imla'"`.
+  - Memigrasikan secara atomik kuis/penugasan Imla' (`AbQxUcb6DBtzkkuJAXX5` / `MC8gSFW4S4VS35VqImG7`) serta ke-4 dokumen `diniyah_reports` SMA Kelas 1 di Firestore agar memiliki baris `Imla'` dan `Khat` terpisah tanpa mengubah nilai mapel lain.
+  - Mengubah satuan **Terlambat** dari **Hari** menjadi **Kali** (`X Kali` / `- Kali` dan label `Terlambat (Kali)`) pada cetakan rapot Diniyyah/MTI/SMA maupun modal editor rapot Diniyyah & SD.
 - **Perapihan Posisi Bawah Tanda Tangan & Footer Rapot SD (`src/app/dashboard/guru/rapot-sd/page.tsx`)**:
   - Mengatur tinggi minimum `#rapot-sd-page-1` dan `#rapot-sd-page-2` ke `min-h-[1116px]` (`print:min-h-[282mm]`) dengan padding bawah rapat (`pb-2.5 sm:pb-3 print:pb-[2mm]`, serta `space-y-4 pt-4` dan `pt-2 pb-0` pada footer halaman 2) agar ringkasan rata-rata halaman 1 maupun blok tanda tangan + footer halaman 2 menempel rapi di batas bawah kertas A4 saat cetak maupun ekspor PDF (`fitSinglePage: true`).
 - **Perapihan Posisi Bawah Tanda Tangan & Footer Rapot MTI 1 Halaman A4 (`src/app/dashboard/admin/rapot/page.tsx`, `src/lib/utils/rapot.ts`)**:

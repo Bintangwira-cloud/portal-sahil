@@ -1091,7 +1091,7 @@ export default function DiniyahReportEditorModal({
                     {(
                       [
                         { key: "hadir", label: "Hadir (Hari)" },
-                        { key: "terlambat", label: "Terlambat (Hari)" },
+                        { key: "terlambat", label: "Terlambat (Kali)" },
                         { key: "izin", label: "Izin (Hari)" },
                         { key: "sakit", label: "Sakit (Hari)" },
                         { key: "alpa", label: "Alpha (Hari)" },

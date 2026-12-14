@@ -991,7 +991,7 @@ export default function SDReportEditorModal({
                     {(
                       [
                         { key: "hadir", label: "Hadir (Hari)" },
-                        { key: "terlambat", label: "Terlambat (Hari)" },
+                        { key: "terlambat", label: "Terlambat (Kali)" },
                         { key: "sakit", label: "Sakit (Hari)" },
                         { key: "izin", label: "Izin (Hari)" },
                         { key: "alpa", label: "Alpa (Hari)" },
