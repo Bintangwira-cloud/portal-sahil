@@ -7,6 +7,27 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [14 Desember 2026 - Rilis 34] Penyederhanaan Pengesahan Rapot MTI (Tanpa Kolom Orang Tua / Wali Santri)
+**Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah MTI / Marwah  
+**Kategori**: Tata Letak Pengesahan Rapot MTI
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah dan Tim Admin Ma'had Ta'shil Ilmu (MTI) & Marwah yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, bagian pengesahan tanda tangan pada **Buku Rapot MTI & Marwah (1 Halaman A4)** kini disesuaikan agar lebih pas untuk santri dewasa:
+
+✍️ *PENYESUAIAN TANDA TANGAN RAPOT MTI* ✍️
+- Kolom **Mengetahui, Orang Tua / Wali Santri** (beserta input opsionalnya pada pratinjau cetak) kini ditiadakan khusus untuk jenjang **MTI / Marwah**.
+- Lembar pengesahan tampil rapi dalam 2 kolom sejajar: **Pembina** di sebelah kiri dan **Tanggal + Direktur MTI (`Bintang Wira Dharma, B.A`)** di sebelah kanan.
+- Untuk unit **SMA**, kolom tanda tangan Orang Tua / Wali Santri tetap tersedia seperti biasa.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [14 Desember 2026 - Rilis 33] Penyesuaian Tahun Ajaran Rapot SD ke 2026/2027 (+ Migrasi 26 Data Rapot)
 **Target Audiens**: Kepala Sekolah, Wali Kelas, & Admin SD Sahabat Ilmu  
 **Kategori**: Penyesuaian Tahun Ajaran & Migrasi Data Rapot SD
@@ -2006,6 +2027,8 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-14]
 #### Diperbaiki & Diperkuat (Fixed & Enhanced)
+- **Penghapusan Kolom Tanda Tangan Orang Tua / Wali Santri pada Rapot MTI (`src/app/dashboard/admin/rapot/page.tsx`)**:
+  - Menghilangkan kolom `Mengetahui, Orang Tua / Wali Santri` serta menyembunyikan input `Nama Wali Santri (Opsional)` pada bar kustomisasi pratinjau cetak khusus untuk santri MTI/Marwah (`isMtiReportStudent`), dan menata blok tanda tangan menjadi 2 kolom sejajar (`Pembina` dan `Tanggal + Direktur MTI`) sementara rapot SMA tetap 3 kolom.
 - **Migrasi Tahun Ajaran Rapot SD ke `2026/2027` (`src/app/dashboard/guru/rapot-sd/page.tsx`)**:
   - Mengubah default `academicYear` di `rapot-sd` dari `"2024/2025"` menjadi `"2026/2027"` serta memperbarui pilihan dropdown tahun ajaran menjadi mulai `"2026/2027"` hingga `"2029/2030"`.
   - Memigrasikan seluruh 26 dokumen `sd_reports` di Firestore secara atomik dari `{studentId}_2024-2025_sem1` ke `{studentId}_2026-2027_sem1` (`academicYear: "2026/2027"`) dengan menjaga seluruh 13 baris nilai, pembiasaan/adab, absensi, dan metadata pengesahan tetap utuh.

@@ -1796,16 +1796,18 @@ export default function AdminRapotPage() {
                 />
               </div>
 
-              <div>
-                <label className="font-semibold text-m3-onSurface block mb-1">Nama Wali Santri (Opsional):</label>
-                <input
-                  type="text"
-                  value={printWaliSantriName}
-                  onChange={e => setPrintWaliSantriName(e.target.value)}
-                  placeholder="Kosong = garis titik-titik"
-                  className="w-full min-h-[44px] px-2.5 py-1.5 text-base sm:text-xs border border-m3-outline rounded-lg bg-m3-surface text-m3-onSurface"
-                />
-              </div>
+              {!isMtiReportStudent(selectedStudentReport.student) && (
+                <div>
+                  <label className="font-semibold text-m3-onSurface block mb-1">Nama Wali Santri (Opsional):</label>
+                  <input
+                    type="text"
+                    value={printWaliSantriName}
+                    onChange={e => setPrintWaliSantriName(e.target.value)}
+                    placeholder="Kosong = garis titik-titik"
+                    className="w-full min-h-[44px] px-2.5 py-1.5 text-base sm:text-xs border border-m3-outline rounded-lg bg-m3-surface text-m3-onSurface"
+                  />
+                </div>
+              )}
 
               <RapotPrintIdentityEditor
                 isAdmin={user?.role === "admin"}
@@ -2084,26 +2086,21 @@ export default function AdminRapotPage() {
 
                       {/* TANDA TANGAN & FOOTER ARAB MONOKROM */}
                       <div className="space-y-2 pt-2 print-avoid-break">
-                        <div className="text-right text-[11px] font-semibold text-slate-900 pr-4">
-                          {printDatePlace}
-                        </div>
-
-                        <div className="grid grid-cols-3 text-center text-[11px] gap-4">
-                          <div className="flex flex-col items-center justify-between h-24">
-                            <p className="text-slate-500">Mengetahui,<br />{printPembinaTitle || "Pembina"}</p>
+                        <div className="grid grid-cols-2 text-center text-[11px] gap-8 px-6">
+                          <div className="flex flex-col items-center justify-between h-28">
+                            <p className="text-slate-500">
+                              <span className="invisible block" aria-hidden="true">{printDatePlace || "-"}</span>
+                              Mengetahui,<br />{printPembinaTitle || "Pembina"}
+                            </p>
                             <p className="font-bold underline text-slate-900">({printPembinaName})</p>
                           </div>
 
-                          <div className="flex flex-col items-center justify-between h-24">
-                            <p className="text-slate-500">Mengetahui,<br />{diniyahKop.principalTitle || DEFAULT_MTI_DIRECTOR_TITLE}</p>
-                            <p className="font-bold underline text-slate-900">({printMudirName || diniyahKop.principalName || DEFAULT_MTI_DIRECTOR_NAME})</p>
-                          </div>
-
-                          <div className="flex flex-col items-center justify-between h-24">
-                            <p className="text-slate-500">Mengetahui,<br />Orang Tua / Wali Santri</p>
-                            <p className="font-bold underline text-slate-900">
-                              {printWaliSantriName.trim() ? `(${printWaliSantriName.trim()})` : "( ............................................ )"}
+                          <div className="flex flex-col items-center justify-between h-28">
+                            <p className="text-slate-500">
+                              <span className="font-semibold text-slate-900 block">{printDatePlace}</span>
+                              Mengetahui,<br />{diniyahKop.principalTitle || DEFAULT_MTI_DIRECTOR_TITLE}
                             </p>
+                            <p className="font-bold underline text-slate-900">({printMudirName || diniyahKop.principalName || DEFAULT_MTI_DIRECTOR_NAME})</p>
                           </div>
                         </div>
 
