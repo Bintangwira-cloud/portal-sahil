@@ -7,6 +7,25 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [14 Desember 2026 - Rilis 29] Perapihan Posisi Tanda Tangan & Footer Rapot SD Mepet Batas Bawah A4
+**Target Audiens**: Kepala Sekolah, Wali Kelas, & Admin SD Sahabat Ilmu  
+**Kategori**: Presisi Tata Letak Cetak PDF Rapot SD
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ustadzah dan Tim Admin SD Sahabat Ilmu yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, tata letak cetak dan ekspor PDF **Buku Rapot SD** (Halaman 1 & Halaman 2) kini juga telah dirapikan mengikuti standar kertas A4 penuh:
+
+🖨️ *PERAPIHAN TATA LETAK CETAK RAPOT SD* 🖨️
+- **Tanda Tangan & Footer Mepet Batas Bawah A4**: Kolom tanda tangan *Orang Tua / Wali Murid*, *Kepala Sekolah SD Sahil* (`Nisa Taqina, S.Gz., S.Pd., M.M.`), *Guru / Wali Kelas* (`Maryam Dzubyan, S.E`), serta catatan kaki halaman 1 dan 2 kini otomatis rata menempel rapi ke batas bawah kertas A4 tanpa ruang kosong berlebih.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [14 Desember 2026 - Rilis 28] Perapihan Posisi Tanda Tangan & Footer Rapot MTI Mepet Batas Bawah A4
 **Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah MTI / Marwah  
 **Kategori**: Presisi Tata Letak Cetak PDF Rapot MTI
@@ -1904,6 +1923,8 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-14]
 #### Diperbaiki & Diperkuat (Fixed & Enhanced)
+- **Perapihan Posisi Bawah Tanda Tangan & Footer Rapot SD (`src/app/dashboard/guru/rapot-sd/page.tsx`)**:
+  - Mengatur tinggi minimum `#rapot-sd-page-1` dan `#rapot-sd-page-2` ke `min-h-[1116px]` (`print:min-h-[282mm]`) dengan padding bawah rapat (`pb-2.5 sm:pb-3 print:pb-[2mm]`, serta `space-y-4 pt-4` dan `pt-2 pb-0` pada footer halaman 2) agar ringkasan rata-rata halaman 1 maupun blok tanda tangan + footer halaman 2 menempel rapi di batas bawah kertas A4 saat cetak maupun ekspor PDF (`fitSinglePage: true`).
 - **Perapihan Posisi Bawah Tanda Tangan & Footer Rapot MTI 1 Halaman A4 (`src/app/dashboard/admin/rapot/page.tsx`, `src/lib/utils/rapot.ts`)**:
   - Memperbarui `min-h-[1116px]` (`print:min-h-[282mm]`) dan mengurangi padding bawah (`pb-2.5 sm:pb-3 print:pb-[2mm]`, `pb-0` pada footer Arab) agar tanda tangan & footer Arab menempel rapi di batas bawah kertas A4 tanpa meluap ke halaman 2.
   - Memperbarui mode `fitSinglePage` pada `addCanvasToPdfA4Fit()` di `src/lib/utils/rapot.ts` agar kanvas setinggi `<= 297mm` dirender skala 1:1 mulai `y = 0` hingga batas bawah kertas A4, serta memperbaiki tinggi/perataan bar judul `RAPOT NILAI` agar tidak terpotong di PDF.

@@ -1569,7 +1569,7 @@ export default function RapotSDPage() {
                       {/* ===================================================== */}
                       <div
                         id="rapot-sd-page-1"
-                        className="w-full max-w-[210mm] min-h-[1000px] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl p-5 sm:p-7 flex flex-col justify-between leading-snug print:shadow-none print:rounded-none print:p-[8mm] print:min-h-0 print:m-0 print:w-full"
+                        className="w-full max-w-[210mm] min-h-[1116px] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl pt-5 px-5 pb-2.5 sm:pt-7 sm:px-7 sm:pb-3 flex flex-col justify-between leading-snug print:shadow-none print:rounded-none print:pt-[6mm] print:px-[8mm] print:pb-[2mm] print:min-h-[282mm] print:m-0 print:w-full"
                         style={{ pageBreakAfter: "always", breakAfter: "page" }}
                       >
                         <div className="space-y-2.5">
@@ -1687,7 +1687,7 @@ export default function RapotSDPage() {
                       {/* ===================================================== */}
                       <div
                         id="rapot-sd-page-2"
-                        className="w-full max-w-[210mm] min-h-[960px] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl p-6 sm:p-8 flex flex-col justify-between leading-snug print:shadow-none print:rounded-none print:p-[5mm] print:min-h-0 print:m-0 print:w-full"
+                        className="w-full max-w-[210mm] min-h-[1116px] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl pt-6 px-6 pb-2.5 sm:pt-8 sm:px-8 sm:pb-3 flex flex-col justify-between leading-snug print:shadow-none print:rounded-none print:pt-[5mm] print:px-[6mm] print:pb-[2mm] print:min-h-[282mm] print:m-0 print:w-full"
                       >
                         <div className="space-y-4">
                           {/* Header Ringkas Konteks Santri di Halaman 2 */}
@@ -1785,7 +1785,7 @@ export default function RapotSDPage() {
                         </div>
 
                         {/* Kolom Tanda Tangan & Footer Halaman 2 */}
-                        <div className="space-y-6 pt-6 print-avoid-break">
+                        <div className="space-y-4 pt-4 print-avoid-break">
                           <div className="grid grid-cols-3 text-center text-xs gap-4">
                             <div>
                               <p className="text-slate-600 mb-16">Mengetahui,<br />Orang Tua / Wali Murid</p>
@@ -1803,7 +1803,7 @@ export default function RapotSDPage() {
                             </div>
                           </div>
 
-                          <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-[10.5px] text-slate-500">
+                          <div className="pt-2 pb-0 border-t border-slate-200 flex items-center justify-between text-[10.5px] text-slate-500">
                             <span>{sdKop.schoolName || "SD Islam Sahabat Ilmu"}</span>
                             <span>Halaman 2 dari 2 • Kehadiran, Catatan &amp; Pengesahan</span>
                           </div>
