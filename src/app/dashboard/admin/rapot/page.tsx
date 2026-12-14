@@ -1011,7 +1011,7 @@ export default function AdminRapotPage() {
               <button
                 type="button"
                 onClick={() => setIsManualGradeModalOpen(true)}
-                className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface border border-m3-outline shadow-m3-1 rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors motion-reduce:transition-none cursor-pointer"
+                className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface border border-m3-outline shadow-m3-1 rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap transition-colors motion-reduce:transition-none cursor-pointer"
                 title="Input nilai manual untuk ujian tulis/lisan atau tugas offline santri"
               >
                 <Edit3 className="w-4 h-4 text-m3-onSurfaceVariant" />
@@ -1020,7 +1020,7 @@ export default function AdminRapotPage() {
 
               <Link
                 href="/dashboard/admin/arsip-rapot"
-                className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors motion-reduce:transition-none border border-m3-outline shadow-m3-1 cursor-pointer"
+                className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap transition-colors motion-reduce:transition-none border border-m3-outline shadow-m3-1 cursor-pointer"
               >
                 <FileArchive className="w-4 h-4 text-m3-onSurfaceVariant" />
                 <span>Arsip Nilai Lampau</span>
@@ -1030,7 +1030,7 @@ export default function AdminRapotPage() {
                 type="button"
                 onClick={fetchData}
                 disabled={refreshing}
-                className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors motion-reduce:transition-none border border-m3-outline shadow-m3-1 cursor-pointer disabled:opacity-50"
+                className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap transition-colors motion-reduce:transition-none border border-m3-outline shadow-m3-1 cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-4 h-4 text-m3-onSurfaceVariant ${refreshing ? "animate-spin" : ""}`} />
                 Segarkan Data
@@ -1038,7 +1038,7 @@ export default function AdminRapotPage() {
               <button
                 type="button"
                 onClick={handleExportExcel}
-                className="px-4 py-2.5 bg-m3-secondary hover:opacity-95 text-m3-onSecondary rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 transition-opacity motion-reduce:transition-none shadow-m3-1 cursor-pointer"
+                className="px-4 py-2.5 bg-m3-secondary hover:opacity-95 text-m3-onSecondary rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap transition-opacity motion-reduce:transition-none shadow-m3-1 cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 Ekspor Excel

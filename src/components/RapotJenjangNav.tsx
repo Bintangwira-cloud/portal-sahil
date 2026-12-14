@@ -125,10 +125,10 @@ export default function RapotJenjangNav({ active, onEditKop }: RapotJenjangNavPr
   }, [currentActive]);
 
   return (
-    <div className="w-full bg-m3-surfaceLow p-1.5 sm:p-2 rounded-2xl border border-m3-outline shadow-m3-1 select-none flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+    <div className="w-full bg-m3-surfaceLow p-1.5 sm:p-2 rounded-2xl border border-m3-outline shadow-m3-1 select-none flex flex-col lg:flex-row lg:items-center gap-1.5 sm:gap-2">
       {/* TABS ROW WITH SLIDING PILL INSIDE THE SAME COORDINATE PARENT */}
       <div ref={scrollRef} className="flex-1 min-w-0 overflow-x-auto no-scrollbar">
-        <div ref={flexRef} className="relative flex items-center gap-1.5 sm:gap-2 min-w-max sm:min-w-0 sm:w-full">
+        <div ref={flexRef} className="relative flex items-center gap-1 sm:gap-1.5 w-full">
         {/* =================================================================== */}
         {/* HIGHLIGHTED SLIDING PILL (cubic-bezier(0.65, 0, 0.35, 1) over ~0.4s)*/}
         {/* =================================================================== */}
@@ -175,7 +175,7 @@ export default function RapotJenjangNav({ active, onEditKop }: RapotJenjangNavPr
                   });
                 }
               }}
-              className="shrink-0 sm:flex-1 flex items-center justify-center gap-2 sm:gap-2.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl whitespace-nowrap select-none cursor-pointer group relative z-10 transition-colors duration-300 hover:bg-m3-surface/50"
+              className="flex-1 min-w-0 flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-2 sm:py-2.5 rounded-xl whitespace-nowrap select-none cursor-pointer group relative z-10 transition-colors duration-300 hover:bg-m3-surface/50"
             >
               {/* Icon Container with Crossfade Transition */}
               <div
@@ -200,7 +200,7 @@ export default function RapotJenjangNav({ active, onEditKop }: RapotJenjangNavPr
                 </span>
 
                 <span
-                  className={`text-xs px-1.5 sm:px-2 py-0.5 rounded-md font-semibold border shrink-0 transition-colors duration-400 ease-[cubic-bezier(0.65,0,0.35,1)] ${
+                  className={`hidden xl:inline-flex text-xs px-1.5 sm:px-2 py-0.5 rounded-md font-semibold border shrink-0 transition-colors duration-400 ease-[cubic-bezier(0.65,0,0.35,1)] ${
                     isActive
                       ? tab.activeBadge
                       : "bg-m3-surface/80 text-m3-onSurfaceVariant border-m3-outline/60"

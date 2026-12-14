@@ -23,13 +23,13 @@ export function PageHeader({
   return (
     <header
       className={[
-        "flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
     >
-      <div className="flex items-start gap-3.5 min-w-0">
+      <div className="flex items-start gap-3.5 flex-1 min-w-0">
         {icon ? (
           <div className="w-11 h-11 rounded-m3-md bg-m3-primaryContainer text-m3-onPrimaryContainer flex items-center justify-center shrink-0 border border-m3-outline dark:border-white/10">
             {icon}
@@ -51,7 +51,7 @@ export function PageHeader({
       </div>
 
       {actions ? (
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 xl:justify-end">
           {actions}
         </div>
       ) : null}
