@@ -51,6 +51,8 @@ import {
   findBestStudentAnswer,
   ScheduleDocLike,
   isSmaStudent,
+  isMtiReportStudent,
+  isTahfidzOrMutunSubject,
   getDiniyahCanonicalSubjectKey,
   extractScheduledDiniyahSubjectsForClass
 } from "@/lib/utils/rapot";
@@ -367,6 +369,7 @@ export default function AdminRapotPage() {
       });
 
       // Seed default Diniyyah subjects from class schedule (SMA), then merge class assignments cleanly
+      const isMtiStudent = isMtiReportStudent(student);
       const subjectMap = new Map<
         string,
         { displaySubject: string; tugas: any[]; ujian: any[]; fromSchedule: boolean }
@@ -395,8 +398,8 @@ export default function AdminRapotPage() {
       myClassAssignments.forEach(a => {
         const rawSubject = (a.subject || a.quizTitle || "Pelajaran Umum").trim();
         
-        // Exclude general school subjects
-        if (isMapelUmum(rawSubject)) {
+        // Exclude general school subjects (and Tahfidz/Mutun for MTI/Marwah)
+        if (isMapelUmum(rawSubject) || (isMtiStudent && isTahfidzOrMutunSubject(rawSubject))) {
           return;
         }
 
@@ -533,7 +536,11 @@ export default function AdminRapotPage() {
         );
         const seenCanonicals = new Set<string>();
 
-        const mergedGrades: DiniyahGradeRow[] = override.grades.map((g) => {
+        const visibleOverrideGrades = isMtiStudent
+          ? override.grades.filter((g) => !isTahfidzOrMutunSubject(g.subjectKey || g.lessonName))
+          : override.grades;
+
+        const mergedGrades: DiniyahGradeRow[] = visibleOverrideGrades.map((g) => {
           const canonical = getDiniyahCanonicalSubjectKey(g.subjectKey || g.lessonName);
           seenCanonicals.add(canonical);
           const live = autoByCanonical.get(canonical);
@@ -793,6 +800,7 @@ export default function AdminRapotPage() {
 
   // Open Diniyyah Manual Report Editor Modal
   const handleOpenEditDiniyah = (item: StudentReportSummary) => {
+    const isMtiStudent = isMtiReportStudent(item.student);
     const defaultAngkatan = inferAngkatanFromClass(item.student.className);
     const meta = item.override?.printMeta;
     const defaultQuranRows = [
@@ -834,12 +842,16 @@ export default function AdminRapotPage() {
         score: g.score,
         isManualScore: false,
       })),
-      tahfidzQuranRows: item.override?.tahfidzQuranRows
-        ? item.override.tahfidzQuranRows
-        : defaultQuranRows,
-      tahfidzMutunRows: Array.isArray(item.override?.tahfidzMutunRows)
-        ? item.override.tahfidzMutunRows.filter((r) => r.desc.trim())
-        : [],
+      tahfidzQuranRows: isMtiStudent
+        ? []
+        : item.override?.tahfidzQuranRows
+          ? item.override.tahfidzQuranRows
+          : defaultQuranRows,
+      tahfidzMutunRows: isMtiStudent
+        ? []
+        : Array.isArray(item.override?.tahfidzMutunRows)
+          ? item.override.tahfidzMutunRows.filter((r) => r.desc.trim())
+          : [],
       printMeta: {
         program: meta?.program || "Non Reguler",
         semester: meta?.semester || "Semester 6",
@@ -858,6 +870,7 @@ export default function AdminRapotPage() {
 
   // Open Print Modal with Automatic Pre-population & Override Sync
   const handleOpenPrint = (item: StudentReportSummary) => {
+    const isMtiStudent = isMtiReportStudent(item.student);
     setSelectedStudentReport(item);
     const defaultAngkatan = inferAngkatanFromClass(item.student.className);
     const meta = item.override?.printMeta;
@@ -873,17 +886,21 @@ export default function AdminRapotPage() {
     setPrintKedisiplinanStatus(meta?.kedisiplinanStatus || "Baik");
 
     setTahfidzQuranRows(
-      item.override?.tahfidzQuranRows
-        ? item.override.tahfidzQuranRows
-        : [
-            { desc: "Ziyadah & Muraja'ah Juz 30 (An-Naba' s/d An-Nas)", score: "88", predicate: "Jayyid Jiddan" },
-            { desc: "Tahsin & Tilawah Al-Qur'an (Tajwid Terapan)", score: "92", predicate: "Mumtaz" },
-          ]
+      isMtiStudent
+        ? []
+        : item.override?.tahfidzQuranRows
+          ? item.override.tahfidzQuranRows
+          : [
+              { desc: "Ziyadah & Muraja'ah Juz 30 (An-Naba' s/d An-Nas)", score: "88", predicate: "Jayyid Jiddan" },
+              { desc: "Tahsin & Tilawah Al-Qur'an (Tajwid Terapan)", score: "92", predicate: "Mumtaz" },
+            ]
     );
     setTahfidzMutunRows(
-      Array.isArray(item.override?.tahfidzMutunRows)
-        ? item.override.tahfidzMutunRows.filter((r) => r.desc.trim())
-        : []
+      isMtiStudent
+        ? []
+        : Array.isArray(item.override?.tahfidzMutunRows)
+          ? item.override.tahfidzMutunRows.filter((r) => r.desc.trim())
+          : []
     );
 
     setIsPrintModalOpen(true);
@@ -905,10 +922,11 @@ export default function AdminRapotPage() {
     try {
       const { jsPDF } = await import("jspdf");
 
+      const isMtiSinglePage = isMtiReportStudent(selectedStudentReport.student);
       const page1El = document.getElementById("rapot-diniyah-page-1");
       const page2El = document.getElementById("rapot-diniyah-page-2");
 
-      if (!page1El || !page2El) {
+      if (!page1El || (!isMtiSinglePage && !page2El)) {
         alert("Elemen dokumen rapot tidak ditemukan di layar.");
         return;
       }
@@ -921,13 +939,18 @@ export default function AdminRapotPage() {
         compress: true,
       });
 
-      // 1. Capture Page 1 at full 210mm A4 width
-      const canvas1 = await captureA4SheetCanvas(page1El);
-      addCanvasToPdfA4Fit(pdf, canvas1, false);
+      if (isMtiSinglePage || !page2El) {
+        const canvas1 = await captureA4SheetCanvas(page1El);
+        addCanvasToPdfA4Fit(pdf, canvas1, false, { fitSinglePage: true });
+      } else {
+        // 1. Capture Page 1 at full 210mm A4 width
+        const canvas1 = await captureA4SheetCanvas(page1El);
+        addCanvasToPdfA4Fit(pdf, canvas1, false);
 
-      // 2. Capture Page 2 at full 210mm A4 width
-      const canvas2 = await captureA4SheetCanvas(page2El);
-      addCanvasToPdfA4Fit(pdf, canvas2, true);
+        // 2. Capture Page 2 at full 210mm A4 width
+        const canvas2 = await captureA4SheetCanvas(page2El);
+        addCanvasToPdfA4Fit(pdf, canvas2, true);
+      }
 
       const cleanName = (selectedStudentReport.student.name || "Santri").replace(/[^a-zA-Z0-9_-]/g, "_");
       const cleanNIS = resolveStudentNomorInduk(selectedStudentReport.student, "NIS").replace(/[^a-zA-Z0-9_-]/g, "_");
@@ -1615,7 +1638,7 @@ export default function AdminRapotPage() {
                 </div>
                 <div>
                   <span id="rapot-print-modal-title" className="font-semibold text-sm text-m3-onSurface block">
-                    Pratinjau Cetak Rapot Resmi Diniyyah (2 Halaman A4)
+                    Pratinjau Cetak Rapot Resmi Diniyyah ({isMtiReportStudent(selectedStudentReport.student) ? "1 Halaman A4" : "2 Halaman A4"})
                   </span>
                   <span className="text-[11px] text-m3-onSurfaceVariant tabular-nums">
                     {selectedStudentReport.student.name} ({resolveStudentNomorInduk(selectedStudentReport.student)})
@@ -1631,7 +1654,11 @@ export default function AdminRapotPage() {
                     handleOpenEditDiniyah(selectedStudentReport);
                   }}
                   className="min-h-[40px] px-3.5 py-2 bg-m3-surface border border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow text-m3-onSurface rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
-                  title="Edit nilai mapel, kehadiran, dan data tahfidz santri ini"
+                  title={
+                    isMtiReportStudent(selectedStudentReport.student)
+                      ? "Edit nilai mapel, kehadiran, dan pengesahan santri ini"
+                      : "Edit nilai mapel, kehadiran, dan data tahfidz santri ini"
+                  }
                 >
                   <Edit3 className="w-4 h-4 text-m3-secondary" /> Edit Nilai
                 </button>
@@ -1641,7 +1668,11 @@ export default function AdminRapotPage() {
                   onClick={handleDirectDownloadPDF}
                   disabled={isDownloadingPDF}
                   className="min-h-[40px] px-3.5 py-2 bg-m3-surface border border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow text-m3-onSurface rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
-                  title="Unduh file PDF 2 halaman langsung ke komputer"
+                  title={
+                    isMtiReportStudent(selectedStudentReport.student)
+                      ? "Unduh file PDF 1 halaman langsung ke komputer"
+                      : "Unduh file PDF 2 halaman langsung ke komputer"
+                  }
                 >
                   {isDownloadingPDF ? (
                     <>
@@ -1826,15 +1857,264 @@ export default function AdminRapotPage() {
                 <div id="printable-rapot-container" ref={printRef} className="w-full max-w-[210mm] mx-auto bg-white text-slate-900 font-sans print:m-0 box-border">
               
               {/* ============================================================= */}
-              {/* HALAMAN 1 (PAGE 1)                                            */}
+              {/* HALAMAN 1 (atau 1 HALAMAN PENUH UNTUK MTI / MARWAH)          */}
               {/* ============================================================= */}
               {(() => {
-                const isCompactDiniyahP1 = selectedStudentReport.diniyahGrades.length > 9;
-                const cellPy = isCompactDiniyahP1 ? "py-1.5 px-3" : "py-2 px-4";
+                const isMtiSinglePage = isMtiReportStudent(selectedStudentReport.student);
                 const diniyahKop = resolveRapotKopUnit(
                   kopSettings,
                   selectedStudentReport.student.category || selectedCategory
                 );
+
+                if (isMtiSinglePage) {
+                  const mtiCellPy =
+                    selectedStudentReport.diniyahGrades.length > 7 ? "py-1 px-2.5" : "py-1.5 px-3";
+                  return (
+                    <div
+                      id="rapot-diniyah-page-1"
+                      className="w-full max-w-[210mm] mx-auto box-border flex flex-col justify-between bg-white p-6 sm:p-8 print:p-[7mm] min-h-[1040px] print:min-h-[268mm] space-y-2.5"
+                    >
+                      <div className="space-y-2.5">
+                        {/* KOP SURAT RESMI + BAR RAPOT NILAI */}
+                        <RapotKopHeader
+                          kop={diniyahKop}
+                          periodLine={`Tahun Ajaran ${printAcademicYear} • ${printSemester}`}
+                          compact
+                          bannerImageSrc="/images/kop-rapot-sahil.png"
+                          hideDocumentTitle
+                        />
+
+                        <div className="-mx-6 sm:-mx-8 print:-mx-[7mm] bg-[#0B354B] h-6 flex items-center justify-end pr-8">
+                          <span className="bg-white text-[#0B354B] font-serif font-bold text-base tracking-wide px-3 leading-none py-0.5">
+                            RAPOT NILAI
+                          </span>
+                        </div>
+
+                        {/* IDENTITAS SANTRI */}
+                        <div className="grid grid-cols-2 gap-x-8 gap-y-0.5 px-1 py-0.5 text-[11px]">
+                          <div className="space-y-0.5">
+                            <div className="flex">
+                              <span className="w-24 text-slate-500 font-medium">NIS</span>
+                              <span className="w-4 text-center">:</span>
+                              <span className="font-bold text-slate-900">{resolveStudentNomorInduk(selectedStudentReport.student)}</span>
+                            </div>
+                            <div className="flex">
+                              <span className="w-24 text-slate-500 font-medium">Nama</span>
+                              <span className="w-4 text-center">:</span>
+                              <span className="font-bold text-slate-900 capitalize">{selectedStudentReport.student.name}</span>
+                            </div>
+                            <div className="flex">
+                              <span className="w-24 text-slate-500 font-medium">Program</span>
+                              <span className="w-4 text-center">:</span>
+                              <span className="font-medium text-slate-900">{printProgram}</span>
+                            </div>
+                          </div>
+
+                          <div className="space-y-0.5">
+                            <div className="flex">
+                              <span className="w-28 text-slate-500 font-medium">Semester</span>
+                              <span className="w-4 text-center">:</span>
+                              <span className="font-bold text-slate-900">{printSemester}</span>
+                            </div>
+                            <div className="flex">
+                              <span className="w-28 text-slate-500 font-medium">Angkatan</span>
+                              <span className="w-4 text-center">:</span>
+                              <span className="font-bold text-slate-900">{printAngkatan}</span>
+                            </div>
+                            <div className="flex">
+                              <span className="w-28 text-slate-500 font-medium">Tahun Ajaran</span>
+                              <span className="w-4 text-center">:</span>
+                              <span className="font-medium text-slate-900">{printAcademicYear}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* TABEL NILAI DINIYAH FORMAT RESMI NAVY */}
+                        <div>
+                          <table className="w-full table-fixed border-collapse text-[11px]">
+                            <thead>
+                              <tr className="bg-[#0B354B] text-white text-center font-semibold">
+                                <th className={`${mtiCellPy} px-2 w-10`}>No</th>
+                                <th className={`${mtiCellPy} px-2.5 text-left w-[28%]`}>Nama Pelajaran</th>
+                                <th className={`${mtiCellPy} px-2.5 text-left`}>Nama Kitab</th>
+                                <th className={`${mtiCellPy} px-2 w-16`}>Nilai</th>
+                                <th className={`${mtiCellPy} px-2.5 w-32`}>Predikat</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-200">
+                              {selectedStudentReport.diniyahGrades.length === 0 ? (
+                                <tr>
+                                  <td colSpan={5} className="py-5 text-center text-slate-500 italic">
+                                    Belum ada nilai pelajaran diniyah untuk semester ini.
+                                  </td>
+                                </tr>
+                              ) : (
+                                selectedStudentReport.diniyahGrades.map((grade, idx) => (
+                                  <tr key={`${grade.subjectKey}_${idx}`} className="text-slate-900">
+                                    <td className={`${mtiCellPy} px-2 text-center font-medium`}>{idx + 1}.</td>
+                                    <td className={`${mtiCellPy} px-2.5 font-semibold break-words`}>{grade.lessonName}</td>
+                                    <td className={`${mtiCellPy} px-2.5 text-slate-700 break-words`}>{grade.bookName}</td>
+                                    <td className={`${mtiCellPy} px-2 text-center font-bold tabular-nums`}>
+                                      {grade.hasGrade ? grade.score : "-"}
+                                    </td>
+                                    <td className={`${mtiCellPy} px-2.5 text-center font-medium break-words`}>
+                                      {grade.hasGrade ? grade.predicate : "-"}
+                                    </td>
+                                  </tr>
+                                ))
+                              )}
+
+                              {/* TOTAL AKHIR ROW */}
+                              <tr className="border-t-2 border-slate-300 font-bold text-slate-900">
+                                <td colSpan={3} className={`${mtiCellPy} px-2.5 text-right tracking-wide`}>
+                                  Total Akhir :
+                                </td>
+                                <td className={`${mtiCellPy} px-2 text-center text-xs font-black tabular-nums`}>
+                                  {selectedStudentReport.rataRataUmum}
+                                </td>
+                                <td className={`${mtiCellPy} px-2.5 text-center text-[11px] font-bold`}>
+                                  {selectedStudentReport.predicate}
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+
+                        {/* DUA KOLOM: LAPORAN KEHADIRAN & CATATAN KEADAAN SISWA */}
+                        <div className="grid grid-cols-2 gap-3 pt-1 text-[11px] print-avoid-break">
+                          <div className="border border-slate-300 p-2.5 rounded-lg space-y-1">
+                            <h4 className="font-black text-[10px] uppercase text-slate-800 border-b border-slate-200 pb-0.5">
+                              Laporan Kehadiran
+                            </h4>
+                            <div className="space-y-0.5 text-slate-800">
+                              <div className="flex justify-between">
+                                <span>1. Izin</span>
+                                <span className="font-bold">
+                                  {selectedStudentReport.attStats.izin > 0 ? `${selectedStudentReport.attStats.izin} Hari` : "- Hari"}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span>2. Sakit</span>
+                                <span className="font-bold">
+                                  {selectedStudentReport.attStats.sakit > 0 ? `${selectedStudentReport.attStats.sakit} Hari` : "- Hari"}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span>3. Alpha</span>
+                                <span className="font-bold">
+                                  {selectedStudentReport.attStats.alpa > 0 ? `${selectedStudentReport.attStats.alpa} Hari` : "- Hari"}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span>4. Terlambat</span>
+                                <span className="font-bold">
+                                  {selectedStudentReport.attStats.terlambat > 0 ? `${selectedStudentReport.attStats.terlambat} Hari` : "- Hari"}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="border border-slate-300 p-2.5 rounded-lg space-y-1">
+                            <h4 className="font-black text-[10px] uppercase text-slate-800 border-b border-slate-200 pb-0.5">
+                              Catatan Keadaan Siswa
+                            </h4>
+                            <div className="space-y-0.5 text-slate-800">
+                              <div className="flex justify-between">
+                                <span>1. Adab</span>
+                                <span className="font-bold">{printAdabStatus}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span>2. Kedisiplinan</span>
+                                <span className="font-bold">{printKedisiplinanStatus}</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* PESAN & KETERANGAN PREDIKAT BERDAMPINGAN */}
+                        <div className="grid grid-cols-12 gap-3 pt-1 text-[10.5px] items-start print-avoid-break">
+                          <div className="col-span-7 space-y-0.5">
+                            <p className="font-bold text-slate-900">Pesan — Umar bin Abdul Aziz rahimahullah:</p>
+                            <div className="border-t border-b border-dotted border-slate-400 py-1">
+                              <p className="italic font-serif text-slate-900 leading-snug">
+                                &quot;Seseorang yang beribadah kepada Allah tanpa ilmu, maka apa yang akan dia rusak lebih banyak daripada yang dia perbaiki.&quot;{" "}
+                                <span className="font-sans font-medium text-slate-600">(Al-Amru bil Ma&apos;ruf)</span>
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="col-span-5 text-slate-700 border border-slate-200 rounded-lg p-2 bg-slate-50/60">
+                            <p className="font-bold mb-1 text-slate-900">Keterangan Predikat :</p>
+                            <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 font-medium text-[10px]">
+                              <div className="flex justify-between">
+                                <span>Mumtaz Murtafi&apos;</span>
+                                <span className="font-mono">97–100</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span>Jayyid</span>
+                                <span className="font-mono">70–79</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span>Mumtaz</span>
+                                <span className="font-mono">90–96</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span>Maqbul</span>
+                                <span className="font-mono">60–69</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span>Jayyid Jiddan</span>
+                                <span className="font-mono">80–89</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span>Rasib</span>
+                                <span className="font-mono">&le; 59</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* TANDA TANGAN & FOOTER ARAB MONOKROM */}
+                      <div className="space-y-2 pt-2 print-avoid-break">
+                        <div className="text-right text-[11px] font-semibold text-slate-900 pr-4">
+                          {printDatePlace}
+                        </div>
+
+                        <div className="grid grid-cols-3 text-center text-[11px] gap-4">
+                          <div className="flex flex-col items-center justify-between h-24">
+                            <p className="text-slate-500">Mengetahui,<br />{printPembinaTitle || "Pembina"}</p>
+                            <p className="font-bold underline text-slate-900">({printPembinaName})</p>
+                          </div>
+
+                          <div className="flex flex-col items-center justify-between h-24">
+                            <p className="text-slate-500">Mengetahui,<br />{diniyahKop.principalTitle || "Mudir Ma'had"}</p>
+                            <p className="font-bold underline text-slate-900">({printMudirName || diniyahKop.principalName || "Mudir"})</p>
+                          </div>
+
+                          <div className="flex flex-col items-center justify-between h-24">
+                            <p className="text-slate-500">Mengetahui,<br />Orang Tua / Wali Santri</p>
+                            <p className="font-bold underline text-slate-900">
+                              {printWaliSantriName.trim() ? `(${printWaliSantriName.trim()})` : "( ............................................ )"}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="pt-2 pb-1 text-center border-t border-slate-200">
+                          <p className="font-arabic text-xs text-slate-800 font-bold" dir="rtl">
+                            معهد صاحب العلم لتعليم العلوم الشرعية و اللغة العربية
+                          </p>
+                          <p className="font-arabic text-[11px] text-slate-600" dir="rtl">
+                            {diniyahKop.city || "Semarang"} • ١٤٤٧ هـ
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+
+                const isCompactDiniyahP1 = selectedStudentReport.diniyahGrades.length > 9;
+                const cellPy = isCompactDiniyahP1 ? "py-1.5 px-3" : "py-2 px-4";
                 return (
                   <div
                     id="rapot-diniyah-page-1"
@@ -1996,9 +2276,9 @@ export default function AdminRapotPage() {
               })()}
 
               {/* ============================================================= */}
-              {/* HALAMAN 2 (PAGE 2)                                            */}
+              {/* HALAMAN 2 (KHUSUS SMA / NON-MTI)                              */}
               {/* ============================================================= */}
-              {(() => {
+              {!isMtiReportStudent(selectedStudentReport.student) && (() => {
                 const diniyahKopP2 = resolveRapotKopUnit(
                   kopSettings,
                   selectedStudentReport.student.category || selectedCategory

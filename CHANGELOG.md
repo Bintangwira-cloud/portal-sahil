@@ -7,6 +7,27 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [14 Desember 2026 - Rilis 26] Rapot MTI & Marwah 1 Halaman A4 Tanpa Bagian Hafalan / Mutun
+**Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah MTI / Marwah  
+**Kategori**: Penyederhanaan Format Cetak & Tampilan Rapot MTI
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah dan Tim Admin Ma'had Ta'shil Ilmu (MTI) & Marwah yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, format **Buku Rapot MTI & Marwah** kini telah disesuaikan agar lebih ringkas dan sesuai dengan kurikulum yang berjalan:
+
+📄 *PEMBARUAN RAPOT MTI & MARWAH (1 HALAMAN A4)* 📄
+1. **Tanpa Bagian Hafalan / Mutun**: Mata pelajaran *Tahfidz Al-Qur'an* dan *Tahfiz Matan / Mutun* telah dihapus dari daftar mapel MTI, editor nilai rapot, tampilan cetak/PDF, serta halaman Rapot Siswa MTI/Marwah.
+2. **Format Cetak Resmi 1 Halaman A4**: Seluruh elemen rapot MTI/Marwah (Kop Resmi, Identitas Santri, Tabel Nilai Kitab & Total Akhir, Laporan Kehadiran, Catatan Keadaan Siswa, Pesan, Keterangan Predikat, Tanda Tangan Pembina/Mudir/Wali Santri, & Footer Arab) kini tertata rapi dalam **1 halaman A4 penuh** baik untuk fitur **Cetak (Ctrl+P)** maupun **Unduh PDF Langsung**.
+3. **Rapot SMA Tetap 2 Halaman**: Format rapot unit **SMA** tidak berubah dan tetap menampilkan bagian Tahfidz Qur'an & Mutun pada halaman 2.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [14 Desember 2026 - Rilis 25] Penambahan Mata Pelajaran Bahasa Inggris dari Jadwal ke Rapot SMA
 **Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah SMA Sahabat Ilmu  
 **Kategori**: Kelengkapan Mata Pelajaran Rapot SMA
@@ -1841,6 +1862,10 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-14]
 #### Diperbaiki & Diperkuat (Fixed & Enhanced)
+- **Format Rapot MTI & Marwah 1 Halaman A4 Tanpa Hafalan/Mutun (`src/lib/constants.ts`, `src/lib/utils/rapot.ts`, `src/app/dashboard/admin/rapot/page.tsx`, `src/components/DiniyahReportEditorModal.tsx`, `src/app/dashboard/siswa/rapot/page.tsx`)**:
+  - Menambahkan helper `isMtiReportStudent()` di `src/lib/utils/rapot.ts` dan menghapus `Tahfidz Al-Qur'an` serta `Tahfiz Matan` dari `MATA_PELAJARAN_MTI` (tetap dipertahankan di `MATA_PELAJARAN_SMA`).
+  - Menyaring mapel/penugasan Tahfidz & Mutun pada kalkulasi rapot MTI/Marwah di `admin/rapot` dan `siswa/rapot`, menyembunyikan tab `Tahfidz Qur'an & Mutun` di `DiniyahReportEditorModal`, serta mengosongkan `tahfidzQuranRows` dan `tahfidzMutunRows` khusus unit MTI/Marwah.
+  - Mengubah pratinjau cetak & ekspor PDF `admin/rapot` untuk santri MTI/Marwah menjadi **1 Halaman A4 penuh** (`#rapot-diniyah-page-1` tanpa `pageBreakAfter`, memuat Kop, Identitas, Tabel Nilai, Kehadiran & Catatan Keadaan Siswa, Pesan & Keterangan Predikat berdampingan, Tanda Tangan 3 kolom, dan Footer Arab, menggunakan `fitSinglePage: true` pada `addCanvasToPdfA4Fit`) sementara rapot **SMA** tetap 2 halaman A4.
 - **Menampilkan Bahasa Inggris dari Jadwal pada Rapot SMA (`src/lib/constants.ts`, `src/lib/utils/rapot.ts`)**:
   - Menghapus `"bahasa inggris"` dari `MAPEL_UMUM_KEYWORDS` sehingga tidak tersaring oleh `isMapelUmum()`, menambahkan entri bawaan `"bahasa inggris"` di `DINIYAH_SUBJECT_BOOK_MAP` (`Modul Bahasa Inggris`), serta menambahkan normalisasi kunci kanonik `"bahasa-inggris"` di `getDiniyahCanonicalSubjectKey()`.
   - Memperbarui `hiddenSubjectKeys` pada 2 dokumen siswa *Mustami'* SMA Kelas 3 di Firestore (`diniyah_reports`) agar tetap menampilkan khusus `Balaghah`.

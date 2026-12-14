@@ -937,6 +937,20 @@ export function isSmaStudent(student: { category?: string; className?: string })
 }
 
 /**
+ * Checks whether a student belongs to the MTI or Marwah unit (no Tahfidz/Mutun, 1-page report card).
+ */
+export function isMtiReportStudent(student: { category?: string; className?: string }): boolean {
+  const cat = (student.category || "").toUpperCase();
+  const cls = (student.className || "").toUpperCase();
+  return (
+    cat.includes("MTI") ||
+    cat.includes("MARWAH") ||
+    cls.includes("MTI") ||
+    cls.includes("MARWAH")
+  );
+}
+
+/**
  * Identifies Tahfidz / Mutun subjects that belong to Section B of the Diniyyah report card
  * rather than the Section A Kitab table.
  */

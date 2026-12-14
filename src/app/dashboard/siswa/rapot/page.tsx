@@ -16,6 +16,8 @@ import {
   findBestStudentAnswer,
   ScheduleDocLike,
   isSmaStudent,
+  isMtiReportStudent,
+  isTahfidzOrMutunSubject,
   getDiniyahCanonicalSubjectKey,
   extractScheduledDiniyahSubjectsForClass
 } from "@/lib/utils/rapot";
@@ -166,10 +168,13 @@ export default function RapotNilaiSiswa() {
         const schedules = (
           schedRes.success && schedRes.data?.schedules ? schedRes.data.schedules : []
         ) as ScheduleDocLike[];
+        const isMtiStudent = isMtiReportStudent(user);
         const answers = ansSnap.docs.map(d => ({ id: d.id, ...d.data() } as StudentAnswer));
         const rawAssignments = aSnap.docs.map(d => ({ id: d.id, ...d.data() } as Assignment));
         const assignments = rawAssignments.filter(a => {
-          if (isMapelUmum(a.subject || a.quizTitle || "")) return false;
+          const rawSubj = a.subject || a.quizTitle || "";
+          if (isMapelUmum(rawSubj)) return false;
+          if (isMtiStudent && isTahfidzOrMutunSubject(rawSubj)) return false;
           if (matchesStudentTargetClass(a, equivalents, canonicalClass, user.category)) return true;
           return answers.some(
             ans =>
@@ -347,7 +352,11 @@ export default function RapotNilaiSiswa() {
           );
           const seenCanonicals = new Set<string>();
 
-          const ovMapels = ovDiniyah.grades.map((g) => {
+          const visibleOvGrades = isMtiStudent
+            ? ovDiniyah.grades.filter((g) => !isTahfidzOrMutunSubject(g.subjectKey || g.lessonName))
+            : ovDiniyah.grades;
+
+          const ovMapels = visibleOvGrades.map((g) => {
             const canonicalKey = getDiniyahCanonicalSubjectKey(g.subjectKey || g.lessonName);
             seenCanonicals.add(canonicalKey);
             const matched = validMapels.find(
@@ -775,79 +784,52 @@ export default function RapotNilaiSiswa() {
           )}
 
           {/* Tahfidz Al-Qur'an, Mutun & Catatan Pengurus (from manual report override) */}
-          {diniyahOverride && (
-            <div className="bg-m3-surface rounded-2xl shadow-m3-1 border border-m3-outline overflow-hidden">
-              <div className="p-4 sm:p-5 bg-m3-surfaceLow font-semibold text-m3-onSurface flex justify-between items-center border-b border-m3-outline">
-                <div className="flex items-center gap-2">
-                  <ScrollText className="h-5 w-5 text-m3-secondary" />
-                  <span>Perkembangan Tahfidz &amp; Catatan Keadaan Santri</span>
-                </div>
-                {diniyahOverride.printMeta?.academicYear && (
-                  <span className="text-xs font-semibold text-m3-onSurfaceVariant tabular-nums">
-                    {diniyahOverride.printMeta.semester} ({diniyahOverride.printMeta.academicYear})
-                  </span>
-                )}
-              </div>
-
-              <div className="p-4 sm:p-6 space-y-6">
-                {diniyahOverride.tahfidzQuranRows && diniyahOverride.tahfidzQuranRows.length > 0 && (
-                  <div className="space-y-2">
-                    <h3 className="text-sm font-semibold text-m3-onSurface">
-                      Hafalan &amp; Tahsin Al-Qur&apos;an
-                    </h3>
-                    <div className="overflow-x-auto rounded-2xl border border-m3-outline">
-                      <table className="w-full text-left text-xs sm:text-sm min-w-[420px]">
-                        <thead className="bg-m3-surfaceContainer text-m3-onSurfaceVariant border-b border-m3-outline">
-                          <tr>
-                            <th className="p-3 font-semibold">Keterangan</th>
-                            <th className="p-3 font-semibold text-center w-24">Nilai</th>
-                            <th className="p-3 font-semibold text-center w-36">Predikat</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-m3-outline">
-                          {diniyahOverride.tahfidzQuranRows.map((row, idx) => (
-                            <tr key={idx}>
-                              <td className="p-3 font-medium text-m3-onSurface">{row.desc}</td>
-                              <td className="p-3 text-center font-bold text-m3-onSurface tabular-nums">{row.score}</td>
-                              <td className="p-3 text-center">
-                                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-m3-secondaryContainer text-m3-onSecondaryContainer">
-                                  {row.predicate}
-                                </span>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+          {(() => {
+            if (!diniyahOverride) return null;
+            const isMtiStudentView = Boolean(user && isMtiReportStudent(user));
+            if (isMtiStudentView && !diniyahOverride.printMeta) return null;
+            return (
+              <div className="bg-m3-surface rounded-2xl shadow-m3-1 border border-m3-outline overflow-hidden">
+                <div className="p-4 sm:p-5 bg-m3-surfaceLow font-semibold text-m3-onSurface flex justify-between items-center border-b border-m3-outline">
+                  <div className="flex items-center gap-2">
+                    <ScrollText className="h-5 w-5 text-m3-secondary" />
+                    <span>
+                      {isMtiStudentView
+                        ? "Catatan Keadaan & Pengesahan Santri"
+                        : "Perkembangan Tahfidz & Catatan Keadaan Santri"}
+                    </span>
                   </div>
-                )}
+                  {diniyahOverride.printMeta?.academicYear && (
+                    <span className="text-xs font-semibold text-m3-onSurfaceVariant tabular-nums">
+                      {diniyahOverride.printMeta.semester} ({diniyahOverride.printMeta.academicYear})
+                    </span>
+                  )}
+                </div>
 
-                {(() => {
-                  const validMutunRows = (diniyahOverride.tahfidzMutunRows || []).filter((r) =>
-                    Boolean(r.desc && r.desc.trim())
-                  );
-                  if (validMutunRows.length === 0) return null;
-                  return (
+                <div className="p-4 sm:p-6 space-y-6">
+                  {!isMtiStudentView &&
+                    diniyahOverride.tahfidzQuranRows &&
+                    diniyahOverride.tahfidzQuranRows.length > 0 && (
                     <div className="space-y-2">
                       <h3 className="text-sm font-semibold text-m3-onSurface">
-                        Hafalan Mutun Ilmiyyah
+                        Hafalan &amp; Tahsin Al-Qur&apos;an
                       </h3>
                       <div className="overflow-x-auto rounded-2xl border border-m3-outline">
                         <table className="w-full text-left text-xs sm:text-sm min-w-[420px]">
                           <thead className="bg-m3-surfaceContainer text-m3-onSurfaceVariant border-b border-m3-outline">
                             <tr>
-                              <th className="p-3 font-semibold">Keterangan Matan</th>
+                              <th className="p-3 font-semibold">Keterangan</th>
                               <th className="p-3 font-semibold text-center w-24">Nilai</th>
                               <th className="p-3 font-semibold text-center w-36">Predikat</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-m3-outline">
-                            {validMutunRows.map((row, idx) => (
+                            {diniyahOverride.tahfidzQuranRows.map((row, idx) => (
                               <tr key={idx}>
                                 <td className="p-3 font-medium text-m3-onSurface">{row.desc}</td>
                                 <td className="p-3 text-center font-bold text-m3-onSurface tabular-nums">{row.score}</td>
                                 <td className="p-3 text-center">
-                                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-m3-primaryContainer text-m3-onPrimaryContainer">
+                                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-m3-secondaryContainer text-m3-onSecondaryContainer">
                                     {row.predicate}
                                   </span>
                                 </td>
@@ -857,40 +839,78 @@ export default function RapotNilaiSiswa() {
                         </table>
                       </div>
                     </div>
-                  );
-                })()}
+                  )}
 
-                {diniyahOverride.printMeta && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-2 text-xs">
-                    <div className="p-3 rounded-2xl bg-m3-surfaceLow border border-m3-outline">
-                      <span className="text-m3-onSurfaceVariant block">Adab Santri</span>
-                      <span className="font-semibold text-m3-onSurface text-sm">
-                        {diniyahOverride.printMeta.adabStatus || "-"}
-                      </span>
+                  {!isMtiStudentView && (() => {
+                    const validMutunRows = (diniyahOverride.tahfidzMutunRows || []).filter((r) =>
+                      Boolean(r.desc && r.desc.trim())
+                    );
+                    if (validMutunRows.length === 0) return null;
+                    return (
+                      <div className="space-y-2">
+                        <h3 className="text-sm font-semibold text-m3-onSurface">
+                          Hafalan Mutun Ilmiyyah
+                        </h3>
+                        <div className="overflow-x-auto rounded-2xl border border-m3-outline">
+                          <table className="w-full text-left text-xs sm:text-sm min-w-[420px]">
+                            <thead className="bg-m3-surfaceContainer text-m3-onSurfaceVariant border-b border-m3-outline">
+                              <tr>
+                                <th className="p-3 font-semibold">Keterangan Matan</th>
+                                <th className="p-3 font-semibold text-center w-24">Nilai</th>
+                                <th className="p-3 font-semibold text-center w-36">Predikat</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-m3-outline">
+                              {validMutunRows.map((row, idx) => (
+                                <tr key={idx}>
+                                  <td className="p-3 font-medium text-m3-onSurface">{row.desc}</td>
+                                  <td className="p-3 text-center font-bold text-m3-onSurface tabular-nums">{row.score}</td>
+                                  <td className="p-3 text-center">
+                                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-m3-primaryContainer text-m3-onPrimaryContainer">
+                                      {row.predicate}
+                                    </span>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {diniyahOverride.printMeta && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-2 text-xs">
+                      <div className="p-3 rounded-2xl bg-m3-surfaceLow border border-m3-outline">
+                        <span className="text-m3-onSurfaceVariant block">Adab Santri</span>
+                        <span className="font-semibold text-m3-onSurface text-sm">
+                          {diniyahOverride.printMeta.adabStatus || "-"}
+                        </span>
+                      </div>
+                      <div className="p-3 rounded-2xl bg-m3-surfaceLow border border-m3-outline">
+                        <span className="text-m3-onSurfaceVariant block">Kedisiplinan</span>
+                        <span className="font-semibold text-m3-onSurface text-sm">
+                          {diniyahOverride.printMeta.kedisiplinanStatus || "-"}
+                        </span>
+                      </div>
+                      <div className="p-3 rounded-2xl bg-m3-surfaceLow border border-m3-outline">
+                        <span className="text-m3-onSurfaceVariant block">Pembina Halaqah</span>
+                        <span className="font-semibold text-m3-onSurface text-sm">
+                          {diniyahOverride.printMeta.pembinaName || "-"}
+                        </span>
+                      </div>
+                      <div className="p-3 rounded-2xl bg-m3-surfaceLow border border-m3-outline">
+                        <span className="text-m3-onSurfaceVariant block">Mudir Ma&apos;had</span>
+                        <span className="font-semibold text-m3-onSurface text-sm">
+                          {diniyahOverride.printMeta.mudirName || "-"}
+                        </span>
+                      </div>
                     </div>
-                    <div className="p-3 rounded-2xl bg-m3-surfaceLow border border-m3-outline">
-                      <span className="text-m3-onSurfaceVariant block">Kedisiplinan</span>
-                      <span className="font-semibold text-m3-onSurface text-sm">
-                        {diniyahOverride.printMeta.kedisiplinanStatus || "-"}
-                      </span>
-                    </div>
-                    <div className="p-3 rounded-2xl bg-m3-surfaceLow border border-m3-outline">
-                      <span className="text-m3-onSurfaceVariant block">Pembina Halaqah</span>
-                      <span className="font-semibold text-m3-onSurface text-sm">
-                        {diniyahOverride.printMeta.pembinaName || "-"}
-                      </span>
-                    </div>
-                    <div className="p-3 rounded-2xl bg-m3-surfaceLow border border-m3-outline">
-                      <span className="text-m3-onSurfaceVariant block">Mudir Ma&apos;had</span>
-                      <span className="font-semibold text-m3-onSurface text-sm">
-                        {diniyahOverride.printMeta.mudirName || "-"}
-                      </span>
-                    </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* Historical Table */}
           <div className="bg-m3-surface rounded-2xl shadow-m3-1 border border-m3-outline overflow-hidden">

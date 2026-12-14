@@ -34,6 +34,8 @@ import {
   calculateAttendancePercentage,
   clampScore,
   getDiniyahCanonicalSubjectKey,
+  isMtiReportStudent,
+  isTahfidzOrMutunSubject,
 } from "@/lib/utils/rapot";
 import {
   saveDiniyahReportOverrideAction,
@@ -132,8 +134,9 @@ export default function DiniyahReportEditorModal({
     );
     setHiddenSubjectKeys(data.existingOverride?.hiddenSubjectKeys || []);
 
-    setTahfidzQuranRows(data.tahfidzQuranRows.map((r) => ({ ...r })));
-    setTahfidzMutunRows(data.tahfidzMutunRows.map((r) => ({ ...r })));
+    const isMti = isMtiReportStudent(data.student);
+    setTahfidzQuranRows(isMti ? [] : data.tahfidzQuranRows.map((r) => ({ ...r })));
+    setTahfidzMutunRows(isMti ? [] : data.tahfidzMutunRows.map((r) => ({ ...r })));
 
     const ovAtt = data.existingOverride?.attendanceOverride;
     setAttendanceOverride({
@@ -183,11 +186,15 @@ export default function DiniyahReportEditorModal({
     return { avg, pred: getDiniyahPredicate(avg) };
   }, [grades, liveKehadiranScore]);
 
+  const isMtiStudent = Boolean(data && isMtiReportStudent(data.student));
+
   const subjectCatalogOptions = useMemo(() => {
     if (!data) return [];
     const cat = data.student.category || "SMA";
-    return getSubjectListForCategory(cat).filter((s) => !isMapelUmum(s) && s !== "Lainnya");
-  }, [data]);
+    return getSubjectListForCategory(cat).filter(
+      (s) => !isMapelUmum(s) && s !== "Lainnya" && (!isMtiStudent || !isTahfidzOrMutunSubject(s))
+    );
+  }, [data, isMtiStudent]);
 
   const autoByCanonical = useMemo(() => {
     const map = new Map<string, DiniyahReportGradeOverride>();
@@ -424,8 +431,8 @@ export default function DiniyahReportEditorModal({
           izin: Math.max(0, Math.round(attendanceOverride.izin)),
           alpa: Math.max(0, Math.round(attendanceOverride.alpa)),
         },
-        tahfidzQuranRows: tahfidzQuranRows.filter((r) => r.desc.trim()),
-        tahfidzMutunRows: tahfidzMutunRows.filter((r) => r.desc.trim()),
+        tahfidzQuranRows: isMtiStudent ? [] : tahfidzQuranRows.filter((r) => r.desc.trim()),
+        tahfidzMutunRows: isMtiStudent ? [] : tahfidzMutunRows.filter((r) => r.desc.trim()),
         printMeta,
       });
 
@@ -501,7 +508,9 @@ export default function DiniyahReportEditorModal({
               {data.student.className} | NIS: {data.student.username}
             </p>
             <p className="text-[11px] text-m3-onSurfaceVariant mt-1">
-              Alur: 1. Edit Nilai Kitab &rarr; 2. Lengkapi Tahfidz &amp; Mutun &rarr; 3. Kehadiran &amp; Pengesahan &rarr; Simpan.
+              {isMtiStudent
+                ? "Alur: 1. Edit Nilai Kitab \u2192 2. Kehadiran, Adab & Pengesahan \u2192 Simpan."
+                : "Alur: 1. Edit Nilai Kitab \u2192 2. Lengkapi Tahfidz & Mutun \u2192 3. Kehadiran & Pengesahan \u2192 Simpan."}
             </p>
           </div>
 
@@ -532,18 +541,20 @@ export default function DiniyahReportEditorModal({
               <span>Nilai Kitab ({grades.length})</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setActiveTab("tahfidz")}
-              className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B] cursor-pointer ${
-                activeTab === "tahfidz"
-                  ? "bg-mti-navy text-white"
-                  : "bg-m3-surface text-m3-onSurface border border-m3-outline hover:bg-m3-surfaceLow"
-              }`}
-            >
-              <ScrollText className="w-4 h-4" />
-              <span>Tahfidz Qur&apos;an &amp; Mutun</span>
-            </button>
+            {!isMtiStudent && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("tahfidz")}
+                className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B] cursor-pointer ${
+                  activeTab === "tahfidz"
+                    ? "bg-mti-navy text-white"
+                    : "bg-m3-surface text-m3-onSurface border border-m3-outline hover:bg-m3-surfaceLow"
+                }`}
+              >
+                <ScrollText className="w-4 h-4" />
+                <span>Tahfidz Qur&apos;an &amp; Mutun</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -899,7 +910,7 @@ export default function DiniyahReportEditorModal({
               </div>
             )}
 
-            {activeTab === "tahfidz" && (
+            {!isMtiStudent && activeTab === "tahfidz" && (
               <div className="space-y-6">
                 {/* Tahfidzul Quran */}
                 <div className="p-4 sm:p-5 rounded-2xl border border-m3-outline bg-[#FBFAF7] dark:bg-slate-900/40 space-y-3">
