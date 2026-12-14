@@ -98,6 +98,7 @@ interface DiniyahGradeRow {
   predicateArabic: string;
   hasGrade: boolean;
   fromSchedule?: boolean;
+  isManualScore?: boolean;
 }
 
 interface StudentReportSummary {
@@ -119,6 +120,7 @@ interface StudentReportSummary {
   predicateArabic: string;
   ranking: number;
   diniyahGrades: DiniyahGradeRow[];
+  autoDiniyahGrades: DiniyahGradeRow[];
   hasManualOverride: boolean;
   override?: DiniyahReportOverride | null;
 }
@@ -517,17 +519,44 @@ export default function AdminRapotPage() {
         });
       });
 
+      diniyahGrades.sort((a, b) => a.lessonName.localeCompare(b.lessonName));
+      const autoDiniyahGrades = diniyahGrades.map((g) => ({ ...g }));
+
       // Apply manual subject overrides if admin edited this student's report card
       if (override && Array.isArray(override.grades) && override.grades.length > 0) {
-        const autoByKey = new Map<string, DiniyahGradeRow>();
-        diniyahGrades.forEach(g => {
-          autoByKey.set(g.subjectKey, g);
-          autoByKey.set(getDiniyahCanonicalSubjectKey(g.subjectKey), g);
+        const autoByCanonical = new Map<string, DiniyahGradeRow>();
+        autoDiniyahGrades.forEach((g) => {
+          autoByCanonical.set(getDiniyahCanonicalSubjectKey(g.subjectKey || g.lessonName), g);
         });
-        diniyahGrades = override.grades.map(g => {
-          const base =
-            autoByKey.get(g.subjectKey) ||
-            autoByKey.get(getDiniyahCanonicalSubjectKey(g.subjectKey));
+        const hiddenSet = new Set(
+          (override.hiddenSubjectKeys || []).map((k) => getDiniyahCanonicalSubjectKey(k))
+        );
+        const seenCanonicals = new Set<string>();
+
+        const mergedGrades: DiniyahGradeRow[] = override.grades.map((g) => {
+          const canonical = getDiniyahCanonicalSubjectKey(g.subjectKey || g.lessonName);
+          seenCanonicals.add(canonical);
+          const live = autoByCanonical.get(canonical);
+
+          if (g.isManualScore === false && live) {
+            return {
+              subjectKey: g.subjectKey || live.subjectKey,
+              lessonName: g.lessonName || live.lessonName,
+              bookName: g.bookName || live.bookName,
+              kehadiranScore: calculatedAttScore,
+              tugasAvg: live.tugasAvg,
+              tugasCount: live.tugasCount,
+              ujianAvg: live.ujianAvg,
+              ujianCount: live.ujianCount,
+              score: live.score,
+              predicate: live.predicate,
+              predicateArabic: live.predicateArabic,
+              hasGrade: live.hasGrade,
+              fromSchedule: live.fromSchedule,
+              isManualScore: false,
+            };
+          }
+
           const numericScore = Number(g.score || 0);
           const hasGrade = numericScore > 0;
           const pred = hasGrade ? getDiniyahPredicate(numericScore) : { latin: "-", arabic: "-" };
@@ -536,23 +565,31 @@ export default function AdminRapotPage() {
             lessonName: g.lessonName,
             bookName: g.bookName,
             kehadiranScore: calculatedAttScore,
-            tugasAvg: g.tugasAvg ?? base?.tugasAvg ?? numericScore,
-            tugasCount: base?.tugasCount ?? (hasGrade ? 1 : 0),
-            ujianAvg: g.ujianAvg ?? base?.ujianAvg ?? numericScore,
-            ujianCount: base?.ujianCount ?? (hasGrade ? 1 : 0),
+            tugasAvg: g.tugasAvg ?? live?.tugasAvg ?? numericScore,
+            tugasCount: live?.tugasCount ?? (hasGrade ? 1 : 0),
+            ujianAvg: g.ujianAvg ?? live?.ujianAvg ?? numericScore,
+            ujianCount: live?.ujianCount ?? (hasGrade ? 1 : 0),
             score: numericScore,
             predicate: pred.latin,
             predicateArabic: pred.arabic,
             hasGrade,
-            fromSchedule: base?.fromSchedule,
+            fromSchedule: live?.fromSchedule,
+            isManualScore: g.isManualScore !== false,
           };
         });
+
+        autoDiniyahGrades.forEach((live) => {
+          const canonical = getDiniyahCanonicalSubjectKey(live.subjectKey || live.lessonName);
+          if (!seenCanonicals.has(canonical) && !hiddenSet.has(canonical)) {
+            mergedGrades.push({ ...live, isManualScore: false });
+          }
+        });
+
+        mergedGrades.sort((a, b) => a.lessonName.localeCompare(b.lessonName));
+        diniyahGrades = mergedGrades;
         const gradedOverrideRows = diniyahGrades.filter(row => row.hasGrade);
         totalScoreSum = gradedOverrideRows.reduce((acc, row) => acc + Number(row.score || 0), 0);
         gradedSubjectCount = gradedOverrideRows.length;
-      } else {
-        // Sort subjects alphabetically when auto-calculated
-        diniyahGrades.sort((a, b) => a.lessonName.localeCompare(b.lessonName));
       }
 
       const gradedRowsForOverall = diniyahGrades.filter(row => row.hasGrade);
@@ -609,6 +646,7 @@ export default function AdminRapotPage() {
         predicateArabic: overallPred.arabic,
         ranking: 0,
         diniyahGrades,
+        autoDiniyahGrades,
         hasManualOverride: Boolean(override),
         override: override || null,
       };
@@ -785,6 +823,16 @@ export default function AdminRapotPage() {
         tugasAvg: g.tugasAvg,
         ujianAvg: g.ujianAvg,
         score: g.score,
+        isManualScore: g.isManualScore,
+      })),
+      autoGrades: item.autoDiniyahGrades.map((g) => ({
+        subjectKey: g.subjectKey,
+        lessonName: g.lessonName,
+        bookName: g.bookName,
+        tugasAvg: g.tugasAvg,
+        ujianAvg: g.ujianAvg,
+        score: g.score,
+        isManualScore: false,
       })),
       tahfidzQuranRows: item.override?.tahfidzQuranRows
         ? item.override.tahfidzQuranRows
@@ -2153,7 +2201,7 @@ export default function AdminRapotPage() {
       <AdminManualGradeModal
         isOpen={isManualGradeModalOpen}
         onClose={() => setIsManualGradeModalOpen(false)}
-        onSaved={fetchData}
+        onSaved={() => fetchData(true)}
         initialCategory={selectedCategory === "MTI" ? "MTI" : selectedCategory === "Marwah" ? "Marwah" : "SMA"}
         initialClass={selectedClass !== "all" ? selectedClass : "SMA Kelas 3"}
       />
@@ -2162,7 +2210,7 @@ export default function AdminRapotPage() {
         isOpen={isDiniyahEditorOpen}
         data={editingDiniyahReport}
         onClose={() => setIsDiniyahEditorOpen(false)}
-        onSaved={fetchData}
+        onSaved={() => fetchData(true)}
       />
 
       <RapotKopEditorModal

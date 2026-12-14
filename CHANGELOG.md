@@ -7,6 +7,28 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [14 Desember 2026 - Rilis 23] Sinkronisasi Otomatis Nilai Ujian & Mapel Revisi pada Buku Rapot Diniyyah
+**Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah Portal Belajar Sahil  
+**Kategori**: Akurasi & Sinkronisasi Real-Time Nilai Rapot Diniyyah
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, kami telah memperbaiki bug sinkronisasi nilai pada **Buku Rapot Diniyyah** agar nilai ujian susulan maupun revisi nama mata pelajaran (misal *Fiqh 01 -> Fiqh 02*) langsung tercermin di rapot santri tanpa tertahan data lama:
+
+🔄 *PERBAIKAN SINKRONISASI NILAI RAPOT* 🔄
+1. **Mode Auto vs Manual per Baris Mapel**: Mengedit judul kitab atau catatan lain pada modal Edit Rapot kini tidak lagi membekukan angka nilai mata pelajaran lain. Nilai tetap bertanda **Auto** (mengikuti hasil ujian & tugas terbaru secara real-time), sedangkan angka yang sengaja diubah admin ditandai **Manual** agar aman dari penimpaan.
+2. **Mapel Baru & Revisi Otomatis Muncul**: Mata pelajaran baru atau yang direvisi dari ujian (seperti *Fiqh 02* pada SMA Kelas 3) otomatis muncul ke rapot santri meskipun rapot santri tersebut sudah pernah diedit sebelumnya.
+3. **Tombol Sinkronkan Nilai Terbaru & Pembaruan Cache**: Tersedia tombol **"Sinkronkan Nilai Terbaru"** dan **"Reset Auto"** di modal Edit Rapot, serta pembersihan cache server otomatis tiap kali guru merevisi mapel/soal atau admin menyimpan nilai offline.
+4. **Data Rapot Lama Sudah Disinkronkan**: Seluruh data rapot santri SMA Kelas 2 dan Kelas 3 yang sempat tertahan nilainya (termasuk *Fiqh 02* dan *Fiqh 03 Part II*) sudah disinkronkan ulang ke nilai ujian terbaru.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [14 Desember 2026 - Rilis 22] Bagian Setoran Mutun Rapot Diniyyah Otomatis Disembunyikan Jika Belum Ada Data
 **Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah Portal Belajar Sahil  
 **Kategori**: Kebersihan Tampilan & Cetak Buku Rapot Diniyyah
@@ -1777,6 +1799,14 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 ## 🛠️ RIWAYAT LOG TEKNIS PEMBARUAN (CHANGELOG)
 
 ### [2026-12-14]
+#### Diperbaiki & Diperkuat (Fixed & Enhanced)
+- **Sinkronisasi Nilai Ujian & Mapel Revisi pada Rapot Diniyyah (`src/types/index.ts`, `src/lib/validations/rapot.ts`, `src/app/actions/rapot-actions.ts`, `src/lib/constants.ts`, `src/lib/utils/rapot.ts`, `src/app/dashboard/admin/rapot/page.tsx`, `src/app/dashboard/siswa/rapot/page.tsx`, `src/components/DiniyahReportEditorModal.tsx`, `src/app/dashboard/guru/akademik/page.tsx`, `src/app/dashboard/guru/tugas/[id]/page.tsx`, `src/components/AdminManualGradeModal.tsx`)**:
+  - Menambahkan penanda `isManualScore?: boolean` per baris mapel dan `hiddenSubjectKeys?: string[]` pada `DiniyahReportOverride` sehingga pengeditan metadata/kitab di `DiniyahReportEditorModal` tidak lagi membekukan nilai ujian mapel lain; mapel baru atau hasil revisi (mis. `Fiqh 02`) juga otomatis ditambahkan tanpa memunculkan ulang mapel yang memang disembunyikan (mis. siswa Mustami').
+  - Menambahkan tombol **Sinkronkan Nilai Terbaru** & **Reset Auto** di `DiniyahReportEditorModal`, badge status **Auto / Manual**, serta memperbarui `forceRefresh` pada `onSaved` modal.
+  - Memperbaiki urutan deteksi `sirah` sebelum keyword `khulashah` pada `getDiniyahCanonicalSubjectKey()` agar `Sirah / Khulashah Nur Al-Yaqin` selalu mendapat kunci `"sirah"`, bukan `"nahwu-01"`, dan memperbarui default nama kitab `Al-Istima' wa Tafrigh` menjadi `Maqāṭiʿ al-Masyāyikh`.
+  - Memanggil `invalidateAllCachesAction()` saat guru/admin mengubah metadata tugas, menambah/menghapus penugasan, atau menyimpan nilai offline (`AdminManualGradeModal`), serta menjaga skor koreksi manual guru (`gradedAt`) tidak tertimpa saat hanya metadata tugas yang disunting.
+  - Memigrasikan seluruh 12 dokumen `diniyah_reports` eksisting di Firestore secara atomik sehingga nilai susulan (termasuk `Ujian Fiqih 03 Part II`), mapel revisi (`Fiqh 02`), dan pembersihan baris placeholder Mutun langsung sinkron.
+
 #### Ditambahkan & Diperbarui (Added & Changed)
 - **Penyembunyian Otomatis Bagian Setoran Mutun Kosong pada Rapot Diniyyah (`src/app/dashboard/admin/rapot/page.tsx`, `src/components/DiniyahReportEditorModal.tsx`, `src/app/dashboard/siswa/rapot/page.tsx`)**:
   - Menghapus data contoh bawaan `defaultMutunRows` di `admin/rapot` agar santri tanpa data setoran mutun tidak otomatis terisi matan bawaan.

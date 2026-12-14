@@ -16,6 +16,7 @@ import SubmissionCorrectionModal from "@/components/quiz/SubmissionCorrectionMod
 import { useToast } from "@/context/ToastContext";
 import { CopyMorph } from "@/components/ui/CopyMorph";
 import { formatIndonesianDate } from "@/lib/utils/date";
+import { invalidateAllCachesAction } from "@/app/actions/cached-data-actions";
 
 export default function DetailTugas({ params }: { params: { id: string } }) {
   const { user } = useAuth();
@@ -94,6 +95,7 @@ export default function DetailTugas({ params }: { params: { id: string } }) {
         });
       }
 
+      invalidateAllCachesAction().catch(() => undefined);
       setIsEditingMetadata(false);
       alert("Informasi tugas berhasil diperbarui!");
     } catch (e: any) {
@@ -108,6 +110,7 @@ export default function DetailTugas({ params }: { params: { id: string } }) {
     if (!db) return;
     try {
       await deleteDoc(doc(db, "assignments", assignment.id!));
+      invalidateAllCachesAction().catch(() => undefined);
       alert("Tugas berhasil dihapus.");
       router.push("/dashboard/guru/tugas#history");
     } catch (e: any) {
@@ -188,28 +191,36 @@ export default function DetailTugas({ params }: { params: { id: string } }) {
         updatedAt: Date.now()
       });
       
-      // 3. Kalkulasi ulang seluruh nilai siswa yang sudah submit dengan engine terpusat
-      const ansQ = query(collection(db, "student_answers"), where("assignmentId", "==", assignment.id));
-      const ansSnap = await getDocs(ansQ);
-      
-      const updatePromises = ansSnap.docs.map(async (d) => {
-        const data = d.data();
-        const studentRawAnswers = data.answers || {};
-        const { score: finalScore, correctCount, total, details } = calculateQuizScore(
-          editQuestions,
-          studentRawAnswers,
-          quiz.quizType
-        );
-        return updateDoc(doc(db, "student_answers", d.id), {
-          score: finalScore,
-          correctCount,
-          totalQuestions: total,
-          details,
-          recalculatedAt: Date.now()
+      // 3. Kalkulasi ulang nilai siswa HANYA jika daftar soal berubah, dan jangan timpa hasil koreksi manual guru
+      const questionsChanged =
+        JSON.stringify(editQuestions) !== JSON.stringify(quiz.questions || []);
+
+      if (questionsChanged) {
+        const ansQ = query(collection(db, "student_answers"), where("assignmentId", "==", assignment.id));
+        const ansSnap = await getDocs(ansQ);
+
+        const updatePromises = ansSnap.docs.map(async (d) => {
+          const data = d.data() as StudentAnswer & { gradedAt?: number };
+          if (data.gradedAt) return;
+          const studentRawAnswers = data.answers || {};
+          const { score: finalScore, correctCount, total, details } = calculateQuizScore(
+            editQuestions,
+            studentRawAnswers,
+            quiz.quizType
+          );
+          return updateDoc(doc(db, "student_answers", d.id), {
+            score: finalScore,
+            correctCount,
+            totalQuestions: total,
+            details,
+            recalculatedAt: Date.now()
+          });
         });
-      });
-      
-      await Promise.all(updatePromises);
+
+        await Promise.all(updatePromises);
+      }
+
+      invalidateAllCachesAction().catch(() => undefined);
 
       setQuiz({
         ...quiz,

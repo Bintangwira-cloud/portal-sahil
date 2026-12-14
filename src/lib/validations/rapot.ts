@@ -52,6 +52,7 @@ export const diniyahReportGradeOverrideSchema = z.object({
   tugasAvg: z.number().min(0).max(100).optional(),
   ujianAvg: z.number().min(0).max(100).optional(),
   score: z.number().min(0, "Nilai minimal 0").max(100, "Nilai maksimal 100"),
+  isManualScore: z.boolean().optional(),
 });
 
 export const diniyahTahfidzRowSchema = z.object({
@@ -77,6 +78,7 @@ export const diniyahReportOverrideSchema = z.object({
   studentName: z.string().min(1, "Nama santri wajib diisi"),
   className: z.string().min(1, "Kelas wajib diisi"),
   grades: z.array(diniyahReportGradeOverrideSchema),
+  hiddenSubjectKeys: z.array(z.string().min(1).max(120)).max(40).optional(),
   attendanceOverride: rapotAttendanceOverrideSchema.optional(),
   tahfidzQuranRows: z.array(diniyahTahfidzRowSchema).optional(),
   tahfidzMutunRows: z.array(diniyahTahfidzRowSchema).optional(),

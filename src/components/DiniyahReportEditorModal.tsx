@@ -13,6 +13,7 @@ import {
   Trash2,
   Loader2,
   ScrollText,
+  RefreshCw,
 } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
 import { getTodayRapotDatePlace, resolveRapotDatePlace } from "@/lib/utils/date";
@@ -32,6 +33,7 @@ import {
 import {
   calculateAttendancePercentage,
   clampScore,
+  getDiniyahCanonicalSubjectKey,
 } from "@/lib/utils/rapot";
 import {
   saveDiniyahReportOverrideAction,
@@ -55,6 +57,7 @@ export interface DiniyahReportEditorInitialData {
     alpa: number;
   };
   grades: DiniyahReportGradeOverride[];
+  autoGrades?: DiniyahReportGradeOverride[];
   tahfidzQuranRows: DiniyahTahfidzRow[];
   tahfidzMutunRows: DiniyahTahfidzRow[];
   printMeta: DiniyahReportPrintMeta;
@@ -78,6 +81,7 @@ export default function DiniyahReportEditorModal({
 
   const [activeTab, setActiveTab] = useState<"grades" | "tahfidz" | "meta">("grades");
   const [grades, setGrades] = useState<DiniyahReportGradeOverride[]>([]);
+  const [hiddenSubjectKeys, setHiddenSubjectKeys] = useState<string[]>([]);
   const [newSubjectChoice, setNewSubjectChoice] = useState<string>("");
   const [customLessonName, setCustomLessonName] = useState<string>("");
   const [customBookName, setCustomBookName] = useState<string>("");
@@ -123,8 +127,10 @@ export default function DiniyahReportEditorModal({
         tugasAvg: g.tugasAvg ?? 0,
         ujianAvg: g.ujianAvg ?? 0,
         score: g.score,
+        isManualScore: g.isManualScore,
       }))
     );
+    setHiddenSubjectKeys(data.existingOverride?.hiddenSubjectKeys || []);
 
     setTahfidzQuranRows(data.tahfidzQuranRows.map((r) => ({ ...r })));
     setTahfidzMutunRows(data.tahfidzMutunRows.map((r) => ({ ...r })));
@@ -183,6 +189,14 @@ export default function DiniyahReportEditorModal({
     return getSubjectListForCategory(cat).filter((s) => !isMapelUmum(s) && s !== "Lainnya");
   }, [data]);
 
+  const autoByCanonical = useMemo(() => {
+    const map = new Map<string, DiniyahReportGradeOverride>();
+    (data?.autoGrades || []).forEach((g) => {
+      map.set(getDiniyahCanonicalSubjectKey(g.subjectKey || g.lessonName), g);
+    });
+    return map;
+  }, [data]);
+
   if (!isOpen || !data) return null;
 
   const handleGradeChange = (
@@ -198,9 +212,74 @@ export default function DiniyahReportEditorModal({
           return { ...item, [field]: val };
         }
         const parsed = val === "" ? 0 : clampScore(Number(val));
-        return { ...item, [field]: parsed };
+        return { ...item, [field]: parsed, isManualScore: true };
       })
     );
+  };
+
+  const handleResetRowToAuto = (idx: number) => {
+    const target = grades[idx];
+    if (!target) return;
+    const live = autoByCanonical.get(
+      getDiniyahCanonicalSubjectKey(target.subjectKey || target.lessonName)
+    );
+    if (!live) return;
+    setErrorMsg(null);
+    setGrades((prev) =>
+      prev.map((item, i) =>
+        i === idx
+          ? {
+              ...item,
+              tugasAvg: live.tugasAvg ?? 0,
+              ujianAvg: live.ujianAvg ?? 0,
+              score: live.score,
+              isManualScore: false,
+            }
+          : item
+      )
+    );
+  };
+
+  const handleSyncFromLiveExams = () => {
+    const autoList = data.autoGrades || [];
+    if (autoList.length === 0) return;
+    setErrorMsg(null);
+
+    const hiddenSet = new Set(hiddenSubjectKeys.map((k) => getDiniyahCanonicalSubjectKey(k)));
+    const seenCanonicals = new Set<string>();
+
+    const synced = grades.map((item) => {
+      const canonical = getDiniyahCanonicalSubjectKey(item.subjectKey || item.lessonName);
+      seenCanonicals.add(canonical);
+      const live = autoByCanonical.get(canonical);
+      if (!live) return item;
+      return {
+        ...item,
+        tugasAvg: live.tugasAvg ?? 0,
+        ujianAvg: live.ujianAvg ?? 0,
+        score: live.score,
+        isManualScore: false,
+      };
+    });
+
+    autoList.forEach((live) => {
+      const canonical = getDiniyahCanonicalSubjectKey(live.subjectKey || live.lessonName);
+      if (!seenCanonicals.has(canonical) && !hiddenSet.has(canonical)) {
+        synced.push({
+          subjectKey: live.subjectKey,
+          lessonName: live.lessonName,
+          bookName: live.bookName,
+          tugasAvg: live.tugasAvg ?? 0,
+          ujianAvg: live.ujianAvg ?? 0,
+          score: live.score,
+          isManualScore: false,
+        });
+      }
+    });
+
+    synced.sort((a, b) => a.lessonName.localeCompare(b.lessonName));
+    setGrades(synced);
+    toast.success("Nilai berhasil disinkronkan dengan data ujian & tugas terbaru.");
   };
 
   const handleAddSubject = () => {
@@ -241,6 +320,11 @@ export default function DiniyahReportEditorModal({
       return;
     }
 
+    const addedCanonical = getDiniyahCanonicalSubjectKey(subjectKey || lessonName);
+    setHiddenSubjectKeys((prev) =>
+      prev.filter((k) => getDiniyahCanonicalSubjectKey(k) !== addedCanonical)
+    );
+
     setGrades((prev) => [
       ...prev,
       {
@@ -250,6 +334,7 @@ export default function DiniyahReportEditorModal({
         tugasAvg: 85,
         ujianAvg: 85,
         score: 85,
+        isManualScore: true,
       },
     ]);
     setNewSubjectChoice("");
@@ -259,6 +344,13 @@ export default function DiniyahReportEditorModal({
   };
 
   const handleRemoveSubject = (idx: number) => {
+    const removed = grades[idx];
+    if (removed) {
+      const canonical = getDiniyahCanonicalSubjectKey(removed.subjectKey || removed.lessonName);
+      setHiddenSubjectKeys((prev) =>
+        Array.from(new Set([...prev.map((k) => getDiniyahCanonicalSubjectKey(k)), canonical]))
+      );
+    }
     setGrades((prev) => prev.filter((_, i) => i !== idx));
   };
 
@@ -321,7 +413,9 @@ export default function DiniyahReportEditorModal({
           tugasAvg: clampScore(g.tugasAvg ?? 0),
           ujianAvg: clampScore(g.ujianAvg ?? 0),
           score: Math.max(0, Math.min(100, Number(g.score) || 0)),
+          ...(typeof g.isManualScore === "boolean" ? { isManualScore: g.isManualScore } : {}),
         })),
+        hiddenSubjectKeys,
         attendanceOverride: {
           enabled: attendanceOverride.enabled,
           hadir: Math.max(0, Math.round(attendanceOverride.hadir)),
@@ -543,6 +637,22 @@ export default function DiniyahReportEditorModal({
                       />
                     </div>
                   )}
+
+                  {data.autoGrades && data.autoGrades.length > 0 && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-m3-outline/60">
+                      <p className="text-[11px] text-m3-onSurfaceVariant">
+                        Baris bertanda <strong className="text-[#006B36] dark:text-emerald-400">Auto</strong> otomatis mengikuti nilai ujian &amp; tugas terbaru; baris <strong className="text-amber-700 dark:text-amber-300">Manual</strong> tetap mempertahankan angka inputan Anda.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleSyncFromLiveExams}
+                        className="min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-m3-secondaryContainer text-m3-onSecondaryContainer hover:opacity-90 flex items-center gap-1.5 cursor-pointer shrink-0"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        <span>Sinkronkan Nilai Terbaru</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {grades.length === 0 ? (
@@ -610,6 +720,34 @@ export default function DiniyahReportEditorModal({
                                     onChange={(e) => handleGradeChange(idx, "score", e.target.value)}
                                     className="w-24 min-h-[44px] px-2 text-center font-bold tabular-nums bg-[#D8EAF2]/40 dark:bg-blue-950/40 border border-[#07364B]/40 dark:border-blue-700 rounded-xl text-[#07364B] dark:text-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
                                   />
+                                  {(() => {
+                                    const hasLiveMatch = autoByCanonical.has(
+                                      getDiniyahCanonicalSubjectKey(g.subjectKey || g.lessonName)
+                                    );
+                                    const isAuto = g.isManualScore === false;
+                                    return (
+                                      <div className="mt-1 flex items-center justify-center gap-1.5 text-[10px]">
+                                        <span
+                                          className={
+                                            isAuto
+                                              ? "font-semibold text-[#006B36] dark:text-emerald-400"
+                                              : "font-semibold text-amber-700 dark:text-amber-300"
+                                          }
+                                        >
+                                          {isAuto ? "Auto" : "Manual"}
+                                        </span>
+                                        {!isAuto && hasLiveMatch && (
+                                          <button
+                                            type="button"
+                                            onClick={() => handleResetRowToAuto(idx)}
+                                            className="underline text-m3-primary hover:opacity-80 cursor-pointer"
+                                          >
+                                            Reset Auto
+                                          </button>
+                                        )}
+                                      </div>
+                                    );
+                                  })()}
                                 </td>
                                 <td className="p-3 text-center">
                                   <span
@@ -706,6 +844,34 @@ export default function DiniyahReportEditorModal({
                                   onChange={(e) => handleGradeChange(idx, "score", e.target.value)}
                                   className="w-full min-h-[44px] px-2 text-center font-bold tabular-nums bg-[#D8EAF2]/50 dark:bg-blue-950/50 border border-[#07364B]/40 dark:border-blue-700 rounded-xl text-[#07364B] dark:text-blue-200"
                                 />
+                                {(() => {
+                                  const hasLiveMatch = autoByCanonical.has(
+                                    getDiniyahCanonicalSubjectKey(g.subjectKey || g.lessonName)
+                                  );
+                                  const isAuto = g.isManualScore === false;
+                                  return (
+                                    <div className="mt-1 flex items-center justify-center gap-1.5 text-[10px]">
+                                      <span
+                                        className={
+                                          isAuto
+                                            ? "font-semibold text-[#006B36] dark:text-emerald-400"
+                                            : "font-semibold text-amber-700 dark:text-amber-300"
+                                        }
+                                      >
+                                        {isAuto ? "Auto" : "Manual"}
+                                      </span>
+                                      {!isAuto && hasLiveMatch && (
+                                        <button
+                                          type="button"
+                                          onClick={() => handleResetRowToAuto(idx)}
+                                          className="underline text-m3-primary hover:opacity-80 cursor-pointer"
+                                        >
+                                          Reset Auto
+                                        </button>
+                                      )}
+                                    </div>
+                                  );
+                                })()}
                               </div>
                               <div className="text-right">
                                 <span

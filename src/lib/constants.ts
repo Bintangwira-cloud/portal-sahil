@@ -979,7 +979,7 @@ export const DINIYAH_SUBJECT_BOOK_MAP: Record<string, { lessonName: string; book
   "ushul fiqh": { lessonName: "Ushul Fiqh", bookName: "Al-Ushul Min Ilmil Ushul" },
   "al-qawaid al-fiqhiyah": { lessonName: "Al-Qawaid Al-Fiqhiyah", bookName: "Syarah Mandhumah Al-Qawaid Al-Fiqhiyah" },
   "balaghah": { lessonName: "Balaghah", bookName: "Syarh Durus Al-Balaghah" },
-  "al-istima' wa tafrigh": { lessonName: "Al-Istima' Wa Tafrigh", bookName: "Al-Istima' Wa At-Tafrigh Al-Lughawi" },
+  "al-istima' wa tafrigh": { lessonName: "Al-Istima' wa Tafrigh", bookName: "Maqāṭiʿ al-Masyāyikh" },
   "khat - imla'": { lessonName: "Khat - Imla'", bookName: "Buku Panduan Khat & Imla'" },
   "hiwar/ta'bir": { lessonName: "Hiwar/Ta'bir", bookName: "Durus Al-Lughah Al-Arabiyyah" },
   "tahfidz al-qur'an": { lessonName: "Tahfidz Al-Qur'an", bookName: "Mushaf Al-Qur'an Al-Karim" },

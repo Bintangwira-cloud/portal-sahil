@@ -989,10 +989,12 @@ export function getDiniyahCanonicalSubjectKey(rawSubject: string): string {
   if (raw.includes("musthalah") || raw.includes("mushthalah")) return "hadits-02";
   if (raw.includes("arba'in") || raw.includes("arbain")) return "hadits-01";
 
+  if (raw.includes("sirah") || raw.includes("nur al-yaqin")) return "sirah";
+
   if (
     raw.includes("pengantar nahwu") ||
     /nahwu\s*0?1\b/.test(raw) ||
-    raw.includes("khulashah")
+    (raw.includes("khulashah") && raw.includes("nahw"))
   ) {
     return "nahwu-01";
   }
@@ -1013,7 +1015,6 @@ export function getDiniyahCanonicalSubjectKey(rawSubject: string): string {
   ) {
     return "sharaf";
   }
-  if (raw.includes("sirah") || raw.includes("nur al-yaqin")) return "sirah";
   if (raw.includes("balaghah")) return "balaghah";
   if (raw.includes("istima") || raw.includes("tafrigh")) return "istima-tafrigh";
   if (raw.includes("hiwar") || raw.includes("ta'bir") || raw.includes("tabir")) return "hiwar-tabir";

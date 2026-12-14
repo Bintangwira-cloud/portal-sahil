@@ -243,6 +243,7 @@ export async function saveDiniyahReportOverrideAction(rawInput: unknown): Promis
       studentName: input.studentName,
       className: input.className,
       grades: input.grades,
+      ...(input.hiddenSubjectKeys ? { hiddenSubjectKeys: input.hiddenSubjectKeys } : {}),
       ...(input.attendanceOverride ? { attendanceOverride: input.attendanceOverride } : {}),
       ...(input.tahfidzQuranRows ? { tahfidzQuranRows: input.tahfidzQuranRows } : {}),
       ...(input.tahfidzMutunRows ? { tahfidzMutunRows: input.tahfidzMutunRows } : {}),

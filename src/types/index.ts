@@ -558,6 +558,7 @@ export interface DiniyahReportGradeOverride {
   tugasAvg?: number;
   ujianAvg?: number;
   score: number;
+  isManualScore?: boolean;
 }
 
 export interface DiniyahTahfidzRow {
@@ -584,6 +585,7 @@ export interface DiniyahReportOverride {
   studentName: string;
   className: string;
   grades: DiniyahReportGradeOverride[];
+  hiddenSubjectKeys?: string[];
   attendanceOverride?: RapotAttendanceOverride;
   tahfidzQuranRows?: DiniyahTahfidzRow[];
   tahfidzMutunRows?: DiniyahTahfidzRow[];

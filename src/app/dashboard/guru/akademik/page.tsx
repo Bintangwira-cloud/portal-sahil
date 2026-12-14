@@ -18,7 +18,10 @@ import {
   limit,
 } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
-import { getCachedReferenceDataAction } from "@/app/actions/cached-data-actions";
+import {
+  getCachedReferenceDataAction,
+  invalidateAllCachesAction,
+} from "@/app/actions/cached-data-actions";
 import { useToast } from "@/context/ToastContext";
 import { CopyMorph } from "@/components/ui/CopyMorph";
 import {
@@ -1698,6 +1701,7 @@ export default function GuruAkademikPage() {
 
     try {
       await deleteDoc(doc(db, "assignments", assignmentId));
+      invalidateAllCachesAction().catch(() => undefined);
       toast.success("Tugas / Ujian berhasil dihapus.", "Tugas Dihapus");
       if (selectedAssignmentDetail?.id === assignmentId) {
         setIsAssignmentDetailModalOpen(false);
@@ -1823,27 +1827,38 @@ export default function GuruAkademikPage() {
         updatedAt: Date.now(),
       });
 
-      // 3. Recalculate all submitted answers using centralized scoring engine
-      const ansSnap = await getDocs(query(collection(db, "student_answers"), where("assignmentId", "==", selectedAssignmentDetail.id)));
+      // 3. Recalculate submitted answers ONLY if question list actually changed, skipping manually corrected records
+      const questionsChanged =
+        JSON.stringify(editQuestionsList) !==
+        JSON.stringify(selectedAssignmentQuiz?.questions || []);
 
-      for (const ansDoc of ansSnap.docs) {
-        const ansData = ansDoc.data() as StudentAnswer;
-        const studentRawAnswers = ansData.answers || {};
-
-        const { score: newScore, correctCount, total, details } = calculateQuizScore(
-          editQuestionsList,
-          studentRawAnswers,
-          selectedAssignmentQuiz?.quizType || "pilgan"
+      if (questionsChanged) {
+        const ansSnap = await getDocs(
+          query(collection(db, "student_answers"), where("assignmentId", "==", selectedAssignmentDetail.id))
         );
 
-        await updateDoc(doc(db, "student_answers", ansDoc.id), {
-          score: newScore,
-          correctCount,
-          totalQuestions: total,
-          details,
-          recalculatedAt: Date.now(),
-        });
+        for (const ansDoc of ansSnap.docs) {
+          const ansData = ansDoc.data() as StudentAnswer & { gradedAt?: number };
+          if (ansData.gradedAt) continue;
+          const studentRawAnswers = ansData.answers || {};
+
+          const { score: newScore, correctCount, total, details } = calculateQuizScore(
+            editQuestionsList,
+            studentRawAnswers,
+            selectedAssignmentQuiz?.quizType || "pilgan"
+          );
+
+          await updateDoc(doc(db, "student_answers", ansDoc.id), {
+            score: newScore,
+            correctCount,
+            totalQuestions: total,
+            details,
+            recalculatedAt: Date.now(),
+          });
+        }
       }
+
+      invalidateAllCachesAction().catch(() => undefined);
 
       const updatedAssignment: Assignment = {
         ...selectedAssignmentDetail,
@@ -2255,6 +2270,7 @@ export default function GuruAkademikPage() {
         timestamp: Date.now(),
       });
 
+      invalidateAllCachesAction().catch(() => undefined);
       toast.success(`Tugas & Kuis berhasil diterbitkan ke kelas ${genAngkatan}!`, "Tugas Diterbitkan");
       setReviewMode(false);
       setGeneratedQuestions([]);

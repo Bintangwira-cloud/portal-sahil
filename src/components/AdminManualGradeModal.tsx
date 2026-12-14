@@ -14,6 +14,7 @@ import {
 } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
+import { invalidateAllCachesAction } from "@/app/actions/cached-data-actions";
 import {
   X,
   Plus,
@@ -438,6 +439,7 @@ export default function AdminManualGradeModal({
       });
 
       await batch.commit();
+      await invalidateAllCachesAction().catch(() => undefined);
 
       toast.success("Penilaian dan seluruh nilai santri berhasil dihapus.");
       fetchHistory();
@@ -591,6 +593,7 @@ export default function AdminManualGradeModal({
       });
 
       await batch.commit();
+      await invalidateAllCachesAction().catch(() => undefined);
 
       toast.success(
         editingAssignmentId

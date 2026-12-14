@@ -342,20 +342,47 @@ export default function RapotNilaiSiswa() {
           .sort((a, b) => a.mapel.localeCompare(b.mapel));
 
         if (ovDiniyah && Array.isArray(ovDiniyah.grades) && ovDiniyah.grades.length > 0) {
+          const hiddenSet = new Set(
+            (ovDiniyah.hiddenSubjectKeys || []).map((k) => getDiniyahCanonicalSubjectKey(k))
+          );
+          const seenCanonicals = new Set<string>();
+
           const ovMapels = ovDiniyah.grades.map((g) => {
             const canonicalKey = getDiniyahCanonicalSubjectKey(g.subjectKey || g.lessonName);
+            seenCanonicals.add(canonicalKey);
             const matched = validMapels.find(
               (m) =>
                 m.canonicalKey === canonicalKey ||
                 m.mapel === g.subjectKey ||
                 m.mapel === g.lessonName
             );
+            const label =
+              g.bookName && g.bookName !== g.lessonName
+                ? `${g.lessonName} (${g.bookName})`
+                : g.lessonName;
+
+            if (g.isManualScore === false && matched) {
+              return {
+                mapel: label,
+                canonicalKey,
+                tapAvg: matched.tapAvg,
+                ujianAvg: matched.ujianAvg,
+                finalScore: matched.finalScore,
+                predicate: matched.predicate,
+                tapDone: matched.tapDone,
+                tapTotal: matched.tapTotal,
+                ujianDone: matched.ujianDone,
+                ujianTotal: matched.ujianTotal,
+                hasGrade: matched.hasGrade,
+              };
+            }
+
             const numericScore = Number(g.score || 0);
             const hasGrade = numericScore > 0;
             const tapAvgVal = typeof g.tugasAvg === "number" ? g.tugasAvg : matched?.tapAvg ?? numericScore;
             const ujianAvgVal = typeof g.ujianAvg === "number" ? g.ujianAvg : matched?.ujianAvg ?? numericScore;
             return {
-              mapel: g.bookName && g.bookName !== g.lessonName ? `${g.lessonName} (${g.bookName})` : g.lessonName,
+              mapel: label,
               canonicalKey,
               tapAvg: hasGrade ? tapAvgVal : 0,
               ujianAvg: hasGrade ? ujianAvgVal : 0,
@@ -368,6 +395,14 @@ export default function RapotNilaiSiswa() {
               hasGrade,
             };
           });
+
+          validMapels.forEach((m) => {
+            if (!seenCanonicals.has(m.canonicalKey) && !hiddenSet.has(m.canonicalKey)) {
+              ovMapels.push(m);
+            }
+          });
+
+          ovMapels.sort((a, b) => a.mapel.localeCompare(b.mapel));
           setMapelStats(ovMapels);
           const gradedOvMapels = ovMapels.filter((m) => m.hasGrade);
           setTapScore(
