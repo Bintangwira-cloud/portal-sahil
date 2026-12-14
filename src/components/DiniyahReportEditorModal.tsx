@@ -1223,7 +1223,7 @@ export default function DiniyahReportEditorModal({
                     </div>
                     <div>
                       <label className="block font-bold text-m3-onSurface mb-1.5">
-                        Nama Mudir
+                        {isMtiStudent ? "Nama Direktur MTI" : "Nama Mudir"}
                       </label>
                       <input
                         type="text"

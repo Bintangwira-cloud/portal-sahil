@@ -53,6 +53,9 @@ import {
   isSmaStudent,
   isMtiReportStudent,
   isTahfidzOrMutunSubject,
+  DEFAULT_MTI_DIRECTOR_NAME,
+  DEFAULT_MTI_DIRECTOR_TITLE,
+  resolveDiniyahPrincipalName,
   getDiniyahCanonicalSubjectKey,
   extractScheduledDiniyahSubjectsForClass
 } from "@/lib/utils/rapot";
@@ -808,6 +811,7 @@ export default function AdminRapotPage() {
       { desc: "Tahsin & Tilawah Al-Qur'an (Tajwid Terapan)", score: "92", predicate: "Mumtaz" },
     ];
 
+    const unitKop = resolveRapotKopUnit(kopSettings, item.student.category || selectedCategory);
     setEditingDiniyahReport({
       student: {
         id: item.student.id,
@@ -859,7 +863,7 @@ export default function AdminRapotPage() {
         academicYear: meta?.academicYear || "2025/2026",
         datePlace: resolveRapotDatePlace(meta?.datePlace),
         pembinaName: meta?.pembinaName || "Ustadz Abu Utsman Arifin",
-        mudirName: meta?.mudirName || "Ustadz Ryan R Hakim, S.pd",
+        mudirName: resolveDiniyahPrincipalName(item.student, meta?.mudirName, unitKop.principalName),
         adabStatus: meta?.adabStatus || "Baik",
         kedisiplinanStatus: meta?.kedisiplinanStatus || "Baik",
       },
@@ -880,8 +884,9 @@ export default function AdminRapotPage() {
     setPrintAngkatan(meta?.angkatan || defaultAngkatan);
     setPrintAcademicYear(meta?.academicYear || "2025/2026");
     setPrintDatePlace(resolveRapotDatePlace(meta?.datePlace));
+    const unitKop = resolveRapotKopUnit(kopSettings, item.student.category || selectedCategory);
     setPrintPembinaName(meta?.pembinaName || "Ustadz Abu Utsman Arifin");
-    setPrintMudirName(meta?.mudirName || "Ustadz Ryan R Hakim, S.pd");
+    setPrintMudirName(resolveDiniyahPrincipalName(item.student, meta?.mudirName, unitKop.principalName));
     setPrintAdabStatus(meta?.adabStatus || "Baik");
     setPrintKedisiplinanStatus(meta?.kedisiplinanStatus || "Baik");
 
@@ -1779,12 +1784,14 @@ export default function AdminRapotPage() {
               </div>
 
               <div>
-                <label className="font-semibold text-m3-onSurface block mb-1">Nama Mudir / Kepala:</label>
+                <label className="font-semibold text-m3-onSurface block mb-1">
+                  {isMtiReportStudent(selectedStudentReport.student) ? "Nama Direktur MTI:" : "Nama Mudir / Kepala:"}
+                </label>
                 <input
                   type="text"
                   value={printMudirName}
                   onChange={e => setPrintMudirName(e.target.value)}
-                  placeholder="Nama Mudir / Kepala..."
+                  placeholder={isMtiReportStudent(selectedStudentReport.student) ? "Nama Direktur MTI..." : "Nama Mudir / Kepala..."}
                   className="w-full min-h-[44px] px-2.5 py-1.5 text-base sm:text-xs border border-m3-outline rounded-lg bg-m3-surface text-m3-onSurface"
                 />
               </div>
@@ -2088,8 +2095,8 @@ export default function AdminRapotPage() {
                           </div>
 
                           <div className="flex flex-col items-center justify-between h-24">
-                            <p className="text-slate-500">Mengetahui,<br />{diniyahKop.principalTitle || "Mudir Ma'had"}</p>
-                            <p className="font-bold underline text-slate-900">({printMudirName || diniyahKop.principalName || "Mudir"})</p>
+                            <p className="text-slate-500">Mengetahui,<br />{diniyahKop.principalTitle || DEFAULT_MTI_DIRECTOR_TITLE}</p>
+                            <p className="font-bold underline text-slate-900">({printMudirName || diniyahKop.principalName || DEFAULT_MTI_DIRECTOR_NAME})</p>
                           </div>
 
                           <div className="flex flex-col items-center justify-between h-24">

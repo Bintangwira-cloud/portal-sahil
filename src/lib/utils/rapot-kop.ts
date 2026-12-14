@@ -1,4 +1,5 @@
 import { RapotKopSettings, RapotKopUnitConfig, RapotKopUnitKey } from "@/types";
+import { DEFAULT_MTI_DIRECTOR_NAME, DEFAULT_MTI_DIRECTOR_TITLE } from "@/lib/utils/rapot";
 
 export const RAPOT_KOP_UNITS: { key: RapotKopUnitKey; label: string; shortLabel: string }[] = [
   { key: "sd", label: "SD Islam Sahabat Ilmu", shortLabel: "SD" },
@@ -49,8 +50,8 @@ export const DEFAULT_RAPOT_KOP_SETTINGS: RapotKopSettings = {
     contactLine: "Semarang – Jawa Tengah",
     documentTitle: "LAPORAN HASIL BELAJAR SANTRI (RAPOR)",
     city: "Semarang",
-    principalTitle: "Mudir Ma'had",
-    principalName: "",
+    principalTitle: DEFAULT_MTI_DIRECTOR_TITLE,
+    principalName: DEFAULT_MTI_DIRECTOR_NAME,
   },
 };
 
@@ -60,11 +61,18 @@ export const DEFAULT_RAPOT_KOP_SETTINGS: RapotKopSettings = {
 export function normalizeRapotKopSettings(
   raw?: Partial<Record<RapotKopUnitKey, Partial<RapotKopUnitConfig>>> | null
 ): RapotKopSettings {
+  const rawMti = raw?.mti || {};
+  const mtiMerged: RapotKopUnitConfig = {
+    ...DEFAULT_RAPOT_KOP_SETTINGS.mti,
+    ...rawMti,
+    principalTitle: rawMti.principalTitle?.trim() || DEFAULT_RAPOT_KOP_SETTINGS.mti.principalTitle,
+    principalName: rawMti.principalName?.trim() || DEFAULT_RAPOT_KOP_SETTINGS.mti.principalName,
+  };
   return {
     sd: { ...DEFAULT_RAPOT_KOP_SETTINGS.sd, ...(raw?.sd || {}) },
     tk: { ...DEFAULT_RAPOT_KOP_SETTINGS.tk, ...(raw?.tk || {}) },
     sma: { ...DEFAULT_RAPOT_KOP_SETTINGS.sma, ...(raw?.sma || {}) },
-    mti: { ...DEFAULT_RAPOT_KOP_SETTINGS.mti, ...(raw?.mti || {}) },
+    mti: mtiMerged,
   };
 }
 

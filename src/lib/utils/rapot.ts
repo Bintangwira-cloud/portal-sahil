@@ -950,6 +950,29 @@ export function isMtiReportStudent(student: { category?: string; className?: str
   );
 }
 
+export const DEFAULT_MTI_DIRECTOR_TITLE = "Direktur MTI";
+export const DEFAULT_MTI_DIRECTOR_NAME = "Bintang Wira Dharma, B.A";
+export const DEFAULT_SMA_MUDIR_NAME = "Ustadz Ryan R Hakim, S.pd";
+
+/**
+ * Resolves the default/saved principal (Direktur MTI vs Mudir SMA) name for a Diniyyah student.
+ */
+export function resolveDiniyahPrincipalName(
+  student: { category?: string; className?: string },
+  overrideMudirName?: string | null,
+  kopPrincipalName?: string | null
+): string {
+  const saved = (overrideMudirName || "").trim();
+  const fromKop = (kopPrincipalName || "").trim();
+  if (isMtiReportStudent(student)) {
+    if (saved && saved.toLowerCase() !== DEFAULT_SMA_MUDIR_NAME.toLowerCase()) {
+      return saved;
+    }
+    return fromKop || DEFAULT_MTI_DIRECTOR_NAME;
+  }
+  return saved || fromKop || DEFAULT_SMA_MUDIR_NAME;
+}
+
 /**
  * Identifies Tahfidz / Mutun subjects that belong to Section B of the Diniyyah report card
  * rather than the Section A Kitab table.

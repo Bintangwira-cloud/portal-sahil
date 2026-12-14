@@ -18,6 +18,7 @@ import {
   isSmaStudent,
   isMtiReportStudent,
   isTahfidzOrMutunSubject,
+  DEFAULT_MTI_DIRECTOR_NAME,
   getDiniyahCanonicalSubjectKey,
   extractScheduledDiniyahSubjectsForClass
 } from "@/lib/utils/rapot";
@@ -900,9 +901,11 @@ export default function RapotNilaiSiswa() {
                         </span>
                       </div>
                       <div className="p-3 rounded-2xl bg-m3-surfaceLow border border-m3-outline">
-                        <span className="text-m3-onSurfaceVariant block">Mudir Ma&apos;had</span>
+                        <span className="text-m3-onSurfaceVariant block">
+                          {isMtiStudentView ? "Direktur MTI" : "Mudir Ma\u0027had"}
+                        </span>
                         <span className="font-semibold text-m3-onSurface text-sm">
-                          {diniyahOverride.printMeta.mudirName || "-"}
+                          {diniyahOverride.printMeta.mudirName || (isMtiStudentView ? DEFAULT_MTI_DIRECTOR_NAME : "-")}
                         </span>
                       </div>
                     </div>

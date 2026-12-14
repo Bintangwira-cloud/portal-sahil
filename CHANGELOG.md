@@ -7,6 +7,28 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [14 Desember 2026 - Rilis 27] Penyesuaian Nama & Jabatan Direktur MTI pada Buku Rapot
+**Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah MTI / Marwah  
+**Kategori**: Pengesahan Tanda Tangan Rapot MTI
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah dan Tim Admin Ma'had Ta'shil Ilmu (MTI) & Marwah yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, pengesahan tanda tangan pimpinan pada **Buku Rapot MTI & Marwah** kini telah disesuaikan secara otomatis:
+
+✍️ *PENYESUAIAN PENGESAHAN DIREKTUR MTI* ✍️
+- **Jabatan**: `Direktur MTI`
+- **Nama**: `Bintang Wira Dharma, B.A`
+- Otomatis muncul pada pratinjau cetak/PDF A4 1 halaman, modal edit nilai rapot MTI, tampilan rapot siswa, serta konfigurasi Kop Resmi MTI (`settings/rapot_kop`).
+- Untuk unit **SMA**, nama dan jabatan Kepala SMA / Mudir Ma'had tetap tidak berubah.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [14 Desember 2026 - Rilis 26] Rapot MTI & Marwah 1 Halaman A4 Tanpa Bagian Hafalan / Mutun
 **Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah MTI / Marwah  
 **Kategori**: Penyederhanaan Format Cetak & Tampilan Rapot MTI
@@ -1862,6 +1884,9 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-14]
 #### Diperbaiki & Diperkuat (Fixed & Enhanced)
+- **Penyesuaian Jabatan & Nama Direktur MTI pada Rapot (`src/lib/utils/rapot.ts`, `src/lib/utils/rapot-kop.ts`, `src/app/dashboard/admin/rapot/page.tsx`, `src/components/DiniyahReportEditorModal.tsx`, `src/app/dashboard/siswa/rapot/page.tsx`)**:
+  - Menambahkan konstanta `DEFAULT_MTI_DIRECTOR_TITLE` (`"Direktur MTI"`), `DEFAULT_MTI_DIRECTOR_NAME` (`"Bintang Wira Dharma, B.A"`), dan helper `resolveDiniyahPrincipalName()` agar unit MTI/Marwah otomatis memakai nama Direktur MTI tanpa memengaruhi unit SMA.
+  - Memperbarui `DEFAULT_RAPOT_KOP_SETTINGS.mti` serta fallback `normalizeRapotKopSettings()` dan memperbarui dokumen `settings/rapot_kop` (`mti.principalTitle` & `mti.principalName`) di Firestore.
 - **Format Rapot MTI & Marwah 1 Halaman A4 Tanpa Hafalan/Mutun (`src/lib/constants.ts`, `src/lib/utils/rapot.ts`, `src/app/dashboard/admin/rapot/page.tsx`, `src/components/DiniyahReportEditorModal.tsx`, `src/app/dashboard/siswa/rapot/page.tsx`)**:
   - Menambahkan helper `isMtiReportStudent()` di `src/lib/utils/rapot.ts` dan menghapus `Tahfidz Al-Qur'an` serta `Tahfiz Matan` dari `MATA_PELAJARAN_MTI` (tetap dipertahankan di `MATA_PELAJARAN_SMA`).
   - Menyaring mapel/penugasan Tahfidz & Mutun pada kalkulasi rapot MTI/Marwah di `admin/rapot` dan `siswa/rapot`, menyembunyikan tab `Tahfidz Qur'an & Mutun` di `DiniyahReportEditorModal`, serta mengosongkan `tahfidzQuranRows` dan `tahfidzMutunRows` khusus unit MTI/Marwah.
