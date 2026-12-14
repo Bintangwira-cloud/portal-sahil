@@ -48,7 +48,11 @@ import {
   isUjianAssignment,
   extractAnswerScore,
   matchesStudentTargetClass,
-  findBestStudentAnswer
+  findBestStudentAnswer,
+  ScheduleDocLike,
+  isSmaStudent,
+  getDiniyahCanonicalSubjectKey,
+  extractScheduledDiniyahSubjectsForClass
 } from "@/lib/utils/rapot";
 import { getDiniyahReportsAction, getRapotKopSettingsAction } from "@/app/actions/rapot-actions";
 import { DiniyahReportOverride, RapotKopSettings } from "@/types";
@@ -92,6 +96,8 @@ interface DiniyahGradeRow {
   score: number;
   predicate: string;
   predicateArabic: string;
+  hasGrade: boolean;
+  fromSchedule?: boolean;
 }
 
 interface StudentReportSummary {
@@ -128,6 +134,7 @@ export default function AdminRapotPage() {
   const [allLeaves, setAllLeaves] = useState<any[]>([]);
   const [allAssignments, setAllAssignments] = useState<any[]>([]);
   const [allAnswers, setAllAnswers] = useState<any[]>([]);
+  const [allSchedules, setAllSchedules] = useState<ScheduleDocLike[]>([]);
   const [diniyahOverridesMap, setDiniyahOverridesMap] = useState<Record<string, DiniyahReportOverride>>({});
 
   // Filter & Search (Default focus to DINIYAH: SMA & MTI)
@@ -225,6 +232,7 @@ export default function AdminRapotPage() {
         setAllLeaves(datasetRes.data.leaves);
         setAllAssignments(datasetRes.data.assignments);
         setAllAnswers(datasetRes.data.answers);
+        setAllSchedules((datasetRes.data.schedules || []) as ScheduleDocLike[]);
       }
 
       if (overridesRes.success && overridesRes.data) {
@@ -360,9 +368,31 @@ export default function AdminRapotPage() {
         );
       });
 
-      // Filter: HANYA MAPEL DINIYAH (Abaikan Mapel Umum SMA)
-      const subjectMap = new Map<string, { tugas: any[]; ujian: any[] }>();
+      // Seed default Diniyyah subjects from class schedule (SMA), then merge class assignments cleanly
+      const subjectMap = new Map<
+        string,
+        { displaySubject: string; tugas: any[]; ujian: any[]; fromSchedule: boolean }
+      >();
       const matchedAnswerIds = new Set<string>();
+
+      if (isSmaStudent(student)) {
+        const scheduledSubjects = extractScheduledDiniyahSubjectsForClass(
+          allSchedules,
+          studentClass,
+          student.category
+        );
+        scheduledSubjects.forEach(schedSubject => {
+          const canonicalKey = getDiniyahCanonicalSubjectKey(schedSubject);
+          if (!subjectMap.has(canonicalKey)) {
+            subjectMap.set(canonicalKey, {
+              displaySubject: schedSubject,
+              tugas: [],
+              ujian: [],
+              fromSchedule: true,
+            });
+          }
+        });
+      }
 
       myClassAssignments.forEach(a => {
         const rawSubject = (a.subject || a.quizTitle || "Pelajaran Umum").trim();
@@ -372,27 +402,54 @@ export default function AdminRapotPage() {
           return;
         }
 
-        if (!subjectMap.has(rawSubject)) {
-          subjectMap.set(rawSubject, { tugas: [], ujian: [] });
+        const canonicalKey = getDiniyahCanonicalSubjectKey(rawSubject);
+        if (!subjectMap.has(canonicalKey)) {
+          subjectMap.set(canonicalKey, {
+            displaySubject: rawSubject,
+            tugas: [],
+            ujian: [],
+            fromSchedule: false,
+          });
         }
         if (isUjianAssignment(a)) {
-          subjectMap.get(rawSubject)!.ujian.push(a);
+          subjectMap.get(canonicalKey)!.ujian.push(a);
         } else {
-          subjectMap.get(rawSubject)!.tugas.push(a);
+          subjectMap.get(canonicalKey)!.tugas.push(a);
         }
       });
 
       // Calculate grade per Diniyah subject
       let diniyahGrades: DiniyahGradeRow[] = [];
       let totalScoreSum = 0;
+      let gradedSubjectCount = 0;
       let totalTugasSum = 0;
       let totalTugasCount = 0;
       let totalUjianSum = 0;
       let totalUjianCount = 0;
 
-      subjectMap.forEach((assignmentsGroup, rawSubject) => {
-        const { tugas, ujian } = assignmentsGroup;
+      subjectMap.forEach((assignmentsGroup) => {
+        const rawSubject = assignmentsGroup.displaySubject;
+        const { tugas, ujian, fromSchedule } = assignmentsGroup;
         const { lessonName, bookName } = parseSubjectAndBook(rawSubject);
+
+        if (tugas.length === 0 && ujian.length === 0) {
+          diniyahGrades.push({
+            subjectKey: rawSubject,
+            lessonName,
+            bookName,
+            kehadiranScore: calculatedAttScore,
+            tugasAvg: 0,
+            tugasCount: 0,
+            ujianAvg: 0,
+            ujianCount: 0,
+            score: 0,
+            predicate: "-",
+            predicateArabic: "-",
+            hasGrade: false,
+            fromSchedule,
+          });
+          return;
+        }
 
         // Tugas Calculation
         let tugasScoreSum = 0;
@@ -444,6 +501,7 @@ export default function AdminRapotPage() {
         }
 
         totalScoreSum += subjectFinal;
+        gradedSubjectCount++;
         const pred = getDiniyahPredicate(subjectFinal);
 
         diniyahGrades.push({
@@ -458,57 +516,83 @@ export default function AdminRapotPage() {
           score: subjectFinal,
           predicate: pred.latin,
           predicateArabic: pred.arabic,
+          hasGrade: true,
+          fromSchedule,
         });
       });
 
       // Apply manual subject overrides if admin edited this student's report card
       if (override && Array.isArray(override.grades) && override.grades.length > 0) {
-        const autoByKey = new Map(diniyahGrades.map(g => [g.subjectKey, g]));
+        const autoByKey = new Map<string, DiniyahGradeRow>();
+        diniyahGrades.forEach(g => {
+          autoByKey.set(g.subjectKey, g);
+          autoByKey.set(getDiniyahCanonicalSubjectKey(g.subjectKey), g);
+        });
         diniyahGrades = override.grades.map(g => {
-          const base = autoByKey.get(g.subjectKey);
-          const pred = getDiniyahPredicate(g.score);
+          const base =
+            autoByKey.get(g.subjectKey) ||
+            autoByKey.get(getDiniyahCanonicalSubjectKey(g.subjectKey));
+          const numericScore = Number(g.score || 0);
+          const hasGrade = numericScore > 0;
+          const pred = hasGrade ? getDiniyahPredicate(numericScore) : { latin: "-", arabic: "-" };
           return {
             subjectKey: g.subjectKey,
             lessonName: g.lessonName,
             bookName: g.bookName,
             kehadiranScore: calculatedAttScore,
-            tugasAvg: g.tugasAvg ?? base?.tugasAvg ?? g.score,
-            tugasCount: base?.tugasCount ?? 1,
-            ujianAvg: g.ujianAvg ?? base?.ujianAvg ?? g.score,
-            ujianCount: base?.ujianCount ?? 1,
-            score: g.score,
+            tugasAvg: g.tugasAvg ?? base?.tugasAvg ?? numericScore,
+            tugasCount: base?.tugasCount ?? (hasGrade ? 1 : 0),
+            ujianAvg: g.ujianAvg ?? base?.ujianAvg ?? numericScore,
+            ujianCount: base?.ujianCount ?? (hasGrade ? 1 : 0),
+            score: numericScore,
             predicate: pred.latin,
             predicateArabic: pred.arabic,
+            hasGrade,
+            fromSchedule: base?.fromSchedule,
           };
         });
-        totalScoreSum = diniyahGrades.reduce((acc, row) => acc + Number(row.score || 0), 0);
+        const gradedOverrideRows = diniyahGrades.filter(row => row.hasGrade);
+        totalScoreSum = gradedOverrideRows.reduce((acc, row) => acc + Number(row.score || 0), 0);
+        gradedSubjectCount = gradedOverrideRows.length;
       } else {
         // Sort subjects alphabetically when auto-calculated
         diniyahGrades.sort((a, b) => a.lessonName.localeCompare(b.lessonName));
       }
 
+      const gradedRowsForOverall = diniyahGrades.filter(row => row.hasGrade);
       const overallTugas =
         override && diniyahGrades.length > 0
-          ? Math.round(
-              diniyahGrades.reduce((acc, row) => acc + Number(row.tugasAvg || 0), 0) / diniyahGrades.length
-            )
+          ? gradedRowsForOverall.length > 0
+            ? Math.round(
+                gradedRowsForOverall.reduce((acc, row) => acc + Number(row.tugasAvg || 0), 0) /
+                  gradedRowsForOverall.length
+              )
+            : 0
           : totalTugasCount > 0
             ? Math.round(totalTugasSum / totalTugasCount)
             : 100;
       const overallUjian =
         override && diniyahGrades.length > 0
-          ? Math.round(
-              diniyahGrades.reduce((acc, row) => acc + Number(row.ujianAvg || 0), 0) / diniyahGrades.length
-            )
+          ? gradedRowsForOverall.length > 0
+            ? Math.round(
+                gradedRowsForOverall.reduce((acc, row) => acc + Number(row.ujianAvg || 0), 0) /
+                  gradedRowsForOverall.length
+              )
+            : 0
           : totalUjianCount > 0
             ? Math.round(totalUjianSum / totalUjianCount)
             : 100;
       
-      const overallGPA = diniyahGrades.length > 0
-        ? Number((totalScoreSum / diniyahGrades.length).toFixed(2))
-        : Number(((calculatedAttScore * 0.25) + (overallTugas * 0.25) + (overallUjian * 0.50)).toFixed(2));
+      const overallGPA = gradedSubjectCount > 0
+        ? Number((totalScoreSum / gradedSubjectCount).toFixed(2))
+        : override && diniyahGrades.length > 0
+          ? 0
+          : Number(((calculatedAttScore * 0.25) + (overallTugas * 0.25) + (overallUjian * 0.50)).toFixed(2));
 
-      const overallPred = getDiniyahPredicate(overallGPA);
+      const overallPred =
+        override && diniyahGrades.length > 0 && gradedSubjectCount === 0
+          ? { latin: "-", arabic: "-" }
+          : getDiniyahPredicate(overallGPA);
 
       return {
         student,
@@ -550,7 +634,7 @@ export default function AdminRapotPage() {
     });
 
     return calculated;
-  }, [students, allAttendance, allLeaves, allAssignments, allAnswers, diniyahOverridesMap]);
+  }, [students, allAttendance, allLeaves, allAssignments, allAnswers, allSchedules, diniyahOverridesMap]);
 
   // ==========================================================================
   // FILTERING & SORTING (FOCUS TO DINIYAH: MTI & SMA)
@@ -1218,10 +1302,22 @@ export default function AdminRapotPage() {
 
                     {/* Jumlah Mapel Diniyah */}
                     <td className="py-4 px-3 text-center tabular-nums">
-                      <span className="inline-flex items-center gap-1 font-semibold text-m3-onSurface">
-                        <BookOpen className="w-3.5 h-3.5 text-m3-primary" />
-                        {report.diniyahGrades.length} Kitab
-                      </span>
+                      {(() => {
+                        const gradedCount = report.diniyahGrades.filter(g => g.hasGrade).length;
+                        return (
+                          <>
+                            <span className="inline-flex items-center gap-1 font-semibold text-m3-onSurface">
+                              <BookOpen className="w-3.5 h-3.5 text-m3-primary" />
+                              {report.diniyahGrades.length} Kitab
+                            </span>
+                            {gradedCount < report.diniyahGrades.length && (
+                              <span className="text-[11px] text-m3-onSurfaceVariant block mt-0.5">
+                                {gradedCount} dinilai
+                              </span>
+                            )}
+                          </>
+                        );
+                      })()}
                     </td>
 
                     {/* Total Akhir Rapot */}
@@ -1421,11 +1517,21 @@ export default function AdminRapotPage() {
                             <td className="py-3 px-3 text-center font-semibold text-m3-onSurfaceVariant tabular-nums">{sIdx + 1}</td>
                             <td className="py-3 px-3 font-semibold text-m3-onSurface">{sub.lessonName}</td>
                             <td className="py-3 px-3 text-m3-onSurfaceVariant italic">{sub.bookName}</td>
-                            <td className="py-3 px-3 text-center font-bold text-sm text-m3-primary tabular-nums">
-                              {sub.score}
+                            <td className="py-3 px-3 text-center font-bold text-sm tabular-nums">
+                              {sub.hasGrade ? (
+                                <span className="text-m3-primary">{sub.score}</span>
+                              ) : (
+                                <span className="text-m3-onSurfaceVariant font-medium">-</span>
+                              )}
                             </td>
                             <td className="py-3 px-3 text-center font-semibold text-m3-onSurface">
-                              {sub.predicate}
+                              {sub.hasGrade ? (
+                                sub.predicate
+                              ) : (
+                                <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-medium bg-m3-surfaceLow text-m3-onSurfaceVariant border border-m3-outline">
+                                  Belum Dinilai
+                                </span>
+                              )}
                             </td>
                           </tr>
                         ))
@@ -1782,8 +1888,12 @@ export default function AdminRapotPage() {
                                   <td className={`${cellPy} px-2 text-center font-medium`}>{idx + 1}.</td>
                                   <td className={`${cellPy} px-3 font-semibold break-words`}>{grade.lessonName}</td>
                                   <td className={`${cellPy} px-3 text-slate-700 break-words`}>{grade.bookName}</td>
-                                  <td className={`${cellPy} px-2 text-center font-bold tabular-nums`}>{grade.score}</td>
-                                  <td className={`${cellPy} px-3 text-center font-medium break-words`}>{grade.predicate}</td>
+                                  <td className={`${cellPy} px-2 text-center font-bold tabular-nums`}>
+                                    {grade.hasGrade ? grade.score : "-"}
+                                  </td>
+                                  <td className={`${cellPy} px-3 text-center font-medium break-words`}>
+                                    {grade.hasGrade ? grade.predicate : "-"}
+                                  </td>
                                 </tr>
                               ))
                             )}

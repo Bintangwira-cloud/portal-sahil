@@ -6,16 +6,21 @@ import { collection, getDocs, query, where, limit } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
 import { FileText, Award, CheckCircle, Clock, BookOpen, FileArchive, ShieldCheck, ScrollText } from "lucide-react";
 import { Assignment, StudentAnswer, SDReportOverride, DiniyahReportOverride } from "@/types";
-import { getEquivalentClasses, normalizeClassName, isMapelUmum } from "@/lib/constants";
+import { getEquivalentClasses, normalizeClassName, isMapelUmum, parseSubjectAndBook } from "@/lib/constants";
 import {
   calculateAttendancePercentage,
   aggregateStudentAttendanceByDate,
   isUjianAssignment,
   extractAnswerScore,
   matchesStudentTargetClass,
-  findBestStudentAnswer
+  findBestStudentAnswer,
+  ScheduleDocLike,
+  isSmaStudent,
+  getDiniyahCanonicalSubjectKey,
+  extractScheduledDiniyahSubjectsForClass
 } from "@/lib/utils/rapot";
 import { getStudentManualReportAction } from "@/app/actions/rapot-actions";
+import { getCachedReferenceDataAction } from "@/app/actions/cached-data-actions";
 import { RadialBarChart, RadialBar, ResponsiveContainer, Tooltip as RechartsTooltip } from "recharts";
 import TKStudentReportView from "@/components/TKStudentReportView";
 import SDStudentReportView from "@/components/SDStudentReportView";
@@ -23,6 +28,7 @@ import SDStudentReportView from "@/components/SDStudentReportView";
 interface ReportItem {
   id: string;
   quizTitle: string;
+  subjectKey?: string;
   category: string;
   teacherName: string;
   timestamp: number;
@@ -56,7 +62,7 @@ export default function RapotNilaiSiswa() {
   const [attStats, setAttStats] = useState({ hadir: 0, terlambat: 0, excused: 0, total: 0 });
   const [tapStats, setTapStats] = useState({ done: 0, total: 0 });
   const [ujianStats, setUjianStats] = useState({ done: 0, total: 0 });
-  const [mapelStats, setMapelStats] = useState<{ mapel: string; tapAvg: number; ujianAvg: number; finalScore: number; predicate: string; tapDone: number; tapTotal: number; ujianDone: number; ujianTotal: number }[]>([]);
+  const [mapelStats, setMapelStats] = useState<{ mapel: string; canonicalKey: string; tapAvg: number; ujianAvg: number; finalScore: number; predicate: string; tapDone: number; tapTotal: number; ujianDone: number; ujianTotal: number; hasGrade: boolean }[]>([]);
 
   // Archives State
   const [archives, setArchives] = useState<any[]>([]);
@@ -148,11 +154,18 @@ export default function RapotNilaiSiswa() {
         setAttendanceScore(finalAttScore);
         setAttStats({ hadir: hadirCount, terlambat: terlambatCount, excused: excusedCount, total: totalAttCount });
 
-        // 2. Fetch Assignments & Student Answers (Hanya Mapel Diniyah)
-        const [aSnap, ansSnap] = await Promise.all([
+        // 2. Fetch Assignments, Student Answers, & Class Schedules (Hanya Mapel Diniyah)
+        const [aSnap, ansSnap, schedRes] = await Promise.all([
           getDocs(query(collection(db, "assignments"), limit(300))),
-          getDocs(query(collection(db, "student_answers"), where("studentId", "==", user.id)))
+          getDocs(query(collection(db, "student_answers"), where("studentId", "==", user.id))),
+          getCachedReferenceDataAction(["schedules"]).catch(() => ({
+            success: false as const,
+            data: { schedules: [] as Record<string, unknown>[] },
+          })),
         ]);
+        const schedules = (
+          schedRes.success && schedRes.data?.schedules ? schedRes.data.schedules : []
+        ) as ScheduleDocLike[];
         const answers = ansSnap.docs.map(d => ({ id: d.id, ...d.data() } as StudentAnswer));
         const rawAssignments = aSnap.docs.map(d => ({ id: d.id, ...d.data() } as Assignment));
         const assignments = rawAssignments.filter(a => {
@@ -205,6 +218,7 @@ export default function RapotNilaiSiswa() {
             reportList.push({
               id: ans.id!,
               quizTitle: assignment.quizTitle,
+              subjectKey: getDiniyahCanonicalSubjectKey(assignment.subject || assignment.quizTitle || ""),
               category: assignment.category || "Tugas Akhir Pekan",
               teacherName: assignment.teacherName,
               timestamp: ans.submittedAt || ans.timestamp || Date.now(),
@@ -216,11 +230,68 @@ export default function RapotNilaiSiswa() {
         reportList.sort((a, b) => b.timestamp - a.timestamp);
         setReports(reportList);
 
-        // 5. Build Mapel Breakdown
-        const uniqueMapels = Array.from(new Set(assignments.map(a => a.quizTitle)));
-        const mapelBreakdown = uniqueMapels.map(mapel => {
-          const mTap = assignments.filter(a => a.quizTitle === mapel && !isUjianAssignment(a));
-          const mUjian = assignments.filter(a => a.quizTitle === mapel && isUjianAssignment(a));
+        // 5. Build Mapel Breakdown (seeded from class schedules for SMA, merged with assignments)
+        const subjectMap = new Map<
+          string,
+          { displaySubject: string; tap: Assignment[]; ujian: Assignment[] }
+        >();
+
+        if (isSmaStudent(user)) {
+          const scheduledSubjects = extractScheduledDiniyahSubjectsForClass(
+            schedules,
+            user.className || "SMA Kelas 1",
+            user.category
+          );
+          scheduledSubjects.forEach((schedSubject) => {
+            const canonicalKey = getDiniyahCanonicalSubjectKey(schedSubject);
+            if (!subjectMap.has(canonicalKey)) {
+              subjectMap.set(canonicalKey, {
+                displaySubject: schedSubject,
+                tap: [],
+                ujian: [],
+              });
+            }
+          });
+        }
+
+        assignments.forEach((a) => {
+          const rawSubject = (a.subject || a.quizTitle || "").trim();
+          if (!rawSubject) return;
+          const canonicalKey = getDiniyahCanonicalSubjectKey(rawSubject);
+          if (!subjectMap.has(canonicalKey)) {
+            subjectMap.set(canonicalKey, {
+              displaySubject: rawSubject,
+              tap: [],
+              ujian: [],
+            });
+          }
+          if (isUjianAssignment(a)) {
+            subjectMap.get(canonicalKey)!.ujian.push(a);
+          } else {
+            subjectMap.get(canonicalKey)!.tap.push(a);
+          }
+        });
+
+        const mapelBreakdown = Array.from(subjectMap.entries()).map(([canonicalKey, group]) => {
+          const { displaySubject, tap: mTap, ujian: mUjian } = group;
+          const { lessonName, bookName } = parseSubjectAndBook(displaySubject);
+          const mapel = bookName && bookName !== lessonName ? `${lessonName} (${bookName})` : lessonName;
+
+          if (mTap.length === 0 && mUjian.length === 0) {
+            return {
+              mapel,
+              canonicalKey,
+              tapAvg: 0,
+              ujianAvg: 0,
+              finalScore: 0,
+              predicate: "Belum Dinilai",
+              tapDone: 0,
+              tapTotal: 0,
+              ujianDone: 0,
+              ujianTotal: 0,
+              hasGrade: false,
+            };
+          }
 
           let mTapSum = 0;
           let mTapCount = 0;
@@ -248,11 +319,12 @@ export default function RapotNilaiSiswa() {
           } else if (mUjian.length > 0) {
              finalSubjectScore = mUjianAvg;
           } else {
-             finalSubjectScore = 100; // if both are 0 length somehow
+             finalSubjectScore = 100;
           }
 
           return { 
-            mapel, 
+            mapel,
+            canonicalKey,
             tapAvg: mTapAvg, 
             ujianAvg: mUjianAvg, 
             finalScore: finalSubjectScore,
@@ -260,35 +332,54 @@ export default function RapotNilaiSiswa() {
             tapDone: mTapCount,
             tapTotal: mTap.length,
             ujianDone: mUjianCount,
-            ujianTotal: mUjian.length
+            ujianTotal: mUjian.length,
+            hasGrade: true,
           };
         });
 
-        // Filter out mapels that have NO assignments for some reason
-        const validMapels = mapelBreakdown.filter(m => m.mapel);
+        const validMapels = mapelBreakdown
+          .filter((m) => m.mapel)
+          .sort((a, b) => a.mapel.localeCompare(b.mapel));
 
         if (ovDiniyah && Array.isArray(ovDiniyah.grades) && ovDiniyah.grades.length > 0) {
           const ovMapels = ovDiniyah.grades.map((g) => {
+            const canonicalKey = getDiniyahCanonicalSubjectKey(g.subjectKey || g.lessonName);
             const matched = validMapels.find(
-              (m) => m.mapel === g.subjectKey || m.mapel === g.lessonName
+              (m) =>
+                m.canonicalKey === canonicalKey ||
+                m.mapel === g.subjectKey ||
+                m.mapel === g.lessonName
             );
-            const tapAvgVal = typeof g.tugasAvg === "number" ? g.tugasAvg : matched?.tapAvg ?? g.score;
-            const ujianAvgVal = typeof g.ujianAvg === "number" ? g.ujianAvg : matched?.ujianAvg ?? g.score;
+            const numericScore = Number(g.score || 0);
+            const hasGrade = numericScore > 0;
+            const tapAvgVal = typeof g.tugasAvg === "number" ? g.tugasAvg : matched?.tapAvg ?? numericScore;
+            const ujianAvgVal = typeof g.ujianAvg === "number" ? g.ujianAvg : matched?.ujianAvg ?? numericScore;
             return {
-              mapel: g.bookName ? `${g.lessonName} (${g.bookName})` : g.lessonName,
-              tapAvg: tapAvgVal,
-              ujianAvg: ujianAvgVal,
-              finalScore: g.score,
-              predicate: getPredicate(g.score),
-              tapDone: matched?.tapDone ?? 1,
-              tapTotal: matched?.tapTotal ?? 1,
-              ujianDone: matched?.ujianDone ?? 1,
-              ujianTotal: matched?.ujianTotal ?? 1,
+              mapel: g.bookName && g.bookName !== g.lessonName ? `${g.lessonName} (${g.bookName})` : g.lessonName,
+              canonicalKey,
+              tapAvg: hasGrade ? tapAvgVal : 0,
+              ujianAvg: hasGrade ? ujianAvgVal : 0,
+              finalScore: numericScore,
+              predicate: hasGrade ? getPredicate(numericScore) : "Belum Dinilai",
+              tapDone: matched?.tapDone ?? (hasGrade ? 1 : 0),
+              tapTotal: matched?.tapTotal ?? (hasGrade ? 1 : 0),
+              ujianDone: matched?.ujianDone ?? (hasGrade ? 1 : 0),
+              ujianTotal: matched?.ujianTotal ?? (hasGrade ? 1 : 0),
+              hasGrade,
             };
           });
           setMapelStats(ovMapels);
-          setTapScore(Math.round(ovMapels.reduce((acc, m) => acc + m.tapAvg, 0) / ovMapels.length));
-          setUjianScore(Math.round(ovMapels.reduce((acc, m) => acc + m.ujianAvg, 0) / ovMapels.length));
+          const gradedOvMapels = ovMapels.filter((m) => m.hasGrade);
+          setTapScore(
+            gradedOvMapels.length > 0
+              ? Math.round(gradedOvMapels.reduce((acc, m) => acc + m.tapAvg, 0) / gradedOvMapels.length)
+              : 0
+          );
+          setUjianScore(
+            gradedOvMapels.length > 0
+              ? Math.round(gradedOvMapels.reduce((acc, m) => acc + m.ujianAvg, 0) / gradedOvMapels.length)
+              : 0
+          );
         } else {
           setMapelStats(validMapels);
         }
@@ -337,15 +428,19 @@ export default function RapotNilaiSiswa() {
   }
 
   const hasDiniyahManualGrades = Boolean(diniyahOverride?.grades && diniyahOverride.grades.length > 0);
-  const displayTapScore = selectedMapel === "Semua" ? tapScore : (mapelStats.find(m => m.mapel === selectedMapel)?.tapAvg || 0);
-  const displayUjianScore = selectedMapel === "Semua" ? ujianScore : (mapelStats.find(m => m.mapel === selectedMapel)?.ujianAvg || 0);
+  const selectedStat = selectedMapel === "Semua" ? undefined : mapelStats.find(m => m.mapel === selectedMapel);
+  const gradedMapelStats = mapelStats.filter(m => m.hasGrade);
+  const displayTapScore = selectedMapel === "Semua" ? tapScore : (selectedStat?.tapAvg || 0);
+  const displayUjianScore = selectedMapel === "Semua" ? ujianScore : (selectedStat?.ujianAvg || 0);
   const displayFinalScore = hasDiniyahManualGrades
     ? selectedMapel === "Semua"
-      ? mapelStats.length > 0
-        ? Math.round(mapelStats.reduce((acc, m) => acc + m.finalScore, 0) / mapelStats.length)
+      ? gradedMapelStats.length > 0
+        ? Math.round(gradedMapelStats.reduce((acc, m) => acc + m.finalScore, 0) / gradedMapelStats.length)
         : 0
-      : (mapelStats.find(m => m.mapel === selectedMapel)?.finalScore ?? 0)
-    : Math.round((attendanceScore * 0.25) + (displayTapScore * 0.25) + (displayUjianScore * 0.5));
+      : (selectedStat?.hasGrade ? selectedStat.finalScore : 0)
+    : selectedMapel !== "Semua" && selectedStat && !selectedStat.hasGrade
+      ? 0
+      : Math.round((attendanceScore * 0.25) + (displayTapScore * 0.25) + (displayUjianScore * 0.5));
   
   const displayTapStats = selectedMapel === "Semua" ? tapStats : {
     done: mapelStats.find(m => m.mapel === selectedMapel)?.tapDone || 0,
@@ -364,7 +459,14 @@ export default function RapotNilaiSiswa() {
     { name: "Kekurangan", value: 100 - displayFinalScore, fill: "#f1f5f9" }
   ];
 
-  const filteredReports = selectedMapel === "Semua" ? reports : reports.filter(r => r.quizTitle === selectedMapel);
+  const filteredReports =
+    selectedMapel === "Semua"
+      ? reports
+      : reports.filter(
+          (r) =>
+            (selectedStat?.canonicalKey && r.subjectKey === selectedStat.canonicalKey) ||
+            r.quizTitle === selectedMapel
+        );
 
   return (
     <div className="w-full flex flex-col gap-6 pb-12">
@@ -609,13 +711,25 @@ export default function RapotNilaiSiswa() {
                     {mapelStats.map((item, idx) => (
                       <tr key={item.mapel} className={`border-b border-m3-outline hover:bg-m3-surfaceLow transition-colors ${idx % 2 === 0 ? 'bg-m3-surface' : 'bg-m3-surfaceLow/50'}`}>
                         <td className="p-4 font-semibold text-m3-onSurface text-base">{item.mapel}</td>
-                        <td className="p-4 text-center font-semibold text-m3-tertiary tabular-nums">{item.tapAvg}</td>
-                        <td className="p-4 text-center font-semibold text-m3-secondary tabular-nums">{item.ujianAvg}</td>
-                        <td className="p-4 text-center font-bold text-lg text-m3-onSurface tabular-nums">{item.finalScore}</td>
+                        <td className="p-4 text-center font-semibold text-m3-tertiary tabular-nums">
+                          {item.hasGrade ? item.tapAvg : <span className="text-m3-onSurfaceVariant font-normal">-</span>}
+                        </td>
+                        <td className="p-4 text-center font-semibold text-m3-secondary tabular-nums">
+                          {item.hasGrade ? item.ujianAvg : <span className="text-m3-onSurfaceVariant font-normal">-</span>}
+                        </td>
+                        <td className="p-4 text-center font-bold text-lg text-m3-onSurface tabular-nums">
+                          {item.hasGrade ? item.finalScore : <span className="text-base font-medium text-m3-onSurfaceVariant">-</span>}
+                        </td>
                         <td className="p-4 text-center">
-                          <span className={`px-3 py-1 rounded-lg text-base font-bold ${item.finalScore <= 60 ? 'bg-m3-errorContainer text-m3-onErrorContainer' : 'bg-m3-secondaryContainer text-m3-onSecondaryContainer'}`} dir="rtl">
-                            {item.predicate}
-                          </span>
+                          {item.hasGrade ? (
+                            <span className={`px-3 py-1 rounded-lg text-base font-bold ${item.finalScore <= 60 ? 'bg-m3-errorContainer text-m3-onErrorContainer' : 'bg-m3-secondaryContainer text-m3-onSecondaryContainer'}`} dir="rtl">
+                              {item.predicate}
+                            </span>
+                          ) : (
+                            <span className="px-3 py-1 rounded-lg text-xs font-semibold bg-m3-surfaceContainer text-m3-onSurfaceVariant">
+                              Belum Dinilai
+                            </span>
+                          )}
                         </td>
                       </tr>
                     ))}

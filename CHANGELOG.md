@@ -7,6 +7,27 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [14 Desember 2026 - Rilis 20] Daftar Mapel Default Rapot SMA Otomatis Mengambil dari Jadwal Pelajaran
+**Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah SMA Sahabat Ilmu  
+**Kategori**: Otomatisasi & Kelengkapan Daftar Mapel Rapot SMA
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, modul **Buku Rapot SMA** (halaman Admin Rapot & Rapot Belajar Siswa) kini telah diperbarui agar daftar mata pelajaran default **otomatis mengikuti jadwal pelajaran resmi masing-masing kelas**:
+
+📚 *PEMBARUAN RAPOT DINIYYAH SMA* 📚
+1. **Otomatis Tampil dari Jadwal Kelas**: Seluruh mata pelajaran Diniyyah Kitab pada jadwal SMA Kelas 1, 2, dan 3 kini otomatis tampil di tabel rapot meskipun belum dibuatkan tugas/ujian online di portal.
+2. **Filter Cerdas & Anti-Dobel**: Mata pelajaran umum dan Tahfidz/Mutun (Bagian B) tetap tersaring otomatis dari tabel Kitab Bagian A, sedangkan mapel yang sudah punya nilai tugas/ujian tetap tergabung rapi tanpa duplikasi baris.
+3. **Aman untuk Mapel Belum Dinilai**: Mapel dari jadwal yang belum memiliki tugas/ujian atau belum diisi nilainya ditandai sebagai *Belum Dinilai* (`-`) dan **tidak menurunkan** rata-rata akhir santri sampai admin/guru mengisikan nilainya.
+
+Silakan cek dan lengkapi nilai melalui menu **Rapot** -> **Edit Nilai**. Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [14 Desember 2026 - Rilis 19] Perbaikan Deduplikasi Perhitungan Sakit & Izin pada Rekap Rapot
 **Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah Portal Belajar Sahil  
 **Kategori**: Akurasi Rekap Kehadiran Rapot
@@ -1714,6 +1735,13 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 ## 🛠️ RIWAYAT LOG TEKNIS PEMBARUAN (CHANGELOG)
 
 ### [2026-12-14]
+#### Ditambahkan & Diperbarui (Added & Changed)
+- **Seeding Mapel Default Rapot SMA dari Jadwal Pelajaran (`src/lib/constants.ts`, `src/lib/utils/rapot.ts`, `src/app/actions/cached-data-actions.ts`, `src/app/dashboard/admin/rapot/page.tsx`, `src/components/DiniyahReportEditorModal.tsx`, `src/app/dashboard/siswa/rapot/page.tsx`)**:
+  - Menambahkan helper `extractScheduledDiniyahSubjectsForClass()`, `getDiniyahCanonicalSubjectKey()`, `isSmaStudent()`, `isTahfidzOrMutunSubject()`, dan `isNonLessonScheduleSlot()` di `src/lib/utils/rapot.ts` untuk mengambil mapel Diniyyah Kitab unik per kelas SMA dari `schedules` sekaligus menyaring mapel Umum, slot non-pelajaran, dan Tahfidz/Mutun Bagian B.
+  - Memperbarui `MAPEL_UMUM_KEYWORDS` (`pendidikan agama`, `budi pekerti`) dan `parseSubjectAndBook()` agar pengecekan exact-match di `DINIYAH_SUBJECT_BOOK_MAP` berjalan sebelum pemisahan `/` (menjaga `"Hiwar/Ta'bir"` tidak terpecah).
+  - Menyertakan `fetchCachedSchedules()` di `getCachedRapotDatasetAction()` tanpa menambah beban baca Firestore klien.
+  - Menggabungkan mapel jadwal dengan tugas/ujian yang sudah ada secara anti-duplikat serta menampilkan status `Belum Dinilai` (`-`) pada mapel yang belum memiliki nilai maupun penugasan, tanpa memengaruhi perhitungan rata-rata akhir (`overallGPA`, `liveSummary`, maupun tampilan cetak PDF A4).
+
 #### Diperbaiki & Diperkuat (Fixed)
 - **Deduplikasi Kehadiran per Tanggal & Anti-Double-Count Izin pada Rapot (`src/lib/utils/rapot.ts`, `src/app/dashboard/admin/rapot/page.tsx`, `src/app/dashboard/guru/rapot-sd/page.tsx`, `src/app/dashboard/siswa/rapot/page.tsx`)**:
   - Menambahkan helper terpusat `aggregateStudentAttendanceByDate()` yang mengelompokkan presensi berdasarkan tanggal kalender (`YYYY-MM-DD`, memilih record terbaru apabila ada duplikat pada hari yang sama) serta hanya mengisi tanggal izin yang disetujui dari `leave_requests` jika tanggal tersebut belum memiliki catatan di `attendance`.

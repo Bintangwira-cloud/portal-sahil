@@ -194,30 +194,6 @@ const fetchCachedAnswerSummaries = unstable_cache(
   { revalidate: 1800, tags: ["rapot-dataset"] }
 );
 
-export async function getCachedRapotDatasetAction(forceRefresh = false) {
-  const user = await verifySession();
-  if (!user || !STAFF_ROLES.has(user.role)) {
-    return { success: false as const, error: "Akses ditolak." };
-  }
-
-  if (forceRefresh) {
-    revalidateTag("rapot-dataset");
-  }
-
-  const [students, attendance, leaves, assignments, answers] = await Promise.all([
-    fetchCachedStudents(),
-    fetchCachedAttendance(),
-    fetchCachedApprovedLeaves(),
-    fetchCachedAssignments(),
-    fetchCachedAnswerSummaries(),
-  ]);
-
-  return {
-    success: true as const,
-    data: { students, attendance, leaves, assignments, answers },
-  };
-}
-
 const fetchCachedSchedules = unstable_cache(
   async () => {
     const db = getServerDb();
@@ -227,6 +203,32 @@ const fetchCachedSchedules = unstable_cache(
   ["ref-schedules-v1"],
   { revalidate: 3600, tags: ["reference-data"] }
 );
+
+export async function getCachedRapotDatasetAction(forceRefresh = false) {
+  const user = await verifySession();
+  if (!user || !STAFF_ROLES.has(user.role)) {
+    return { success: false as const, error: "Akses ditolak." };
+  }
+
+  if (forceRefresh) {
+    revalidateTag("rapot-dataset");
+    revalidateTag("reference-data");
+  }
+
+  const [students, attendance, leaves, assignments, answers, schedules] = await Promise.all([
+    fetchCachedStudents(),
+    fetchCachedAttendance(),
+    fetchCachedApprovedLeaves(),
+    fetchCachedAssignments(),
+    fetchCachedAnswerSummaries(),
+    fetchCachedSchedules(),
+  ]);
+
+  return {
+    success: true as const,
+    data: { students, attendance, leaves, assignments, answers, schedules },
+  };
+}
 
 const fetchCachedKaldik = unstable_cache(
   async () => {

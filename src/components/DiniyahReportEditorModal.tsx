@@ -168,8 +168,12 @@ export default function DiniyahReportEditorModal({
       const pred = getDiniyahPredicate(liveKehadiranScore);
       return { avg: liveKehadiranScore, pred };
     }
-    const sum = grades.reduce((acc, g) => acc + Number(g.score || 0), 0);
-    const avg = Number((sum / grades.length).toFixed(2));
+    const gradedRows = grades.filter((g) => Number(g.score || 0) > 0);
+    if (gradedRows.length === 0) {
+      return { avg: 0, pred: { latin: "Belum Dinilai", arabic: "-" } };
+    }
+    const sum = gradedRows.reduce((acc, g) => acc + Number(g.score || 0), 0);
+    const avg = Number((sum / gradedRows.length).toFixed(2));
     return { avg, pred: getDiniyahPredicate(avg) };
   }, [grades, liveKehadiranScore]);
 
@@ -567,7 +571,11 @@ export default function DiniyahReportEditorModal({
                         </thead>
                         <tbody className="divide-y divide-m3-outline">
                           {grades.map((g, idx) => {
-                            const pred = getDiniyahPredicate(Number(g.score) || 0);
+                            const scoreVal = Number(g.score || 0);
+                            const isGraded = scoreVal > 0;
+                            const pred = isGraded
+                              ? getDiniyahPredicate(scoreVal)
+                              : { latin: "Belum Dinilai", arabic: "-" };
                             return (
                               <tr key={`${g.subjectKey}_${idx}`} className="hover:bg-m3-surfaceLow/60">
                                 <td className="p-3 text-center font-bold text-m3-onSurfaceVariant">
@@ -604,12 +612,20 @@ export default function DiniyahReportEditorModal({
                                   />
                                 </td>
                                 <td className="p-3 text-center">
-                                  <span className="font-bold text-[#006B36] dark:text-emerald-400 block">
+                                  <span
+                                    className={
+                                      isGraded
+                                        ? "font-bold text-[#006B36] dark:text-emerald-400 block"
+                                        : "font-semibold text-m3-onSurfaceVariant block"
+                                    }
+                                  >
                                     {pred.latin}
                                   </span>
-                                  <span className="text-[11px] font-arabic text-m3-onSurfaceVariant" dir="rtl">
-                                    {pred.arabic}
-                                  </span>
+                                  {isGraded && (
+                                    <span className="text-[11px] font-arabic text-m3-onSurfaceVariant" dir="rtl">
+                                      {pred.arabic}
+                                    </span>
+                                  )}
                                 </td>
                                 <td className="p-2 text-center">
                                   <button
@@ -631,7 +647,11 @@ export default function DiniyahReportEditorModal({
                     {/* Mobile Cards */}
                     <div className="md:hidden space-y-3">
                       {grades.map((g, idx) => {
-                        const pred = getDiniyahPredicate(Number(g.score) || 0);
+                        const scoreVal = Number(g.score || 0);
+                        const isGraded = scoreVal > 0;
+                        const pred = isGraded
+                          ? getDiniyahPredicate(scoreVal)
+                          : { latin: "Belum Dinilai", arabic: "-" };
                         return (
                           <div
                             key={`${g.subjectKey}_${idx}`}
@@ -688,12 +708,20 @@ export default function DiniyahReportEditorModal({
                                 />
                               </div>
                               <div className="text-right">
-                                <span className="text-xs font-bold text-[#006B36] dark:text-emerald-400 block">
+                                <span
+                                  className={
+                                    isGraded
+                                      ? "text-xs font-bold text-[#006B36] dark:text-emerald-400 block"
+                                      : "text-xs font-semibold text-m3-onSurfaceVariant block"
+                                  }
+                                >
                                   {pred.latin}
                                 </span>
-                                <span className="text-xs font-arabic text-m3-onSurfaceVariant" dir="rtl">
-                                  {pred.arabic}
-                                </span>
+                                {isGraded && (
+                                  <span className="text-xs font-arabic text-m3-onSurfaceVariant" dir="rtl">
+                                    {pred.arabic}
+                                  </span>
+                                )}
                               </div>
                             </div>
                           </div>

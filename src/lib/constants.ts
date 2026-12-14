@@ -937,7 +937,9 @@ export const MAPEL_UMUM_KEYWORDS = [
   "sosiologi",
   "kewirausahaan",
   "pkwu",
-  "bahasa jawa"
+  "bahasa jawa",
+  "pendidikan agama",
+  "budi pekerti"
 ];
 
 export function isMapelUmum(subjectName: string): boolean {
@@ -986,6 +988,10 @@ export const DINIYAH_SUBJECT_BOOK_MAP: Record<string, { lessonName: string; book
 
 export function parseSubjectAndBook(rawSubject: string): { lessonName: string; bookName: string } {
   const clean = (rawSubject || "").trim();
+  const exact = DINIYAH_SUBJECT_BOOK_MAP[clean.toLowerCase()];
+  if (exact) {
+    return { lessonName: exact.lessonName, bookName: exact.bookName };
+  }
   
   if (clean.includes("/")) {
     const parts = clean.split("/");

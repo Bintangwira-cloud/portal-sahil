@@ -4,7 +4,12 @@
  */
 import { TKAspectRow, TKReport, SDPredicateScale } from "@/types";
 import { TK_ASPECT_DEFINITIONS, normalizeTKDevelopmentRating } from "@/lib/constants-tk";
-import { normalizeClassName } from "@/lib/constants";
+import {
+  normalizeClassName,
+  getEquivalentClasses,
+  isMapelUmum,
+  parseSubjectAndBook,
+} from "@/lib/constants";
 
 export const DEFAULT_SD_WALI_KELAS_NAME = "Ustadzah Maryam Dzubyan, S.E";
 export const DEFAULT_SD_KEPSEK_NAME = "Ustadzah Nisa Taqina, S.Gz., S.Pd., M.M.";
@@ -897,4 +902,184 @@ export function resolveSDHabituationRows(
     rating: "Berkembang dengan Baik",
     note: getSDHabituationAutoNote(aspect, "Berkembang dengan Baik"),
   }));
+}
+
+export interface ScheduleDocLike {
+  id?: string;
+  className?: string;
+  angkatan?: string;
+  kelas?: string;
+  category?: string;
+  slots?: Record<string, unknown>;
+}
+
+/**
+ * Checks whether a student belongs to the SMA unit.
+ */
+export function isSmaStudent(student: { category?: string; className?: string }): boolean {
+  const cat = (student.category || "").toUpperCase();
+  const cls = (student.className || "").toUpperCase();
+  return cat.includes("SMA") || cls.includes("SMA");
+}
+
+/**
+ * Identifies Tahfidz / Mutun subjects that belong to Section B of the Diniyyah report card
+ * rather than the Section A Kitab table.
+ */
+export function isTahfidzOrMutunSubject(subjectName: string): boolean {
+  const lower = (subjectName || "").toLowerCase().trim();
+  return (
+    lower.includes("tahfidz") ||
+    lower.includes("tahfiz") ||
+    lower.includes("tahfid") ||
+    lower.includes("mutun") ||
+    lower.includes("matan ilmiah")
+  );
+}
+
+/**
+ * Identifies empty, break, assembly, or non-academic slots in a weekly schedule.
+ */
+export function isNonLessonScheduleSlot(subjectName: string): boolean {
+  const lower = (subjectName || "").toLowerCase().trim();
+  if (!lower || lower === "-" || lower === "kosong") return true;
+  return (
+    lower.includes("istirahat") ||
+    lower.includes("upacara") ||
+    lower.includes("apel") ||
+    lower.includes("sholat") ||
+    lower.includes("dzikir") ||
+    lower.includes("makan") ||
+    lower.includes("pulang") ||
+    lower.includes("ekskul") ||
+    lower.includes("ekstrakurikuler") ||
+    lower.includes("libur")
+  );
+}
+
+/**
+ * Resolves a Diniyyah subject title (from schedules, assignments, or overrides)
+ * into a deterministic canonical key to merge equivalent names without false collisions.
+ */
+export function getDiniyahCanonicalSubjectKey(rawSubject: string): string {
+  const raw = (rawSubject || "").toLowerCase().trim();
+
+  const fiqhMatch = /fiqi?h\s*0?([1-4])\b/.exec(raw);
+  if (fiqhMatch) return `fiqh-0${fiqhMatch[1]}`;
+  if (/fiqi?h\s+dakwah/.test(raw)) return "fiqh-dakwah";
+  if (/fiqi?h\s+khilaf/.test(raw)) return "fiqh-khilaf";
+
+  if (raw.includes("ushul fiq") || raw.includes("al-ushul min")) return "ushul-fiqh";
+  if (raw.includes("qawaid") && raw.includes("fiqh")) return "qawaid-fiqhiyah";
+
+  const aqidahMatch = /aqidah\s*0?([1-5])\b/.exec(raw);
+  if (aqidahMatch) return `aqidah-0${aqidahMatch[1]}`;
+  if (raw.includes("kitab tauhid") || raw.includes("kitab at-tauhid")) return "aqidah-03";
+  if (raw.includes("wasithiy")) return "aqidah-05";
+  if (raw.includes("kasyf")) return "aqidah-04";
+  if (raw.includes("qawaid al-arba") || raw.includes("qawa'id al-arba")) return "aqidah-02";
+  if (raw.includes("ushul tsalatsah") || raw.includes("ushul al-tsalatsah")) return "aqidah-01";
+
+  const tafsirMatch = /tafsir\s*0?([1-2])\b/.exec(raw);
+  if (tafsirMatch) return `tafsir-0${tafsirMatch[1]}`;
+  if (raw.includes("ushul fi") && raw.includes("tafsir")) return "tafsir-02";
+
+  const haditsMatch = /hadit?s\s*0?([1-2])\b/.exec(raw);
+  if (haditsMatch) return `hadits-0${haditsMatch[1]}`;
+  if (raw.includes("musthalah") || raw.includes("mushthalah")) return "hadits-02";
+  if (raw.includes("arba'in") || raw.includes("arbain")) return "hadits-01";
+
+  if (
+    raw.includes("pengantar nahwu") ||
+    /nahwu\s*0?1\b/.test(raw) ||
+    raw.includes("khulashah")
+  ) {
+    return "nahwu-01";
+  }
+  if (
+    raw.includes("nahwu lanjutan") ||
+    /nahwu\s*0?2\b/.test(raw) ||
+    raw.includes("mutammimah")
+  ) {
+    return "nahwu-02";
+  }
+  if (raw.includes("nahwu dasar") || raw.includes("ajurum")) return "nahwu-dasar";
+
+  if (
+    raw.includes("sharaf") ||
+    raw.includes("shorof") ||
+    raw.includes("shorf") ||
+    raw.includes("sharfi")
+  ) {
+    return "sharaf";
+  }
+  if (raw.includes("sirah") || raw.includes("nur al-yaqin")) return "sirah";
+  if (raw.includes("balaghah")) return "balaghah";
+  if (raw.includes("istima") || raw.includes("tafrigh")) return "istima-tafrigh";
+  if (raw.includes("hiwar") || raw.includes("ta'bir") || raw.includes("tabir")) return "hiwar-tabir";
+  if (raw.includes("khat") || raw.includes("khot") || raw.includes("imla")) return "khat-imla";
+
+  if (raw.includes("akhlaq") || raw.includes("al-baraq")) return "akhlaq-adab";
+  if (
+    raw.includes("ta'dzimul ilmi") ||
+    raw.includes("ta'limul muta") ||
+    /^adab\b/.test(raw)
+  ) {
+    return "adab";
+  }
+
+  if (raw.includes("qira'ah") || raw.includes("qiraatil")) return "tatbiq-qiraah";
+
+  const fallback = parseSubjectAndBook(rawSubject)
+    .lessonName.toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return fallback || raw;
+}
+
+/**
+ * Extracts unique Diniyyah Kitab subjects for a class from Firestore schedule documents,
+ * excluding non-lesson slots, general school subjects, and Tahfidz/Mutun Section B entries.
+ */
+export function extractScheduledDiniyahSubjectsForClass(
+  schedules: ScheduleDocLike[],
+  studentClass: string,
+  category?: string
+): string[] {
+  const canonicalTarget = normalizeClassName(studentClass, category);
+  const equivalents = new Set(
+    getEquivalentClasses(studentClass).map((c) => c.toLowerCase().trim())
+  );
+  const byCanonicalKey = new Map<string, string>();
+
+  schedules.forEach((sched) => {
+    const rawClass = (sched.className || sched.angkatan || sched.kelas || "").trim();
+    if (!rawClass) return;
+
+    const canonicalSched = normalizeClassName(rawClass, sched.category || category);
+    const isClassMatch =
+      canonicalSched === canonicalTarget || equivalents.has(rawClass.toLowerCase());
+    if (!isClassMatch) return;
+
+    const slots = sched.slots;
+    if (!slots || typeof slots !== "object" || Array.isArray(slots)) return;
+
+    Object.values(slots).forEach((slotVal) => {
+      if (!slotVal || typeof slotVal !== "object") return;
+      const slotRecord = slotVal as Record<string, unknown>;
+      const subj = String(slotRecord.subject || slotRecord.mapel || "").trim();
+      if (!subj) return;
+      if (isNonLessonScheduleSlot(subj) || isMapelUmum(subj) || isTahfidzOrMutunSubject(subj)) {
+        return;
+      }
+
+      const canonicalKey = getDiniyahCanonicalSubjectKey(subj);
+      const existing = byCanonicalKey.get(canonicalKey);
+      if (!existing || subj.length > existing.length) {
+        byCanonicalKey.set(canonicalKey, subj);
+      }
+    });
+  });
+
+  return Array.from(byCanonicalKey.values());
 }
