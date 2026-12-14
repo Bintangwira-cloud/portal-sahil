@@ -17,7 +17,7 @@ export const DEFAULT_RAPOT_KOP_SETTINGS: RapotKopSettings = {
     documentTitle: "LAPORAN HASIL BELAJAR PESERTA DIDIK (RAPOR)",
     city: "Semarang",
     principalTitle: "Kepala Sekolah SD Sahil",
-    principalName: "Ustadzah Nisa Taqina, S.Gz., S.Pd., M.M.",
+    principalName: "Nisa Taqina, S.Gz., S.Pd., M.M.",
   },
   tk: {
     foundationName: "YAYASAN ISLAM SAHABAT SUNNAH",

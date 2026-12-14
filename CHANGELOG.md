@@ -7,6 +7,27 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [14 Desember 2026 - Rilis 24] Penyesuaian Penulisan Nama Tanda Tangan Wali Kelas & Kepala Sekolah pada Rapot SD
+**Target Audiens**: Kepala Sekolah, Wali Kelas, & Admin SD Sahabat Ilmu  
+**Kategori**: Format Penulisan Pengesahan Rapot SD
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ustadzah dan Admin SD Sahabat Ilmu yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, penulisan nama pada bagian pengesahan (tanda tangan **Wali Kelas** dan **Kepala Sekolah**) di **Buku Rapot SD** kini telah disesuaikan agar langsung menampilkan nama lengkap dan gelar akademik tanpa sapaan "Ustadzah":
+
+✍️ *PENYESUAIAN TANDA TANGAN RAPOT SD* ✍️
+- **Wali Kelas**: `Maryam Dzubyan, S.E`
+- **Kepala Sekolah**: `Nisa Taqina, S.Gz., S.Pd., M.M.`
+- Berlaku di seluruh lembar cetak PDF, modal edit, tampilan rapot siswa, serta seluruh 26 data rapot SD yang sudah tersimpan.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [14 Desember 2026 - Rilis 23] Sinkronisasi Otomatis Nilai Ujian & Mapel Revisi pada Buku Rapot Diniyyah
 **Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah Portal Belajar Sahil  
 **Kategori**: Akurasi & Sinkronisasi Real-Time Nilai Rapot Diniyyah
@@ -1800,6 +1821,9 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-14]
 #### Diperbaiki & Diperkuat (Fixed & Enhanced)
+- **Penulisan Nama Pengesahan Rapot SD Tanpa Predikat "Ustadzah" (`src/lib/utils/rapot.ts`, `src/lib/utils/rapot-kop.ts`)**:
+  - Memperbarui `DEFAULT_SD_WALI_KELAS_NAME` (`Maryam Dzubyan, S.E`), `DEFAULT_SD_KEPSEK_NAME` (`Nisa Taqina, S.Gz., S.Pd., M.M.`), `DEFAULT_RAPOT_KOP_SETTINGS.sd.principalName`, serta menambahkan `stripSDHonorificPrefix()` pada `resolveSDWaliKelasName()` dan `resolveSDKepsekName()` agar sapaan `Ustadzah`/`Ustadz` di awal nama otomatis dihapus pada tampilan cetak PDF, editor, maupun halaman siswa.
+  - Memigrasikan seluruh 26 dokumen `sd_reports` dan `settings/rapot_kop` di Firestore secara atomik.
 - **Sinkronisasi Nilai Ujian & Mapel Revisi pada Rapot Diniyyah (`src/types/index.ts`, `src/lib/validations/rapot.ts`, `src/app/actions/rapot-actions.ts`, `src/lib/constants.ts`, `src/lib/utils/rapot.ts`, `src/app/dashboard/admin/rapot/page.tsx`, `src/app/dashboard/siswa/rapot/page.tsx`, `src/components/DiniyahReportEditorModal.tsx`, `src/app/dashboard/guru/akademik/page.tsx`, `src/app/dashboard/guru/tugas/[id]/page.tsx`, `src/components/AdminManualGradeModal.tsx`)**:
   - Menambahkan penanda `isManualScore?: boolean` per baris mapel dan `hiddenSubjectKeys?: string[]` pada `DiniyahReportOverride` sehingga pengeditan metadata/kitab di `DiniyahReportEditorModal` tidak lagi membekukan nilai ujian mapel lain; mapel baru atau hasil revisi (mis. `Fiqh 02`) juga otomatis ditambahkan tanpa memunculkan ulang mapel yang memang disembunyikan (mis. siswa Mustami').
   - Menambahkan tombol **Sinkronkan Nilai Terbaru** & **Reset Auto** di `DiniyahReportEditorModal`, badge status **Auto / Manual**, serta memperbarui `forceRefresh` pada `onSaved` modal.

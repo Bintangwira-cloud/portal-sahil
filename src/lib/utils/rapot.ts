@@ -11,8 +11,8 @@ import {
   parseSubjectAndBook,
 } from "@/lib/constants";
 
-export const DEFAULT_SD_WALI_KELAS_NAME = "Ustadzah Maryam Dzubyan, S.E";
-export const DEFAULT_SD_KEPSEK_NAME = "Ustadzah Nisa Taqina, S.Gz., S.Pd., M.M.";
+export const DEFAULT_SD_WALI_KELAS_NAME = "Maryam Dzubyan, S.E";
+export const DEFAULT_SD_KEPSEK_NAME = "Nisa Taqina, S.Gz., S.Pd., M.M.";
 
 const LEGACY_SD_WALI_KELAS_NAMES = new Set([
   "ustadz muhammad rizqi, s.pd",
@@ -24,26 +24,40 @@ const LEGACY_SD_KEPSEK_NAMES = new Set([
   "abu hamzah",
 ]);
 
-/**
- * Resolves SD homeroom teacher name, replacing empty or legacy placeholders with the official SD Wali Kelas.
- */
-export function resolveSDWaliKelasName(raw?: string | null): string {
-  const trimmed = (raw || "").trim();
-  if (!trimmed || LEGACY_SD_WALI_KELAS_NAMES.has(trimmed.toLowerCase())) {
-    return DEFAULT_SD_WALI_KELAS_NAME;
-  }
-  return trimmed;
+function stripSDHonorificPrefix(name: string): string {
+  return name.replace(/^(?:ustadzah|ustadz|ustzh\.?|ust\.?)\s+/i, "").trim();
 }
 
 /**
- * Resolves SD principal name, replacing empty or legacy placeholders with the official SD Kepala Sekolah.
+ * Resolves SD homeroom teacher name, stripping honorific prefixes and replacing empty or legacy placeholders.
+ */
+export function resolveSDWaliKelasName(raw?: string | null): string {
+  const trimmed = (raw || "").trim();
+  const stripped = stripSDHonorificPrefix(trimmed);
+  if (
+    !trimmed ||
+    LEGACY_SD_WALI_KELAS_NAMES.has(trimmed.toLowerCase()) ||
+    LEGACY_SD_WALI_KELAS_NAMES.has(stripped.toLowerCase())
+  ) {
+    return DEFAULT_SD_WALI_KELAS_NAME;
+  }
+  return stripped || DEFAULT_SD_WALI_KELAS_NAME;
+}
+
+/**
+ * Resolves SD principal name, stripping honorific prefixes and replacing empty or legacy placeholders.
  */
 export function resolveSDKepsekName(raw?: string | null): string {
   const trimmed = (raw || "").trim();
-  if (!trimmed || LEGACY_SD_KEPSEK_NAMES.has(trimmed.toLowerCase())) {
+  const stripped = stripSDHonorificPrefix(trimmed);
+  if (
+    !trimmed ||
+    LEGACY_SD_KEPSEK_NAMES.has(trimmed.toLowerCase()) ||
+    LEGACY_SD_KEPSEK_NAMES.has(stripped.toLowerCase())
+  ) {
     return DEFAULT_SD_KEPSEK_NAME;
   }
-  return trimmed;
+  return stripped || DEFAULT_SD_KEPSEK_NAME;
 }
 
 /**
