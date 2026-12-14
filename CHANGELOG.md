@@ -7,6 +7,27 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [14 Desember 2026 - Rilis 22] Bagian Setoran Mutun Rapot Diniyyah Otomatis Disembunyikan Jika Belum Ada Data
+**Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah Portal Belajar Sahil  
+**Kategori**: Kebersihan Tampilan & Cetak Buku Rapot Diniyyah
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, tampilan **Buku Rapot Diniyyah** (Halaman 2 Cetak PDF, Modal Edit Nilai, & Tampilan Siswa) telah dirapikan untuk bagian **Tahfidz Mutun Tholabil Ilmi**:
+
+📜 *PERBAIKAN BAGIAN SETORAN MUTUN* 📜
+- Data contoh bawaan Mutun tidak lagi muncul otomatis bila santri belum memiliki setoran mutun.
+- Jika belum ada setoran mutun yang diinput, bagian **Laporan Perkembangan Tahfidz Mutun Tholabil Ilmi** otomatis tidak ditampilkan saat cetak/unduh PDF maupun di halaman Rapot Siswa.
+- Admin/ustadz tetap dapat menambahkannya kapan saja melalui menu **Edit Nilai -> Tahfidz Qur'an & Mutun -> Tambah Baris Mutun**.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [14 Desember 2026 - Rilis 21] Bebas Wajib Jurnal Otomatis saat Agenda Khusus (Classmeeting, Rihlah, Rapotan, dll.)
 **Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah Portal Belajar Sahil  
 **Kategori**: Kalender Akademik & Pengisian Jurnal KBM
@@ -1757,6 +1778,9 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-14]
 #### Ditambahkan & Diperbarui (Added & Changed)
+- **Penyembunyian Otomatis Bagian Setoran Mutun Kosong pada Rapot Diniyyah (`src/app/dashboard/admin/rapot/page.tsx`, `src/components/DiniyahReportEditorModal.tsx`, `src/app/dashboard/siswa/rapot/page.tsx`)**:
+  - Menghapus data contoh bawaan `defaultMutunRows` di `admin/rapot` agar santri tanpa data setoran mutun tidak otomatis terisi matan bawaan.
+  - Menyembunyikan blok `Laporan Perkembangan Tahfidz Mutun Tholabil Ilmi` pada Halaman 2 cetak PDF/Print A4 (`#rapot-diniyah-page-2`) dan tampilan `Hafalan Mutun Ilmiyyah` di `siswa/rapot` apabila tidak ada baris mutun terisi, serta menampilkan keterangan kosong yang jelas pada tab `Tahfidz Qur'an & Mutun` di `DiniyahReportEditorModal`.
 - **Bebas Wajib Jurnal KBM pada Agenda Khusus Kaldik (`src/lib/utils/kaldik.ts`, `src/types/index.ts`, `src/components/kaldik/KaldikEventModal.tsx`, `src/components/kaldik/KaldikAgendaTable.tsx`, `src/app/dashboard/admin/kaldik/page.tsx`, `src/app/actions/action-center-actions.ts`, `src/app/api/cron/guru-reminders/route.ts`, `src/app/dashboard/guru/akademik/page.tsx`, `src/components/GuruDashboardView.tsx`, `src/components/GuruJournalCalendarWidget.tsx`, `src/components/AdminLiveCharts.tsx`)**:
   - Membuat helper terpusat `isKaldikEventJournalExempt()`, `isSpecialNonKbmAgendaTitle()`, `findJournalExemptKaldikEvent()`, `doesKaldikTargetMatch()`, dan `getKaldikExemptLabel()` yang mengenali kata kunci agenda khusus (*Classmeeting*, *Rihlah*, *Pembagian Rapot*, *Haflah*, *Wisuda*, *Dauroh*, *Lomba*, dll.) sekaligus membaca flag eksplisit `exemptJournal` pada `KaldikEvent`.
   - Menambahkan opsi centang *"Tanpa wajib isi jurnal KBM (agenda khusus / non-KBM)"* (auto-terdeteksi dari judul & terkunci aktif untuk kategori Libur/Ujian) serta memperluas pilihan target jenjang (`SD`, `TK`) di `KaldikEventModal`, badge `Tanpa Jurnal` di `KaldikAgendaTable`, dan pemanggilan `invalidateAllCachesAction()` saat admin menyimpan/menghapus agenda Kaldik.

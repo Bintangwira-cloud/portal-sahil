@@ -198,11 +198,7 @@ export default function AdminRapotPage() {
     { desc: "Tahsin & Tilawah Al-Qur'an (Tajwid Terapan)", score: "92", predicate: "Mumtaz" },
   ]);
 
-  const [tahfidzMutunRows, setTahfidzMutunRows] = useState<{ desc: string; score: string; predicate: string }[]>([
-    { desc: "Matan Al-Ushul Ats-Tsalatsah", score: "90", predicate: "Mumtaz" },
-    { desc: "Matan Al-Qawa'id Al-Arba'", score: "85", predicate: "Jayyid Jiddan" },
-    { desc: "Matan Al-Ajurumiyyah (Kaidah Nahwu)", score: "80", predicate: "Jayyid Jiddan" },
-  ]);
+  const [tahfidzMutunRows, setTahfidzMutunRows] = useState<{ desc: string; score: string; predicate: string }[]>([]);
 
   const printRef = useRef<HTMLDivElement>(null);
 
@@ -765,11 +761,6 @@ export default function AdminRapotPage() {
       { desc: "Ziyadah & Muraja'ah Juz 30 (An-Naba' s/d An-Nas)", score: "88", predicate: "Jayyid Jiddan" },
       { desc: "Tahsin & Tilawah Al-Qur'an (Tajwid Terapan)", score: "92", predicate: "Mumtaz" },
     ];
-    const defaultMutunRows = [
-      { desc: "Matan Al-Ushul Ats-Tsalatsah", score: "90", predicate: "Mumtaz" },
-      { desc: "Matan Al-Qawa'id Al-Arba'", score: "85", predicate: "Jayyid Jiddan" },
-      { desc: "Matan Al-Ajurumiyyah (Kaidah Nahwu)", score: "80", predicate: "Jayyid Jiddan" },
-    ];
 
     setEditingDiniyahReport({
       student: {
@@ -798,9 +789,9 @@ export default function AdminRapotPage() {
       tahfidzQuranRows: item.override?.tahfidzQuranRows
         ? item.override.tahfidzQuranRows
         : defaultQuranRows,
-      tahfidzMutunRows: item.override?.tahfidzMutunRows
-        ? item.override.tahfidzMutunRows
-        : defaultMutunRows,
+      tahfidzMutunRows: Array.isArray(item.override?.tahfidzMutunRows)
+        ? item.override.tahfidzMutunRows.filter((r) => r.desc.trim())
+        : [],
       printMeta: {
         program: meta?.program || "Non Reguler",
         semester: meta?.semester || "Semester 6",
@@ -842,13 +833,9 @@ export default function AdminRapotPage() {
           ]
     );
     setTahfidzMutunRows(
-      item.override?.tahfidzMutunRows
-        ? item.override.tahfidzMutunRows
-        : [
-            { desc: "Matan Al-Ushul Ats-Tsalatsah", score: "90", predicate: "Mumtaz" },
-            { desc: "Matan Al-Qawa'id Al-Arba'", score: "85", predicate: "Jayyid Jiddan" },
-            { desc: "Matan Al-Ajurumiyyah (Kaidah Nahwu)", score: "80", predicate: "Jayyid Jiddan" },
-          ]
+      Array.isArray(item.override?.tahfidzMutunRows)
+        ? item.override.tahfidzMutunRows.filter((r) => r.desc.trim())
+        : []
     );
 
     setIsPrintModalOpen(true);
@@ -2006,31 +1993,37 @@ export default function AdminRapotPage() {
                   </div>
 
                   {/* 2. LAPORAN PERKEMBANGAN TAHFIDZ MUTUN THOLABIL ILMI */}
-                  <div className="space-y-2 pt-2 print-avoid-break">
-                    <h4 className="text-[11px] font-black uppercase tracking-wide text-slate-800">
-                      Laporan Perkembangan Tahfidz Mutun Tholabil Ilmi
-                    </h4>
-                    <table className="w-full table-fixed border-collapse border border-slate-300 text-xs">
-                      <thead>
-                        <tr className="bg-slate-100 text-slate-800 text-center font-bold border-b border-slate-300">
-                          <th className="border border-slate-300 py-2 px-3 w-12">No</th>
-                          <th className="border border-slate-300 py-2 px-4 text-left">Keterangan Tahfidz</th>
-                          <th className="border border-slate-300 py-2 px-3 w-24">Nilai</th>
-                          <th className="border border-slate-300 py-2 px-4 w-36">Predikat</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {tahfidzMutunRows.map((row, idx) => (
-                          <tr key={idx}>
-                            <td className="border border-slate-300 py-2 px-3 text-center">{idx + 1}.</td>
-                            <td className="border border-slate-300 py-2 px-4 break-words">{row.desc}</td>
-                            <td className="border border-slate-300 py-2 px-3 text-center font-bold tabular-nums">{row.score}</td>
-                            <td className="border border-slate-300 py-2 px-4 text-center font-semibold break-words">{row.predicate}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                  {(() => {
+                    const validMutunRows = tahfidzMutunRows.filter((row) => row.desc.trim().length > 0);
+                    if (validMutunRows.length === 0) return null;
+                    return (
+                      <div className="space-y-2 pt-2 print-avoid-break">
+                        <h4 className="text-[11px] font-black uppercase tracking-wide text-slate-800">
+                          Laporan Perkembangan Tahfidz Mutun Tholabil Ilmi
+                        </h4>
+                        <table className="w-full table-fixed border-collapse border border-slate-300 text-xs">
+                          <thead>
+                            <tr className="bg-slate-100 text-slate-800 text-center font-bold border-b border-slate-300">
+                              <th className="border border-slate-300 py-2 px-3 w-12">No</th>
+                              <th className="border border-slate-300 py-2 px-4 text-left">Keterangan Tahfidz</th>
+                              <th className="border border-slate-300 py-2 px-3 w-24">Nilai</th>
+                              <th className="border border-slate-300 py-2 px-4 w-36">Predikat</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {validMutunRows.map((row, idx) => (
+                              <tr key={idx}>
+                                <td className="border border-slate-300 py-2 px-3 text-center">{idx + 1}.</td>
+                                <td className="border border-slate-300 py-2 px-4 break-words">{row.desc}</td>
+                                <td className="border border-slate-300 py-2 px-3 text-center font-bold tabular-nums">{row.score}</td>
+                                <td className="border border-slate-300 py-2 px-4 text-center font-semibold break-words">{row.predicate}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    );
+                  })()}
 
                   {/* 3. DUA KOLOM: LAPORAN KEHADIRAN & CATATAN KEADAAN SISWA */}
                   <div className="grid grid-cols-2 gap-4 pt-2 text-xs">

@@ -787,37 +787,43 @@ export default function RapotNilaiSiswa() {
                   </div>
                 )}
 
-                {diniyahOverride.tahfidzMutunRows && diniyahOverride.tahfidzMutunRows.length > 0 && (
-                  <div className="space-y-2">
-                    <h3 className="text-sm font-semibold text-m3-onSurface">
-                      Hafalan Mutun Ilmiyyah
-                    </h3>
-                    <div className="overflow-x-auto rounded-2xl border border-m3-outline">
-                      <table className="w-full text-left text-xs sm:text-sm min-w-[420px]">
-                        <thead className="bg-m3-surfaceContainer text-m3-onSurfaceVariant border-b border-m3-outline">
-                          <tr>
-                            <th className="p-3 font-semibold">Keterangan Matan</th>
-                            <th className="p-3 font-semibold text-center w-24">Nilai</th>
-                            <th className="p-3 font-semibold text-center w-36">Predikat</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-m3-outline">
-                          {diniyahOverride.tahfidzMutunRows.map((row, idx) => (
-                            <tr key={idx}>
-                              <td className="p-3 font-medium text-m3-onSurface">{row.desc}</td>
-                              <td className="p-3 text-center font-bold text-m3-onSurface tabular-nums">{row.score}</td>
-                              <td className="p-3 text-center">
-                                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-m3-primaryContainer text-m3-onPrimaryContainer">
-                                  {row.predicate}
-                                </span>
-                              </td>
+                {(() => {
+                  const validMutunRows = (diniyahOverride.tahfidzMutunRows || []).filter((r) =>
+                    Boolean(r.desc && r.desc.trim())
+                  );
+                  if (validMutunRows.length === 0) return null;
+                  return (
+                    <div className="space-y-2">
+                      <h3 className="text-sm font-semibold text-m3-onSurface">
+                        Hafalan Mutun Ilmiyyah
+                      </h3>
+                      <div className="overflow-x-auto rounded-2xl border border-m3-outline">
+                        <table className="w-full text-left text-xs sm:text-sm min-w-[420px]">
+                          <thead className="bg-m3-surfaceContainer text-m3-onSurfaceVariant border-b border-m3-outline">
+                            <tr>
+                              <th className="p-3 font-semibold">Keterangan Matan</th>
+                              <th className="p-3 font-semibold text-center w-24">Nilai</th>
+                              <th className="p-3 font-semibold text-center w-36">Predikat</th>
                             </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                          </thead>
+                          <tbody className="divide-y divide-m3-outline">
+                            {validMutunRows.map((row, idx) => (
+                              <tr key={idx}>
+                                <td className="p-3 font-medium text-m3-onSurface">{row.desc}</td>
+                                <td className="p-3 text-center font-bold text-m3-onSurface tabular-nums">{row.score}</td>
+                                <td className="p-3 text-center">
+                                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-m3-primaryContainer text-m3-onPrimaryContainer">
+                                    {row.predicate}
+                                  </span>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  );
+                })()}
 
                 {diniyahOverride.printMeta && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-2 text-xs">

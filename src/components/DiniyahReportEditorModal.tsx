@@ -825,50 +825,56 @@ export default function DiniyahReportEditorModal({
                   </div>
 
                   <div className="space-y-2.5">
-                    {tahfidzMutunRows.map((row, idx) => (
-                      <div
-                        key={idx}
-                        className="p-3 rounded-xl bg-m3-surface border border-m3-outline grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center"
-                      >
-                        <div className="sm:col-span-6">
-                          <input
-                            type="text"
-                            value={row.desc}
-                            onChange={(e) => updateTahfidzRow("mutun", idx, "desc", e.target.value)}
-                            placeholder="Nama Matan Ilmiah"
-                            className="w-full min-h-[44px] px-3 text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-m3-outline rounded-xl text-[#172B3A] dark:text-white"
-                          />
-                        </div>
-                        <div className="sm:col-span-2">
-                          <input
-                            type="text"
-                            value={row.score}
-                            onChange={(e) => updateTahfidzRow("mutun", idx, "score", e.target.value)}
-                            placeholder="Nilai"
-                            className="w-full min-h-[44px] px-3 text-center text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-m3-outline rounded-xl text-[#172B3A] dark:text-white"
-                          />
-                        </div>
-                        <div className="sm:col-span-3">
-                          <input
-                            type="text"
-                            value={row.predicate}
-                            onChange={(e) => updateTahfidzRow("mutun", idx, "predicate", e.target.value)}
-                            placeholder="Predikat"
-                            className="w-full min-h-[44px] px-3 text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-m3-outline rounded-xl text-[#172B3A] dark:text-white"
-                          />
-                        </div>
-                        <div className="sm:col-span-1 flex justify-end">
-                          <button
-                            type="button"
-                            onClick={() => removeTahfidzRow("mutun", idx)}
-                            aria-label={`Hapus baris mutun ${idx + 1}`}
-                            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
+                    {tahfidzMutunRows.length === 0 ? (
+                      <div className="p-4 rounded-xl bg-m3-surface border border-dashed border-m3-outline text-xs text-m3-onSurfaceVariant text-center">
+                        Belum ada data setoran mutun. Jika dibiarkan kosong, bagian Tahfidz Mutun otomatis tidak ditampilkan pada rapot cetak maupun halaman siswa.
                       </div>
-                    ))}
+                    ) : (
+                      tahfidzMutunRows.map((row, idx) => (
+                        <div
+                          key={idx}
+                          className="p-3 rounded-xl bg-m3-surface border border-m3-outline grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center"
+                        >
+                          <div className="sm:col-span-6">
+                            <input
+                              type="text"
+                              value={row.desc}
+                              onChange={(e) => updateTahfidzRow("mutun", idx, "desc", e.target.value)}
+                              placeholder="Nama Matan Ilmiah"
+                              className="w-full min-h-[44px] px-3 text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-m3-outline rounded-xl text-[#172B3A] dark:text-white"
+                            />
+                          </div>
+                          <div className="sm:col-span-2">
+                            <input
+                              type="text"
+                              value={row.score}
+                              onChange={(e) => updateTahfidzRow("mutun", idx, "score", e.target.value)}
+                              placeholder="Nilai"
+                              className="w-full min-h-[44px] px-3 text-center text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-m3-outline rounded-xl text-[#172B3A] dark:text-white"
+                            />
+                          </div>
+                          <div className="sm:col-span-3">
+                            <input
+                              type="text"
+                              value={row.predicate}
+                              onChange={(e) => updateTahfidzRow("mutun", idx, "predicate", e.target.value)}
+                              placeholder="Predikat"
+                              className="w-full min-h-[44px] px-3 text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-m3-outline rounded-xl text-[#172B3A] dark:text-white"
+                            />
+                          </div>
+                          <div className="sm:col-span-1 flex justify-end">
+                            <button
+                              type="button"
+                              onClick={() => removeTahfidzRow("mutun", idx)}
+                              aria-label={`Hapus baris mutun ${idx + 1}`}
+                              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
               </div>
