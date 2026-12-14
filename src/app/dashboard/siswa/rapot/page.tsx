@@ -9,6 +9,7 @@ import { Assignment, StudentAnswer, SDReportOverride, DiniyahReportOverride } fr
 import { getEquivalentClasses, normalizeClassName, isMapelUmum } from "@/lib/constants";
 import {
   calculateAttendancePercentage,
+  aggregateStudentAttendanceByDate,
   isUjianAssignment,
   extractAnswerScore,
   matchesStudentTargetClass,
@@ -93,29 +94,15 @@ export default function RapotNilaiSiswa() {
           })),
         ]);
 
-        const myAtt = attSnap.docs.map(d => d.data());
+        const myAtt = attSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         const leaves = leaveSnap.docs.map(d => d.data()).filter(l => l.status === "approved" || l.status === "disetujui");
 
-        let hadirCount = 0;
-        let terlambatCount = 0;
-        let sakitCount = 0;
-        let izinCount = 0;
-        let alpaCount = 0;
-
-        myAtt.forEach(a => {
-          const s = (a.status || "").toLowerCase();
-          if (s === "hadir") hadirCount++;
-          else if (s === "terlambat") terlambatCount++;
-          else if (s === "sakit") sakitCount++;
-          else if (s === "izin") izinCount++;
-          else if (s === "alpa") alpaCount++;
-        });
-
-        leaves.forEach(l => {
-          const reason = (l.reason || "").toLowerCase();
-          if (reason.includes("sakit")) sakitCount++;
-          else izinCount++;
-        });
+        const attSummary = aggregateStudentAttendanceByDate(myAtt, leaves);
+        let hadirCount = attSummary.hadir;
+        let terlambatCount = attSummary.terlambat;
+        let sakitCount = attSummary.sakit;
+        let izinCount = attSummary.izin;
+        let alpaCount = attSummary.alpa;
 
         if (isSD) {
           setSdLiveAttStats({

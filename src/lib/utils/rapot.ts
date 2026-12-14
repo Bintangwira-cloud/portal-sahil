@@ -176,6 +176,121 @@ export function getSDPredicate(
   };
 }
 
+export interface AttendanceLikeRecord {
+  id?: string;
+  date?: string;
+  status?: string;
+  timestamp?: number | unknown;
+}
+
+export interface LeaveLikeRecord {
+  id?: string;
+  startDate?: string;
+  endDate?: string;
+  reason?: string;
+  type?: string;
+  status?: string;
+}
+
+export interface AggregatedAttendanceCounts {
+  hadir: number;
+  terlambat: number;
+  sakit: number;
+  izin: number;
+  alpa: number;
+  excused: number;
+  total: number;
+}
+
+const VALID_ATTENDANCE_STATUSES = new Set(["hadir", "terlambat", "sakit", "izin", "alpa"]);
+
+function parseUtcDateMs(dateStr?: string): number | null {
+  const clean = (dateStr || "").trim();
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(clean);
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  const ms = Date.UTC(year, month - 1, day);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+function formatUtcDateStr(ms: number): string {
+  const d = new Date(ms);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(d.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+/**
+ * Deduplicates attendance records by calendar date (YYYY-MM-DD) and fills in approved
+ * leave dates only when no attendance record already exists for that date, preventing
+ * double or triple counting in report cards.
+ */
+export function aggregateStudentAttendanceByDate(
+  attendanceRecords: AttendanceLikeRecord[],
+  leaveRecords: LeaveLikeRecord[]
+): AggregatedAttendanceCounts {
+  const byDate = new Map<string, { status: string; timestamp: number; isDeterministicId: boolean }>();
+
+  attendanceRecords.forEach((rec, idx) => {
+    const status = String(rec?.status || "").trim().toLowerCase();
+    if (!VALID_ATTENDANCE_STATUSES.has(status)) return;
+
+    const rawDate = String(rec?.date || "").trim();
+    const dateKey = rawDate || `__nodate_${rec?.id || idx}`;
+    const ts = typeof rec?.timestamp === "number" && Number.isFinite(rec.timestamp) ? rec.timestamp : 0;
+    const isDet = typeof rec?.id === "string" && rec.id.includes("_");
+
+    const prev = byDate.get(dateKey);
+    if (!prev || ts > prev.timestamp || (ts === prev.timestamp && isDet && !prev.isDeterministicId)) {
+      byDate.set(dateKey, { status, timestamp: ts, isDeterministicId: isDet });
+    }
+  });
+
+  const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+  for (const leave of leaveRecords) {
+    const leaveStatus = String(leave?.status || "").trim().toLowerCase();
+    if (leaveStatus && leaveStatus !== "approved" && leaveStatus !== "disetujui") {
+      continue;
+    }
+    const reasonText = `${leave?.reason || ""} ${leave?.type || ""}`.toLowerCase();
+    const mappedStatus = reasonText.includes("sakit") ? "sakit" : "izin";
+
+    const startMs = parseUtcDateMs(leave?.startDate);
+    if (startMs === null) continue;
+    const rawEndMs = parseUtcDateMs(leave?.endDate);
+    const endMs = rawEndMs !== null && rawEndMs >= startMs ? rawEndMs : startMs;
+    const daysCount = Math.min(Math.floor((endMs - startMs) / ONE_DAY_MS) + 1, 30);
+
+    for (let i = 0; i < daysCount; i++) {
+      const dateStr = formatUtcDateStr(startMs + i * ONE_DAY_MS);
+      if (!byDate.has(dateStr)) {
+        byDate.set(dateStr, { status: mappedStatus, timestamp: 0, isDeterministicId: false });
+      }
+    }
+  }
+
+  let hadir = 0;
+  let terlambat = 0;
+  let sakit = 0;
+  let izin = 0;
+  let alpa = 0;
+
+  byDate.forEach((entry) => {
+    if (entry.status === "hadir") hadir++;
+    else if (entry.status === "terlambat") terlambat++;
+    else if (entry.status === "sakit") sakit++;
+    else if (entry.status === "izin") izin++;
+    else if (entry.status === "alpa") alpa++;
+  });
+
+  const excused = sakit + izin;
+  const total = hadir + terlambat + excused + alpa;
+  return { hadir, terlambat, sakit, izin, alpa, excused, total };
+}
+
 /**
  * Computes attendance percentage uniformly across SD and Diniyyah reports.
  */

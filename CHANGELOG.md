@@ -7,6 +7,26 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [14 Desember 2026 - Rilis 19] Perbaikan Deduplikasi Perhitungan Sakit & Izin pada Rekap Rapot
+**Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah Portal Belajar Sahil  
+**Kategori**: Akurasi Rekap Kehadiran Rapot
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, kami telah memperbaiki perhitungan rekap kehadiran (**Hadir, Terlambat, Sakit, Izin, Alpa**) pada modul **Buku Rapot** (Diniyyah, SD, dan halaman Rapot Siswa) agar jauh lebih akurat:
+
+📊 *PERBAIKAN ANTI-HITUNG GANDA KEHADIRAN* 📊
+- Data presensi kini otomatis dideduplikasi **1 catatan per hari (per tanggal)** sehingga input manual admin dan persetujuan izin pada tanggal yang sama tidak lagi terhitung ganda.
+- Data izin yang sudah disetujui dan tercatat di tabel presensi tidak lagi dihitung ulang dari tabel pengajuan izin (*anti double/triple count*).
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [12 Desember 2026 - Rilis 18] Rubrik Resmi Karakter & Pembiasaan SD (6 Aspek × 3 Kategori)
 **Target Audiens**: Kepala Sekolah, Wali Kelas, & Asatidzah SD Sahabat Ilmu  
 **Kategori**: Standardisasi Rubrik Penilaian Karakter Rapot SD
@@ -1692,6 +1712,12 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 ---
 
 ## 🛠️ RIWAYAT LOG TEKNIS PEMBARUAN (CHANGELOG)
+
+### [2026-12-14]
+#### Diperbaiki & Diperkuat (Fixed)
+- **Deduplikasi Kehadiran per Tanggal & Anti-Double-Count Izin pada Rapot (`src/lib/utils/rapot.ts`, `src/app/dashboard/admin/rapot/page.tsx`, `src/app/dashboard/guru/rapot-sd/page.tsx`, `src/app/dashboard/siswa/rapot/page.tsx`)**:
+  - Menambahkan helper terpusat `aggregateStudentAttendanceByDate()` yang mengelompokkan presensi berdasarkan tanggal kalender (`YYYY-MM-DD`, memilih record terbaru apabila ada duplikat pada hari yang sama) serta hanya mengisi tanggal izin yang disetujui dari `leave_requests` jika tanggal tersebut belum memiliki catatan di `attendance`.
+  - Mengganti logika penjumlahan terpisah `myAtt + myLeaves` di `admin/rapot`, `guru/rapot-sd`, dan `siswa/rapot` agar kasus hitungan sakit/izin ganda atau lipat tiga tidak terjadi lagi.
 
 ### [2026-12-12]
 #### Diperbaiki & Diperkuat (Fixed)

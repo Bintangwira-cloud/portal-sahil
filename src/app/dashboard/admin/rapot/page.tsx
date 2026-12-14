@@ -41,6 +41,7 @@ import {
 import { getWIBDateString, getTodayRapotDatePlace, resolveRapotDatePlace } from "@/lib/utils/date";
 import {
   calculateAttendancePercentage,
+  aggregateStudentAttendanceByDate,
   addCanvasToPdfA4Fit,
   captureA4SheetCanvas,
   resolveStudentNomorInduk,
@@ -311,26 +312,12 @@ export default function AdminRapotPage() {
       (leavesByStudent.get(student.name.toLowerCase().trim()) || []).forEach(l => leaveMap.set(l.id || `${l.startDate}_${l.studentId}`, l));
       const myLeaves = Array.from(leaveMap.values());
 
-      let hadirCount = 0;
-      let terlambatCount = 0;
-      let sakitCount = 0;
-      let izinCount = 0;
-      let alpaCount = 0;
-
-      myAtt.forEach(a => {
-        const s = (a.status || "").toLowerCase();
-        if (s === "hadir") hadirCount++;
-        else if (s === "terlambat") terlambatCount++;
-        else if (s === "sakit") sakitCount++;
-        else if (s === "izin") izinCount++;
-        else if (s === "alpa") alpaCount++;
-      });
-
-      myLeaves.forEach(l => {
-        const reason = (l.reason || "").toLowerCase();
-        if (reason.includes("sakit")) sakitCount++;
-        else izinCount++;
-      });
+      const attSummary = aggregateStudentAttendanceByDate(myAtt, myLeaves);
+      let hadirCount = attSummary.hadir;
+      let terlambatCount = attSummary.terlambat;
+      let sakitCount = attSummary.sakit;
+      let izinCount = attSummary.izin;
+      let alpaCount = attSummary.alpa;
 
       const override = diniyahOverridesMap[student.id];
 
