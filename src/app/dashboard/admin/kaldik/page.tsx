@@ -19,6 +19,7 @@ import YearlyCalendar from "@/components/YearlyCalendar";
 import { KaldikEventModal } from "@/components/kaldik/KaldikEventModal";
 import { KaldikAgendaTable } from "@/components/kaldik/KaldikAgendaTable";
 import { getWIBDateString } from "@/lib/utils/date";
+import { invalidateAllCachesAction } from "@/app/actions/cached-data-actions";
 import { KaldikYearlyMatrix } from "@/components/kaldik/KaldikYearlyMatrix";
 import {
   Calendar,
@@ -245,6 +246,7 @@ export default function AdminKaldikPage() {
     try {
       await deleteDoc(doc(db, "kaldik", id));
       setEvents((prev) => prev.filter((e) => e.id !== id));
+      invalidateAllCachesAction().catch(() => undefined);
       showToast("Agenda berhasil dihapus.");
     } catch (error) {
       console.error("Error deleting:", error);
@@ -266,6 +268,7 @@ export default function AdminKaldikPage() {
       await addDoc(collection(db, "kaldik"), eventData);
       showToast("Agenda baru berhasil diterbitkan.");
     }
+    invalidateAllCachesAction().catch(() => undefined);
     await fetchEvents();
   };
 
@@ -289,6 +292,7 @@ export default function AdminKaldikPage() {
       });
 
       await batch.commit();
+      invalidateAllCachesAction().catch(() => undefined);
       await fetchEvents();
       showToast("Template Kalender Akademik 2026/2027 berhasil dimuat!");
     } catch (err) {

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { KaldikEvent } from "@/types";
 import { X, Save, Calendar, Tag, Users, User, MapPin } from "lucide-react";
 import { getWIBDateString } from "@/lib/utils/date";
+import { isKaldikEventJournalExempt, isSpecialNonKbmAgendaTitle } from "@/lib/utils/kaldik";
 
 interface KaldikEventModalProps {
   isOpen: boolean;
@@ -19,7 +20,7 @@ const TYPE_CONFIG = {
   lainnya: { label: "Lainnya", bg: "bg-m3-surfaceLow text-m3-onSurface border-m3-outline", dot: "bg-m3-onSurfaceVariant" },
 };
 
-const TARGET_LEVELS = ["Semua", "SMA", "MTI", "Marwah"];
+const TARGET_LEVELS = ["Semua", "SMA", "MTI", "Marwah", "SD", "TK"];
 
 export function KaldikEventModal({
   isOpen,
@@ -35,8 +36,12 @@ export function KaldikEventModal({
   const [pic, setPic] = useState("");
   const [location, setLocation] = useState("");
   const [isTentative, setIsTentative] = useState(false);
+  const [exemptJournal, setExemptJournal] = useState(false);
+  const [userTouchedExempt, setUserTouchedExempt] = useState(false);
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const isAutoLockedExempt = type === "libur" || type === "ujian";
 
   useEffect(() => {
     if (initialEvent) {
@@ -48,6 +53,8 @@ export function KaldikEventModal({
       setPic(initialEvent.pic || "");
       setLocation(initialEvent.location || "");
       setIsTentative(initialEvent.isTentative || false);
+      setExemptJournal(isKaldikEventJournalExempt(initialEvent));
+      setUserTouchedExempt(typeof initialEvent.exemptJournal === "boolean");
       setNotes(initialEvent.notes || "");
     } else {
       const today = getWIBDateString();
@@ -59,6 +66,8 @@ export function KaldikEventModal({
       setPic("");
       setLocation("");
       setIsTentative(false);
+      setExemptJournal(false);
+      setUserTouchedExempt(false);
       setNotes("");
     }
   }, [initialEvent, isOpen]);
@@ -100,6 +109,7 @@ export function KaldikEventModal({
         pic: pic.trim(),
         location: location.trim(),
         isTentative,
+        exemptJournal: isAutoLockedExempt ? true : exemptJournal,
         notes: notes.trim(),
         timestamp: Date.now(),
       };
@@ -156,7 +166,13 @@ export function KaldikEventModal({
               required
               type="text"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                const nextTitle = e.target.value;
+                setTitle(nextTitle);
+                if (!userTouchedExempt && !isAutoLockedExempt) {
+                  setExemptJournal(isSpecialNonKbmAgendaTitle(nextTitle));
+                }
+              }}
               className="w-full h-10 px-3.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-base sm:text-sm font-medium text-m3-onSurface focus:border-m3-primary outline-none placeholder:text-m3-onSurfaceVariant"
               placeholder="Contoh: Penilaian Akhir Semester (PAS) Ganjil"
             />
@@ -269,6 +285,29 @@ export function KaldikEventModal({
               className="w-full h-10 px-3.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-base sm:text-xs font-medium text-m3-onSurface focus:border-m3-primary outline-none placeholder:text-m3-onSurfaceVariant"
             />
           </div>
+
+          <label className={`flex items-start gap-2.5 p-3 bg-m3-primaryContainer/25 border border-m3-outline rounded-xl ${isAutoLockedExempt ? "opacity-80 cursor-not-allowed" : "cursor-pointer"}`}>
+            <input
+              type="checkbox"
+              checked={isAutoLockedExempt || exemptJournal}
+              disabled={isAutoLockedExempt}
+              onChange={(e) => {
+                setExemptJournal(e.target.checked);
+                setUserTouchedExempt(true);
+              }}
+              className="w-4 h-4 mt-0.5 rounded accent-[#07364B]"
+            />
+            <div className="flex-1 text-xs">
+              <span className="font-semibold text-m3-onSurface block">
+                Tanpa wajib isi jurnal KBM (agenda khusus / non-KBM)
+              </span>
+              <span className="text-m3-onSurfaceVariant text-xs">
+                {isAutoLockedExempt
+                  ? "Kategori Libur dan Ujian otomatis membebaskan guru dari pengisian jurnal KBM."
+                  : "Aktifkan untuk acara khusus seperti Classmeeting, Rihlah, Pembagian Rapot, atau Haflah agar guru tidak ditagih mengisi jurnal."}
+              </span>
+            </div>
+          </label>
 
           <label className="flex items-center gap-2.5 p-3 bg-m3-tertiaryContainer/40 border border-m3-outline rounded-xl cursor-pointer">
             <input

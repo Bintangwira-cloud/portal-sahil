@@ -78,6 +78,7 @@ import {
 } from "@/lib/utils/date";
 import { normalizeClassName, normalizeTeacherName, matchSlotsToJournals } from "@/lib/constants";
 import { updateUserPhoneAction } from "@/app/actions/user-actions";
+import { findJournalExemptKaldikEvent, getKaldikExemptLabel } from "@/lib/utils/kaldik";
 
 // =========================================================================
 // 📊 INTERFACE DATA REALTIME & ANALITIK BENTO
@@ -327,6 +328,8 @@ interface AdminDashboardContextType {
     weekInfo: WeekInfo;
     isTodayHoliday?: boolean;
     todayHoliday?: any;
+    isTodayJournalExempt?: boolean;
+    todayJournalExempt?: any;
   };
   filteredTeachers: TeacherJournalStatus[];
   filteredClasses: ClassPerformanceItem[];
@@ -420,19 +423,7 @@ export function AdminLiveChartsProvider({ children }: { children: React.ReactNod
   }, [allKaldikEvents]);
 
   const isDateJournalExempt = useCallback((dateStr: string, targetClassOrLevel?: string) => {
-    return allKaldikEvents.find((e) => {
-      if (e.type !== "libur" && e.type !== "ujian") return false;
-      const start = e.startDate;
-      const end = e.endDate || e.startDate;
-      if (dateStr < start || dateStr > end) return false;
-      if (!e.targetLevel || e.targetLevel === "Semua" || e.targetLevel.toLowerCase() === "semua") return true;
-      if (targetClassOrLevel) {
-        const checkUpper = targetClassOrLevel.toUpperCase();
-        const targetUpper = e.targetLevel.toUpperCase();
-        return checkUpper.includes(targetUpper);
-      }
-      return false;
-    });
+    return findJournalExemptKaldikEvent(allKaldikEvents, dateStr, targetClassOrLevel);
   }, [allKaldikEvents]);
 
   useEffect(() => {
@@ -682,6 +673,8 @@ export function AdminLiveChartsProvider({ children }: { children: React.ReactNod
             startDate: d.startDate || "",
             endDate: d.endDate || d.startDate || "",
             type: d.type || "kegiatan",
+            targetLevel: d.targetLevel || "Semua",
+            exemptJournal: typeof d.exemptJournal === "boolean" ? d.exemptJournal : undefined,
             description: d.notes || d.description || "",
           };
         });
@@ -1183,6 +1176,8 @@ export function AdminLiveChartsProvider({ children }: { children: React.ReactNod
 
     const todayHoliday = isDateHoliday(todayStr);
     const isTodayHoliday = Boolean(todayHoliday);
+    const todayJournalExempt = isDateJournalExempt(todayStr);
+    const isTodayJournalExempt = Boolean(todayJournalExempt);
 
     if (jurnalWidgetTimeframe === "hari_ini") {
       if (!isDateJournalExempt(todayStr)) {
@@ -1404,8 +1399,10 @@ export function AdminLiveChartsProvider({ children }: { children: React.ReactNod
       weekInfo,
       isTodayHoliday,
       todayHoliday,
+      isTodayJournalExempt,
+      todayJournalExempt,
     };
-  }, [allSchedules, allDailyProgress, allTeachers, allKaldikEvents, isDateHoliday, jurnalWidgetTimeframe, jurnalWeekOffset, jurnalSelectedMonth]);
+  }, [allSchedules, allDailyProgress, allTeachers, allKaldikEvents, isDateHoliday, isDateJournalExempt, jurnalWidgetTimeframe, jurnalWeekOffset, jurnalSelectedMonth]);
 
   // Distinct Academic Months from Daily Progress for filter
   const availableJournalMonths = useMemo(() => {
@@ -2203,12 +2200,15 @@ function AdminLiveChartsInner() {
                   ? "Pengingat pengisian jurnal harian"
                   : `Monitoring jurnal KBM: ${formatIndonesianMonthYear(jurnalSelectedMonth)}`}
               </h3>
-              {jurnalWidgetTimeframe === "hari_ini" && unfilledJournalsData.isTodayHoliday ? (
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-m3-errorContainer text-m3-onErrorContainer shrink-0 flex items-center gap-1.5">
-                  <Coffee className="w-3.5 h-3.5" strokeWidth={1.5} />
-                  Hari libur resmi ({unfilledJournalsData.todayHoliday?.title || "Libur"})
-                </span>
-              ) : unfilledJournalsData.missingTeachersCount > 0 ? (
+              {jurnalWidgetTimeframe === "hari_ini" && (unfilledJournalsData.isTodayHoliday || unfilledJournalsData.isTodayJournalExempt) ? (() => {
+                const activeTodayExempt = unfilledJournalsData.todayHoliday || unfilledJournalsData.todayJournalExempt;
+                return (
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-m3-errorContainer text-m3-onErrorContainer shrink-0 flex items-center gap-1.5">
+                    <Coffee className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    {getKaldikExemptLabel(activeTodayExempt)} ({activeTodayExempt?.title || "Agenda Kaldik"})
+                  </span>
+                );
+              })() : unfilledJournalsData.missingTeachersCount > 0 ? (
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-m3-tertiaryContainer text-m3-onTertiaryContainer shrink-0 tabular-nums">
                   {unfilledJournalsData.missingTeachersCount} ustadz belum mengisi
                 </span>
@@ -2560,21 +2560,31 @@ function AdminLiveChartsInner() {
         {/* Content Body: Card Slide or Table Matrix */}
         {filteredTeachers.length === 0 ? (
           <div className="p-8 text-center bg-m3-surfaceLow border border-m3-outline rounded-2xl space-y-2.5">
-            {jurnalWidgetTimeframe === "hari_ini" && unfilledJournalsData.isTodayHoliday ? (
-              <>
-                <div className="w-11 h-11 bg-m3-errorContainer text-m3-onErrorContainer rounded-full flex items-center justify-center mx-auto">
-                  <Coffee className="w-5 h-5" strokeWidth={1.5} />
-                </div>
-                <h4 className="text-sm font-semibold text-m3-onSurface">
-                  Hari libur resmi: {unfilledJournalsData.todayHoliday?.title || "Libur"}
-                </h4>
-                <p className="text-xs text-m3-onSurfaceVariant max-w-md mx-auto">
-                  {unfilledJournalsData.todayHoliday?.description
-                    ? `${unfilledJournalsData.todayHoliday.description}. Seluruh jadwal KBM diliburkan sehingga pengingat jurnal tidak dikirim.`
-                    : "Seluruh kegiatan KBM diliburkan hari ini sesuai kalender akademik."}
-                </p>
-              </>
-            ) : (
+            {jurnalWidgetTimeframe === "hari_ini" && (unfilledJournalsData.isTodayHoliday || unfilledJournalsData.isTodayJournalExempt) ? (() => {
+              const activeTodayExempt = unfilledJournalsData.todayHoliday || unfilledJournalsData.todayJournalExempt;
+              const isHolidayType = activeTodayExempt?.type === "libur";
+              return (
+                <>
+                  <div className="w-11 h-11 bg-m3-errorContainer text-m3-onErrorContainer rounded-full flex items-center justify-center mx-auto">
+                    <Coffee className="w-5 h-5" strokeWidth={1.5} />
+                  </div>
+                  <h4 className="text-sm font-semibold text-m3-onSurface">
+                    {getKaldikExemptLabel(activeTodayExempt)}: {activeTodayExempt?.title || "Agenda Kaldik"}
+                  </h4>
+                  <p className="text-xs text-m3-onSurfaceVariant max-w-md mx-auto">
+                    {activeTodayExempt?.description
+                      ? `${activeTodayExempt.description}. ${
+                          isHolidayType
+                            ? "Seluruh jadwal KBM diliburkan sehingga pengingat jurnal tidak dikirim."
+                            : "Pengisian jurnal KBM reguler ditiadakan hari ini sesuai Kalender Akademik."
+                        }`
+                      : isHolidayType
+                        ? "Seluruh kegiatan KBM diliburkan hari ini sesuai kalender akademik."
+                        : "Pengisian jurnal KBM reguler ditiadakan hari ini sesuai Kalender Akademik."}
+                  </p>
+                </>
+              );
+            })() : (
               <>
                 <div className="w-11 h-11 bg-m3-secondaryContainer text-m3-onSecondaryContainer rounded-full flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-5 h-5" strokeWidth={1.5} />

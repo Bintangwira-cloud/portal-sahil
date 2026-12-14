@@ -7,6 +7,27 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [14 Desember 2026 - Rilis 21] Bebas Wajib Jurnal Otomatis saat Agenda Khusus (Classmeeting, Rihlah, Rapotan, dll.)
+**Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah Portal Belajar Sahil  
+**Kategori**: Kalender Akademik & Pengisian Jurnal KBM
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, kami telah memperbarui integrasi **Kalender Akademik (Kaldik)** dengan sistem **Jurnal KBM Guru** dan **Pengingat Admin**:
+
+📅 *BEBAS WAJIB JURNAL SAAT AGENDA KHUSUS* 📅
+1. **Otomatis Tanpa Jurnal**: Saat admin menetapkan agenda non-KBM di Kaldik seperti *Classmeeting*, *Rihlah*, *Pembagian Rapot*, *Haflah/Wisuda*, *Dauroh*, atau *Lomba*, jadwal KBM reguler pada tanggal tersebut otomatis dibebaskan dari kewajiban mengisi jurnal.
+2. **Pengingat & Action Center Tidak Menagih**: Daftar "Ustadz Belum Mengisi Jurnal" di Dashboard Admin, Action Center, Kalender Guru, serta email pengingat otomatis tidak lagi menagih sesi pada hari agenda khusus berlangsung.
+3. **Kontrol Penuh di Kaldik**: Tersedia opsi *"Tanpa wajib isi jurnal KBM (agenda khusus / non-KBM)"* pada form Tambah/Edit Agenda Kaldik agar admin dapat mengaktifkan atau menonaktifkannya kapan saja secara fleksibel, langsung aktif seketika.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [14 Desember 2026 - Rilis 20] Daftar Mapel Default Rapot SMA Otomatis Mengambil dari Jadwal Pelajaran
 **Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah SMA Sahabat Ilmu  
 **Kategori**: Otomatisasi & Kelengkapan Daftar Mapel Rapot SMA
@@ -1736,6 +1757,10 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-14]
 #### Ditambahkan & Diperbarui (Added & Changed)
+- **Bebas Wajib Jurnal KBM pada Agenda Khusus Kaldik (`src/lib/utils/kaldik.ts`, `src/types/index.ts`, `src/components/kaldik/KaldikEventModal.tsx`, `src/components/kaldik/KaldikAgendaTable.tsx`, `src/app/dashboard/admin/kaldik/page.tsx`, `src/app/actions/action-center-actions.ts`, `src/app/api/cron/guru-reminders/route.ts`, `src/app/dashboard/guru/akademik/page.tsx`, `src/components/GuruDashboardView.tsx`, `src/components/GuruJournalCalendarWidget.tsx`, `src/components/AdminLiveCharts.tsx`)**:
+  - Membuat helper terpusat `isKaldikEventJournalExempt()`, `isSpecialNonKbmAgendaTitle()`, `findJournalExemptKaldikEvent()`, `doesKaldikTargetMatch()`, dan `getKaldikExemptLabel()` yang mengenali kata kunci agenda khusus (*Classmeeting*, *Rihlah*, *Pembagian Rapot*, *Haflah*, *Wisuda*, *Dauroh*, *Lomba*, dll.) sekaligus membaca flag eksplisit `exemptJournal` pada `KaldikEvent`.
+  - Menambahkan opsi centang *"Tanpa wajib isi jurnal KBM (agenda khusus / non-KBM)"* (auto-terdeteksi dari judul & terkunci aktif untuk kategori Libur/Ujian) serta memperluas pilihan target jenjang (`SD`, `TK`) di `KaldikEventModal`, badge `Tanpa Jurnal` di `KaldikAgendaTable`, dan pemanggilan `invalidateAllCachesAction()` saat admin menyimpan/menghapus agenda Kaldik.
+  - Menerapkan pengecualian agenda khusus di Action Center, Cron pengingat email guru, Dashboard Admin (`AdminLiveCharts`), Dashboard Guru (`GuruDashboardView` & `GuruJournalCalendarWidget`), serta halaman Jurnal & Jadwal Guru (`guru/akademik`).
 - **Seeding Mapel Default Rapot SMA dari Jadwal Pelajaran (`src/lib/constants.ts`, `src/lib/utils/rapot.ts`, `src/app/actions/cached-data-actions.ts`, `src/app/dashboard/admin/rapot/page.tsx`, `src/components/DiniyahReportEditorModal.tsx`, `src/app/dashboard/siswa/rapot/page.tsx`)**:
   - Menambahkan helper `extractScheduledDiniyahSubjectsForClass()`, `getDiniyahCanonicalSubjectKey()`, `isSmaStudent()`, `isTahfidzOrMutunSubject()`, dan `isNonLessonScheduleSlot()` di `src/lib/utils/rapot.ts` untuk mengambil mapel Diniyyah Kitab unik per kelas SMA dari `schedules` sekaligus menyaring mapel Umum, slot non-pelajaran, dan Tahfidz/Mutun Bagian B.
   - Memperbarui `MAPEL_UMUM_KEYWORDS` (`pendidikan agama`, `budi pekerti`) dan `parseSubjectAndBook()` agar pengecekan exact-match di `DINIYAH_SUBJECT_BOOK_MAP` berjalan sebelum pemisahan `/` (menjaga `"Hiwar/Ta'bir"` tidak terpecah).

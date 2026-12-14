@@ -95,6 +95,11 @@ import { findMuqorrorForSubject } from "@/lib/muqorror-catalog";
 import MtiJournalAttendanceSection, { MtiJournalDraftRecord } from "@/components/MtiJournalAttendanceSection";
 import { saveMtiTeacherAttendanceAction } from "@/app/actions/mti-attendance-actions";
 import { isMtiOrMarwahClass } from "@/lib/utils/mti-attendance";
+import {
+  findJournalExemptKaldikEvent,
+  getKaldikExemptLabel,
+  KaldikJournalExemptEventLike,
+} from "@/lib/utils/kaldik";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell } from "recharts";
 import {
   GuruJournalCalendarWidget,
@@ -124,6 +129,7 @@ interface KaldikItem {
   type: string;
   description?: string;
   targetLevel?: string;
+  exemptJournal?: boolean;
 }
 
 // Isolated sub-component to prevent 1-second interval from re-rendering the entire 2700-line GuruDashboardView
@@ -352,25 +358,17 @@ export function GuruDashboardView() {
     });
   };
 
-  // Check if journaling is exempted (official holiday OR exam week in Kaldik)
+  // Check if journaling is exempted (holiday, exam week, or special non-KBM agenda in Kaldik)
   const isDateJournalExempt = (dateStr: string, targetClassOrLevel?: string) => {
-    return allKaldikEvents.find((e) => {
-      if (e.type !== "libur" && e.type !== "ujian") return false;
-      const start = e.startDate;
-      const end = e.endDate || e.startDate;
-      if (dateStr < start || dateStr > end) return false;
-      if (!e.targetLevel || e.targetLevel === "Semua" || e.targetLevel.toLowerCase() === "semua") return true;
-      if (targetClassOrLevel) {
-        const checkUpper = targetClassOrLevel.toUpperCase();
-        const targetUpper = e.targetLevel.toUpperCase();
-        return checkUpper.includes(targetUpper);
-      }
-      return false;
-    });
+    return findJournalExemptKaldikEvent(allKaldikEvents, dateStr, targetClassOrLevel);
   };
 
   const todayHoliday = useMemo(() => {
     return isDateHoliday(todayWIBDateStr);
+  }, [allKaldikEvents, todayWIBDateStr]);
+
+  const todayJournalExempt = useMemo(() => {
+    return isDateJournalExempt(todayWIBDateStr);
   }, [allKaldikEvents, todayWIBDateStr]);
 
   // Extract all weekly taught combinations for quick-pick chips
@@ -579,18 +577,24 @@ export function GuruDashboardView() {
       const seenClassDays = new Set<string>();
       const seenSlotKeys = new Set<string>();
 
-      // Check if today is a holiday in Kaldik (targetLevel-aware)
-      const isTodayHolidayInKaldik = snapKaldik.docs.some((d) => {
+      // Check if today is a holiday, exam week, or special non-KBM agenda in Kaldik (targetLevel-aware)
+      const rawKaldikEvents: KaldikJournalExemptEventLike[] = snapKaldik.docs.map((d) => {
         const data = d.data();
-        if (data.type !== "libur") return false;
-        const start = data.startDate;
-        const end = data.endDate || data.startDate;
-        if (todayWIBDateStr < start || todayWIBDateStr > end) return false;
-        // Hanya hentikan seluruh jadwal jika libur umum untuk Semua
-        return !data.targetLevel || data.targetLevel === "Semua" || data.targetLevel.toLowerCase() === "semua";
+        return {
+          id: d.id,
+          title: data.title,
+          startDate: data.startDate,
+          endDate: data.endDate || data.startDate,
+          type: data.type || "kegiatan",
+          targetLevel: data.targetLevel || undefined,
+          exemptJournal: typeof data.exemptJournal === "boolean" ? data.exemptJournal : undefined,
+        };
       });
+      const isTodayGeneralJournalExempt = Boolean(
+        findJournalExemptKaldikEvent(rawKaldikEvents, todayWIBDateStr)
+      );
 
-      if (!isTodayHolidayInKaldik) {
+      if (!isTodayGeneralJournalExempt) {
         snapSched.forEach((docSnap) => {
           const sData = docSnap.data();
           const schedHari = (sData.hari || sData.day || "").replace(/['`]/g, "").toLowerCase();
@@ -608,6 +612,13 @@ export function GuruDashboardView() {
           else if (canonClass.includes("Marwah")) cat = "Marwah";
           else if (canonClass.includes("SD")) cat = "SD";
           else if (canonClass.includes("TK")) cat = "TK";
+
+          if (
+            findJournalExemptKaldikEvent(rawKaldikEvents, todayWIBDateStr, canonClass) ||
+            findJournalExemptKaldikEvent(rawKaldikEvents, todayWIBDateStr, cat)
+          ) {
+            return;
+          }
 
           // Check if dynamic slotDefs is configured for this schedule document
           const hasSlotDefs = Array.isArray(sData.slotDefs) && sData.slotDefs.length > 0;
@@ -765,6 +776,7 @@ export function GuruDashboardView() {
           type: data.type || "kegiatan",
           description: data.notes || data.description || "",
           targetLevel: data.targetLevel || undefined,
+          exemptJournal: typeof data.exemptJournal === "boolean" ? data.exemptJournal : undefined,
         };
         allEventsList.push(evItem);
       });
@@ -3501,16 +3513,28 @@ export function GuruDashboardView() {
             <div className="space-y-3">
               {todaySchedule.length === 0 ? (
                 <div className="text-center py-6 space-y-1.5">
-                  {todayHoliday ? (
-                    <>
-                      <p className="text-xs font-semibold text-m3-error">
-                        Hari libur: {todayHoliday.title}
-                      </p>
-                      <p className="text-xs text-m3-onSurfaceVariant">
-                        KBM diliburkan berdasarkan Kalender Akademik Ma&apos;had.
-                      </p>
-                    </>
-                  ) : (
+                  {todayHoliday || todayJournalExempt ? (() => {
+                    const activeExempt = todayHoliday || todayJournalExempt!;
+                    return activeExempt.type === "libur" ? (
+                      <>
+                        <p className="text-xs font-semibold text-m3-error">
+                          Hari libur: {activeExempt.title}
+                        </p>
+                        <p className="text-xs text-m3-onSurfaceVariant">
+                          KBM diliburkan berdasarkan Kalender Akademik Ma&apos;had.
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-xs font-semibold text-m3-primary">
+                          {getKaldikExemptLabel(activeExempt)}: {activeExempt.title}
+                        </p>
+                        <p className="text-xs text-m3-onSurfaceVariant">
+                          Pengisian jurnal KBM reguler ditiadakan sesuai Kalender Akademik.
+                        </p>
+                      </>
+                    );
+                  })() : (
                     <p className="text-xs text-m3-onSurfaceVariant">
                       Tidak ada jadwal mengajar pada hari {todayWIBName}.
                     </p>

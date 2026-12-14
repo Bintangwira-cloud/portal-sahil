@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { getWIBDate, getWIBDateString, INDONESIAN_MONTHS } from "@/lib/utils/date";
 import { HARI, matchSlotsToJournals, MatchableSlotItem } from "@/lib/constants";
+import { isKaldikEventJournalExempt, getKaldikExemptLabel } from "@/lib/utils/kaldik";
 
 export interface GuruCalendarSlotInput extends MatchableSlotItem {
   slotId: string;
@@ -46,6 +47,7 @@ export interface GuruCalendarKaldikItem {
   type: string;
   description?: string;
   targetLevel?: string;
+  exemptJournal?: boolean;
 }
 
 export interface GuruAssignmentDateEntry {
@@ -308,7 +310,7 @@ export function GuruJournalCalendarWidget({
     const weekday = getWeekdayName(dateStr);
     const kaldik = getKaldikForDate(dateStr);
     const holidayEvents = kaldik.filter((k) => k.type === "libur");
-    const journalExemptEvents = kaldik.filter((k) => k.type === "libur" || k.type === "ujian");
+    const journalExemptEvents = kaldik.filter((k) => isKaldikEventJournalExempt(k));
     const isGeneralHoliday =
       weekday === "Libur" ||
       holidayEvents.some(
@@ -322,10 +324,18 @@ export function GuruJournalCalendarWidget({
 
     const rawSlots = weekday === "Libur" ? [] : teacherSchedulesByDay[weekday] || [];
     const daySlots = rawSlots.filter((slot) => !isHolidayApplicableToSlot(journalExemptEvents, slot.category));
+    const nonHolidayExemptEvent = !isGeneralHoliday
+      ? journalExemptEvents.find((k) => k.type !== "libur")
+      : undefined;
     const isExamWeekExempt =
       !isGeneralHoliday &&
       (journalExemptEvents.some((k) => k.type === "ujian") &&
         (isGeneralExempt || (rawSlots.length > 0 && daySlots.length === 0)));
+    const isSpecialAgendaExempt = Boolean(
+      nonHolidayExemptEvent &&
+        !isExamWeekExempt &&
+        (isGeneralExempt || (rawSlots.length > 0 && daySlots.length === 0))
+    );
     const isEffectiveHoliday =
       weekday === "Libur" || (rawSlots.length > 0 && daySlots.length === 0) || isGeneralExempt;
 
@@ -350,6 +360,8 @@ export function GuruJournalCalendarWidget({
       nonHolidayKaldik: kaldik.filter((k) => k.type !== "libur"),
       isHoliday: isEffectiveHoliday,
       isExamWeekExempt,
+      isSpecialAgendaExempt,
+      nonHolidayExemptEvent,
       isGeneralHoliday,
       daySlots,
       dayJournals,
@@ -933,6 +945,10 @@ export function GuruJournalCalendarWidget({
                     {selectedAudit.isExamWeekExempt ? (
                       <>
                         Pekan ujian / evaluasi. Pengisian jurnal KBM reguler tidak diwajibkan. Gunakan tombol <strong>Tulis Manual</strong> jika ada catatan khusus.
+                      </>
+                    ) : selectedAudit.isSpecialAgendaExempt && selectedAudit.nonHolidayExemptEvent ? (
+                      <>
+                        {getKaldikExemptLabel(selectedAudit.nonHolidayExemptEvent)}: {selectedAudit.nonHolidayExemptEvent.title}. Pengisian jurnal KBM reguler tidak diwajibkan. Gunakan tombol <strong>Tulis Manual</strong> jika ada catatan khusus.
                       </>
                     ) : (
                       <>

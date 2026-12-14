@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from "react";
 import { KaldikEvent } from "@/types";
 import { getWIBDateString } from "@/lib/utils/date";
+import { isKaldikEventJournalExempt } from "@/lib/utils/kaldik";
 import {
   Search,
   Filter,
@@ -200,10 +201,17 @@ export function KaldikAgendaTable({ events, onEdit, onDelete }: KaldikAgendaTabl
                     </td>
 
                     <td className="px-3 py-3.5 shrink-0 whitespace-nowrap">
-                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${conf.bg} ${conf.text}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${conf.dot}`}></span>
-                        {conf.label}
-                      </span>
+                      <div className="flex flex-col items-start gap-1">
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${conf.bg} ${conf.text}`}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${conf.dot}`}></span>
+                          {conf.label}
+                        </span>
+                        {ev.type !== "libur" && ev.type !== "ujian" && isKaldikEventJournalExempt(ev) && (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-m3-secondaryContainer text-m3-onSecondaryContainer">
+                            Tanpa Jurnal
+                          </span>
+                        )}
+                      </div>
                     </td>
 
                     <td className="px-3 py-3.5 whitespace-nowrap">

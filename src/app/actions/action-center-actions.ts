@@ -17,6 +17,12 @@ import {
 import { z } from "zod";
 import { getWIBDate, getWIBDateString, getWIBDayName, getScheduleSlotStartMinutes } from "@/lib/utils/date";
 import { normalizeTeacherName, normalizeClassName } from "@/lib/constants";
+import {
+  isKaldikEventJournalExempt,
+  isKaldikEventActiveOnDate,
+  doesKaldikTargetMatch,
+  KaldikJournalExemptEventLike,
+} from "@/lib/utils/kaldik";
 
 // =============================================================================
 // INTERFACES & TYPES
@@ -386,14 +392,14 @@ export async function fetchAdminActionItemsAction(): Promise<{
     // =========================================================================
     // ITEM 3: JURNAL KBM HARI INI YANG BELUM TERISI (KALDIK, IZIN, & WAKTU AWARE)
     // =========================================================================
-    const allHolidays = snapKaldik.docs
-      .map((d) => d.data() as any)
-      .filter((e) => e.type === "libur" && todayStr >= e.startDate && todayStr <= (e.endDate || e.startDate));
-    const isFullHoliday = allHolidays.some(
-      (e) => !e.targetLevel || e.targetLevel === "Semua" || String(e.targetLevel).toLowerCase() === "semua"
+    const activeExemptEvents = snapKaldik.docs
+      .map((d) => d.data() as KaldikJournalExemptEventLike)
+      .filter((e) => isKaldikEventJournalExempt(e) && isKaldikEventActiveOnDate(e, todayStr));
+    const isFullJournalExempt = activeExemptEvents.some((e) =>
+      doesKaldikTargetMatch(e.targetLevel)
     );
-    const levelHolidays = allHolidays.filter(
-      (e) => e.targetLevel && e.targetLevel !== "Semua" && String(e.targetLevel).toLowerCase() !== "semua"
+    const levelExemptEvents = activeExemptEvents.filter(
+      (e) => !doesKaldikTargetMatch(e.targetLevel)
     );
 
     const leaveTeacherNames = new Set<string>();
@@ -428,20 +434,21 @@ export async function fetchAdminActionItemsAction(): Promise<{
       }
     });
 
-    // Periksa jadwal hari ini (skip jika libur umum)
-    if (!isFullHoliday) {
+    // Periksa jadwal hari ini (skip jika libur umum, pekan ujian, atau agenda khusus tanpa jurnal)
+    if (!isFullJournalExempt) {
       snapSchedules.forEach((sDoc) => {
         const sData = sDoc.data();
         const rawClass = sData.className || sData.angkatan || sData.kelas || "";
         const schedClass = normalizeClassName(rawClass);
         if (!schedClass || schedClass === "Umum") return;
 
-        // Lewatkan jika jenjang kelas ini sedang diliburkan di Kaldik (targetLevel)
-        const isLevelHoliday = levelHolidays.some((lh) => {
-          const target = String(lh.targetLevel || "").toUpperCase();
-          return schedClass.toUpperCase().includes(target) || String(rawClass).toUpperCase().includes(target);
-        });
-        if (isLevelHoliday) return;
+        // Lewatkan jika jenjang kelas ini sedang bebas jurnal di Kaldik (targetLevel)
+        const isLevelExempt = levelExemptEvents.some(
+          (lh) =>
+            doesKaldikTargetMatch(lh.targetLevel, schedClass) ||
+            doesKaldikTargetMatch(lh.targetLevel, String(rawClass))
+        );
+        if (isLevelExempt) return;
 
         if (sData.slots && typeof sData.slots === "object" && !Array.isArray(sData.slots)) {
           const slotDefsMap: Record<string, string> = {};

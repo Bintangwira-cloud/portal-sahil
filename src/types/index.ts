@@ -223,6 +223,7 @@ export interface KaldikEvent {
   notes: string;
   timestamp: number;
   targetLevel?: "Semua" | "SMA" | "MTI" | "Marwah" | string;
+  exemptJournal?: boolean;
   pic?: string;
   location?: string;
   academicYear?: string;

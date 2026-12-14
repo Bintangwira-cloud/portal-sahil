@@ -86,6 +86,13 @@ import { saveMtiTeacherAttendanceAction } from "@/app/actions/mti-attendance-act
 import { isMtiOrMarwahClass } from "@/lib/utils/mti-attendance";
 import { extractAnswerScore } from "@/lib/utils/rapot";
 import {
+  isKaldikEventJournalExempt,
+  isKaldikEventActiveOnDate,
+  findJournalExemptKaldikEvent,
+  getKaldikExemptLabel,
+  KaldikJournalExemptEventLike,
+} from "@/lib/utils/kaldik";
+import {
   MATA_PELAJARAN,
   isDaurohSubject,
   KELAS_ANGKATAN,
@@ -327,7 +334,7 @@ export default function GuruAkademikPage() {
   // ---------------------------------------------------------------------------
   const [journals, setJournals] = useState<DailyProgress[]>([]);
   const [todaySchedule, setTodaySchedule] = useState<ScheduleSlot[]>([]);
-  const [kaldikEvents, setKaldikEvents] = useState<Array<{ id: string; title?: string; type?: string; startDate?: string; endDate?: string; targetLevel?: string }>>([]);
+  const [kaldikEvents, setKaldikEvents] = useState<KaldikJournalExemptEventLike[]>([]);
   const [myTaughtCombinations, setMyTaughtCombinations] = useState<TaughtCombination[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -499,7 +506,7 @@ export default function GuruAkademikPage() {
 
       const loadedKaldik = (
         refRes.success && refRes.data?.kaldik ? refRes.data.kaldik : []
-      ) as Array<{ id: string; title?: string; type?: string; startDate?: string; endDate?: string; targetLevel?: string }>;
+      ) as KaldikJournalExemptEventLike[];
       setKaldikEvents(loadedKaldik);
 
       // A. Process Journals
@@ -558,18 +565,10 @@ export default function GuruAkademikPage() {
           ? "TK"
           : "SMA";
 
-        const isSlotExemptToday = loadedKaldik.some((ev) => {
-          if (ev.type !== "libur" && ev.type !== "ujian") return false;
-          const start = ev.startDate || "";
-          const end = ev.endDate || start;
-          if (!start || todayDateStr < start || todayDateStr > end) return false;
-          const level = (ev.targetLevel || "").trim().toLowerCase();
-          if (!level || level === "semua") return true;
-          return (
-            level === category.toLowerCase() ||
-            normClass.toLowerCase().includes(level)
-          );
-        });
+        const isSlotExemptToday = Boolean(
+          findJournalExemptKaldikEvent(loadedKaldik, todayDateStr, category) ||
+            findJournalExemptKaldikEvent(loadedKaldik, todayDateStr, normClass)
+        );
 
         if (d.slots) {
           const hasSlotDefs = Array.isArray(d.slotDefs) && d.slotDefs.length > 0;
@@ -1333,17 +1332,10 @@ export default function GuruAkademikPage() {
   };
 
   const getJournalExemptEvent = (dateStr: string, category: string, className: string) => {
-    const catLower = (category || "").trim().toLowerCase();
-    const classLower = (className || "").trim().toLowerCase();
-    return kaldikEvents.find((ev) => {
-      if (ev.type !== "libur" && ev.type !== "ujian") return false;
-      const start = ev.startDate || "";
-      const end = ev.endDate || start;
-      if (!start || dateStr < start || dateStr > end) return false;
-      const level = (ev.targetLevel || "").trim().toLowerCase();
-      if (!level || level === "semua") return true;
-      return level === catLower || classLower.includes(level);
-    });
+    return (
+      findJournalExemptKaldikEvent(kaldikEvents, dateStr, category) ||
+      findJournalExemptKaldikEvent(kaldikEvents, dateStr, className)
+    );
   };
 
   const handleSaveJournal = async (e: React.FormEvent) => {
@@ -1358,7 +1350,7 @@ export default function GuruAkademikPage() {
     const exemptEvent = getJournalExemptEvent(targetDateStr, catCheck, normClassCheck);
     if (exemptEvent && user.role !== "admin") {
       toast.warning(
-        `Tanggal ${targetDateStr} masuk agenda ${exemptEvent.type === "ujian" ? "Pekan Ujian" : "Hari Libur"} (${exemptEvent.title || "Kalender Akademik"}). Pengisian jurnal untuk ${catCheck} dinonaktifkan.`
+        `Tanggal ${targetDateStr} masuk agenda ${getKaldikExemptLabel(exemptEvent)} (${exemptEvent.title || "Kalender Akademik"}). Pengisian jurnal untuk ${catCheck} dinonaktifkan.`
       );
       return;
     }
@@ -2664,21 +2656,18 @@ export default function GuruAkademikPage() {
         <div className="space-y-5">
           {(() => {
             const todayStr = getWIBDateString();
-            const activeTodayExempt = kaldikEvents.filter((ev) => {
-              if (ev.type !== "libur" && ev.type !== "ujian") return false;
-              const start = ev.startDate || "";
-              const end = ev.endDate || start;
-              return Boolean(start && todayStr >= start && todayStr <= end);
-            });
+            const activeTodayExempt = kaldikEvents.filter(
+              (ev) => isKaldikEventJournalExempt(ev) && isKaldikEventActiveOnDate(ev, todayStr)
+            );
             if (activeTodayExempt.length === 0) return null;
             return (
               <div className="rounded-2xl border border-amber-300/80 dark:border-amber-700/70 bg-amber-50/80 dark:bg-amber-950/35 px-4 py-3 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
                 <div className="space-y-0.5">
-                  {activeTodayExempt.map((ev) => (
-                    <p key={ev.id}>
+                  {activeTodayExempt.map((ev, idx) => (
+                    <p key={ev.id || `${ev.title || "ev"}-${idx}`}>
                       <strong className="font-semibold">
-                        {ev.type === "ujian" ? "Pekan Ujian" : "Hari Libur"} ({ev.targetLevel || "Semua Jenjang"}):
+                        {getKaldikExemptLabel(ev)} ({ev.targetLevel || "Semua Jenjang"}):
                       </strong>{" "}
                       {ev.title || "Agenda Kalender Akademik"} — pengisian jurnal untuk jenjang tersebut diliburkan otomatis.
                     </p>
@@ -4397,7 +4386,7 @@ Kunci Jawaban:
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
                     <div>
                       <p className="font-bold">
-                        {exemptEv.type === "ujian" ? "Agenda Pekan Ujian" : "Agenda Hari Libur"}: {exemptEv.title}
+                        Agenda {getKaldikExemptLabel(exemptEv)}: {exemptEv.title}
                       </p>
                       <p className="text-[11px] opacity-90">
                         Pengisian jurnal untuk jenjang {exemptEv.targetLevel || formData.category} pada tanggal ini ditiadakan (kecuali input manual oleh Admin).

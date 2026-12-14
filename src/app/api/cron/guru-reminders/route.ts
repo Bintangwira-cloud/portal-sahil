@@ -5,6 +5,13 @@ import { collection, query, where, getDocs, doc, getDoc, setDoc } from "firebase
 import { HARI, getScheduleSlots, normalizeClassName } from "@/lib/constants";
 import { getWIBDayName, getWIBDateString } from "@/lib/utils/date";
 import { AUTH_COOKIE_NAME, verifySessionToken } from "@/lib/server/jwt";
+import {
+  isKaldikEventJournalExempt,
+  isKaldikEventActiveOnDate,
+  getKaldikExemptLabel,
+  doesKaldikTargetMatch,
+  KaldikJournalExemptEventLike,
+} from "@/lib/utils/kaldik";
 
 interface CronLogDoc {
   date?: string;
@@ -67,27 +74,19 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ message: "Akhir pekan, tidak ada jadwal email guru." });
     }
 
-    // 0.05 Cek Libur Resmi atau Pekan Ujian di Kalender Akademik (Kaldik) — per jenjang
+    // 0.05 Cek Libur Resmi, Pekan Ujian, atau Agenda Khusus Non-KBM di Kaldik — per jenjang
     const kaldikSnap = await getDocs(collection(db, "kaldik"));
     const activeExemptEvents = kaldikSnap.docs
-      .map((d) => ({ id: d.id, ...d.data() } as any))
-      .filter((e) => {
-        if (e.type !== "libur" && e.type !== "ujian") return false;
-        const start = e.startDate;
-        const end = e.endDate || e.startDate;
-        return todayStr >= start && todayStr <= end;
-      });
+      .map((d) => ({ id: d.id, ...(d.data() as KaldikJournalExemptEventLike) }))
+      .filter((e) => isKaldikEventJournalExempt(e) && isKaldikEventActiveOnDate(e, todayStr));
 
-    const generalExemptEvent = activeExemptEvents.find((e) => {
-      const level = (e.targetLevel || "").trim().toLowerCase();
-      return !level || level === "semua";
-    });
+    const generalExemptEvent = activeExemptEvents.find((e) => doesKaldikTargetMatch(e.targetLevel));
 
     if (generalExemptEvent) {
       return NextResponse.json({
         success: true,
         skipped: true,
-        message: `Hari ini (${targetDayName}, ${todayStr}) merupakan ${generalExemptEvent.type === "ujian" ? "Pekan Ujian" : "Hari Libur Resmi"} (Semua Jenjang): "${generalExemptEvent.title}". Pengiriman email jadwal/jurnal guru diabaikan.`,
+        message: `Hari ini (${targetDayName}, ${todayStr}) merupakan ${getKaldikExemptLabel(generalExemptEvent)} (Semua Jenjang): "${generalExemptEvent.title}". Pengiriman email jadwal/jurnal guru diabaikan.`,
       });
     }
 
@@ -95,10 +94,10 @@ export async function GET(request: NextRequest) {
       const upperClass = angkatan.toUpperCase();
       return activeExemptEvents.some((e) => {
         const level = (e.targetLevel || "").trim().toLowerCase();
-        if (!level || level === "semua") return true;
+        if (doesKaldikTargetMatch(level)) return true;
         if (level === "mti" || level === "marwah") return isMTI || upperClass.includes(level.toUpperCase());
         if (level === "sma") return !isMTI && !upperClass.includes("SD") && !upperClass.includes("TK");
-        return upperClass.includes(level.toUpperCase());
+        return doesKaldikTargetMatch(level, angkatan);
       });
     };
 
