@@ -7,6 +7,49 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [14 Desember 2026 - Rilis 32] Perbaikan Tab Editor Rapot TK, Penggabungan Hafalan ke Halaman Kehadiran, & Tanggal Rapot di Atas Kepala Sekolah
+**Target Audiens**: Kepala Sekolah & Ustadzah TK Sahabat Ilmu  
+**Kategori**: Perbaikan Tampilan Editor & Tata Letak Cetak Rapot TK
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ustadzah Kepala Sekolah dan Tim Guru TK Sahabat Ilmu yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, tiga masukan terkait **Buku Rapot TK** sudah kami perbaiki dan perbarui di Portal Belajar Sahil:
+
+📋 *PEMBARUAN RAPOT TK SAHABAT ILMU* 📋
+1. **Tab Pindah Menu Editor Selalu Terlihat (Laptop & HP)**: Bar tab *1. 7 Aspek Perkembangan PAUD* s/d *5. Biodata & Parenting* di bagian atas form edit kini terkunci rapi (`wrap` otomatis) sehingga tidak lagi hilang/terpotong di laptop maupun HP.
+2. **Surat Pendek & Doa Harian Digabung ke Lembar Kehadiran**: Kotak *Surat-Surat Pendek Terhafal* dan *Doa Harian & Hadits Pilihan* kini diletakkan di halaman penutup bersama *Informasi Kehadiran*, *Catatan Kesehatan*, *Parenting*, dan *Tanda Tangan* agar lebih hemat kertas dan tidak terpisah sendiri.
+3. **Tanggal Rapot di Atas Kepala Sekolah Bisa Diubah**: Di atas kolom tanda tangan *Kepala Sekolah* pada lembar penutup kini tampil tanggal rapot (misal: `Semarang, 14 Desember 2026`) dan bisa langsung diubah lewat kolom **Tanggal Rapot** di pratinjau cetak maupun tab *Kehadiran & Catatan Ustadzah*.
+
+Silakan di-refresh browsernya (`Ctrl+F5` atau tarik ke bawah di HP) lalu dicoba kembali. Jika ada masukan lain, silakan kabari kami ya Ustadzah.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
+### 📌 [14 Desember 2026 - Rilis 31] Perbaikan Tampilan Responsif Tablet pada Header & Tab Jenjang Buku Rapot
+**Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah Portal Belajar Sahil  
+**Kategori**: Perbaikan Tata Letak UI Tablet
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Asatidzah dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, tampilan halaman **Buku Rapot** ketika dibuka di **tablet / layar menengah** (ketika sidebar aktif) kini sudah dirapikan:
+
+📱 *PERBAIKAN TAMPILAN TABLET BUKU RAPOT* 📱
+1. **Judul & Tombol Aksi Tidak Lagi Bertumpuk**: Judul, badge, dan keterangan di bagian atas kini terbentang penuh, sementara tombol aksi (`+ Input Nilai Offline`, `Arsip Nilai Lampau`, `Segarkan Data`, `Ekspor Excel`) otomatis turun rapi ke baris berikutnya tanpa menutupi teks atau terpotong ke kanan.
+2. **Tab Jenjang Rapot Utuh**: Tab *Rapot Diniyyah*, *Rapot SD*, dan *Rapot TK* kini tampil sejajar dan penuh di layar tablet tanpa terpotong di tepi kanan.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [14 Desember 2026 - Rilis 30] Pemisahan Mapel Khat & Imla' Rapot SMA Kelas 1 serta Satuan Terlambat "Kali"
 **Target Audiens**: Admin Akademik, Wali Kelas, & Asatidzah Portal Belajar Sahil  
 **Kategori**: Kelengkapan Nilai Rapot SMA Kelas 1 & Akurasi Satuan Keterlambatan
@@ -1943,6 +1986,13 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-14]
 #### Diperbaiki & Diperkuat (Fixed & Enhanced)
+- **Perbaikan Modal Editor & Tata Letak Cetak Rapot TK (`src/app/dashboard/guru/rapot-tk/page.tsx`)**:
+  - Menambahkan `shrink-0` pada header modal, bar navigasi tab, dan footer modal editor (`max-h-[92dvh]`, `min-h-0` pada body), serta mengubah bar tab menjadi `flex-wrap` agar seluruh 5 tab (*Aspek PAUD*, *Hafalan*, *Fisik*, *Kehadiran*, *Biodata & Parenting*) selalu tampil penuh dan mudah diklik di layar laptop maupun HP.
+  - Memindahkan kotak *Surat-Surat Pendek Terhafal* dan *Doa Harian & Hadits Pilihan* dari bagian bawah `#rapot-tk-sec-capaian` ke bagian atas `#rapot-tk-sec-penutup` agar menyatu dengan lembar kehadiran, kesehatan, parenting, dan tanda tangan.
+  - Menampilkan `{kota}, {formatIndonesianDate(reportDate)}` tepat di atas *Kepala Sekolah* pada blok tanda tangan `#rapot-tk-sec-penutup` dan mengubah input *Tanggal Rapot* di Pratinjau Cetak menjadi `type="date"`.
+- **Perbaikan Layout Responsif Tablet pada `PageHeader` & `RapotJenjangNav` (`src/components/ui/PageHeader.tsx`, `src/components/RapotJenjangNav.tsx`, `src/app/dashboard/admin/rapot/page.tsx`)**:
+  - Mengubah breakpoint horizontal `PageHeader` dari `sm:flex-row` ke `xl:flex-row`, menambahkan `flex-1 min-w-0` pada wrapper kiri, serta menghapus `shrink-0` pada kontainer `actions` sehingga tombol aksi tidak bertumpuk di atas teks atau meluap keluar kartu saat dibuka di layar tablet (`768px–1279px` dengan sidebar terbuka).
+  - Merapikan `RapotJenjangNav` (`lg:flex-row`, `flex-1 min-w-0` per tab, serta menyembunyikan badge sekunder di bawah `xl:`) agar tab *Rapot Diniyyah*, *Rapot SD*, dan *Rapot TK* tampil utuh tanpa terpotong di tepi kanan, serta menambahkan `whitespace-nowrap` pada tombol aksi header `admin/rapot`.
 - **Pemisahan Mapel Khat & Imla' untuk Rapot SMA Kelas 1 dan Satuan Terlambat "Kali" (`src/lib/constants.ts`, `src/lib/utils/rapot.ts`, `src/app/dashboard/admin/rapot/page.tsx`, `src/components/DiniyahReportEditorModal.tsx`, `src/components/SDReportEditorModal.tsx`)**:
   - Menambahkan `"Khat"` dan `"Imla'"` pada `MATA_PELAJARAN_SMA` serta `DINIYAH_SUBJECT_BOOK_MAP`, memisahkan kunci kanonik `"khat"` vs `"imla"` di `getDiniyahCanonicalSubjectKey()`, dan memecah slot jadwal `"Khat - Imla'"` pada `extractScheduledDiniyahSubjectsForClass()` khusus `SMA Kelas 1` menjadi `"Khat"` dan `"Imla'"`.
   - Memigrasikan secara atomik kuis/penugasan Imla' (`AbQxUcb6DBtzkkuJAXX5` / `MC8gSFW4S4VS35VqImG7`) serta ke-4 dokumen `diniyah_reports` SMA Kelas 1 di Firestore agar memiliki baris `Imla'` dan `Khat` terpisah tanpa mengubah nilai mapel lain.
