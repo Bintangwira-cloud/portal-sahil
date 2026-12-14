@@ -131,7 +131,7 @@ export default function RapotSDPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedClass, setSelectedClass] = useState<string>("all");
   const [selectedSemester, setSelectedSemester] = useState<1 | 2>(1);
-  const [academicYear, setAcademicYear] = useState("2024/2025");
+  const [academicYear, setAcademicYear] = useState("2026/2027");
   const [sortBy, setSortBy] = useState<"name" | "grade_desc" | "grade_asc" | "att_asc">("grade_desc");
 
   // Modals State
@@ -910,9 +910,10 @@ export default function RapotSDPage() {
               onChange={(e) => setAcademicYear(e.target.value)}
               className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-sm sm:text-xs font-medium bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-primary/30 focus-visible:border-m3-primary transition-colors cursor-pointer"
             >
-              <option value="2024/2025">2024/2025</option>
-              <option value="2025/2026">2025/2026</option>
               <option value="2026/2027">2026/2027</option>
+              <option value="2027/2028">2027/2028</option>
+              <option value="2028/2029">2028/2029</option>
+              <option value="2029/2030">2029/2030</option>
             </select>
           </div>
 

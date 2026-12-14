@@ -7,6 +7,26 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [14 Desember 2026 - Rilis 33] Penyesuaian Tahun Ajaran Rapot SD ke 2026/2027 (+ Migrasi 26 Data Rapot)
+**Target Audiens**: Kepala Sekolah, Wali Kelas, & Admin SD Sahabat Ilmu  
+**Kategori**: Penyesuaian Tahun Ajaran & Migrasi Data Rapot SD
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Ustadzah Kepala Sekolah, Wali Kelas, dan Admin SD Sahabat Ilmu yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, seluruh data **Buku Rapot SD** yang sebelumnya tersimpan pada tahun ajaran `2024/2025` telah dipindahkan dan disesuaikan ke tahun ajaran berdirinya SD (`2026/2027`):
+
+📅 *PEMBARUAN TAHUN AJARAN RAPOT SD* 📅
+1. **Migrasi Seluruh 26 Rapot Siswa ke `2026/2027`**: Seluruh 26 data nilai, deskripsi capaian kompetensi, perkembangan pembiasaan/adab, catatan wali kelas, dan tanda tangan pengesahan pada Semester 1 telah dipindahkan utuh ke **TA 2026/2027** tanpa ada data yang hilang.
+2. **Default & Pilihan Tahun Ajaran Mulai 2026/2027**: Halaman **Rapot SD** kini otomatis terbuka di `2026/2027`, dengan pilihan tahun ajaran berurutan mulai `2026/2027` ke depan (`2027/2028`, `2028/2029`, `2029/2030`).
+
+Silakan refresh halaman Rapot SD dan cek kembali data rapot siswa. Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [14 Desember 2026 - Rilis 32] Perbaikan Tab Editor Rapot TK, Penggabungan Hafalan ke Halaman Kehadiran, & Tanggal Rapot di Atas Kepala Sekolah
 **Target Audiens**: Kepala Sekolah & Ustadzah TK Sahabat Ilmu  
 **Kategori**: Perbaikan Tampilan Editor & Tata Letak Cetak Rapot TK
@@ -1986,6 +2006,9 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-14]
 #### Diperbaiki & Diperkuat (Fixed & Enhanced)
+- **Migrasi Tahun Ajaran Rapot SD ke `2026/2027` (`src/app/dashboard/guru/rapot-sd/page.tsx`)**:
+  - Mengubah default `academicYear` di `rapot-sd` dari `"2024/2025"` menjadi `"2026/2027"` serta memperbarui pilihan dropdown tahun ajaran menjadi mulai `"2026/2027"` hingga `"2029/2030"`.
+  - Memigrasikan seluruh 26 dokumen `sd_reports` di Firestore secara atomik dari `{studentId}_2024-2025_sem1` ke `{studentId}_2026-2027_sem1` (`academicYear: "2026/2027"`) dengan menjaga seluruh 13 baris nilai, pembiasaan/adab, absensi, dan metadata pengesahan tetap utuh.
 - **Perbaikan Modal Editor & Tata Letak Cetak Rapot TK (`src/app/dashboard/guru/rapot-tk/page.tsx`)**:
   - Menambahkan `shrink-0` pada header modal, bar navigasi tab, dan footer modal editor (`max-h-[92dvh]`, `min-h-0` pada body), serta mengubah bar tab menjadi `flex-wrap` agar seluruh 5 tab (*Aspek PAUD*, *Hafalan*, *Fisik*, *Kehadiran*, *Biodata & Parenting*) selalu tampil penuh dan mudah diklik di layar laptop maupun HP.
   - Memindahkan kotak *Surat-Surat Pendek Terhafal* dan *Doa Harian & Hadits Pilihan* dari bagian bawah `#rapot-tk-sec-capaian` ke bagian atas `#rapot-tk-sec-penutup` agar menyatu dengan lembar kehadiran, kesehatan, parenting, dan tanda tangan.
