@@ -17,6 +17,7 @@ import {
   normalizeSDSubjectName,
   resolveSDKepsekName,
   resolveSDWaliKelasName,
+  formatSDClassNumber,
 } from "@/lib/utils/rapot";
 import { getSDPredicateScaleAction } from "@/app/actions/rapot-actions";
 
@@ -274,7 +275,7 @@ export default function SDStudentReportView({
                 Rapot Resmi SD
               </span>
               <span className="text-xs text-m3-onSurfaceVariant font-medium tabular-nums">
-                {activeReport.className} · Semester {activeReport.semester === 1 ? "Ganjil (1)" : "Genap (2)"} · {activeReport.academicYear}
+                Kelas {formatSDClassNumber(activeReport.className)} · Semester {activeReport.semester === 1 ? "Ganjil (1)" : "Genap (2)"} · {activeReport.academicYear}
               </span>
             </div>
             <h1 className="text-xl font-bold text-m3-onSurface mt-1">

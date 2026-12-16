@@ -597,6 +597,16 @@ export function resolveStudentNomorInduk(
 }
 
 /**
+ * Formats SD class names such as "SD Kelas 1" as "1" for formal report display.
+ */
+export function formatSDClassNumber(className?: string): string {
+  const raw = (className || "").trim();
+  if (!raw) return "-";
+  const stripped = raw.replace(/^sd\s*/i, "").replace(/^kelas\s*/i, "").trim();
+  return stripped || raw;
+}
+
+/**
  * Menentukan apakah sebuah assignment/penugasan termasuk kategori Ujian (termasuk variasi penamaan).
  */
 export function isUjianAssignment(a: any): boolean {

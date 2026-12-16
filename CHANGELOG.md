@@ -7,6 +7,28 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [16 Desember 2026 - Rilis 46] Sinkronisasi 26 NIS Resmi Siswa SD & Penyederhanaan Label "Kelas: 1" di Rapot SD
+**Target Audiens**: Kepala Sekolah, Wali Kelas, & Tim Admin SD Sahabat Ilmu  
+**Kategori**: Sinkronisasi Data Induk Resmi & Kerapian Identitas Rapot SD
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Kepala Sekolah, Wali Kelas, dan Tim Admin SD Sahabat Ilmu yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, dua pembaruan data & tampilan pada **Buku Rapot SD** telah selesai diterapkan:
+
+📘 *NIS RESMI SD & FORMAT KELAS RAPOT SD* 📘
+1. **Sinkronisasi 26 NIS Resmi Siswa SD (`01001` s/d `01026`)**: Seluruh 26 Nomor Induk resmi siswa SD kelas 1 telah diperbarui ke database utama portal dan otomatis tampil di daftar rapot, ekspor Excel, tampilan wali murid, maupun cetakan PDF (*Nomor Induk*).
+2. **Format Kelas Rapot Menjadi `Kelas : 1`**: Pada cetakan rapot PDF Halaman 1 (`Kelas : 1`), header Halaman 2 (`Kelas 1`), dan tampilan akun siswa/wali murid, penulisan kelas kini tampil ringkas tanpa pengulangan kata *SD*.
+
+Silakan klik **Segarkan Data** pada halaman **Buku Rapot SD** (lalu *refresh* browser bila perlu) agar NIS terbaru `01001`–`01026` langsung muncul.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [16 Desember 2026 - Rilis 45] Penghapusan Persentase Kehadiran (%) pada Rapot SD
 **Target Audiens**: Kepala Sekolah, Wali Kelas, & Tim Admin SD Sahabat Ilmu  
 **Kategori**: Penyempurnaan Informasi Kehadiran Orang Tua / Wali Murid SD
@@ -2289,6 +2311,9 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
   - Menambahkan tombol sakelar **Pas Layar** vs **Perbesar 100%** khusus layar ponsel/sempit pada `ResponsiveA4Preview` (`print:hidden`, nonaktif otomatis saat `disableScale` / unduh PDF atau `@media print`).
 
 #### Diubah (Changed)
+- **Format Ringkas `Kelas : 1` pada Rapot SD & Sinkronisasi 26 NIS Resmi SD (`src/lib/utils/rapot.ts`, `src/app/dashboard/guru/rapot-sd/page.tsx`, `src/components/SDStudentReportView.tsx`, Firestore `users`)**:
+  - Menambahkan helper `formatSDClassNumber()` di `src/lib/utils/rapot.ts` untuk memformat tampilan kelas SD (misal `SD Kelas 1` → `1`) pada identitas Halaman 1 (`Kelas : 1`), header Halaman 2 (`Kelas 1`), serta kartu `SDStudentReportView` tanpa mengubah `className` asli di database.
+  - Menyinkronkan `nomorInduk` resmi (`01001`–`01026`) secara atomik untuk seluruh 26 siswa SD pada koleksi Firestore `users` tanpa mengubah username maupun password login.
 - **Penghapusan Persentase Kehadiran (%) pada Rapot SD (`src/app/dashboard/guru/rapot-sd/page.tsx`, `src/components/SDStudentReportView.tsx`)**:
   - Menghapus baris `Persentase Kehadiran (%)` dari kotak `D. Rekap Kehadiran` pada pratinjau cetak/PDF di `guru/rapot-sd/page.tsx` agar hanya menampilkan `Sakit`, `Izin`, dan `Tanpa Keterangan (Alpa)`.
   - Menghapus badge `{kehadiranScore}%` beserta perhitungan `kehadiranScore` pada `SDStudentReportView.tsx` agar tampilan orang tua/siswa tidak membingungkan.

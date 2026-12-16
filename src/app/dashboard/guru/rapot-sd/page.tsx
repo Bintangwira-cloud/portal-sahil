@@ -58,6 +58,7 @@ import {
   resolveSDHabituationRows,
   resolveSDWaliKelasName,
   resolveSDKepsekName,
+  formatSDClassNumber,
 } from "@/lib/utils/rapot";
 import { getSDReportsByPeriodAction, getRapotKopSettingsAction, getSDPredicateScaleAction } from "@/app/actions/rapot-actions";
 import { SDReportOverride, RapotKopSettings, SDPredicateScale } from "@/types";
@@ -1660,7 +1661,7 @@ export default function RapotSDPage() {
                             </div>
                             <div className="flex">
                               <span className="w-24 text-slate-500 font-medium">Kelas</span>
-                              <span className="font-bold text-slate-900">: {selectedStudentReport.student.className}</span>
+                              <span className="font-bold text-slate-900">: {formatSDClassNumber(selectedStudentReport.student.className)}</span>
                             </div>
                             <div className="flex">
                               <span className="w-28 text-slate-500 font-medium">Nomor Induk</span>
@@ -1791,7 +1792,7 @@ export default function RapotSDPage() {
                                 Laporan Hasil Belajar Peserta Didik
                               </p>
                               <p className="text-slate-600">
-                                {selectedStudentReport.student.name} ({studentNis}) • {selectedStudentReport.student.className}
+                                {selectedStudentReport.student.name} ({studentNis}) • Kelas {formatSDClassNumber(selectedStudentReport.student.className)}
                               </p>
                             </div>
                             <div className="text-right text-slate-600">
