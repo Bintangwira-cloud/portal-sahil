@@ -54,7 +54,7 @@ import {
   togglePublishTKReportAction,
   getTKReportsByClassAction
 } from "@/app/actions/tk-report-actions";
-import { getWIBDateString, formatIndonesianDate } from "@/lib/utils/date";
+import { getWIBDateString, formatIndonesianDate, resolveTKReportDate } from "@/lib/utils/date";
 import { resolveTKAspectRows, addCanvasToPdfA4Fit, captureA4SheetCanvas, resolveStudentNomorInduk } from "@/lib/utils/rapot";
 import { getRapotKopSettingsAction } from "@/app/actions/rapot-actions";
 import { RapotKopSettings } from "@/types";
@@ -339,7 +339,8 @@ export default function RapotTKPage() {
         className: selectedClass,
         academicYear,
         semester,
-        teacherName: existing.teacherName || user?.name || "Ustadzah TK Sahil"
+        teacherName: existing.teacherName || user?.name || "Ustadzah TK Sahil",
+        reportDate: resolveTKReportDate(existing.reportDate, kopSettings?.tk?.signatureDate)
       });
       setAspectRows(resolveTKAspectRows(existing));
     } else {
@@ -391,7 +392,7 @@ export default function RapotTKPage() {
         aspectRows: defaultRows,
         attendanceSummary: attCount,
         teacherName: user?.name || "Ustadzah TK Sahil",
-        reportDate: getWIBDateString()
+        reportDate: resolveTKReportDate("", kopSettings?.tk?.signatureDate)
       });
       setAspectRows(defaultRows);
     }
@@ -747,7 +748,7 @@ export default function RapotTKPage() {
   const handleOpenPrint = (report: TKReport) => {
     setPrintReport({
       ...report,
-      reportDate: getWIBDateString(),
+      reportDate: resolveTKReportDate(report.reportDate, kopSettings?.tk?.signatureDate),
     });
     setShowPrintSettings(false);
     setIsPrintOpen(true);
@@ -3145,7 +3146,14 @@ export default function RapotTKPage() {
         initialSettings={kopSettings}
         defaultUnit="tk"
         onClose={() => setIsKopModalOpen(false)}
-        onSaved={(updated) => setKopSettings(updated)}
+        onSaved={(updated) => {
+          setKopSettings(updated);
+          setPrintReport((prev) =>
+            prev
+              ? { ...prev, reportDate: resolveTKReportDate(prev.reportDate, updated.tk.signatureDate) }
+              : prev
+          );
+        }}
       />
 
       {isAddStudentOpen && (

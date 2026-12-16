@@ -19,6 +19,7 @@ export const DEFAULT_RAPOT_KOP_SETTINGS: RapotKopSettings = {
     city: "Semarang",
     principalTitle: "Kepala Sekolah SD Sahil",
     principalName: "Nisa Taqina, S.Gz., S.Pd., M.M.",
+    signatureDate: "",
   },
   tk: {
     foundationName: "YAYASAN ISLAM SAHABAT SUNNAH",
@@ -30,6 +31,7 @@ export const DEFAULT_RAPOT_KOP_SETTINGS: RapotKopSettings = {
     city: "Semarang",
     principalTitle: "Kepala TK Islam Sahabat Ilmu",
     principalName: "",
+    signatureDate: "",
   },
   sma: {
     foundationName: "YAYASAN ISLAM SAHABAT SUNNAH",
@@ -41,6 +43,7 @@ export const DEFAULT_RAPOT_KOP_SETTINGS: RapotKopSettings = {
     city: "Semarang",
     principalTitle: "Kepala SMA / Mudir Ma'had",
     principalName: "",
+    signatureDate: "",
   },
   mti: {
     foundationName: "YAYASAN ISLAM SAHABAT SUNNAH",
@@ -52,6 +55,7 @@ export const DEFAULT_RAPOT_KOP_SETTINGS: RapotKopSettings = {
     city: "Semarang",
     principalTitle: DEFAULT_MTI_DIRECTOR_TITLE,
     principalName: DEFAULT_MTI_DIRECTOR_NAME,
+    signatureDate: "",
   },
 };
 

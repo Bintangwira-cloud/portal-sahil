@@ -35,7 +35,12 @@ import {
   getEquivalentClasses,
   normalizeClassName
 } from "@/lib/constants";
-import { getWIBDateString, getTodayRapotDatePlace, resolveRapotDatePlace } from "@/lib/utils/date";
+import {
+  getWIBDateString,
+  getTodayRapotDatePlace,
+  resolveRapotDatePlace,
+  formatRapotDatePlaceFromISO,
+} from "@/lib/utils/date";
 import {
   DEFAULT_SD_WALI_KELAS_NAME,
   DEFAULT_SD_KEPSEK_NAME,
@@ -650,7 +655,11 @@ export default function RapotSDPage() {
         achievementNote: g.achievementNote,
       })),
       printMeta: {
-        datePlace: item.override?.printMeta?.datePlace || printDatePlace,
+        datePlace: resolveRapotDatePlace(
+          item.override?.printMeta?.datePlace,
+          kopSettings?.sd?.city || "Semarang",
+          kopSettings?.sd?.signatureDate
+        ),
         waliKelasName: defaultWali,
         kepsekName: defaultKepsek,
         catatanWali: item.override?.printMeta?.catatanWali || printCatatanWali,
@@ -664,7 +673,13 @@ export default function RapotSDPage() {
   const handleOpenPrint = (item: SDStudentReportSummary) => {
     setSelectedStudentReport(item);
     const meta = item.override?.printMeta;
-    setPrintDatePlace(resolveRapotDatePlace(meta?.datePlace));
+    setPrintDatePlace(
+      resolveRapotDatePlace(
+        meta?.datePlace,
+        kopSettings?.sd?.city || "Semarang",
+        kopSettings?.sd?.signatureDate
+      )
+    );
     setPrintWaliKelasName(
       resolveSDWaliKelasName(
         meta?.waliKelasName || (user?.role === "wali_kelas" ? user.name : DEFAULT_SD_WALI_KELAS_NAME)
@@ -1476,12 +1491,27 @@ export default function RapotSDPage() {
                   <label className="block text-[11px] font-semibold text-m3-onSurface mb-1">
                     Tempat &amp; Tanggal TTD
                   </label>
-                  <input
-                    type="text"
-                    value={printDatePlace}
-                    onChange={(e) => setPrintDatePlace(e.target.value)}
-                    className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
-                  />
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={printDatePlace}
+                      onChange={(e) => setPrintDatePlace(e.target.value)}
+                      className="flex-1 min-w-0 min-h-[38px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
+                    />
+                    <input
+                      type="date"
+                      aria-label="Pilih tanggal TTD SD dari kalender"
+                      title="Pilih tanggal TTD dari kalender"
+                      onChange={(e) => {
+                        const formatted = formatRapotDatePlaceFromISO(
+                          e.target.value,
+                          kopSettings?.sd?.city || "Semarang"
+                        );
+                        if (formatted) setPrintDatePlace(formatted);
+                      }}
+                      className="w-[40px] shrink-0 min-h-[38px] px-1 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-xs cursor-pointer"
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-m3-onSurface mb-1">
@@ -1907,7 +1937,12 @@ export default function RapotSDPage() {
         initialSettings={kopSettings}
         defaultUnit="sd"
         onClose={() => setIsKopModalOpen(false)}
-        onSaved={(updated) => setKopSettings(updated)}
+        onSaved={(updated) => {
+          setKopSettings(updated);
+          setPrintDatePlace(
+            resolveRapotDatePlace("", updated.sd.city || "Semarang", updated.sd.signatureDate)
+          );
+        }}
       />
     </div>
   );

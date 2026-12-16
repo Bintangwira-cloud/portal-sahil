@@ -620,6 +620,7 @@ export interface RapotKopUnitConfig {
   city?: string;
   principalTitle?: string;
   principalName?: string;
+  signatureDate?: string;
 }
 
 export type RapotKopSettings = Record<RapotKopUnitKey, RapotKopUnitConfig> & {

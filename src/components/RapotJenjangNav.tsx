@@ -220,10 +220,10 @@ export default function RapotJenjangNav({ active, onEditKop }: RapotJenjangNavPr
           type="button"
           onClick={onEditKop}
           className="shrink-0 min-h-[44px] flex items-center justify-center gap-2 px-3.5 py-2 sm:py-2.5 rounded-xl bg-m3-surface hover:bg-m3-surfaceContainer text-m3-onSurface border border-m3-outline font-semibold text-xs sm:text-sm transition-colors shadow-m3-1 cursor-pointer whitespace-nowrap"
-          title="Pengaturan Umum Sekolah (Kop, Nama Yayasan/Sekolah, Alamat, Kepala Sekolah)"
+          title="Pengaturan Umum Sekolah (Kop, Alamat, Kepala Sekolah, & Tanggal TTD Rapot)"
         >
           <Building2 className="w-4 h-4 shrink-0" />
-          <span>Edit Kop &amp; Alamat Sekolah</span>
+          <span>Edit Kop &amp; Tanggal TTD</span>
         </button>
       )}
     </div>

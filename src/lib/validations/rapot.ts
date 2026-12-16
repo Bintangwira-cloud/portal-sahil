@@ -95,6 +95,7 @@ export const rapotKopUnitSchema = z.object({
   city: z.string().max(80).optional().default(""),
   principalTitle: z.string().max(120).optional().default(""),
   principalName: z.string().max(120).optional().default(""),
+  signatureDate: z.string().trim().regex(/^$|^\d{4}-\d{2}-\d{2}$/, "Format tanggal TTD rapot harus YYYY-MM-DD").optional().default(""),
 });
 
 export const rapotKopSettingsSchema = z.object({

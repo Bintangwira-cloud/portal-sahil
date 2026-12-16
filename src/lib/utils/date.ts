@@ -109,15 +109,42 @@ const LEGACY_RAPOT_DATES = new Set([
 ]);
 
 export function getTodayRapotDatePlace(city = "Semarang"): string {
-  return `${city}, ${formatIndonesianDate()}`;
+  const cleanCity = (city || "Semarang").trim() || "Semarang";
+  return `${cleanCity}, ${formatIndonesianDate()}`;
 }
 
-export function resolveRapotDatePlace(saved?: string, city = "Semarang"): string {
+export function formatRapotDatePlaceFromISO(isoDate?: string, city = "Semarang"): string {
+  const trimmed = (isoDate || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return "";
+  const cleanCity = (city || "Semarang").trim() || "Semarang";
+  return `${cleanCity}, ${formatIndonesianDate(trimmed)}`;
+}
+
+export function resolveRapotDatePlace(
+  saved?: string,
+  city = "Semarang",
+  unitSignatureDate?: string
+): string {
+  const configured = formatRapotDatePlaceFromISO(unitSignatureDate, city);
+  if (configured) return configured;
+
   const trimmed = (saved || "").trim();
   if (!trimmed || LEGACY_RAPOT_DATES.has(trimmed.toLowerCase())) {
     return getTodayRapotDatePlace(city);
   }
   return trimmed;
+}
+
+export function resolveTKReportDate(saved?: string, unitSignatureDate?: string): string {
+  const unitTrimmed = (unitSignatureDate || "").trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(unitTrimmed)) {
+    return unitTrimmed;
+  }
+  const savedTrimmed = (saved || "").trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(savedTrimmed)) {
+    return savedTrimmed;
+  }
+  return getWIBDateString();
 }
 
 export function formatIndonesianDateWithDay(input?: Date | number | string): string {

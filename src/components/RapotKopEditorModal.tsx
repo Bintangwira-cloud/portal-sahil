@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Building2, Copy, Loader2, Save, X } from "lucide-react";
+import { Building2, Calendar, Copy, Loader2, Save, X } from "lucide-react";
 import { RapotKopSettings, RapotKopUnitConfig, RapotKopUnitKey } from "@/types";
 import {
   DEFAULT_RAPOT_KOP_SETTINGS,
   RAPOT_KOP_UNITS,
   normalizeRapotKopSettings,
 } from "@/lib/utils/rapot-kop";
+import { formatRapotDatePlaceFromISO, getTodayRapotDatePlace } from "@/lib/utils/date";
 import { saveRapotKopSettingsAction } from "@/app/actions/rapot-actions";
 
 interface RapotKopEditorModalProps {
@@ -102,6 +103,21 @@ export function RapotKopEditorModal({
     );
   };
 
+  const handleApplySignatureDateToAll = () => {
+    const sharedDate = (formState[activeUnit].signatureDate || "").trim();
+    setFormState((prev) => ({
+      sd: { ...prev.sd, signatureDate: sharedDate },
+      tk: { ...prev.tk, signatureDate: sharedDate },
+      sma: { ...prev.sma, signatureDate: sharedDate },
+      mti: { ...prev.mti, signatureDate: sharedDate },
+    }));
+    setInfoMsg(
+      sharedDate
+        ? "Tanggal TTD rapot dari tab aktif telah disamakan ke seluruh jenjang (SD, TK, SMA, MTI)."
+        : "Tanggal TTD rapot di seluruh jenjang (SD, TK, SMA, MTI) diatur otomatis mengikuti hari ini."
+    );
+  };
+
   const handleResetUnit = () => {
     setFormState((prev) => ({
       ...prev,
@@ -154,7 +170,7 @@ export function RapotKopEditorModal({
             </div>
             <div className="min-w-0">
               <h2 id="rapot-kop-editor-title" className="text-base font-bold truncate">
-                Edit Kop &amp; Identitas Sekolah Rapot
+                Edit Kop, Identitas &amp; Tanggal TTD Rapot
               </h2>
               <p className="text-xs text-white/80 truncate">
                 Berlaku untuk cetak &amp; pratinjau rapot SD, TK, SMA, dan MTI
@@ -304,6 +320,48 @@ export function RapotKopEditorModal({
                   placeholder="Contoh: Semarang"
                   className="w-full px-3 py-2 bg-m3-surfaceLow border border-m3-outline rounded-xl text-base sm:text-xs text-m3-onSurface outline-none focus:border-m3-primary"
                 />
+              </div>
+
+              <div className="sm:col-span-2 p-3.5 rounded-xl bg-m3-surfaceLow border border-m3-outline space-y-2.5">
+                <label
+                  htmlFor={`signature-date-${activeUnit}`}
+                  className="font-semibold text-m3-onSurface flex items-center gap-1.5"
+                >
+                  <Calendar className="w-3.5 h-3.5 text-m3-secondary shrink-0" />
+                  <span>
+                    Tanggal TTD Rapot ({RAPOT_KOP_UNITS.find((u) => u.key === activeUnit)?.shortLabel})
+                  </span>
+                </label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    id={`signature-date-${activeUnit}`}
+                    type="date"
+                    value={currentUnit.signatureDate || ""}
+                    onChange={(e) => updateField("signatureDate", e.target.value)}
+                    className="min-h-[40px] px-3 py-1.5 bg-m3-surface border border-m3-outline rounded-xl text-base sm:text-xs text-m3-onSurface tabular-nums outline-none focus:border-m3-primary"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => updateField("signatureDate", "")}
+                    className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-m3-surface border border-m3-outline text-m3-onSurfaceVariant hover:text-m3-onSurface hover:bg-m3-surfaceContainer cursor-pointer"
+                  >
+                    Otomatis Hari Ini
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleApplySignatureDateToAll}
+                    className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-m3-primaryContainer text-m3-onPrimaryContainer hover:opacity-90 flex items-center gap-1.5 cursor-pointer"
+                    title="Terapkan tanggal TTD jenjang ini ke SD, TK, SMA, dan MTI"
+                  >
+                    <Copy className="w-3.5 h-3.5 shrink-0" />
+                    <span>Samakan ke Semua Jenjang</span>
+                  </button>
+                </div>
+                <p className="text-[11px] text-m3-onSurfaceVariant">
+                  {(currentUnit.signatureDate || "").trim()
+                    ? `Tampilan cetak: ${formatRapotDatePlaceFromISO(currentUnit.signatureDate, currentUnit.city || "Semarang")}`
+                    : `Kosong = otomatis mengikuti tanggal hari ini (${getTodayRapotDatePlace(currentUnit.city || "Semarang")}).`}
+                </p>
               </div>
 
               <div className="sm:col-span-2">

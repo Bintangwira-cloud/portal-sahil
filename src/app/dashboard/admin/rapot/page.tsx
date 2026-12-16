@@ -39,7 +39,12 @@ import {
   parseSubjectAndBook,
   getDiniyahPredicate
 } from "@/lib/constants";
-import { getWIBDateString, getTodayRapotDatePlace, resolveRapotDatePlace } from "@/lib/utils/date";
+import {
+  getWIBDateString,
+  getTodayRapotDatePlace,
+  resolveRapotDatePlace,
+  formatRapotDatePlaceFromISO,
+} from "@/lib/utils/date";
 import {
   calculateAttendancePercentage,
   aggregateStudentAttendanceByDate,
@@ -813,7 +818,7 @@ export default function AdminRapotPage() {
       { desc: "Tahsin & Tilawah Al-Qur'an (Tajwid Terapan)", score: "92", predicate: "Mumtaz" },
     ];
 
-    const unitKop = resolveRapotKopUnit(kopSettings, item.student.category || selectedCategory);
+    const unitKop = resolveRapotKopUnit(kopSettings, isMtiStudent ? "mti" : "sma");
     setEditingDiniyahReport({
       student: {
         id: item.student.id,
@@ -863,7 +868,7 @@ export default function AdminRapotPage() {
         semester: meta?.semester || "Semester 6",
         angkatan: meta?.angkatan || defaultAngkatan,
         academicYear: meta?.academicYear || "2025/2026",
-        datePlace: resolveRapotDatePlace(meta?.datePlace),
+        datePlace: resolveRapotDatePlace(meta?.datePlace, unitKop.city || "Semarang", unitKop.signatureDate),
         pembinaName: meta?.pembinaName || "Ustadz Abu Utsman Arifin",
         mudirName: resolveDiniyahPrincipalName(item.student, meta?.mudirName, unitKop.principalName),
         adabStatus: meta?.adabStatus || "Baik",
@@ -881,12 +886,12 @@ export default function AdminRapotPage() {
     const defaultAngkatan = inferAngkatanFromClass(item.student.className);
     const meta = item.override?.printMeta;
 
+    const unitKop = resolveRapotKopUnit(kopSettings, isMtiStudent ? "mti" : "sma");
     setPrintProgram(meta?.program || "Non Reguler");
     setPrintSemester(meta?.semester || "Semester 6");
     setPrintAngkatan(meta?.angkatan || defaultAngkatan);
     setPrintAcademicYear(meta?.academicYear || "2025/2026");
-    setPrintDatePlace(resolveRapotDatePlace(meta?.datePlace));
-    const unitKop = resolveRapotKopUnit(kopSettings, item.student.category || selectedCategory);
+    setPrintDatePlace(resolveRapotDatePlace(meta?.datePlace, unitKop.city || "Semarang", unitKop.signatureDate));
     setPrintPembinaName(meta?.pembinaName || "Ustadz Abu Utsman Arifin");
     setPrintMudirName(resolveDiniyahPrincipalName(item.student, meta?.mudirName, unitKop.principalName));
     setPrintAdabStatus(meta?.adabStatus || "Baik");
@@ -1787,12 +1792,31 @@ export default function AdminRapotPage() {
 
               <div>
                 <label className="font-semibold text-m3-onSurface block mb-1">Tempat &amp; Tanggal:</label>
-                <input
-                  type="text"
-                  value={printDatePlace}
-                  onChange={e => setPrintDatePlace(e.target.value)}
-                  className="w-full min-h-[44px] px-2.5 py-1.5 text-base sm:text-xs border border-m3-outline rounded-lg bg-m3-surface text-m3-onSurface"
-                />
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    value={printDatePlace}
+                    onChange={e => setPrintDatePlace(e.target.value)}
+                    className="flex-1 min-w-0 min-h-[44px] px-2.5 py-1.5 text-base sm:text-xs border border-m3-outline rounded-lg bg-m3-surface text-m3-onSurface"
+                  />
+                  <input
+                    type="date"
+                    aria-label="Pilih tanggal kalender untuk TTD rapot"
+                    title="Pilih tanggal TTD dari kalender"
+                    onChange={(e) => {
+                      const activeUnitKop = resolveRapotKopUnit(
+                        kopSettings,
+                        isMtiReportStudent(selectedStudentReport.student) ? "mti" : "sma"
+                      );
+                      const formatted = formatRapotDatePlaceFromISO(
+                        e.target.value,
+                        activeUnitKop.city || "Semarang"
+                      );
+                      if (formatted) setPrintDatePlace(formatted);
+                    }}
+                    className="w-[42px] shrink-0 min-h-[44px] px-1.5 py-1.5 text-xs border border-m3-outline rounded-lg bg-m3-surface text-m3-onSurface cursor-pointer"
+                  />
+                </div>
               </div>
 
               <div>
@@ -2538,7 +2562,14 @@ export default function AdminRapotPage() {
         initialSettings={kopSettings}
         defaultUnit={selectedCategory === "SMA" ? "sma" : "mti"}
         onClose={() => setIsKopModalOpen(false)}
-        onSaved={(updated) => setKopSettings(updated)}
+        onSaved={(updated) => {
+          setKopSettings(updated);
+          if (selectedStudentReport) {
+            const unitKey = isMtiReportStudent(selectedStudentReport.student) ? "mti" : "sma";
+            const unitCfg = updated[unitKey];
+            setPrintDatePlace(resolveRapotDatePlace("", unitCfg.city || "Semarang", unitCfg.signatureDate));
+          }
+        }}
       />
     </div>
   );

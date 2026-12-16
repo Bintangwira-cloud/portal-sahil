@@ -7,6 +7,29 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [16 Desember 2026 - Rilis 42] Kustomisasi Tanggal TTD Semua Rapot (SD, TK, SMA, & MTI)
+**Target Audiens**: Admin Akademik, Kepala Sekolah, Wali Kelas, & Asatidzah (SD, TK, SMA, & MTI)  
+**Kategori**: Pengaturan Tanggal Pengesahan Rapot Terpusat
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Kepala Sekolah, Wali Kelas, Asatidzah, dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, kini Admin dapat **mengatur tanggal tanda tangan (TTD) setiap rapot secara langsung** untuk seluruh jenjang (**SD**, **TK**, **SMA**, dan **MTI**) dari satu form terpusat:
+
+📅 *KUSTOMISASI TANGGAL TTD SETIAP RAPOT* 📅
+1. **Form Terpusat per Jenjang (`Edit Kop & Tanggal TTD`)**: Buka menu *Buku Rapot*, klik tombol **Edit Kop & Tanggal TTD**, pilih tab jenjang (`SD`, `TK / PAUD`, `SMA`, atau `MTI`), lalu pilih **Tanggal TTD Rapot** lewat kalender.
+2. **Samakan ke Semua Jenjang / Otomatis Hari Ini**: Tersedia tombol **Samakan ke Semua Jenjang** jika tanggal pembagian rapot serentak, atau tombol **Otomatis Hari Ini** agar tanggal TTD otomatis mengikuti hari cetak.
+3. **Pemilih Kalender Cepat di Pratinjau Cetak**: Saat membuka *Pratinjau Cetak* tiap santri (panel *Atur Cetak*), kini juga tersedia pemilih tanggal kalender di samping kolom *Tempat & Tanggal TTD* untuk penyesuaian per siswa bila diperlukan.
+
+Silakan di-refresh halaman Portal Belajar Sahil (`Ctrl+F5` atau tarik ke bawah di HP) untuk mencoba pengaturannya.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [16 Desember 2026 - Rilis 41] Penambahan Margin Kop 1 cm & Penyeimbangan Spasi Atas-Bawah Tabel Rapot SD (Tetap 2 Lembar A4)
 **Target Audiens**: Kepala Sekolah, Wali Kelas, & Tim Admin SD Sahabat Ilmu  
 **Kategori**: Presisi Margin Cetak 1 cm & Keseimbangan Spasi Vertikal PDF Rapot SD
@@ -2180,6 +2203,13 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 ## 🛠️ RIWAYAT LOG TEKNIS PEMBARUAN (CHANGELOG)
 
 ### [2026-12-16]
+#### Ditambahkan (Added)
+- **Form Kustomisasi Tanggal TTD Semua Rapot (`src/types/index.ts`, `src/lib/validations/rapot.ts`, `src/lib/utils/rapot-kop.ts`, `src/lib/utils/date.ts`, `src/components/RapotKopEditorModal.tsx`, `src/components/RapotJenjangNav.tsx`, `src/app/dashboard/admin/rapot/page.tsx`, `src/app/dashboard/guru/rapot-sd/page.tsx`, `src/app/dashboard/guru/rapot-tk/page.tsx`)**:
+  - Menambahkan field `signatureDate?: string` (ISO `YYYY-MM-DD`) pada `RapotKopUnitConfig` dan `rapotKopUnitSchema` (`settings/rapot_kop`) beserta default `""` di `DEFAULT_RAPOT_KOP_SETTINGS`.
+  - Menambahkan helper `formatRapotDatePlaceFromISO()` dan `resolveTKReportDate()` serta memperbarui `resolveRapotDatePlace()` di `src/lib/utils/date.ts` agar memprioritaskan `signatureDate` konfigurasi admin per jenjang (dan fallback ke override/hari ini WIB bila kosong).
+  - Menambahkan bagian *Tanggal TTD Rapot* pada `RapotKopEditorModal` dengan date picker, tombol *Otomatis Hari Ini*, tombol *Samakan ke Semua Jenjang*, serta live preview cetak; memperbarui label tombol di `RapotJenjangNav` menjadi `Edit Kop & Tanggal TTD`.
+  - Menghubungkan `signatureDate` ke `admin/rapot` (SMA & MTI), `guru/rapot-sd`, dan `guru/rapot-tk` (editor, pratinjau cetak, dan sinkronisasi instan saat modal disimpan), sekaligus menambahkan pemilih tanggal kalender cepat pada panel *Atur Cetak* di SD dan SMA/MTI.
+
 #### Diperbaiki & Diperkuat (Fixed & Enhanced)
 - **Perbaikan Tampilan Pratinjau Cetak Rapot di HP (`src/components/ResponsiveA4Preview.tsx`, `src/app/dashboard/guru/rapot-sd/page.tsx`, `src/app/dashboard/admin/rapot/page.tsx`, `src/app/dashboard/guru/rapot-tk/page.tsx`)**:
   - Mengubah modal pratinjau cetak seluruh jenjang (SD, Diniyyah/SMA/MTI, dan TK) menjadi layar penuh di ponsel (`h-[100dvh] rounded-none border-0`) dengan toolbar ringkas satu baris aksi yang dapat digeser (`overflow-x-auto`) dan tombol tutup di pojok kanan atas.
