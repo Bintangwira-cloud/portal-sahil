@@ -2,11 +2,13 @@
 
 import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
 import Link from "next/link";
-import { BookOpen, GraduationCap, Baby, Building2 } from "lucide-react";
+import { BookOpen, GraduationCap, Baby, Building2, School } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
+export type RapotJenjangTab = "tk" | "sd" | "sma" | "diniyah";
+
 interface RapotJenjangNavProps {
-  active: "diniyah" | "sd" | "tk";
+  active: RapotJenjangTab;
   onEditKop?: () => void;
 }
 
@@ -15,20 +17,20 @@ export default function RapotJenjangNav({ active, onEditKop }: RapotJenjangNavPr
   const canEditKop = Boolean(onEditKop && user?.role === "admin");
   const tabs = [
     {
-      id: "diniyah" as const,
-      label: "Rapot Diniyyah",
-      shortLabel: "Diniyyah",
-      badge: "SMA & MTI",
-      href: "/dashboard/admin/rapot",
-      icon: GraduationCap,
-      activeIconBg: "bg-m3-surfaceLow text-m3-onSurface border border-m3-outline shadow-m3-1",
-      activeBadge: "bg-m3-surfaceLow text-m3-onSurfaceVariant border-m3-outline/80",
+      id: "tk" as const,
+      label: "Rapot TK",
+      shortLabel: "TK",
+      badge: "PAUD",
+      href: "/dashboard/guru/rapot-tk",
+      icon: Baby,
+      activeIconBg: "bg-m3-secondaryContainer text-m3-onSecondaryContainer shadow-m3-1",
+      activeBadge: "bg-m3-secondaryContainer/70 text-m3-onSecondaryContainer border-m3-outline/40",
       inactiveIconBg: "bg-m3-surface/80 text-m3-onSurfaceVariant border border-m3-outline/60 group-hover:text-m3-onSurface"
     },
     {
       id: "sd" as const,
       label: "Rapot SD",
-      shortLabel: "SD Sahil",
+      shortLabel: "SD",
       badge: "Kelas 1 - 6",
       href: "/dashboard/guru/rapot-sd",
       icon: BookOpen,
@@ -37,19 +39,30 @@ export default function RapotJenjangNav({ active, onEditKop }: RapotJenjangNavPr
       inactiveIconBg: "bg-m3-surface/80 text-m3-onSurfaceVariant border border-m3-outline/60 group-hover:text-m3-onSurface"
     },
     {
-      id: "tk" as const,
-      label: "Rapot TK",
-      shortLabel: "TK Islam",
-      badge: "PAUD",
-      href: "/dashboard/guru/rapot-tk",
-      icon: Baby,
-      activeIconBg: "bg-m3-secondaryContainer text-m3-onSecondaryContainer shadow-m3-1",
-      activeBadge: "bg-m3-secondaryContainer/70 text-m3-onSecondaryContainer border-m3-outline/40",
+      id: "sma" as const,
+      label: "Rapot SMA",
+      shortLabel: "SMA",
+      badge: "Kelas 1 - 3",
+      href: "/dashboard/admin/rapot?jenjang=sma",
+      icon: School,
+      activeIconBg: "bg-m3-tertiaryContainer text-m3-onTertiaryContainer shadow-m3-1",
+      activeBadge: "bg-m3-tertiaryContainer/70 text-m3-onTertiaryContainer border-m3-outline/40",
+      inactiveIconBg: "bg-m3-surface/80 text-m3-onSurfaceVariant border border-m3-outline/60 group-hover:text-m3-onSurface"
+    },
+    {
+      id: "diniyah" as const,
+      label: "Rapot Diniyyah",
+      shortLabel: "Diniyyah",
+      badge: "MTI & Marwah",
+      href: "/dashboard/admin/rapot?jenjang=diniyah",
+      icon: GraduationCap,
+      activeIconBg: "bg-m3-surfaceLow text-m3-onSurface border border-m3-outline shadow-m3-1",
+      activeBadge: "bg-m3-surfaceLow text-m3-onSurfaceVariant border-m3-outline/80",
       inactiveIconBg: "bg-m3-surface/80 text-m3-onSurfaceVariant border border-m3-outline/60 group-hover:text-m3-onSurface"
     }
   ];
 
-  const [currentActive, setCurrentActive] = useState<"diniyah" | "sd" | "tk">(active);
+  const [currentActive, setCurrentActive] = useState<RapotJenjangTab>(active);
   const [pillStyle, setPillStyle] = useState({
     left: 0,
     width: 0,

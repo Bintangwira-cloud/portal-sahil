@@ -1179,12 +1179,13 @@ export default function DiniyahReportEditorModal({
                     </div>
                     <div>
                       <label className="block font-bold text-m3-onSurface mb-1.5">
-                        Angkatan / Kelas
+                        {isMtiStudent ? "Angkatan" : "Kelas"}
                       </label>
                       <input
                         type="text"
                         value={printMeta.angkatan}
                         onChange={(e) => setPrintMeta((p) => ({ ...p, angkatan: e.target.value }))}
+                        placeholder={isMtiStudent ? "Angkatan 5" : "Kelas 1"}
                         className="w-full min-h-[44px] px-3 bg-m3-surfaceLow border border-m3-outline rounded-xl text-[#172B3A] dark:text-white"
                       />
                     </div>

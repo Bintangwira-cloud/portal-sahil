@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { Suspense, useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { getCachedRapotDatasetAction } from "@/app/actions/cached-data-actions";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -136,8 +137,10 @@ interface StudentReportSummary {
   override?: DiniyahReportOverride | null;
 }
 
-export default function AdminRapotPage() {
+function AdminRapotPageContent() {
   const { user } = useAuth();
+  const searchParams = useSearchParams();
+  const isSmaMode = (searchParams.get("jenjang") || "").toLowerCase() === "sma";
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -150,10 +153,15 @@ export default function AdminRapotPage() {
   const [allSchedules, setAllSchedules] = useState<ScheduleDocLike[]>([]);
   const [diniyahOverridesMap, setDiniyahOverridesMap] = useState<Record<string, DiniyahReportOverride>>({});
 
-  // Filter & Search (Default focus to DINIYAH: SMA & MTI)
+  // Filter & Search (Dipisah antara tab Rapot SMA dan Rapot Diniyyah MTI & Marwah)
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("DINIYAH_ALL");
+  const [selectedCategory, setSelectedCategory] = useState<string>(isSmaMode ? "SMA" : "MTI_ALL");
   const [selectedClass, setSelectedClass] = useState<string>("all");
+
+  useEffect(() => {
+    setSelectedCategory(isSmaMode ? "SMA" : "MTI_ALL");
+    setSelectedClass("all");
+  }, [isSmaMode]);
   const [sortBy, setSortBy] = useState<"name" | "grade_desc" | "grade_asc" | "att_asc">("grade_desc");
 
   // Detail & Print Modals
@@ -694,8 +702,15 @@ export default function AdminRapotPage() {
     let list = [...reportsData];
 
     // Filter Jenjang
-    if (selectedCategory === "DINIYAH_ALL") {
-      // Default: Only SMA, MTI, Marwah (Ignore TK & SD by default)
+    if (selectedCategory === "MTI_ALL") {
+      list = list.filter(item => {
+        const cat = (item.student.category || "").toUpperCase();
+        const cls = (item.student.className || "").toUpperCase();
+        const isSma = cat.includes("SMA") || cls.includes("SMA");
+        return !isSma && (cat.includes("MTI") || cls.includes("MTI") || cat.includes("MARWAH") || cls.includes("MARWAH"));
+      });
+    } else if (selectedCategory === "DINIYAH_ALL") {
+      // Fallback: SMA, MTI, Marwah (Ignore TK & SD)
       list = list.filter(item => {
         const cat = (item.student.category || "").toUpperCase();
         const cls = (item.student.className || "").toUpperCase();
@@ -802,6 +817,20 @@ export default function AdminRapotPage() {
     return "Angkatan 1";
   };
 
+  const resolveSmaClassLabel = (className: string, saved?: string): string => {
+    const cls = className || "";
+    const inferred = cls.includes("Kelas 3")
+      ? "Kelas 3"
+      : cls.includes("Kelas 2")
+        ? "Kelas 2"
+        : "Kelas 1";
+    const trimmed = (saved || "").trim();
+    if (!trimmed || /^angkatan\s+[123]$/i.test(trimmed)) {
+      return inferred;
+    }
+    return trimmed;
+  };
+
   // Open Detail Modal
   const handleOpenDetail = (item: StudentReportSummary) => {
     setSelectedStudentReport(item);
@@ -866,7 +895,9 @@ export default function AdminRapotPage() {
       printMeta: {
         program: meta?.program || "Non Reguler",
         semester: meta?.semester || "Semester 6",
-        angkatan: meta?.angkatan || defaultAngkatan,
+        angkatan: isMtiStudent
+          ? meta?.angkatan || defaultAngkatan
+          : resolveSmaClassLabel(item.student.className, meta?.angkatan),
         academicYear: meta?.academicYear || "2025/2026",
         datePlace: resolveRapotDatePlace(meta?.datePlace, unitKop.city || "Semarang", unitKop.signatureDate),
         pembinaName: meta?.pembinaName || "Ustadz Abu Utsman Arifin",
@@ -889,7 +920,11 @@ export default function AdminRapotPage() {
     const unitKop = resolveRapotKopUnit(kopSettings, isMtiStudent ? "mti" : "sma");
     setPrintProgram(meta?.program || "Non Reguler");
     setPrintSemester(meta?.semester || "Semester 6");
-    setPrintAngkatan(meta?.angkatan || defaultAngkatan);
+    setPrintAngkatan(
+      isMtiStudent
+        ? meta?.angkatan || defaultAngkatan
+        : resolveSmaClassLabel(item.student.className, meta?.angkatan)
+    );
     setPrintAcademicYear(meta?.academicYear || "2025/2026");
     setPrintDatePlace(resolveRapotDatePlace(meta?.datePlace, unitKop.city || "Semarang", unitKop.signatureDate));
     setPrintPembinaName(meta?.pembinaName || "Ustadz Abu Utsman Arifin");
@@ -998,10 +1033,10 @@ export default function AdminRapotPage() {
   return (
     <div className="space-y-6 pb-20">
       {/* ===================================================================== */}
-      {/* JENJANG SWITCHER (DINIYYAH / SD / TK)                                 */}
+      {/* JENJANG SWITCHER (TK / SD / SMA / DINIYYAH)                           */}
       {/* ===================================================================== */}
       <RapotJenjangNav
-        active="diniyah"
+        active={isSmaMode ? "sma" : "diniyah"}
         onEditKop={() => setIsKopModalOpen(true)}
       />
 
@@ -1010,10 +1045,18 @@ export default function AdminRapotPage() {
       {/* ===================================================================== */}
       <SurfaceCard padding="md">
         <PageHeader
-          title="Buku Rapot Diniyyah (SMA & MTI)"
-          subtitle="Evaluasi capaian kurikulum syar'i Diniyyah Yayasan Islam Sahabat Sunnah."
+          title={isSmaMode ? "Buku Rapot SMA Sahabat Ilmu" : "Buku Rapot Diniyyah (MTI & Marwah)"}
+          subtitle={
+            isSmaMode
+              ? "Evaluasi capaian kurikulum Diniyyah & Tahfidz SMA Sahabat Ilmu."
+              : "Evaluasi capaian kurikulum syar'i Ma'had Ta'shil Ilmu & Marwah."
+          }
           icon={<FileText className="w-5 h-5" />}
-          badge={<StatusBadge variant="neutral">Rapot Nilai Diniyyah Sahil</StatusBadge>}
+          badge={
+            <StatusBadge variant="neutral">
+              {isSmaMode ? "Rapot Nilai SMA Sahil" : "Rapot Nilai Diniyyah Sahil"}
+            </StatusBadge>
+          }
           actions={
             <>
               <button
@@ -1144,32 +1187,48 @@ export default function AdminRapotPage() {
             />
           </div>
 
-          {/* Filter Jenjang Diniyah */}
+          {/* Filter Jenjang */}
           <div>
-            <select
-              value={selectedCategory}
-              onChange={e => {
-                setSelectedCategory(e.target.value);
-                setSelectedClass("all");
-              }}
-              className="w-full px-3.5 py-2.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-base sm:text-sm text-m3-onSurface focus:outline-none focus:ring-2 focus:ring-m3-primary"
-            >
-              <option value="DINIYAH_ALL">Semua Diniyyah (MTI &amp; SMA)</option>
-              <option value="MTI">Jenjang MTI (Ma&apos;had Ta&apos;shil Ilmu)</option>
-              <option value="SMA">Jenjang SMA Sahabat Ilmu</option>
-              <option value="Marwah">Jenjang Marwah (Kuttab/Paralel)</option>
-            </select>
+            {isSmaMode ? (
+              <select
+                value={selectedCategory}
+                onChange={e => {
+                  setSelectedCategory(e.target.value);
+                  setSelectedClass("all");
+                }}
+                className="w-full px-3.5 py-2.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-base sm:text-sm text-m3-onSurface focus:outline-none focus:ring-2 focus:ring-m3-primary"
+              >
+                <option value="SMA">Jenjang SMA Sahabat Ilmu (Kelas 1–3)</option>
+              </select>
+            ) : (
+              <select
+                value={selectedCategory}
+                onChange={e => {
+                  setSelectedCategory(e.target.value);
+                  setSelectedClass("all");
+                }}
+                className="w-full px-3.5 py-2.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-base sm:text-sm text-m3-onSurface focus:outline-none focus:ring-2 focus:ring-m3-primary"
+              >
+                <option value="MTI_ALL">Semua Diniyyah (MTI &amp; Marwah)</option>
+                <option value="MTI">Jenjang MTI (Ma&apos;had Ta&apos;shil Ilmu)</option>
+                <option value="Marwah">Jenjang Marwah (Kuttab/Paralel)</option>
+              </select>
+            )}
           </div>
 
-          {/* Filter Kelas */}
+          {/* Filter Kelas / Angkatan */}
           <div>
             <select
               value={selectedClass}
               onChange={e => setSelectedClass(e.target.value)}
               className="w-full px-3.5 py-2.5 bg-m3-surfaceLow border border-m3-outline rounded-xl text-base sm:text-sm text-m3-onSurface focus:outline-none focus:ring-2 focus:ring-m3-primary"
             >
-              <option value="all">Semua Angkatan / Kelas</option>
-              {KELAS_ANGKATAN.filter(cls => !cls.includes("SD") && !cls.includes("TK")).map(cls => (
+              <option value="all">{isSmaMode ? "Semua Kelas SMA" : "Semua Angkatan / Program"}</option>
+              {KELAS_ANGKATAN.filter(cls =>
+                isSmaMode
+                  ? cls.includes("SMA")
+                  : !cls.includes("SD") && !cls.includes("TK") && !cls.includes("SMA")
+              ).map(cls => (
                 <option key={cls} value={cls}>
                   {cls}
                 </option>
@@ -1763,7 +1822,9 @@ export default function AdminRapotPage() {
               </div>
 
               <div>
-                <label className="font-semibold text-m3-onSurface block mb-1">Semester &amp; Angkatan:</label>
+                <label className="font-semibold text-m3-onSurface block mb-1">
+                  {isMtiReportStudent(selectedStudentReport.student) ? "Semester & Angkatan:" : "Semester & Kelas:"}
+                </label>
                 <div className="flex gap-1.5">
                   <input
                     type="text"
@@ -2229,7 +2290,7 @@ export default function AdminRapotPage() {
                             <span className="font-bold text-slate-900">{printSemester}</span>
                           </div>
                           <div className="flex">
-                            <span className="w-28 text-slate-500 font-medium">Angkatan</span>
+                            <span className="w-28 text-slate-500 font-medium">Kelas</span>
                             <span className="w-4 text-center">:</span>
                             <span className="font-bold text-slate-900">{printAngkatan}</span>
                           </div>
@@ -2560,7 +2621,7 @@ export default function AdminRapotPage() {
       <RapotKopEditorModal
         isOpen={isKopModalOpen}
         initialSettings={kopSettings}
-        defaultUnit={selectedCategory === "SMA" ? "sma" : "mti"}
+        defaultUnit={isSmaMode ? "sma" : "mti"}
         onClose={() => setIsKopModalOpen(false)}
         onSaved={(updated) => {
           setKopSettings(updated);
@@ -2572,5 +2633,13 @@ export default function AdminRapotPage() {
         }}
       />
     </div>
+  );
+}
+
+export default function AdminRapotPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-sm text-m3-onSurfaceVariant">Memuat buku rapot...</div>}>
+      <AdminRapotPageContent />
+    </Suspense>
   );
 }

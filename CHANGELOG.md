@@ -7,6 +7,29 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [16 Desember 2026 - Rilis 44] Pemisahan Tab Rapot SMA & Diniyyah (4 Tab: TK · SD · SMA · Diniyyah) serta Label Kelas 1–3 SMA
+**Target Audiens**: Admin Akademik, Wali Kelas SMA, & Asatidzah MTI / Marwah  
+**Kategori**: Penyederhanaan Navigasi Jenjang Rapot & Penamaan Identitas SMA
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Kepala Sekolah, Wali Kelas, Asatidzah, dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, navigasi halaman **Buku Rapot** kini telah dirapikan menjadi **4 tab terpisah** agar pengelolaan masing-masing jenjang lebih fokus dan tidak bercampur (tanpa mengubah atau memengaruhi data nilai yang sudah diinput di database):
+
+📋 *PEMISAHAN TAB RAPOT SMA & DINIYYAH* 📋
+1. **Urutan 4 Tab Jenjang**: Kini tersedia **Rapot TK · Rapot SD · Rapot SMA · Rapot Diniyyah (MTI & Marwah)** yang terpisah dan langsung memfilter santri sesuai jenjangnya.
+2. **Label "Kelas" (`Kelas 1 / 2 / 3`) Khusus SMA**: Pada cetakan PDF, *Atur Cetak*, dan *Modal Edit Nilai* santri SMA, kolom yang sebelumnya tertulis *Angkatan* kini otomatis tampil sebagai **Kelas** (`Kelas 1`, `Kelas 2`, atau `Kelas 3`).
+3. **Database 100% Aman**: Seluruh nilai dan catatan manual SMA maupun MTI yang sedang dikerjakan tetap tersimpan utuh di tempatnya.
+
+Silakan di-refresh halaman Portal Belajar Sahil (`Ctrl+F5` atau tarik ke bawah di HP) untuk melihat susunan 4 tab barunya.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [16 Desember 2026 - Rilis 43] Perbaikan Cetak & Unduh PDF Rapot SD dan SMA agar Tetap Tepat 2 Halaman A4
 **Target Audiens**: Admin Akademik, Kepala Sekolah, Wali Kelas, & Asatidzah (SD & SMA)  
 **Kategori**: Presisi Paginasi Cetak & Ekspor PDF A4
@@ -2244,6 +2267,10 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
   - Menambahkan tombol sakelar **Pas Layar** vs **Perbesar 100%** khusus layar ponsel/sempit pada `ResponsiveA4Preview` (`print:hidden`, nonaktif otomatis saat `disableScale` / unduh PDF atau `@media print`).
 
 #### Diubah (Changed)
+- **Pemisahan Tab Rapot SMA & Rapot Diniyyah (4 Tab: TK · SD · SMA · Diniyyah) & Label Kelas SMA (`src/components/RapotJenjangNav.tsx`, `src/components/DiniyahReportEditorModal.tsx`, `src/app/dashboard/admin/rapot/page.tsx`)**:
+  - Memperluas `RapotJenjangNav` menjadi 4 tab berurutan (`TK`, `SD`, `SMA`, `Diniyyah`) menggunakan parameter `?jenjang=sma` dan `?jenjang=diniyah` tanpa mengubah koleksi database `diniyah_reports` maupun field tersimpan.
+  - Membungkus `AdminRapotPage` dalam `<Suspense>` untuk `useSearchParams()`, memfilter daftar & opsi kelas otomatis antara `SMA` (`Kelas 1–3`) dan `MTI_ALL` (`MTI & Marwah`), serta menyinkronkan `defaultUnit` pada `RapotKopEditorModal`.
+  - Menambahkan helper `resolveSmaClassLabel()` agar santri SMA otomatis menampilkan label **Kelas** (`Kelas 1` / `Kelas 2` / `Kelas 3`) alih-alih `Angkatan` di cetakan PDF, panel *Atur Cetak*, dan `DiniyahReportEditorModal`, sementara MTI/Marwah tetap menggunakan `Angkatan`.
 - **Margin Kop 1 cm & Penyeimbangan Spasi Atas-Bawah Rapot SD (`src/components/RapotKopHeader.tsx`, `src/app/dashboard/guru/rapot-sd/page.tsx`)**:
   - Menambahkan prop opsional `insetBanner?: boolean` di `RapotKopHeader.tsx` sehingga kop SD dapat mengikuti padding kertas horizontal `10mm` (1 cm) tanpa negative margin `-mx-*` (tanpa memengaruhi layout MTI/TK).
   - Menyeragamkan padding horizontal Halaman 1 & Halaman 2 SD ke `px-[10mm]` (`print:px-[10mm]`), menyeimbangkan spasi vertikal (`pt`/`pb` optis + `align-middle` + `leading-[1.4]`/`1.45` dan `mb-2` pada judul seksi) di kotak identitas dan sel tabel A, B, serta C agar spasi atas-bawah merata tanpa mepet ke garis batas sambil tetap pas dalam 2 lembar A4.
