@@ -7,6 +7,29 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [16 Desember 2026 - Rilis 41] Penambahan Margin Kop 1 cm & Penyeimbangan Spasi Atas-Bawah Tabel Rapot SD (Tetap 2 Lembar A4)
+**Target Audiens**: Kepala Sekolah, Wali Kelas, & Tim Admin SD Sahabat Ilmu  
+**Kategori**: Presisi Margin Cetak 1 cm & Keseimbangan Spasi Vertikal PDF Rapot SD
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Kepala Sekolah, Wali Kelas, dan Tim Admin SD Sahabat Ilmu yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, tata letak cetak & ekspor PDF **Buku Rapot SD** kini telah dirapikan kembali agar lebih proporsional dan nyaman dibaca dalam 2 lembar A4:
+
+📘 *PERAPIHAN MARGIN KOP & SPASI TABEL RAPOT SD* 📘
+1. **Margin Kiri & Kanan 1 cm di Kop Surat**: Kop resmi kini memiliki jarak tepi kertas **1 cm (10mm)** di kiri dan kanan, sejajar rapi dengan tabel di bawahnya di Halaman 1 maupun Halaman 2.
+2. **Spasi Atas-Bawah Teks Lebih Seimbang**: Jarak atas dan bawah (*space before & after*) pada kotak identitas, judul seksi A–F, serta seluruh sel tabel nilai dan pembiasaan adab dibuat seimbang sehingga teks tidak mepet ke garis batas.
+3. **Tetap Pas 2 Lembar A4**: Ukuran huruf tetap terjaga rapi dan seluruh isi Halaman 1 & Halaman 2 tetap tercetak utuh tepat 2 lembar A4.
+
+Silakan di-refresh halaman Buku Rapot SD (`Ctrl+F5` atau tarik ke bawah di HP) lalu coba *Pratinjau Cetak / Unduh PDF*.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [16 Desember 2026 - Rilis 40] Perbaikan Tampilan Pratinjau Cetak Rapot di HP (Full-Screen + Tombol Zoom A4)
 **Target Audiens**: Admin Akademik, Kepala Sekolah, Wali Kelas, & Asatidzah (SD, TK, SMA, & MTI)  
 **Kategori**: Perbaikan Pengalaman Pengguna Mobile
@@ -2164,6 +2187,9 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
   - Menambahkan tombol sakelar **Pas Layar** vs **Perbesar 100%** khusus layar ponsel/sempit pada `ResponsiveA4Preview` (`print:hidden`, nonaktif otomatis saat `disableScale` / unduh PDF atau `@media print`).
 
 #### Diubah (Changed)
+- **Margin Kop 1 cm & Penyeimbangan Spasi Atas-Bawah Rapot SD (`src/components/RapotKopHeader.tsx`, `src/app/dashboard/guru/rapot-sd/page.tsx`)**:
+  - Menambahkan prop opsional `insetBanner?: boolean` di `RapotKopHeader.tsx` sehingga kop SD dapat mengikuti padding kertas horizontal `10mm` (1 cm) tanpa negative margin `-mx-*` (tanpa memengaruhi layout MTI/TK).
+  - Menyeragamkan padding horizontal Halaman 1 & Halaman 2 SD ke `px-[10mm]` (`print:px-[10mm]`), menyeimbangkan spasi vertikal (`pt`/`pb` optis + `align-middle` + `leading-[1.4]`/`1.45` dan `mb-2` pada judul seksi) di kotak identitas dan sel tabel A, B, serta C agar spasi atas-bawah merata tanpa mepet ke garis batas sambil tetap pas dalam 2 lembar A4.
 - **Pembaruan Kop & Logo SD menjadi "Sahabat Ilmu Islamic School" (`public/images/kop-rapot-sd.png`, `src/app/dashboard/guru/rapot-sd/page.tsx`, `src/lib/utils/rapot-kop.ts`, Firestore `settings/rapot_kop`)**:
   - Mengganti `public/images/kop-rapot-sd.png` dengan versi terbaru (`1344x314`) di mana teks logo perisai berbunyi `ISLAMIC SCHOOL` dan judul kop berbunyi `SAHABAT ILMU ISLAMIC SCHOOL`.
   - Menambahkan query `?v=2` pada `bannerImageSrc` (`kop-rapot-sd.png?v=2`) di `guru/rapot-sd/page.tsx` untuk cache-busting, serta memperbarui `DEFAULT_RAPOT_KOP_SETTINGS.sd.schoolName` di `rapot-kop.ts` dan `sd.schoolName` di dokumen Firestore `settings/rapot_kop`.

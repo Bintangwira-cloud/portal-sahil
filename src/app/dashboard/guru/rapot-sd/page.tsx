@@ -1593,8 +1593,8 @@ export default function RapotSDPage() {
                   const groupARows = selectedStudentReport.grades.filter((g) => g.group === "A");
                   const groupBRows = selectedStudentReport.grades.filter((g) => g.group === "B");
                   const isDenseSD = selectedStudentReport.grades.length >= 11;
-                  const cellPad = isDenseSD ? "px-2 py-1" : "px-2.5 py-2";
-                  const tableText = isDenseSD ? "text-[10px] leading-tight" : "text-[11px]";
+                  const cellPad = isDenseSD ? "px-2.5 pt-1.5 pb-2.5" : "px-2.5 pt-2 pb-3";
+                  const tableText = isDenseSD ? "text-[10px] leading-[1.4]" : "text-[11px] leading-[1.45]";
                   const sdKop = resolveRapotKopUnit(kopSettings, "sd");
                   const habituationRows = resolveSDHabituationRows(
                     selectedStudentReport.override?.habituationRows
@@ -1609,20 +1609,21 @@ export default function RapotSDPage() {
                       {/* ===================================================== */}
                       <div
                         id="rapot-sd-page-1"
-                        className="w-full max-w-[210mm] min-h-[1116px] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl pt-5 px-5 pb-2.5 sm:pt-7 sm:px-7 sm:pb-3 flex flex-col justify-between leading-snug print:shadow-none print:rounded-none print:pt-[6mm] print:px-[8mm] print:pb-[2mm] print:min-h-[282mm] print:m-0 print:w-full"
+                        className="w-full max-w-[210mm] min-h-[1116px] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl pt-[7mm] px-[10mm] pb-[4mm] flex flex-col justify-between leading-snug print:shadow-none print:rounded-none print:pt-[6mm] print:px-[10mm] print:pb-[2mm] print:min-h-[282mm] print:m-0 print:w-full"
                         style={{ pageBreakAfter: "always", breakAfter: "page" }}
                       >
-                        <div className="space-y-2.5">
+                        <div className="space-y-3">
                           {/* Kop Surat Resmi */}
                           <RapotKopHeader
                             kop={sdKop}
                             periodLine={`Tahun Ajaran ${academicYear} • Semester ${semLabel}`}
                             bannerImageSrc="/images/kop-rapot-sd.png?v=2"
                             compact={isDenseSD}
+                            insetBanner={true}
                           />
 
                           {/* Identitas Santri */}
-                          <div className="grid grid-cols-2 gap-x-6 gap-y-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-[11px]">
+                          <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 px-4 pt-2 pb-3 bg-slate-50 border border-slate-200 rounded-lg text-[11px] leading-normal">
                             <div className="flex">
                               <span className="w-28 text-slate-500 font-medium">Nama Santri</span>
                               <span className="font-bold text-slate-900">: {selectedStudentReport.student.name}</span>
@@ -1642,30 +1643,30 @@ export default function RapotSDPage() {
                           </div>
 
                           {/* Tabel Capaian Hasil Belajar */}
-                          <div className="space-y-2.5">
+                          <div className="space-y-3">
                             {groupARows.length > 0 && (
                               <div>
-                                <h4 className="text-[11px] font-black uppercase tracking-wide text-slate-800 mb-1">
+                                <h4 className="text-[11px] font-black uppercase tracking-wide text-slate-800 mb-2 leading-normal">
                                   A. Muatan Kurikulum Diniyyah
                                 </h4>
                                 <table className={`w-full table-fixed border-collapse border border-slate-300 text-left ${tableText}`}>
                                   <thead>
                                     <tr className="bg-slate-100 text-slate-800 font-bold border-b border-slate-300">
-                                      <th className={`border border-slate-300 ${cellPad} text-center w-8`}>No</th>
-                                      <th className={`border border-slate-300 ${cellPad} w-[25%]`}>Mata Pelajaran</th>
-                                      <th className={`border border-slate-300 ${cellPad} text-center w-11`}>Nilai</th>
-                                      <th className={`border border-slate-300 ${cellPad} text-center w-24`}>Predikat</th>
-                                      <th className={`border border-slate-300 ${cellPad}`}>Capaian Kompetensi</th>
+                                      <th className={`border border-slate-300 ${cellPad} align-middle text-center w-8`}>No</th>
+                                      <th className={`border border-slate-300 ${cellPad} align-middle w-[25%]`}>Mata Pelajaran</th>
+                                      <th className={`border border-slate-300 ${cellPad} align-middle text-center w-11`}>Nilai</th>
+                                      <th className={`border border-slate-300 ${cellPad} align-middle text-center w-24`}>Predikat</th>
+                                      <th className={`border border-slate-300 ${cellPad} align-middle`}>Capaian Kompetensi</th>
                                     </tr>
                                   </thead>
                                   <tbody>
                                     {groupARows.map((row, idx) => (
                                       <tr key={`${row.subject}_${idx}`} className="border-b border-slate-300">
-                                        <td className={`border border-slate-300 ${cellPad} text-center font-medium`}>{idx + 1}</td>
-                                        <td className={`border border-slate-300 ${cellPad} font-bold break-words`}>{row.subject}</td>
-                                        <td className={`border border-slate-300 ${cellPad} text-center font-black tabular-nums`}>{row.finalScore}</td>
-                                        <td className={`border border-slate-300 ${cellPad} text-center font-semibold break-words`}>{row.predicate}</td>
-                                        <td className={`border border-slate-300 ${cellPad} text-[9.5px] leading-tight text-slate-600 break-words`}>
+                                        <td className={`border border-slate-300 ${cellPad} align-middle text-center font-medium`}>{idx + 1}</td>
+                                        <td className={`border border-slate-300 ${cellPad} align-middle font-bold break-words`}>{row.subject}</td>
+                                        <td className={`border border-slate-300 ${cellPad} align-middle text-center font-black tabular-nums`}>{row.finalScore}</td>
+                                        <td className={`border border-slate-300 ${cellPad} align-middle text-center font-semibold break-words`}>{row.predicate}</td>
+                                        <td className={`border border-slate-300 ${cellPad} align-middle text-[9.5px] leading-[1.45] text-slate-600 break-words`}>
                                           {row.achievementNote}
                                         </td>
                                       </tr>
@@ -1677,27 +1678,27 @@ export default function RapotSDPage() {
 
                             {groupBRows.length > 0 && (
                               <div>
-                                <h4 className="text-[11px] font-black uppercase tracking-wide text-slate-800 mb-1">
+                                <h4 className="text-[11px] font-black uppercase tracking-wide text-slate-800 mb-2 leading-normal">
                                   {groupARows.length > 0 ? "B." : "A."} Muatan Kurikulum Nasional
                                 </h4>
                                 <table className={`w-full table-fixed border-collapse border border-slate-300 text-left ${tableText}`}>
                                   <thead>
                                     <tr className="bg-slate-100 text-slate-800 font-bold border-b border-slate-300">
-                                      <th className={`border border-slate-300 ${cellPad} text-center w-8`}>No</th>
-                                      <th className={`border border-slate-300 ${cellPad} w-[25%]`}>Mata Pelajaran</th>
-                                      <th className={`border border-slate-300 ${cellPad} text-center w-11`}>Nilai</th>
-                                      <th className={`border border-slate-300 ${cellPad} text-center w-24`}>Predikat</th>
-                                      <th className={`border border-slate-300 ${cellPad}`}>Capaian Kompetensi</th>
+                                      <th className={`border border-slate-300 ${cellPad} align-middle text-center w-8`}>No</th>
+                                      <th className={`border border-slate-300 ${cellPad} align-middle w-[25%]`}>Mata Pelajaran</th>
+                                      <th className={`border border-slate-300 ${cellPad} align-middle text-center w-11`}>Nilai</th>
+                                      <th className={`border border-slate-300 ${cellPad} align-middle text-center w-24`}>Predikat</th>
+                                      <th className={`border border-slate-300 ${cellPad} align-middle`}>Capaian Kompetensi</th>
                                     </tr>
                                   </thead>
                                   <tbody>
                                     {groupBRows.map((row, idx) => (
                                       <tr key={`${row.subject}_${idx}`} className="border-b border-slate-300">
-                                        <td className={`border border-slate-300 ${cellPad} text-center font-medium`}>{idx + 1}</td>
-                                        <td className={`border border-slate-300 ${cellPad} font-bold break-words`}>{row.subject}</td>
-                                        <td className={`border border-slate-300 ${cellPad} text-center font-black tabular-nums`}>{row.finalScore}</td>
-                                        <td className={`border border-slate-300 ${cellPad} text-center font-semibold break-words`}>{row.predicate}</td>
-                                        <td className={`border border-slate-300 ${cellPad} text-[9.5px] leading-tight text-slate-600 break-words`}>
+                                        <td className={`border border-slate-300 ${cellPad} align-middle text-center font-medium`}>{idx + 1}</td>
+                                        <td className={`border border-slate-300 ${cellPad} align-middle font-bold break-words`}>{row.subject}</td>
+                                        <td className={`border border-slate-300 ${cellPad} align-middle text-center font-black tabular-nums`}>{row.finalScore}</td>
+                                        <td className={`border border-slate-300 ${cellPad} align-middle text-center font-semibold break-words`}>{row.predicate}</td>
+                                        <td className={`border border-slate-300 ${cellPad} align-middle text-[9.5px] leading-[1.45] text-slate-600 break-words`}>
                                           {row.achievementNote}
                                         </td>
                                       </tr>
@@ -1710,7 +1711,7 @@ export default function RapotSDPage() {
                         </div>
 
                         {/* Ringkasan Rata-Rata Nilai Akhir (Table layout agar vertikal & horizontal presisi di browser maupun PDF html2canvas) */}
-                        <div className="flex-1 flex items-center justify-center py-3">
+                        <div className="flex-1 flex items-center justify-center py-2.5">
                           <div className="w-full rounded-xl bg-slate-50 border border-slate-300 px-6 pt-3 pb-4">
                             <table className="mx-auto border-collapse">
                               <tbody>
@@ -1750,11 +1751,11 @@ export default function RapotSDPage() {
                       {/* ===================================================== */}
                       <div
                         id="rapot-sd-page-2"
-                        className="w-full max-w-[210mm] min-h-[1116px] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl pt-6 px-6 pb-2.5 sm:pt-8 sm:px-8 sm:pb-3 flex flex-col justify-between leading-snug print:shadow-none print:rounded-none print:pt-[5mm] print:px-[6mm] print:pb-[2mm] print:min-h-[282mm] print:m-0 print:w-full"
+                        className="w-full max-w-[210mm] min-h-[1116px] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl pt-[7mm] px-[10mm] pb-[4mm] flex flex-col justify-between leading-snug print:shadow-none print:rounded-none print:pt-[6mm] print:px-[10mm] print:pb-[2mm] print:min-h-[282mm] print:m-0 print:w-full"
                       >
                         <div className="space-y-4">
                           {/* Header Ringkas Konteks Santri di Halaman 2 */}
-                          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-slate-800 text-[11px]">
+                          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-slate-800 text-[11px] leading-normal">
                             <div>
                               <p className="font-black uppercase tracking-wide text-slate-900 text-xs">
                                 Laporan Hasil Belajar Peserta Didik
@@ -1770,26 +1771,26 @@ export default function RapotSDPage() {
                           </div>
 
                           {/* C. Perkembangan Pembiasaan dan Adab */}
-                          <div className="space-y-1.5 print-avoid-break">
+                          <div className="space-y-2 print-avoid-break">
                             <h5 className="font-black text-xs uppercase tracking-wide text-slate-800">
                               C. Perkembangan Pembiasaan dan Adab
                             </h5>
-                            <table className="w-full table-fixed border-collapse border border-slate-300 text-left text-[10.5px]">
+                            <table className="w-full table-fixed border-collapse border border-slate-300 text-left text-[10.5px] leading-[1.4]">
                               <thead>
                                 <tr className="bg-slate-100 text-slate-800 font-bold border-b border-slate-300">
-                                  <th className="border border-slate-300 px-2 py-1.5 text-center w-8">No</th>
-                                  <th className="border border-slate-300 px-2 py-1.5 w-[25%]">Aspek Pembiasaan &amp; Adab</th>
-                                  <th className="border border-slate-300 px-2 py-1.5 text-center w-[22%]">Capaian</th>
-                                  <th className="border border-slate-300 px-2 py-1.5">Keterangan</th>
+                                  <th className="border border-slate-300 px-2.5 pt-2 pb-3 align-middle text-center w-8">No</th>
+                                  <th className="border border-slate-300 px-2.5 pt-2 pb-3 align-middle w-[25%]">Aspek Pembiasaan &amp; Adab</th>
+                                  <th className="border border-slate-300 px-2.5 pt-2 pb-3 align-middle text-center w-[22%]">Capaian</th>
+                                  <th className="border border-slate-300 px-2.5 pt-2 pb-3 align-middle">Keterangan</th>
                                 </tr>
                               </thead>
                               <tbody>
                                 {habituationRows.map((row, idx) => (
                                   <tr key={`${row.aspect}_${idx}`} className="border-b border-slate-300">
-                                    <td className="border border-slate-300 px-2 py-1.5 text-center font-medium">{idx + 1}</td>
-                                    <td className="border border-slate-300 px-2 py-1.5 font-semibold text-slate-900 break-words">{row.aspect}</td>
-                                    <td className="border border-slate-300 px-2 py-1.5 text-center font-bold text-slate-800 break-words">{row.rating}</td>
-                                    <td className="border border-slate-300 px-2 py-1.5 text-[10px] leading-snug text-slate-600 break-words">
+                                    <td className="border border-slate-300 px-2.5 pt-2 pb-3 align-middle text-center font-medium">{idx + 1}</td>
+                                    <td className="border border-slate-300 px-2.5 pt-2 pb-3 align-middle font-semibold text-slate-900 break-words">{row.aspect}</td>
+                                    <td className="border border-slate-300 px-2.5 pt-2 pb-3 align-middle text-center font-bold text-slate-800 break-words">{row.rating}</td>
+                                    <td className="border border-slate-300 px-2.5 pt-2 pb-3 align-middle text-[10px] leading-[1.45] text-slate-600 break-words">
                                       {row.note?.trim() && row.note.trim() !== "-"
                                         ? row.note
                                         : getSDHabituationAutoNote(row.aspect, row.rating)}
@@ -1804,22 +1805,22 @@ export default function RapotSDPage() {
                           <div className={`grid ${showAttendanceInPrint ? "grid-cols-2" : "grid-cols-1"} gap-4 print-avoid-break`}>
                             {showAttendanceInPrint && (
                               <div className="border border-slate-300 p-4 rounded-xl space-y-2 bg-slate-50/50">
-                                <h5 className="font-black text-xs uppercase tracking-wide text-slate-800 border-b border-slate-200 pb-1.5">
+                                <h5 className="font-black text-xs uppercase tracking-wide text-slate-800 border-b border-slate-200 pb-2">
                                   D. Rekap Kehadiran
                                 </h5>
-                                <div className="flex justify-between text-xs py-1">
+                                <div className="flex justify-between text-xs pt-1 pb-1.5 leading-normal">
                                   <span className="text-slate-600">Sakit</span>
                                   <span className="font-bold tabular-nums">{selectedStudentReport.attStats.sakit} hari</span>
                                 </div>
-                                <div className="flex justify-between text-xs py-1">
+                                <div className="flex justify-between text-xs pt-1 pb-1.5 leading-normal">
                                   <span className="text-slate-600">Izin</span>
                                   <span className="font-bold tabular-nums">{selectedStudentReport.attStats.izin} hari</span>
                                 </div>
-                                <div className="flex justify-between text-xs py-1">
+                                <div className="flex justify-between text-xs pt-1 pb-1.5 leading-normal">
                                   <span className="text-slate-600">Tanpa Keterangan (Alpa)</span>
                                   <span className="font-bold tabular-nums">{selectedStudentReport.attStats.alpa} hari</span>
                                 </div>
-                                <div className="flex justify-between text-xs font-bold pt-2 border-t border-slate-200 text-slate-900">
+                                <div className="flex justify-between text-xs font-bold pt-2 border-t border-slate-200 text-slate-900 leading-normal">
                                   <span>Persentase Kehadiran</span>
                                   <span className="tabular-nums">{selectedStudentReport.kehadiranScore}%</span>
                                 </div>
@@ -1827,10 +1828,10 @@ export default function RapotSDPage() {
                             )}
 
                             <div className="border border-slate-300 p-4 rounded-xl bg-slate-50/50">
-                              <h5 className="font-black text-xs uppercase tracking-wide text-slate-800 border-b border-slate-200 pb-1.5">
+                              <h5 className="font-black text-xs uppercase tracking-wide text-slate-800 border-b border-slate-200 pb-2">
                                 E. Catatan Wali Kelas dan Perkembangan Karakter
                               </h5>
-                              <p className="text-xs text-slate-700 italic mt-2.5 leading-relaxed">
+                              <p className="text-xs text-slate-700 italic mt-3 leading-relaxed">
                                 &quot;{printCatatanWali}&quot;
                               </p>
                             </div>
@@ -1838,7 +1839,7 @@ export default function RapotSDPage() {
 
                           {/* F. Catatan Orangtua/Wali */}
                           <div className="border border-slate-300 rounded-xl p-4 space-y-3 print-avoid-break">
-                            <h5 className="font-black text-xs uppercase tracking-wide text-slate-800 border-b border-slate-200 pb-1.5">
+                            <h5 className="font-black text-xs uppercase tracking-wide text-slate-800 border-b border-slate-200 pb-2">
                               F. Catatan Orangtua/Wali
                             </h5>
                             <div className="border-b border-dotted border-slate-400 h-5" />

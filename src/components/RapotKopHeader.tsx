@@ -9,6 +9,7 @@ interface RapotKopHeaderProps {
   compact?: boolean;
   bannerImageSrc?: string;
   hideDocumentTitle?: boolean;
+  insetBanner?: boolean;
 }
 
 /**
@@ -20,6 +21,7 @@ export function RapotKopHeader({
   compact = false,
   bannerImageSrc,
   hideDocumentTitle = false,
+  insetBanner = false,
 }: RapotKopHeaderProps) {
   const metaLine = [kop.address, kop.contactLine].filter(Boolean).join(" • ");
 
@@ -28,9 +30,11 @@ export function RapotKopHeader({
       {bannerImageSrc ? (
         <div
           className={
-            compact
-              ? "-mx-5 -mt-5 sm:-mx-7 sm:-mt-7 mb-2.5 print:-mx-[10mm] print:-mt-[10mm]"
-              : "-mx-7 -mt-7 sm:-mx-9 sm:-mt-9 mb-3 print:-mx-[10mm] print:-mt-[10mm]"
+            insetBanner
+              ? "mb-2"
+              : compact
+                ? "-mx-5 -mt-5 sm:-mx-7 sm:-mt-7 mb-2.5 print:-mx-[10mm] print:-mt-[10mm]"
+                : "-mx-7 -mt-7 sm:-mx-9 sm:-mt-9 mb-3 print:-mx-[10mm] print:-mt-[10mm]"
           }
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -58,7 +62,7 @@ export function RapotKopHeader({
       )}
 
       {!hideDocumentTitle && (
-        <div className="text-center pt-1">
+        <div className="text-center pt-1.5 pb-0.5">
           <h3 className="text-sm sm:text-base font-black uppercase tracking-wider text-slate-900">
             {kop.documentTitle}
           </h3>
