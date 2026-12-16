@@ -958,11 +958,11 @@ export default function AdminRapotPage() {
       } else {
         // 1. Capture Page 1 at full 210mm A4 width
         const canvas1 = await captureA4SheetCanvas(page1El);
-        addCanvasToPdfA4Fit(pdf, canvas1, false);
+        addCanvasToPdfA4Fit(pdf, canvas1, false, { fitSinglePage: true });
 
         // 2. Capture Page 2 at full 210mm A4 width
         const canvas2 = await captureA4SheetCanvas(page2El);
-        addCanvasToPdfA4Fit(pdf, canvas2, true);
+        addCanvasToPdfA4Fit(pdf, canvas2, true, { fitSinglePage: true });
       }
 
       const cleanName = (selectedStudentReport.student.name || "Santri").replace(/[^a-zA-Z0-9_-]/g, "_");

@@ -593,10 +593,14 @@ body {
     page-break-inside: avoid !important;
   }
 
-  #rapot-diniyah-page-1,
-  #rapot-sd-page-1 {
+  #rapot-diniyah-page-1:not(:last-child),
+  #rapot-sd-page-1:not(:last-child) {
     page-break-after: always !important;
     break-after: page !important;
+  }
+
+  #rapot-diniyah-page-1,
+  #rapot-sd-page-1 {
     min-height: 0 !important;
     height: auto !important;
     width: 100% !important;
@@ -607,6 +611,8 @@ body {
 
   #rapot-diniyah-page-2,
   #rapot-sd-page-2 {
+    page-break-after: auto !important;
+    break-after: auto !important;
     min-height: 0 !important;
     height: auto !important;
     width: 100% !important;

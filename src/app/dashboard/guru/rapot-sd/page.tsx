@@ -1623,8 +1623,8 @@ export default function RapotSDPage() {
                   const groupARows = selectedStudentReport.grades.filter((g) => g.group === "A");
                   const groupBRows = selectedStudentReport.grades.filter((g) => g.group === "B");
                   const isDenseSD = selectedStudentReport.grades.length >= 11;
-                  const cellPad = isDenseSD ? "px-2.5 pt-1.5 pb-2.5" : "px-2.5 pt-2 pb-3";
-                  const tableText = isDenseSD ? "text-[10px] leading-[1.4]" : "text-[11px] leading-[1.45]";
+                  const cellPad = isDenseSD ? "px-2 pt-[3px] pb-[7px]" : "px-2.5 pt-2 pb-3";
+                  const tableText = isDenseSD ? "text-[10px] leading-[1.3]" : "text-[11px] leading-[1.45]";
                   const sdKop = resolveRapotKopUnit(kopSettings, "sd");
                   const habituationRows = resolveSDHabituationRows(
                     selectedStudentReport.override?.habituationRows
@@ -1639,10 +1639,10 @@ export default function RapotSDPage() {
                       {/* ===================================================== */}
                       <div
                         id="rapot-sd-page-1"
-                        className="w-full max-w-[210mm] min-h-[1116px] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl pt-[7mm] px-[10mm] pb-[4mm] flex flex-col justify-between leading-snug print:shadow-none print:rounded-none print:pt-[6mm] print:px-[10mm] print:pb-[2mm] print:min-h-[282mm] print:m-0 print:w-full"
+                        className="w-full max-w-[210mm] min-h-[1116px] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl pt-[5mm] px-[10mm] pb-[3mm] flex flex-col justify-between leading-snug print:shadow-none print:rounded-none print:pt-[1mm] print:px-[10mm] print:pb-[1mm] print:min-h-0 print:m-0 print:w-full"
                         style={{ pageBreakAfter: "always", breakAfter: "page" }}
                       >
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                           {/* Kop Surat Resmi */}
                           <RapotKopHeader
                             kop={sdKop}
@@ -1653,7 +1653,7 @@ export default function RapotSDPage() {
                           />
 
                           {/* Identitas Santri */}
-                          <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 px-4 pt-2 pb-3 bg-slate-50 border border-slate-200 rounded-lg text-[11px] leading-normal">
+                          <div className="grid grid-cols-2 gap-x-6 gap-y-1 px-3.5 pt-1.5 pb-2 bg-slate-50 border border-slate-200 rounded-lg text-[11px] leading-normal">
                             <div className="flex">
                               <span className="w-28 text-slate-500 font-medium">Nama Santri</span>
                               <span className="font-bold text-slate-900">: {selectedStudentReport.student.name}</span>
@@ -1673,10 +1673,10 @@ export default function RapotSDPage() {
                           </div>
 
                           {/* Tabel Capaian Hasil Belajar */}
-                          <div className="space-y-3">
+                          <div className="space-y-2">
                             {groupARows.length > 0 && (
                               <div>
-                                <h4 className="text-[11px] font-black uppercase tracking-wide text-slate-800 mb-2 leading-normal">
+                                <h4 className="text-[11px] font-black uppercase tracking-wide text-slate-800 mb-1.5 leading-normal">
                                   A. Muatan Kurikulum Diniyyah
                                 </h4>
                                 <table className={`w-full table-fixed border-collapse border border-slate-300 text-left ${tableText}`}>
@@ -1696,7 +1696,7 @@ export default function RapotSDPage() {
                                         <td className={`border border-slate-300 ${cellPad} align-middle font-bold break-words`}>{row.subject}</td>
                                         <td className={`border border-slate-300 ${cellPad} align-middle text-center font-black tabular-nums`}>{row.finalScore}</td>
                                         <td className={`border border-slate-300 ${cellPad} align-middle text-center font-semibold break-words`}>{row.predicate}</td>
-                                        <td className={`border border-slate-300 ${cellPad} align-middle text-[9.5px] leading-[1.45] text-slate-600 break-words`}>
+                                        <td className={`border border-slate-300 ${cellPad} align-middle text-[9.5px] ${isDenseSD ? "leading-[1.3]" : "leading-[1.4]"} text-slate-600 break-words`}>
                                           {row.achievementNote}
                                         </td>
                                       </tr>
@@ -1708,7 +1708,7 @@ export default function RapotSDPage() {
 
                             {groupBRows.length > 0 && (
                               <div>
-                                <h4 className="text-[11px] font-black uppercase tracking-wide text-slate-800 mb-2 leading-normal">
+                                <h4 className="text-[11px] font-black uppercase tracking-wide text-slate-800 mb-1.5 leading-normal">
                                   {groupARows.length > 0 ? "B." : "A."} Muatan Kurikulum Nasional
                                 </h4>
                                 <table className={`w-full table-fixed border-collapse border border-slate-300 text-left ${tableText}`}>
@@ -1728,7 +1728,7 @@ export default function RapotSDPage() {
                                         <td className={`border border-slate-300 ${cellPad} align-middle font-bold break-words`}>{row.subject}</td>
                                         <td className={`border border-slate-300 ${cellPad} align-middle text-center font-black tabular-nums`}>{row.finalScore}</td>
                                         <td className={`border border-slate-300 ${cellPad} align-middle text-center font-semibold break-words`}>{row.predicate}</td>
-                                        <td className={`border border-slate-300 ${cellPad} align-middle text-[9.5px] leading-[1.45] text-slate-600 break-words`}>
+                                        <td className={`border border-slate-300 ${cellPad} align-middle text-[9.5px] ${isDenseSD ? "leading-[1.3]" : "leading-[1.4]"} text-slate-600 break-words`}>
                                           {row.achievementNote}
                                         </td>
                                       </tr>
@@ -1741,8 +1741,8 @@ export default function RapotSDPage() {
                         </div>
 
                         {/* Ringkasan Rata-Rata Nilai Akhir (Table layout agar vertikal & horizontal presisi di browser maupun PDF html2canvas) */}
-                        <div className="flex-1 flex items-center justify-center py-2.5">
-                          <div className="w-full rounded-xl bg-slate-50 border border-slate-300 px-6 pt-3 pb-4">
+                        <div className="flex-1 flex items-center justify-center py-2">
+                          <div className="w-full rounded-xl bg-slate-50 border border-slate-300 px-5 pt-2 pb-3">
                             <table className="mx-auto border-collapse">
                               <tbody>
                                 <tr>
@@ -1781,7 +1781,7 @@ export default function RapotSDPage() {
                       {/* ===================================================== */}
                       <div
                         id="rapot-sd-page-2"
-                        className="w-full max-w-[210mm] min-h-[1116px] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl pt-[7mm] px-[10mm] pb-[4mm] flex flex-col justify-between leading-snug print:shadow-none print:rounded-none print:pt-[6mm] print:px-[10mm] print:pb-[2mm] print:min-h-[282mm] print:m-0 print:w-full"
+                        className="w-full max-w-[210mm] min-h-[1116px] mx-auto box-border bg-white text-slate-900 shadow-md rounded-xl pt-[5mm] px-[10mm] pb-[3mm] flex flex-col justify-between leading-snug print:shadow-none print:rounded-none print:pt-[1mm] print:px-[10mm] print:pb-[1mm] print:min-h-0 print:m-0 print:w-full"
                       >
                         <div className="space-y-4">
                           {/* Header Ringkas Konteks Santri di Halaman 2 */}

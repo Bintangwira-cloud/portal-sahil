@@ -7,6 +7,29 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [16 Desember 2026 - Rilis 43] Perbaikan Cetak & Unduh PDF Rapot SD dan SMA agar Tetap Tepat 2 Halaman A4
+**Target Audiens**: Admin Akademik, Kepala Sekolah, Wali Kelas, & Asatidzah (SD & SMA)  
+**Kategori**: Presisi Paginasi Cetak & Ekspor PDF A4
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Kepala Sekolah, Wali Kelas, Asatidzah, dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, kendala hasil **Unduh PDF** atau **Cetak Langsung (`Ctrl+P`)** yang sebelumnya sempat meluap menjadi 3 halaman (padahal di pratinjau sudah 2 halaman pas) kini sudah kami perbaiki:
+
+📄 *CETAK & UNDUH PDF PAS 2 HALAMAN A4* 📄
+1. **Rapot SD Pas 2 Halaman Saat Print Maupun PDF**: Tinggi sel padat (*dense rows*) dan padding vertikal cetak pada Halaman 1–2 telah dikalibrasi ulang (margin kop & halaman kiri-kanan tetap **1 cm** serta spasi atas-bawah teks tetap nyaman dibaca), sehingga dokumen tidak meluap ke lembar ke-3 saat dicetak langsung.
+2. **Rapot SMA Pas 2 Halaman Saat Unduh PDF**: Ekspor PDF untuk jenjang SMA kini otomatis menyesuaikan skala penuh per lembar A4 (`fitSinglePage`) agar tidak terpotong menjadi 3 halaman oleh margin otomatis.
+3. **Tanpa Halaman Kosong Tambahan di Akhir Cetak**: Aturan *page-break* cetak dirapikan agar tidak menyisakan halaman kosong tambahan setelah halaman terakhir.
+
+Silakan di-refresh halaman Buku Rapot (`Ctrl+F5` atau tarik ke bawah di HP) lalu coba *Unduh PDF* atau *Cetak Langsung*.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [16 Desember 2026 - Rilis 42] Kustomisasi Tanggal TTD Semua Rapot (SD, TK, SMA, & MTI)
 **Target Audiens**: Admin Akademik, Kepala Sekolah, Wali Kelas, & Asatidzah (SD, TK, SMA, & MTI)  
 **Kategori**: Pengaturan Tanggal Pengesahan Rapot Terpusat
@@ -2211,6 +2234,10 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
   - Menghubungkan `signatureDate` ke `admin/rapot` (SMA & MTI), `guru/rapot-sd`, dan `guru/rapot-tk` (editor, pratinjau cetak, dan sinkronisasi instan saat modal disimpan), sekaligus menambahkan pemilih tanggal kalender cepat pada panel *Atur Cetak* di SD dan SMA/MTI.
 
 #### Diperbaiki & Diperkuat (Fixed & Enhanced)
+- **Pencegahan Meluapnya Cetak Langsung & Ekspor PDF Menjadi 3 Halaman (`src/app/dashboard/guru/rapot-sd/page.tsx`, `src/app/dashboard/admin/rapot/page.tsx`, `src/app/globals.css`)**:
+  - Mengkalibrasi tinggi vertikal Halaman 1 & 2 pada `guru/rapot-sd/page.tsx` (`cellPad` padat `px-2 pt-[3px] pb-[7px]` dengan `leading-[1.3]`, padding cetak `print:pt-[1mm] print:pb-[1mm] print:min-h-0`, serta menjaga margin horizontal `px-[10mm]` = 1 cm) agar rapot 11+ mapel tidak meluap melewati tinggi cetak A4 saat `window.print()`.
+  - Menambahkan `{ fitSinglePage: true }` pada `addCanvasToPdfA4Fit()` untuk Halaman 1 dan Halaman 2 rapot SMA di `admin/rapot/page.tsx` agar ekspor PDF selalu tetap 2 lembar A4 utuh.
+  - Memperbarui aturan `@media print` di `src/app/globals.css` dengan `:not(:last-child)` pada `page-break-after: always` dan `break-after: auto` pada `#rapot-diniyah-page-2, #rapot-sd-page-2` untuk mencegah halaman kosong ekstra di akhir dokumen cetak.
 - **Perbaikan Tampilan Pratinjau Cetak Rapot di HP (`src/components/ResponsiveA4Preview.tsx`, `src/app/dashboard/guru/rapot-sd/page.tsx`, `src/app/dashboard/admin/rapot/page.tsx`, `src/app/dashboard/guru/rapot-tk/page.tsx`)**:
   - Mengubah modal pratinjau cetak seluruh jenjang (SD, Diniyyah/SMA/MTI, dan TK) menjadi layar penuh di ponsel (`h-[100dvh] rounded-none border-0`) dengan toolbar ringkas satu baris aksi yang dapat digeser (`overflow-x-auto`) dan tombol tutup di pojok kanan atas.
   - Menjadikan panel pengaturan cetak (`Tanggal`, `Wali Kelas`, `Catatan`, `Identitas & NIS`, dll.) bersifat collapsible lewat tombol **Atur Cetak** (`showPrintSettings`, default tertutup saat modal dibuka) serta menggabungkan area pengaturan dan lembar A4 dalam satu kontainer gulir (`flex-1 min-h-0 overflow-y-auto`) agar dokumen rapot selalu mendapatkan ruang pandang luas di HP.
