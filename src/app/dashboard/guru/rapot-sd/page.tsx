@@ -1850,10 +1850,6 @@ export default function RapotSDPage() {
                                   <span className="text-slate-600">Tanpa Keterangan (Alpa)</span>
                                   <span className="font-bold tabular-nums">{selectedStudentReport.attStats.alpa} hari</span>
                                 </div>
-                                <div className="flex justify-between text-xs font-bold pt-2 border-t border-slate-200 text-slate-900 leading-normal">
-                                  <span>Persentase Kehadiran</span>
-                                  <span className="tabular-nums">{selectedStudentReport.kehadiranScore}%</span>
-                                </div>
                               </div>
                             )}
 

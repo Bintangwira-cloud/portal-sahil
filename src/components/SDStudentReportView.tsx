@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { SDReportOverride, SDPredicateScale } from "@/types";
 import {
-  calculateAttendancePercentage,
   getSDPredicate,
   normalizeSDSubjectName,
   resolveSDKepsekName,
@@ -85,11 +84,6 @@ export default function SDStudentReportView({
       }
     );
   }, [activeReport, liveAttStats]);
-
-  const kehadiranScore = useMemo(
-    () => calculateAttendancePercentage(effectiveAtt),
-    [effectiveAtt]
-  );
 
   const summary = useMemo(() => {
     if (!activeReport || activeReport.grades.length === 0) {
@@ -346,9 +340,6 @@ export default function SDStudentReportView({
                 Rekap Kehadiran Sekolah
               </span>
             </div>
-            <span className="text-sm font-bold text-m3-primary tabular-nums">
-              {kehadiranScore}%
-            </span>
           </div>
           <div className="grid grid-cols-3 gap-2 text-center text-xs">
             <div className="p-2.5 rounded-xl bg-m3-primaryContainer/60 border border-m3-outline/40">

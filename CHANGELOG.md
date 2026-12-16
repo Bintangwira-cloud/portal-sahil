@@ -7,6 +7,28 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [16 Desember 2026 - Rilis 45] Penghapusan Persentase Kehadiran (%) pada Rapot SD
+**Target Audiens**: Kepala Sekolah, Wali Kelas, & Tim Admin SD Sahabat Ilmu  
+**Kategori**: Penyempurnaan Informasi Kehadiran Orang Tua / Wali Murid SD
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Kepala Sekolah, Wali Kelas, dan Tim Admin SD Sahabat Ilmu yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, untuk mencegah kesalahpahaman di sisi orang tua/wali murid, angka **Persentase Kehadiran (%)** pada **Buku Rapot SD** kini telah dihapus:
+
+📘 *PENGHAPUSAN PERSENTASE KEHADIRAN RAPOT SD* 📘
+1. **Cetakan & Unduh PDF (`D. Rekap Kehadiran`)**: Bagian Rekap Kehadiran kini hanya menampilkan **Sakit**, **Izin**, dan **Tanpa Keterangan (Alpa)** tanpa baris *Persentase Kehadiran (%)*.
+2. **Tampilan Rapot Akun Siswa/Wali Murid**: Kartu *Rekap Kehadiran Sekolah* di portal santri SD kini tidak lagi menampilkan persentase (%) agar fokus ke rincian *Sakit*, *Izin*, dan *Alpa*.
+
+Silakan di-refresh halaman Buku Rapot SD (`Ctrl+F5` atau tarik ke bawah di HP) sebelum mencetak atau mengunduh PDF.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [16 Desember 2026 - Rilis 44] Pemisahan Tab Rapot SMA & Diniyyah (4 Tab: TK · SD · SMA · Diniyyah) serta Label Kelas 1–3 SMA
 **Target Audiens**: Admin Akademik, Wali Kelas SMA, & Asatidzah MTI / Marwah  
 **Kategori**: Penyederhanaan Navigasi Jenjang Rapot & Penamaan Identitas SMA
@@ -2267,6 +2289,9 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
   - Menambahkan tombol sakelar **Pas Layar** vs **Perbesar 100%** khusus layar ponsel/sempit pada `ResponsiveA4Preview` (`print:hidden`, nonaktif otomatis saat `disableScale` / unduh PDF atau `@media print`).
 
 #### Diubah (Changed)
+- **Penghapusan Persentase Kehadiran (%) pada Rapot SD (`src/app/dashboard/guru/rapot-sd/page.tsx`, `src/components/SDStudentReportView.tsx`)**:
+  - Menghapus baris `Persentase Kehadiran (%)` dari kotak `D. Rekap Kehadiran` pada pratinjau cetak/PDF di `guru/rapot-sd/page.tsx` agar hanya menampilkan `Sakit`, `Izin`, dan `Tanpa Keterangan (Alpa)`.
+  - Menghapus badge `{kehadiranScore}%` beserta perhitungan `kehadiranScore` pada `SDStudentReportView.tsx` agar tampilan orang tua/siswa tidak membingungkan.
 - **Pemisahan Tab Rapot SMA & Rapot Diniyyah (4 Tab: TK · SD · SMA · Diniyyah) & Label Kelas SMA (`src/components/RapotJenjangNav.tsx`, `src/components/DiniyahReportEditorModal.tsx`, `src/app/dashboard/admin/rapot/page.tsx`)**:
   - Memperluas `RapotJenjangNav` menjadi 4 tab berurutan (`TK`, `SD`, `SMA`, `Diniyyah`) menggunakan parameter `?jenjang=sma` dan `?jenjang=diniyah` tanpa mengubah koleksi database `diniyah_reports` maupun field tersimpan.
   - Membungkus `AdminRapotPage` dalam `<Suspense>` untuk `useSearchParams()`, memfilter daftar & opsi kelas otomatis antara `SMA` (`Kelas 1–3`) dan `MTI_ALL` (`MTI & Marwah`), serta menyinkronkan `defaultUnit` pada `RapotKopEditorModal`.
