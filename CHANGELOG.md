@@ -7,6 +7,27 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [16 Desember 2026 - Rilis 40] Perbaikan Tampilan Pratinjau Cetak Rapot di HP (Full-Screen + Tombol Zoom A4)
+**Target Audiens**: Admin Akademik, Kepala Sekolah, Wali Kelas, & Asatidzah (SD, TK, SMA, & MTI)  
+**Kategori**: Perbaikan Pengalaman Pengguna Mobile
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Kepala Sekolah, Wali Kelas, Asatidzah, dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, tampilan **Pratinjau Cetak Rapot** (untuk jenjang **SD**, **TK**, **SMA**, dan **MTI**) ketika dibuka dari **HP / Ponsel** kini jauh lebih lega dan nyaman dilihat:
+
+📱 *PEMBARUAN PRATINJAU RAPOT DI HP* 📱
+1. **Layar Penuh Langsung Menampilkan Kertas Rapot**: Form pengaturan cetak (Tanggal, Nama Wali Kelas, Catatan, & Identitas/NIS) kini disembunyikan secara rapi di balik tombol **"Atur Cetak"** agar kertas rapot langsung terlihat penuh sejak pertama kali dibuka.
+2. **Satu Alur Gulir (Scroll) & Header Ringkas**: Bila panel *Atur Cetak* dibuka, isiannya ikut terguling bersama dokumen sehingga tidak lagi menjepit kertas rapot di bagian bawah layar HP.
+3. **Tombol Zoom A4 di Ponsel**: Tersedia tombol **"Pas Layar"** (otomatis muat 1 layar penuh) dan **"Perbesar 100%"** bila ingin membaca tulisan tabel rapot dengan ukuran penuh dan menggeser layar.
+
+Silakan coba buka pratinjau rapot di HP setelah me-refresh browser. Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [16 Desember 2026 - Rilis 39] Pembaruan Logo & Kop Rapot SD Menjadi "Sahabat Ilmu Islamic School"
 **Target Audiens**: Kepala Sekolah, Wali Kelas, & Tim Admin SD Sahabat Ilmu  
 **Kategori**: Identitas Resmi Kop & Logo Rapot SD
@@ -2136,6 +2157,12 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 ## 🛠️ RIWAYAT LOG TEKNIS PEMBARUAN (CHANGELOG)
 
 ### [2026-12-16]
+#### Diperbaiki & Diperkuat (Fixed & Enhanced)
+- **Perbaikan Tampilan Pratinjau Cetak Rapot di HP (`src/components/ResponsiveA4Preview.tsx`, `src/app/dashboard/guru/rapot-sd/page.tsx`, `src/app/dashboard/admin/rapot/page.tsx`, `src/app/dashboard/guru/rapot-tk/page.tsx`)**:
+  - Mengubah modal pratinjau cetak seluruh jenjang (SD, Diniyyah/SMA/MTI, dan TK) menjadi layar penuh di ponsel (`h-[100dvh] rounded-none border-0`) dengan toolbar ringkas satu baris aksi yang dapat digeser (`overflow-x-auto`) dan tombol tutup di pojok kanan atas.
+  - Menjadikan panel pengaturan cetak (`Tanggal`, `Wali Kelas`, `Catatan`, `Identitas & NIS`, dll.) bersifat collapsible lewat tombol **Atur Cetak** (`showPrintSettings`, default tertutup saat modal dibuka) serta menggabungkan area pengaturan dan lembar A4 dalam satu kontainer gulir (`flex-1 min-h-0 overflow-y-auto`) agar dokumen rapot selalu mendapatkan ruang pandang luas di HP.
+  - Menambahkan tombol sakelar **Pas Layar** vs **Perbesar 100%** khusus layar ponsel/sempit pada `ResponsiveA4Preview` (`print:hidden`, nonaktif otomatis saat `disableScale` / unduh PDF atau `@media print`).
+
 #### Diubah (Changed)
 - **Pembaruan Kop & Logo SD menjadi "Sahabat Ilmu Islamic School" (`public/images/kop-rapot-sd.png`, `src/app/dashboard/guru/rapot-sd/page.tsx`, `src/lib/utils/rapot-kop.ts`, Firestore `settings/rapot_kop`)**:
   - Mengganti `public/images/kop-rapot-sd.png` dengan versi terbaru (`1344x314`) di mana teks logo perisai berbunyi `ISLAMIC SCHOOL` dan judul kop berbunyi `SAHABAT ILMU ISLAMIC SCHOOL`.

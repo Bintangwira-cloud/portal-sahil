@@ -138,6 +138,7 @@ export default function RapotSDPage() {
   const [selectedStudentReport, setSelectedStudentReport] = useState<SDStudentReportSummary | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
+  const [showPrintSettings, setShowPrintSettings] = useState(false);
   const [isDownloadingPDF, setIsDownloadingPDF] = useState(false);
   const [isEditorModalOpen, setIsEditorModalOpen] = useState(false);
   const [editorInitialData, setEditorInitialData] = useState<SDReportEditorInitialData | null>(null);
@@ -674,6 +675,7 @@ export default function RapotSDPage() {
       meta?.catatanWali ||
         "Alhamdulillah ananda menunjukkan semangat belajar dan adab yang baik di sekolah. Diharapkan terus istiqomah dalam muroja'ah tahfidz dan sholat berjamaah di rumah."
     );
+    setShowPrintSettings(false);
     setIsPrintModalOpen(true);
   };
 
@@ -1368,74 +1370,107 @@ export default function RapotSDPage() {
       {/* ===================================================================== */}
       {isPrintModalOpen && selectedStudentReport && (
         <div
-          className="fixed inset-0 z-[60] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 print:static print:inset-auto print:bg-white print:backdrop-blur-none print:p-0 print:block print:overflow-visible"
+          className="fixed inset-0 z-[60] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-0 sm:p-4 print:static print:inset-auto print:bg-white print:backdrop-blur-none print:p-0 print:block print:overflow-visible"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-print-sd-title"
           onClick={() => setIsPrintModalOpen(false)}
         >
           <div
-            className="bg-m3-surface print:bg-white w-full max-w-4xl max-h-[96vh] print:max-h-none rounded-2xl border border-m3-outline print:border-none shadow-m3-3 print:shadow-none flex flex-col overflow-hidden print:block print:overflow-visible"
+            className="bg-m3-surface print:bg-white w-full h-[100dvh] sm:h-auto sm:max-w-4xl sm:max-h-[96dvh] print:h-auto print:max-h-none rounded-none sm:rounded-2xl border-0 sm:border border-m3-outline print:border-none shadow-m3-3 print:shadow-none flex flex-col overflow-hidden print:block print:overflow-visible"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Toolbar Print Control */}
-            <div className="px-6 py-3.5 border-b border-m3-outline flex flex-wrap items-center justify-between gap-3 bg-m3-surfaceLow text-m3-onSurface print:hidden">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-m3-surface border border-m3-outline shadow-m3-1 flex items-center justify-center shrink-0">
-                  <Printer className="w-4 h-4 text-m3-secondary" />
+            <div className="shrink-0 px-3 py-2.5 sm:px-6 sm:py-3.5 border-b border-m3-outline bg-m3-surfaceLow text-m3-onSurface print:hidden space-y-2 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-3">
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-m3-surface border border-m3-outline shadow-m3-1 flex items-center justify-center shrink-0">
+                    <Printer className="w-4 h-4 text-m3-secondary" />
+                  </div>
+                  <div className="min-w-0">
+                    <span id="modal-print-sd-title" className="font-semibold text-xs sm:text-sm block text-m3-onSurface truncate">
+                      Pratinjau Cetak Rapor SD
+                    </span>
+                    <span className="text-[11px] text-m3-onSurfaceVariant block truncate">
+                      {selectedStudentReport.student.name} ({selectedStudentReport.student.className})
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <span id="modal-print-sd-title" className="font-semibold text-sm block text-m3-onSurface">Pratinjau Cetak Rapor Resmi SD Sahabat Ilmu</span>
-                  <span className="text-[11px] text-m3-onSurfaceVariant">
-                    {selectedStudentReport.student.name} ({selectedStudentReport.student.className})
-                  </span>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
                 <button
+                  type="button"
+                  onClick={() => setIsPrintModalOpen(false)}
+                  aria-label="Tutup pratinjau cetak rapor SD"
+                  className="sm:hidden min-w-[44px] min-h-[44px] p-2 rounded-xl text-m3-onSurfaceVariant hover:text-m3-onSurface hover:bg-m3-surface flex items-center justify-center cursor-pointer shrink-0"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+                <button
+                  type="button"
+                  onClick={() => setShowPrintSettings((v) => !v)}
+                  className={`min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer border transition-colors ${
+                    showPrintSettings
+                      ? "bg-mti-navy text-white border-mti-navy"
+                      : "bg-m3-surface border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow text-m3-onSurface"
+                  }`}
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <span>Atur Cetak</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => {
                     setIsPrintModalOpen(false);
                     handleOpenEditor(selectedStudentReport);
                   }}
-                  className="min-h-[40px] px-3.5 py-2 bg-m3-surface border border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow text-m3-onSurface rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-m3-surface border border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow text-m3-onSurface rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Edit3 className="w-4 h-4 text-m3-secondary" />
-                  Edit Nilai
+                  <Edit3 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-m3-secondary" />
+                  <span>Edit Nilai</span>
                 </button>
                 <button
+                  type="button"
                   onClick={handleDirectDownloadPDF}
                   disabled={isDownloadingPDF}
-                  className="min-h-[40px] px-3.5 py-2 bg-m3-surface border border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow disabled:opacity-60 text-m3-onSurface rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-m3-surface border border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow disabled:opacity-60 text-m3-onSurface rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {isDownloadingPDF ? (
                     <>
-                      <RefreshCw className="w-4 h-4 animate-spin" /> Mengunduh PDF...
+                      <RefreshCw className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin" />
+                      <span>Mengunduh...</span>
                     </>
                   ) : (
                     <>
-                      <Download className="w-4 h-4 text-m3-primary" /> Unduh PDF
+                      <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-m3-primary" />
+                      <span>Unduh PDF</span>
                     </>
                   )}
                 </button>
                 <button
+                  type="button"
                   onClick={() => window.print()}
-                  className="min-h-[40px] px-4 py-2 bg-mti-navy hover:opacity-90 text-white rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer"
+                  className="min-h-[38px] sm:min-h-[40px] px-3 sm:px-4 py-1.5 sm:py-2 bg-mti-navy hover:opacity-90 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Printer className="w-4 h-4" />
-                  Cetak (Ctrl+P)
+                  <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <span>Cetak</span>
+                  <span className="hidden sm:inline">(Ctrl+P)</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setIsPrintModalOpen(false)}
                   aria-label="Tutup pratinjau cetak rapor SD"
-                  className="min-w-[40px] min-h-[40px] p-2 rounded-xl text-m3-onSurfaceVariant hover:text-m3-onSurface hover:bg-m3-surface flex items-center justify-center cursor-pointer"
+                  className="hidden sm:flex min-w-[40px] min-h-[40px] p-2 rounded-xl text-m3-onSurfaceVariant hover:text-m3-onSurface hover:bg-m3-surface items-center justify-center cursor-pointer shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
 
-            {/* Pengaturan Cepat Pengesahan & Catatan Sebelum Cetak */}
-            <div className="px-6 py-3 bg-m3-surfaceLow border-b border-m3-outline grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs print:hidden">
+            {/* Area Scroll Gabungan: Pengaturan Opsional + Pratinjau A4 Penuh */}
+            <div className="flex-1 min-h-0 overflow-y-auto bg-m3-surfaceLow print:overflow-visible print:bg-white print:block">
+              {showPrintSettings && (
+                <div className="px-3 py-3 sm:px-6 bg-m3-surfaceLow border-b border-m3-outline grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs print:hidden">
               <div className={`sm:col-span-3 grid grid-cols-1 ${selectedSemester === 2 ? "sm:grid-cols-3" : "sm:grid-cols-2"} gap-2.5`}>
                 <div>
                   <label className="block text-[11px] font-semibold text-m3-onSurface mb-1">
@@ -1548,9 +1583,10 @@ export default function RapotSDPage() {
                 </label>
               </div>
             </div>
+              )}
 
             {/* Printable A4 Document Sheet */}
-            <div className="p-3 sm:p-6 overflow-y-auto bg-m3-surfaceLow flex justify-center print:p-0 print:bg-white print:overflow-visible">
+            <div className="p-2 sm:p-6 flex justify-center print:p-0 print:bg-white print:block">
               <ResponsiveA4Preview disableScale={isDownloadingPDF}>
                 <div id="printable-rapot-container" className="w-full max-w-[210mm] mx-auto print:w-full">
                 {(() => {
@@ -1843,6 +1879,7 @@ export default function RapotSDPage() {
                 })()}
                 </div>
               </ResponsiveA4Preview>
+            </div>
             </div>
           </div>
         </div>

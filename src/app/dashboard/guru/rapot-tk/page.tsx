@@ -35,7 +35,8 @@ import {
   Download,
   UserPlus,
   UserMinus,
-  Camera
+  Camera,
+  SlidersHorizontal
 } from "lucide-react";
 import { createUserAction, deleteUserAction } from "@/app/actions/user-actions";
 import { TKReport, TKDevelopmentRating, TKAspectItem, TKAspectRow } from "@/types";
@@ -177,6 +178,7 @@ export default function RapotTKPage() {
 
   // Print Preview Modal State
   const [isPrintOpen, setIsPrintOpen] = useState<boolean>(false);
+  const [showPrintSettings, setShowPrintSettings] = useState<boolean>(false);
   const [printReport, setPrintReport] = useState<TKReport | null>(null);
   const [showAttendanceInPrint, setShowAttendanceInPrint] = useState<boolean>(true);
   const [printSections, setPrintSections] = useState({
@@ -747,6 +749,7 @@ export default function RapotTKPage() {
       ...report,
       reportDate: getWIBDateString(),
     });
+    setShowPrintSettings(false);
     setIsPrintOpen(true);
   };
 
@@ -2507,33 +2510,55 @@ export default function RapotTKPage() {
       {/* ========================================================================= */}
       {isPrintOpen && printReport && (
         <div
-          className="fixed inset-0 z-[60] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:backdrop-blur-none print:static print:inset-auto print:block print:overflow-visible"
+          className="fixed inset-0 z-[60] bg-m3-background/70 backdrop-blur-md flex items-center justify-center p-0 sm:p-4 print:p-0 print:bg-white print:backdrop-blur-none print:static print:inset-auto print:block print:overflow-visible"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-print-tk-title"
           onClick={() => setIsPrintOpen(false)}
         >
           <div
-            className="bg-m3-surface print:bg-white w-full max-w-4xl max-h-[94vh] print:max-h-none rounded-2xl border border-m3-outline print:border-none shadow-m3-3 flex flex-col overflow-hidden print:block print:overflow-visible print:shadow-none"
+            className="bg-m3-surface print:bg-white w-full h-[100dvh] sm:h-auto sm:max-w-4xl sm:max-h-[94dvh] print:h-auto print:max-h-none rounded-none sm:rounded-2xl border-0 sm:border border-m3-outline print:border-none shadow-m3-3 flex flex-col overflow-hidden print:block print:overflow-visible print:shadow-none"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Action Bar (Hidden on Print) */}
-            <div className="px-6 py-3.5 border-b border-m3-outline flex flex-wrap items-center justify-between gap-3 bg-m3-surfaceLow text-m3-onSurface print:hidden">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-m3-surface border border-m3-outline shadow-m3-1 flex items-center justify-center shrink-0">
-                  <Printer className="w-4 h-4 text-m3-secondary" />
+            <div className="shrink-0 px-3 py-2.5 sm:px-6 sm:py-3.5 border-b border-m3-outline bg-m3-surfaceLow text-m3-onSurface print:hidden space-y-2 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-3">
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-m3-surface border border-m3-outline shadow-m3-1 flex items-center justify-center shrink-0">
+                    <Printer className="w-4 h-4 text-m3-secondary" />
+                  </div>
+                  <div className="min-w-0">
+                    <span id="modal-print-tk-title" className="font-semibold text-xs sm:text-sm text-m3-onSurface block truncate">
+                      Pratinjau Cetak Rapot TK
+                    </span>
+                    <span className="text-[11px] text-m3-onSurfaceVariant block truncate">
+                      {printReport.studentName} ({printReport.className})
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <span id="modal-print-tk-title" className="font-semibold text-sm text-m3-onSurface block">
-                    Pratinjau Cetak Rapot TK Sahabat Ilmu
-                  </span>
-                  <span className="text-[11px] text-m3-onSurfaceVariant">
-                    {printReport.studentName} ({printReport.className})
-                  </span>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsPrintOpen(false)}
+                  aria-label="Tutup pratinjau cetak rapot TK"
+                  className="sm:hidden min-w-[44px] min-h-[44px] p-2 rounded-xl text-m3-onSurfaceVariant hover:text-m3-onSurface hover:bg-m3-surface cursor-pointer flex items-center justify-center shrink-0"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+                <button
+                  type="button"
+                  onClick={() => setShowPrintSettings((v) => !v)}
+                  className={`min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer border transition-colors ${
+                    showPrintSettings
+                      ? "bg-mti-navy text-white border-mti-navy"
+                      : "bg-m3-surface border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow text-m3-onSurface"
+                  }`}
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <span>Atur Cetak</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -2543,50 +2568,53 @@ export default function RapotTKPage() {
                       handleOpenEditor(targetStudent);
                     }
                   }}
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-m3-surface border border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow text-m3-onSurface rounded-xl cursor-pointer"
+                  className="min-h-[38px] sm:min-h-[40px] inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs font-semibold bg-m3-surface border border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow text-m3-onSurface rounded-xl whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Edit3 className="w-4 h-4 text-m3-secondary" />
-                  Edit Nilai
+                  <Edit3 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-m3-secondary" />
+                  <span>Edit Nilai</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleDirectDownloadTKPDF}
                   disabled={isDownloadingPDF}
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-m3-surface border border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow text-m3-onSurface rounded-xl cursor-pointer disabled:opacity-60"
+                  className="min-h-[38px] sm:min-h-[40px] inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs font-semibold bg-m3-surface border border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow text-m3-onSurface rounded-xl whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
                 >
                   {isDownloadingPDF ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Mengunduh PDF...
+                      <Loader2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin" />
+                      <span>Mengunduh...</span>
                     </>
                   ) : (
                     <>
-                      <Download className="w-4 h-4 text-m3-primary" />
-                      Unduh PDF
+                      <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-m3-primary" />
+                      <span>Unduh PDF</span>
                     </>
                   )}
                 </button>
                 <button
                   type="button"
                   onClick={handleExecutePrint}
-                  className="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-mti-navy hover:opacity-90 text-white rounded-xl cursor-pointer"
+                  className="min-h-[38px] sm:min-h-[40px] inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold bg-mti-navy hover:opacity-90 text-white rounded-xl whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Printer className="w-4 h-4" />
-                  Cetak (Ctrl+P)
+                  <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <span>Cetak</span>
+                  <span className="hidden sm:inline">(Ctrl+P)</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsPrintOpen(false)}
                   aria-label="Tutup pratinjau cetak rapot TK"
-                  className="min-w-[40px] min-h-[40px] p-2 rounded-xl text-m3-onSurfaceVariant hover:text-m3-onSurface hover:bg-m3-surface cursor-pointer flex items-center justify-center"
+                  className="hidden sm:flex min-w-[40px] min-h-[40px] p-2 rounded-xl text-m3-onSurfaceVariant hover:text-m3-onSurface hover:bg-m3-surface cursor-pointer items-center justify-center shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
 
-            {/* Pengaturan Cepat Khusus Santri Sebelum Cetak */}
-            <div className="px-6 py-3 bg-m3-surfaceLow border-b border-m3-outline grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs print:hidden">
+            {/* Area Scroll Gabungan: Pengaturan Opsional + Pratinjau A4 Penuh */}
+            <div className="flex-1 min-h-0 overflow-y-auto bg-m3-surfaceLow print:overflow-visible print:bg-white print:block">
+              {showPrintSettings && (
+                <div className="px-3 py-3 sm:px-6 bg-m3-surfaceLow border-b border-m3-outline grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs print:hidden">
               <div>
                 <label className="block text-xs font-semibold text-m3-onSurface mb-1">
                   Nama Ustadzah / Wali Kelas
@@ -2737,12 +2765,12 @@ export default function RapotTKPage() {
                 );
               })()}
             </div>
+              )}
 
             {/* Printable Area */}
             <div
               ref={printAreaRef}
-              className="p-3 sm:p-6 overflow-y-auto bg-m3-surfaceLow flex justify-center print:overflow-visible print:p-0 print:bg-white"
-              style={{ minHeight: "100%" }}
+              className="p-2 sm:p-6 flex justify-center print:p-0 print:bg-white print:block"
             >
               <ResponsiveA4Preview disableScale={isDownloadingPDF}>
                 <div id="printable-rapot-container" className="w-full max-w-[210mm] mx-auto print:w-[210mm]">
@@ -3106,6 +3134,7 @@ export default function RapotTKPage() {
                 })()}
                 </div>
               </ResponsiveA4Preview>
+            </div>
             </div>
           </div>
         </div>
