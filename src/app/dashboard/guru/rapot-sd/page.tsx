@@ -1674,22 +1674,25 @@ export default function RapotSDPage() {
                           </div>
                         </div>
 
-                        {/* Ringkasan Rata-Rata Halaman 1 (Simetris Tengah Horizontal & Vertikal) */}
-                        <div className="pt-2.5 mt-2.5 border-t border-slate-200 space-y-2">
-                          <div className="w-full rounded-lg bg-slate-50 border border-slate-300 px-4 py-2.5 flex items-center justify-center gap-3 text-center">
-                            <span className="text-[13px] font-bold text-slate-800 leading-none">
+                        {/* Ringkasan Rata-Rata Nilai Akhir (Tengah Horizontal & Vertikal + Font Besar) */}
+                        <div className="flex-1 flex items-center justify-center py-3">
+                          <div className="w-full rounded-xl bg-slate-50 border border-slate-300 px-6 py-4 flex items-center justify-center gap-4 text-center">
+                            <span className="text-[17px] font-bold text-slate-800 leading-none">
                               Rata-rata Nilai Akhir:
                             </span>
-                            <span className="inline-flex items-center justify-center min-w-[48px] h-[30px] px-3 rounded-md bg-white border border-slate-400 text-[14px] font-black text-slate-900 tabular-nums leading-none">
+                            <span className="inline-flex items-center justify-center min-w-[64px] h-[44px] px-4 rounded-lg bg-white border-2 border-slate-800 text-[22px] font-black text-slate-950 tabular-nums leading-none">
                               {selectedStudentReport.rataRataUmum}
                             </span>
-                            <span className="text-[13px] font-bold text-slate-800 leading-none">
+                            <span className="text-[17px] font-bold text-slate-800 leading-none">
                               ({selectedStudentReport.predicate})
                             </span>
                           </div>
-                          <div className="text-center text-[11px] text-slate-500">
-                            Halaman 1 dari 2 • Capaian Nilai Akademik
-                          </div>
+                        </div>
+
+                        {/* Footer Halaman 1 */}
+                        <div className="pt-2 pb-0 border-t border-slate-200 flex items-center justify-between text-[11.5px] text-slate-500">
+                          <span>{sdKop.schoolName || "SD Islam Sahabat Ilmu"}</span>
+                          <span>Halaman 1 dari 2 • Capaian Nilai Akademik</span>
                         </div>
                       </div>
 
