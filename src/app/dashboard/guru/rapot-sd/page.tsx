@@ -1436,38 +1436,42 @@ export default function RapotSDPage() {
 
             {/* Pengaturan Cepat Pengesahan & Catatan Sebelum Cetak */}
             <div className="px-6 py-3 bg-m3-surfaceLow border-b border-m3-outline grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs print:hidden">
-              <div>
-                <label className="block text-[11px] font-semibold text-m3-onSurface mb-1">
-                  Tempat &amp; Tanggal TTD
-                </label>
-                <input
-                  type="text"
-                  value={printDatePlace}
-                  onChange={(e) => setPrintDatePlace(e.target.value)}
-                  className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-m3-onSurface mb-1">
-                  Nama Wali Kelas
-                </label>
-                <input
-                  type="text"
-                  value={printWaliKelasName}
-                  onChange={(e) => setPrintWaliKelasName(e.target.value)}
-                  className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-m3-onSurface mb-1">
-                  Nama Kepala Sekolah
-                </label>
-                <input
-                  type="text"
-                  value={printKepsekName}
-                  onChange={(e) => setPrintKepsekName(e.target.value)}
-                  className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
-                />
+              <div className={`sm:col-span-3 grid grid-cols-1 ${selectedSemester === 2 ? "sm:grid-cols-3" : "sm:grid-cols-2"} gap-2.5`}>
+                <div>
+                  <label className="block text-[11px] font-semibold text-m3-onSurface mb-1">
+                    Tempat &amp; Tanggal TTD
+                  </label>
+                  <input
+                    type="text"
+                    value={printDatePlace}
+                    onChange={(e) => setPrintDatePlace(e.target.value)}
+                    className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-m3-onSurface mb-1">
+                    Nama Wali Kelas
+                  </label>
+                  <input
+                    type="text"
+                    value={printWaliKelasName}
+                    onChange={(e) => setPrintWaliKelasName(e.target.value)}
+                    className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
+                  />
+                </div>
+                {selectedSemester === 2 && (
+                  <div>
+                    <label className="block text-[11px] font-semibold text-m3-onSurface mb-1">
+                      Nama Kepala Sekolah
+                    </label>
+                    <input
+                      type="text"
+                      value={printKepsekName}
+                      onChange={(e) => setPrintKepsekName(e.target.value)}
+                      className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
+                    />
+                  </div>
+                )}
               </div>
               <div className="sm:col-span-3">
                 <label className="block text-[11px] font-semibold text-m3-onSurface mb-1">
@@ -1786,16 +1790,18 @@ export default function RapotSDPage() {
 
                         {/* Kolom Tanda Tangan & Footer Halaman 2 */}
                         <div className="space-y-4 pt-4 print-avoid-break">
-                          <div className="grid grid-cols-3 text-center text-xs gap-4">
+                          <div className={`grid ${selectedSemester === 2 ? "grid-cols-3" : "grid-cols-2"} text-center text-xs gap-4`}>
                             <div>
                               <p className="text-slate-600 mb-16">Mengetahui,<br />Orang Tua / Wali Murid</p>
                               <p className="font-bold underline text-slate-900">( ............................................ )</p>
                             </div>
 
-                            <div>
-                              <p className="text-slate-600 mb-16">Mengetahui,<br />{sdKop.principalTitle || "Kepala Sekolah SD Sahil"}</p>
-                              <p className="font-bold underline text-slate-900">({resolveSDKepsekName(printKepsekName || sdKop.principalName)})</p>
-                            </div>
+                            {selectedSemester === 2 && (
+                              <div>
+                                <p className="text-slate-600 mb-16">Mengetahui,<br />{sdKop.principalTitle || "Kepala Sekolah SD Sahil"}</p>
+                                <p className="font-bold underline text-slate-900">({resolveSDKepsekName(printKepsekName || sdKop.principalName)})</p>
+                              </div>
+                            )}
 
                             <div>
                               <p className="text-slate-600 mb-16">{printDatePlace}<br />Guru / Wali Kelas</p>

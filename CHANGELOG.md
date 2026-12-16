@@ -7,6 +7,28 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [16 Desember 2026 - Rilis 37] Penyesuaian Tanda Tangan Kepala Sekolah Rapot SD (Hanya Semester Genap / Kenaikan Kelas)
+**Target Audiens**: Kepala Sekolah, Wali Kelas, & Tim Admin SD Sahabat Ilmu  
+**Kategori**: Pengesahan & Tata Letak Tanda Tangan Rapot SD
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Kepala Sekolah, Wali Kelas, dan Tim Admin SD Sahabat Ilmu yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, pengesahan tanda tangan pada **Buku Rapot SD** kini telah disesuaikan dengan ketentuan semester:
+
+📘 *TANDA TANGAN KEPALA SEKOLAH RAPOT SD* 📘
+1. **Semester 1 (Ganjil)**: Kolom tanda tangan **Kepala Sekolah SD** dihilangkan pada cetakan PDF, tampilan akun santri, maupun editor pengesahan, sehingga lembar tanda tangan rapi menampilkan **Orang Tua / Wali Murid** dan **Guru / Wali Kelas** saja.
+2. **Semester 2 (Genap / Kenaikan Kelas)**: Kolom tanda tangan **Kepala Sekolah SD** beserta input pengesahannya otomatis tampil kembali (3 kolom: *Orang Tua / Wali Murid*, *Kepala Sekolah SD*, dan *Guru / Wali Kelas*).
+
+Silakan di-refresh halaman Buku Rapot SD (`Ctrl+F5` atau tarik ke bawah di HP) sebelum mencetak atau mengunduh PDF.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [16 Desember 2026 - Rilis 36] Penghapusan Kolom Hadir & Terlambat pada Buku Rapot SD
 **Target Audiens**: Kepala Sekolah, Wali Kelas, & Tim Admin SD Sahabat Ilmu  
 **Kategori**: Penyederhanaan Rekap Kehadiran Rapot SD
@@ -2071,6 +2093,10 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-16]
 #### Diubah (Changed)
+- **Tanda Tangan Kepala Sekolah SD Hanya pada Semester Genap / Kenaikan Kelas (`src/app/dashboard/guru/rapot-sd/page.tsx`, `src/components/SDReportEditorModal.tsx`, `src/components/SDStudentReportView.tsx`)**:
+  - Menyembunyikan kolom tanda tangan `Kepala Sekolah SD` dan input cepat `Nama Kepala Sekolah` pada modal Pratinjau Cetak/PDF ketika `selectedSemester === 1` (`grid-cols-2`), serta otomatis menampilkannya (`grid-cols-3`) ketika `selectedSemester === 2`.
+  - Menyembunyikan input `Nama Kepala Sekolah` di `SDReportEditorModal` saat `data.semester === 1` (dengan keterangan informatif) sambil tetap mempertahankan field `printMeta.kepsekName` di state dan payload `saveSDReportOverrideAction`.
+  - Menyembunyikan baris pengesahan `Kepala Sekolah SD` di `SDStudentReportView` saat `activeReport.semester === 1`.
 - **Penghapusan Kolom Hadir & Terlambat pada Rapot SD (`src/components/SDReportEditorModal.tsx`, `src/components/SDStudentReportView.tsx`, `src/app/dashboard/guru/rapot-sd/page.tsx`)**:
   - Menghapus input `Hadir (Hari)` dan `Terlambat (Kali)` dari grid *Rekap Kehadiran* di `SDReportEditorModal` (`sm:grid-cols-3`, menyisakan `Sakit`, `Izin`, `Alpa`) sambil tetap mempertahankan `hadir` dan `terlambat` pada state dan payload `saveSDReportOverrideAction` agar validasi Zod dan perhitungan persentase kehadiran tetap berjalan.
   - Menghapus kartu `Hadir` dan `Telat` pada `SDStudentReportView` (`grid-cols-3`, menyisakan `Sakit`, `Izin`, `Alpa`).

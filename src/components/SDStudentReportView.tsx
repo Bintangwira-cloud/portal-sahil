@@ -411,18 +411,20 @@ export default function SDStudentReportView({
               {activeReport.printMeta?.datePlace || "-"}
             </span>
           </div>
-          <div className="flex justify-between py-2 border-b border-m3-outline">
+          <div className={`flex justify-between py-2 ${activeReport.semester === 2 ? "border-b border-m3-outline" : ""}`}>
             <span className="text-m3-onSurfaceVariant">Wali Kelas</span>
             <span className="font-semibold text-m3-onSurface">
               {resolveSDWaliKelasName(activeReport.printMeta?.waliKelasName)}
             </span>
           </div>
-          <div className="flex justify-between py-2">
-            <span className="text-m3-onSurfaceVariant">Kepala Sekolah SD</span>
-            <span className="font-semibold text-m3-onSurface">
-              {resolveSDKepsekName(activeReport.printMeta?.kepsekName)}
-            </span>
-          </div>
+          {activeReport.semester === 2 && (
+            <div className="flex justify-between py-2">
+              <span className="text-m3-onSurfaceVariant">Kepala Sekolah SD</span>
+              <span className="font-semibold text-m3-onSurface">
+                {resolveSDKepsekName(activeReport.printMeta?.kepsekName)}
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </div>

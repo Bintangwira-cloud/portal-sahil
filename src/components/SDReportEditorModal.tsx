@@ -1028,7 +1028,7 @@ export default function SDReportEditorModal({
                     Catatan Wali Kelas &amp; Pengesahan Cetak Rapot
                   </h3>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                  <div className={`grid grid-cols-1 ${data.semester === 2 ? "sm:grid-cols-3" : "sm:grid-cols-2"} gap-4 text-xs`}>
                     <div>
                       <label className="block font-bold text-m3-onSurface mb-1.5">
                         Tempat &amp; Tanggal Rapot
@@ -1056,20 +1056,27 @@ export default function SDReportEditorModal({
                         className="w-full min-h-[44px] px-3 py-2 bg-m3-surfaceLow border border-m3-outline rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
                       />
                     </div>
-                    <div>
-                      <label className="block font-bold text-m3-onSurface mb-1.5">
-                        Nama Kepala Sekolah
-                      </label>
-                      <input
-                        type="text"
-                        value={printMeta.kepsekName}
-                        onChange={(e) =>
-                          setPrintMeta((prev) => ({ ...prev, kepsekName: e.target.value }))
-                        }
-                        className="w-full min-h-[44px] px-3 py-2 bg-m3-surfaceLow border border-m3-outline rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
-                      />
-                    </div>
+                    {data.semester === 2 && (
+                      <div>
+                        <label className="block font-bold text-m3-onSurface mb-1.5">
+                          Nama Kepala Sekolah
+                        </label>
+                        <input
+                          type="text"
+                          value={printMeta.kepsekName}
+                          onChange={(e) =>
+                            setPrintMeta((prev) => ({ ...prev, kepsekName: e.target.value }))
+                          }
+                          className="w-full min-h-[44px] px-3 py-2 bg-m3-surfaceLow border border-m3-outline rounded-xl text-[#172B3A] dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#07364B]"
+                        />
+                      </div>
+                    )}
                   </div>
+                  {data.semester === 1 && (
+                    <p className="text-[11px] text-m3-onSurfaceVariant">
+                      Tanda tangan Kepala Sekolah hanya ditampilkan pada Rapot Semester 2 (Kenaikan Kelas).
+                    </p>
+                  )}
 
                   <div>
                     <label className="block text-xs font-bold text-m3-onSurface mb-1.5">
