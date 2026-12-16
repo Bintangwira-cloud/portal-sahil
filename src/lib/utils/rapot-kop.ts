@@ -11,7 +11,7 @@ export const RAPOT_KOP_UNITS: { key: RapotKopUnitKey; label: string; shortLabel:
 export const DEFAULT_RAPOT_KOP_SETTINGS: RapotKopSettings = {
   sd: {
     foundationName: "YAYASAN ISLAM SAHABAT SUNNAH",
-    schoolName: "SEKOLAH DASAR ISLAM SAHABAT ILMU",
+    schoolName: "SAHABAT ILMU ISLAMIC SCHOOL",
     subtitle: "",
     address: "Jl. Sahabat Sunnah No. 07, Semarang",
     contactLine: "Telp: (024) 87654321 • Email: sd@sahabatilmu.sch.id",

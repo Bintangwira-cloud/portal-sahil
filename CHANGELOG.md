@@ -7,6 +7,28 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [16 Desember 2026 - Rilis 39] Pembaruan Logo & Kop Rapot SD Menjadi "Sahabat Ilmu Islamic School"
+**Target Audiens**: Kepala Sekolah, Wali Kelas, & Tim Admin SD Sahabat Ilmu  
+**Kategori**: Identitas Resmi Kop & Logo Rapot SD
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Kepala Sekolah, Wali Kelas, dan Tim Admin SD Sahabat Ilmu yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, kop surat dan logo resmi pada **Buku Rapot SD** kini telah diperbarui dengan menghapus unsur kata *Primary*:
+
+📘 *PEMBARUAN KOP & LOGO RAPOT SD* 📘
+1. **Logo Perisai Resmi**: Teks pada bagian bawah perisai kini tertulis **ISLAMIC SCHOOL** (tanpa kata *Primary*).
+2. **Judul Kop & Footer Halaman**: Nama sekolah pada kop utama dan footer cetakan Halaman 1 & 2 kini tertulis **SAHABAT ILMU ISLAMIC SCHOOL**.
+
+Silakan di-refresh halaman Buku Rapot SD (`Ctrl+F5` atau tarik ke bawah di HP) lalu cek *Pratinjau Cetak / Unduh PDF* agar gambar kop terbaru langsung termuat.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [16 Desember 2026 - Rilis 38] Perbesaran & Perataan Simetris Rata-rata Nilai Akhir Rapot SD
 **Target Audiens**: Kepala Sekolah, Wali Kelas, & Tim Admin SD Sahabat Ilmu  
 **Kategori**: Fokus Tipografi & Simetri Tata Letak PDF Rapot SD
@@ -2115,6 +2137,9 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-16]
 #### Diubah (Changed)
+- **Pembaruan Kop & Logo SD menjadi "Sahabat Ilmu Islamic School" (`public/images/kop-rapot-sd.png`, `src/app/dashboard/guru/rapot-sd/page.tsx`, `src/lib/utils/rapot-kop.ts`, Firestore `settings/rapot_kop`)**:
+  - Mengganti `public/images/kop-rapot-sd.png` dengan versi terbaru (`1344x314`) di mana teks logo perisai berbunyi `ISLAMIC SCHOOL` dan judul kop berbunyi `SAHABAT ILMU ISLAMIC SCHOOL`.
+  - Menambahkan query `?v=2` pada `bannerImageSrc` (`kop-rapot-sd.png?v=2`) di `guru/rapot-sd/page.tsx` untuk cache-busting, serta memperbarui `DEFAULT_RAPOT_KOP_SETTINGS.sd.schoolName` di `rapot-kop.ts` dan `sd.schoolName` di dokumen Firestore `settings/rapot_kop`.
 - **Perbesaran & Perataan Simetris Rata-rata Nilai Akhir Rapot SD (`src/app/dashboard/guru/rapot-sd/page.tsx`)**:
   - Mempertahankan ukuran font tabel dan seksi lainnya tetap seperti sebelumnya (sesuai `5ef976c`) serta hanya memperbesar dan memusatkan bar **Rata-rata Nilai Akhir** di Halaman 1 (`17px` label/predikat, `22px` angka nilai pada badge `h-[44px] leading-none`) dalam kontainer `flex-1 flex items-center justify-center` agar simetris penuh secara horizontal maupun vertikal antara tabel nilai dan footer halaman (`Halaman 1 dari 2 • Capaian Nilai Akademik`).
 - **Tanda Tangan Kepala Sekolah SD Hanya pada Semester Genap / Kenaikan Kelas (`src/app/dashboard/guru/rapot-sd/page.tsx`, `src/components/SDReportEditorModal.tsx`, `src/components/SDStudentReportView.tsx`)**:

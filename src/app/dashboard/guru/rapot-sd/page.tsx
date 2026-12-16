@@ -1581,7 +1581,7 @@ export default function RapotSDPage() {
                           <RapotKopHeader
                             kop={sdKop}
                             periodLine={`Tahun Ajaran ${academicYear} • Semester ${semLabel}`}
-                            bannerImageSrc="/images/kop-rapot-sd.png"
+                            bannerImageSrc="/images/kop-rapot-sd.png?v=2"
                             compact={isDenseSD}
                           />
 
