@@ -1673,18 +1673,32 @@ export default function RapotSDPage() {
                           </div>
                         </div>
 
-                        {/* Ringkasan Rata-Rata Nilai Akhir (Tengah Horizontal & Vertikal + Font Besar) */}
+                        {/* Ringkasan Rata-Rata Nilai Akhir (Table layout agar vertikal & horizontal presisi di browser maupun PDF html2canvas) */}
                         <div className="flex-1 flex items-center justify-center py-3">
-                          <div className="w-full rounded-xl bg-slate-50 border border-slate-300 px-6 py-4 flex items-center justify-center gap-4 text-center">
-                            <span className="text-[17px] font-bold text-slate-800 leading-none">
-                              Rata-rata Nilai Akhir:
-                            </span>
-                            <span className="inline-flex items-center justify-center min-w-[64px] h-[44px] px-4 rounded-lg bg-white border-2 border-slate-800 text-[22px] font-black text-slate-950 tabular-nums leading-none">
-                              {selectedStudentReport.rataRataUmum}
-                            </span>
-                            <span className="text-[17px] font-bold text-slate-800 leading-none">
-                              ({selectedStudentReport.predicate})
-                            </span>
+                          <div className="w-full rounded-xl bg-slate-50 border border-slate-300 px-6 pt-3 pb-4">
+                            <table className="mx-auto border-collapse">
+                              <tbody>
+                                <tr>
+                                  <td className="align-middle pr-4 text-[17px] font-bold text-slate-800 leading-snug whitespace-nowrap">
+                                    Rata-rata Nilai Akhir:
+                                  </td>
+                                  <td className="align-middle text-center">
+                                    <table className="mx-auto border-separate border-spacing-0">
+                                      <tbody>
+                                        <tr>
+                                          <td className="min-w-[64px] px-4 pt-1.5 pb-2.5 rounded-lg bg-white border-2 border-slate-800 text-center align-middle text-[22px] font-black text-slate-950 tabular-nums leading-snug">
+                                            {selectedStudentReport.rataRataUmum}
+                                          </td>
+                                        </tr>
+                                      </tbody>
+                                    </table>
+                                  </td>
+                                  <td className="align-middle pl-4 text-[17px] font-bold text-slate-800 leading-snug whitespace-nowrap">
+                                    ({selectedStudentReport.predicate})
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
                           </div>
                         </div>
 
