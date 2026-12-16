@@ -987,11 +987,9 @@ export default function SDReportEditorModal({
                     </label>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {(
                       [
-                        { key: "hadir", label: "Hadir (Hari)" },
-                        { key: "terlambat", label: "Terlambat (Kali)" },
                         { key: "sakit", label: "Sakit (Hari)" },
                         { key: "izin", label: "Izin (Hari)" },
                         { key: "alpa", label: "Alpa (Hari)" },

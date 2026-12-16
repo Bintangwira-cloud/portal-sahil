@@ -350,19 +350,7 @@ export default function SDStudentReportView({
               {kehadiranScore}%
             </span>
           </div>
-          <div className="grid grid-cols-5 gap-2 text-center text-xs">
-            <div className="p-2.5 rounded-xl bg-m3-secondaryContainer/60 border border-m3-outline/40">
-              <span className="block font-bold text-base text-m3-onSecondaryContainer tabular-nums">
-                {effectiveAtt.hadir}
-              </span>
-              <span className="text-m3-onSurfaceVariant">Hadir</span>
-            </div>
-            <div className="p-2.5 rounded-xl bg-m3-tertiaryContainer/60 border border-m3-outline/40">
-              <span className="block font-bold text-base text-m3-onTertiaryContainer tabular-nums">
-                {effectiveAtt.terlambat}
-              </span>
-              <span className="text-m3-onSurfaceVariant">Telat</span>
-            </div>
+          <div className="grid grid-cols-3 gap-2 text-center text-xs">
             <div className="p-2.5 rounded-xl bg-m3-primaryContainer/60 border border-m3-outline/40">
               <span className="block font-bold text-base text-m3-onPrimaryContainer tabular-nums">
                 {effectiveAtt.sakit}

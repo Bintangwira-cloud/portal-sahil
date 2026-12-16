@@ -591,7 +591,6 @@ export default function RapotSDPage() {
       Kelas: r.student.className,
       Jenjang: "Sekolah Dasar (SD)",
       "Kehadiran (%)": r.kehadiranScore,
-      "Hadir (Hari)": r.attStats.hadir,
       "Sakit (Hari)": r.attStats.sakit,
       "Izin (Hari)": r.attStats.izin,
       "Alpa (Hari)": r.attStats.alpa,
@@ -1245,7 +1244,7 @@ export default function RapotSDPage() {
                     {selectedStudentReport.kehadiranScore}%
                   </span>
                   <span className="text-xs text-m3-onSurfaceVariant block mt-0.5 tabular-nums">
-                    {selectedStudentReport.attStats.hadir} Hadir • {selectedStudentReport.attStats.sakit + selectedStudentReport.attStats.izin} Izin/Sakit
+                    {selectedStudentReport.attStats.sakit} Sakit • {selectedStudentReport.attStats.izin} Izin • {selectedStudentReport.attStats.alpa} Alpa
                   </span>
                 </div>
                 <div className="p-4 bg-m3-surfaceLow rounded-2xl border border-m3-outline">

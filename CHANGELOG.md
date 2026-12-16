@@ -7,6 +7,29 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [16 Desember 2026 - Rilis 36] Penghapusan Kolom Hadir & Terlambat pada Buku Rapot SD
+**Target Audiens**: Kepala Sekolah, Wali Kelas, & Tim Admin SD Sahabat Ilmu  
+**Kategori**: Penyederhanaan Rekap Kehadiran Rapot SD
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Kepala Sekolah, Wali Kelas, dan Tim Admin SD Sahabat Ilmu yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, sesuai masukan dari pihak SD, kolom **Hadir** dan **Terlambat** pada seluruh tampilan **Buku Rapot SD** kini telah dihapus sehingga rekap kehadiran rapot berfokus pada **Sakit**, **Izin**, dan **Alpa**:
+
+📘 *PENYEDERHANAAN REKAP KEHADIRAN RAPOT SD* 📘
+1. **Editor Nilai & Rapot SD**: Kolom *Hadir (Hari)* dan *Terlambat (Kali)* pada panel *Rekap Kehadiran* kini dihapus, menyisakan **Sakit**, **Izin**, dan **Alpa**.
+2. **Tampilan Rapot Siswa/Wali Murid SD & Detail Rapot**: Kartu ringkasan kehadiran siswa serta detail modal rapot kini hanya menampilkan **Sakit**, **Izin**, dan **Alpa** (tanpa menampilkan jumlah *Hadir* maupun *Telat*).
+3. **Ekspor Excel Rapot SD**: Kolom *Hadir (Hari)* pada file ekspor Excel rekap rapot SD telah dihapus.
+
+Silakan di-refresh halaman Buku Rapot SD (`Ctrl+F5` atau tarik ke bawah di HP) untuk melihat pembaruannya.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [14 Desember 2026 - Rilis 35] Sinkronisasi NIS Manual Rapot TK ke Database Utama & Pembaruan NIS 12 Santri SMA
 **Target Audiens**: Admin Akademik, Kepala Sekolah & Ustadzah TK, serta Wali Kelas SMA  
 **Kategori**: Pengelolaan Nomor Induk (NIS) Terpusat & Sinkronisasi Rapot TK
@@ -2045,6 +2068,13 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 ---
 
 ## 🛠️ RIWAYAT LOG TEKNIS PEMBARUAN (CHANGELOG)
+
+### [2026-12-16]
+#### Diubah (Changed)
+- **Penghapusan Kolom Hadir & Terlambat pada Rapot SD (`src/components/SDReportEditorModal.tsx`, `src/components/SDStudentReportView.tsx`, `src/app/dashboard/guru/rapot-sd/page.tsx`)**:
+  - Menghapus input `Hadir (Hari)` dan `Terlambat (Kali)` dari grid *Rekap Kehadiran* di `SDReportEditorModal` (`sm:grid-cols-3`, menyisakan `Sakit`, `Izin`, `Alpa`) sambil tetap mempertahankan `hadir` dan `terlambat` pada state dan payload `saveSDReportOverrideAction` agar validasi Zod dan perhitungan persentase kehadiran tetap berjalan.
+  - Menghapus kartu `Hadir` dan `Telat` pada `SDStudentReportView` (`grid-cols-3`, menyisakan `Sakit`, `Izin`, `Alpa`).
+  - Menghapus kolom `"Hadir (Hari)"` dari ekspor Excel `handleExportExcel` serta mengganti teks detail modal kehadiran di `guru/rapot-sd/page.tsx` menjadi ringkasan `Sakit • Izin • Alpa`.
 
 ### [2026-12-14]
 #### Diperbaiki & Diperkuat (Fixed & Enhanced)
