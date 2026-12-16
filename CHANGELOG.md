@@ -7,21 +7,20 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
-### 📌 [16 Desember 2026 - Rilis 38] Perbesaran Font Cetak Rapot SD & Perataan Simetris Rata-rata Nilai Akhir
+### 📌 [16 Desember 2026 - Rilis 38] Perbesaran & Perataan Simetris Rata-rata Nilai Akhir Rapot SD
 **Target Audiens**: Kepala Sekolah, Wali Kelas, & Tim Admin SD Sahabat Ilmu  
-**Kategori**: Keterbacaan Tipografi & Simetri Tata Letak PDF Rapot SD
+**Kategori**: Fokus Tipografi & Simetri Tata Letak PDF Rapot SD
 
 ```text
 Assalamu'alaikum Warahmatullahi Wabarakatuh,
 
 Kepala Sekolah, Wali Kelas, dan Tim Admin SD Sahabat Ilmu yang dirahmati Allah Ta'ala, 🌿
 
-Alhamdulillah, tampilan cetak & unduh PDF **Buku Rapot SD** (Halaman 1 & Halaman 2) kini telah diperbesar ukuran hurufnya dan dirapikan simetrisnya:
+Alhamdulillah, tampilan bagian **Rata-rata Nilai Akhir** pada cetak & unduh PDF **Buku Rapot SD** Halaman 1 kini telah diperbesar dan dibuat simetris:
 
-📘 *PENINGKATAN KETERBACAAN & SIMETRI RAPOT SD* 📘
-1. **Ukuran Font Lebih Besar & Jelas**: Seluruh teks identitas santri, judul bagian A–F, tabel nilai & capaian kompetensi, pembiasaan adab, rekap kehadiran, catatan wali kelas, hingga kolom tanda tangan kini lebih besar dan nyaman dibaca saat dicetak di kertas A4.
-2. **Rata-rata Nilai Akhir Lebih Besar & Simetris Tengah**: Kotak *Rata-rata Nilai Akhir* di Halaman 1 kini memakai ukuran font jauh lebih menonjol (`17px` label/predikat & `22px` angka nilai) dan ditempatkan tepat di tengah ruang antara tabel nilai dan footer halaman secara horizontal maupun vertikal.
-3. **Isi Tabel & Kop Simetris**: Seluruh sel tabel nilai maupun pembiasaan adab diratakan tengah vertikal, dan margin kop surat atas Halaman 1 disamakan kiri-kanan agar proporsional.
+📘 *PENYEMPURNAAN RATA-RATA NILAI AKHIR RAPOT SD* 📘
+1. **Ukuran Font Rata-rata Nilai Akhir Diperbesar**: Label, angka nilai akhir, dan predikat pada ringkasan nilai akhir Halaman 1 kini tampil lebih besar (`17px` teks & `22px` angka nilai) agar mudah terlihat saat dicetak, sementara ukuran font tabel dan bagian lainnya tetap seperti sebelumnya agar proporsi A4 tetap rapi.
+2. **Posisi Simetris Horizontal & Vertikal**: Kotak *Rata-rata Nilai Akhir* beserta angka di dalamnya kini diposisikan tepat di tengah secara horizontal dan vertikal di antara tabel nilai dan footer halaman.
 
 Silakan di-refresh halaman Buku Rapot SD (`Ctrl+F5` atau tarik ke bawah di HP) lalu coba *Pratinjau Cetak / Unduh PDF*.
 
@@ -2116,10 +2115,8 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-16]
 #### Diubah (Changed)
-- **Perbesaran Font Cetak/PDF & Perataan Simetris Rapot SD (`src/app/dashboard/guru/rapot-sd/page.tsx`)**:
-  - Memperbesar ukuran font di Halaman 1 & Halaman 2 cetakan rapot SD: `tableText` (`11.5px` padat / `12.5px` normal), `noteText` (`11px` / `11.5px`), identitas santri (`12.5px`), judul bagian A–F (`13px`), tabel C pembiasaan (`12px` / `11.5px`), seksi D–F (`12.5px`), dan blok tanda tangan (`13px`).
-  - Menambahkan `align-middle` pada seluruh `<th>` dan `<td>` tabel A, B, dan C serta memastikan `RapotKopHeader` memakai `compact={true}` agar margin negatif banner kop sejajar simetris dengan padding `#rapot-sd-page-1`.
-  - Menekankan dan memusatkan bar **Rata-rata Nilai Akhir** di Halaman 1 dengan ukuran font lebih besar (`17px` label/predikat, `22px` angka nilai pada badge `h-[44px] leading-none`) dalam kontainer `flex-1 flex items-center justify-center` agar simetris penuh secara horizontal maupun vertikal antara tabel nilai dan footer halaman (`Halaman 1 dari 2 • Capaian Nilai Akademik`).
+- **Perbesaran & Perataan Simetris Rata-rata Nilai Akhir Rapot SD (`src/app/dashboard/guru/rapot-sd/page.tsx`)**:
+  - Mempertahankan ukuran font tabel dan seksi lainnya tetap seperti sebelumnya (sesuai `5ef976c`) serta hanya memperbesar dan memusatkan bar **Rata-rata Nilai Akhir** di Halaman 1 (`17px` label/predikat, `22px` angka nilai pada badge `h-[44px] leading-none`) dalam kontainer `flex-1 flex items-center justify-center` agar simetris penuh secara horizontal maupun vertikal antara tabel nilai dan footer halaman (`Halaman 1 dari 2 • Capaian Nilai Akademik`).
 - **Tanda Tangan Kepala Sekolah SD Hanya pada Semester Genap / Kenaikan Kelas (`src/app/dashboard/guru/rapot-sd/page.tsx`, `src/components/SDReportEditorModal.tsx`, `src/components/SDStudentReportView.tsx`)**:
   - Menyembunyikan kolom tanda tangan `Kepala Sekolah SD` dan input cepat `Nama Kepala Sekolah` pada modal Pratinjau Cetak/PDF ketika `selectedSemester === 1` (`grid-cols-2`), serta otomatis menampilkannya (`grid-cols-3`) ketika `selectedSemester === 2`.
   - Menyembunyikan input `Nama Kepala Sekolah` di `SDReportEditorModal` saat `data.semester === 1` (dengan keterangan informatif) sambil tetap mempertahankan field `printMeta.kepsekName` di state dan payload `saveSDReportOverrideAction`.
