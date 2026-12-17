@@ -39,6 +39,8 @@ import {
   SlidersHorizontal
 } from "lucide-react";
 import { createUserAction, deleteUserAction } from "@/app/actions/user-actions";
+import { getCachedReferenceDataAction } from "@/app/actions/cached-data-actions";
+import { KaldikJournalExemptEventLike, resolveActiveAcademicPeriod } from "@/lib/utils/kaldik";
 import { TKReport, TKDevelopmentRating, TKAspectItem, TKAspectRow } from "@/types";
 import {
   TK_RATING_INFO,
@@ -152,8 +154,19 @@ export default function RapotTKPage() {
 
   // Filter State
   const [selectedClass, setSelectedClass] = useState<string>("TK A");
-  const [academicYear, setAcademicYear] = useState<string>("2024/2025");
-  const [semester, setSemester] = useState<1 | 2>(1);
+  const [academicYear, setAcademicYear] = useState<string>(() => resolveActiveAcademicPeriod([], "TK").academicYear);
+  const [semester, setSemester] = useState<1 | 2>(() => resolveActiveAcademicPeriod([], "TK").semesterNumber);
+  const [hasManualPeriodOverride, setHasManualPeriodOverride] = useState(false);
+
+  useEffect(() => {
+    getCachedReferenceDataAction(["kaldik"]).then((res) => {
+      if (res.success && res.data?.kaldik && !hasManualPeriodOverride) {
+        const period = resolveActiveAcademicPeriod(res.data.kaldik as KaldikJournalExemptEventLike[], "TK");
+        setAcademicYear(period.academicYear);
+        setSemester(period.semesterNumber);
+      }
+    });
+  }, [hasManualPeriodOverride]);
   const [searchQuery, setSearchQuery] = useState<string>("");
 
   // Data State
@@ -912,12 +925,16 @@ export default function RapotTKPage() {
               <label className="text-xs font-semibold text-m3-onSurface">Tahun:</label>
               <select
                 value={academicYear}
-                onChange={(e) => setAcademicYear(e.target.value)}
+                onChange={(e) => {
+                  setHasManualPeriodOverride(true);
+                  setAcademicYear(e.target.value);
+                }}
                 className="px-3.5 py-2 text-base sm:text-xs font-semibold bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface focus:outline-none focus:border-m3-primary cursor-pointer"
               >
                 <option value="2024/2025">2024/2025</option>
                 <option value="2025/2026">2025/2026</option>
                 <option value="2026/2027">2026/2027</option>
+                <option value="2027/2028">2027/2028</option>
               </select>
             </div>
 
@@ -925,7 +942,10 @@ export default function RapotTKPage() {
               <label className="text-xs font-semibold text-m3-onSurface">Semester:</label>
               <select
                 value={semester}
-                onChange={(e) => setSemester(Number(e.target.value) as 1 | 2)}
+                onChange={(e) => {
+                  setHasManualPeriodOverride(true);
+                  setSemester(Number(e.target.value) as 1 | 2);
+                }}
                 className="px-3.5 py-2 text-base sm:text-xs font-semibold bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface focus:outline-none focus:border-m3-primary cursor-pointer"
               >
                 <option value={1}>Semester 1 (Ganjil)</option>

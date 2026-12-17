@@ -68,13 +68,14 @@ export const diniyahTahfidzRowSchema = z.object({
 });
 
 export const diniyahReportPrintMetaSchema = z.object({
-  program: z.string().max(80).default("Non Reguler"),
+  program: z.string().max(80).default("MTI"),
   semester: z.string().max(80).default("Semester 6"),
   angkatan: z.string().max(80).default("Angkatan 1"),
   academicYear: z.string().max(80).default("2025/2026"),
   datePlace: z.string().max(120).default("Semarang, 03 Januari 2026"),
   pembinaName: z.string().max(120).default("Ustadz Abu Utsman Arifin"),
   mudirName: z.string().max(120).default("Ustadz Ryan R Hakim, S.pd"),
+  waliSantriName: z.string().max(120).optional(),
   adabStatus: z.string().max(80).default("Baik"),
   kedisiplinanStatus: z.string().max(80).default("Baik"),
 });
@@ -89,6 +90,26 @@ export const diniyahReportOverrideSchema = z.object({
   tahfidzQuranRows: z.array(diniyahTahfidzRowSchema).optional(),
   tahfidzMutunRows: z.array(diniyahTahfidzRowSchema).optional(),
   printMeta: diniyahReportPrintMetaSchema.optional(),
+});
+
+export const saveDiniyahPrintMetaSchema = z.object({
+  studentId: z.string().min(1, "ID santri wajib diisi"),
+  studentName: z.string().min(1, "Nama santri wajib diisi"),
+  className: z.string().min(1, "Kelas wajib diisi"),
+  printMeta: diniyahReportPrintMetaSchema,
+  fallbackGrades: z.array(diniyahReportGradeOverrideSchema).optional(),
+});
+
+export const saveSDPrintMetaSchema = z.object({
+  studentId: z.string().min(1, "ID siswa wajib diisi"),
+  studentName: z.string().min(1, "Nama siswa wajib diisi"),
+  className: z.string().min(1, "Kelas wajib diisi"),
+  academicYear: z.string().min(1, "Tahun ajaran wajib diisi"),
+  semester: z.union([z.literal(1), z.literal(2), z.literal("1"), z.literal("2")]).transform((v) =>
+    Number(v) === 2 ? (2 as const) : (1 as const)
+  ),
+  printMeta: sdReportPrintMetaSchema,
+  fallbackGrades: z.array(sdReportGradeOverrideSchema).optional(),
 });
 
 export const rapotKopUnitSchema = z.object({

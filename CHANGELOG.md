@@ -7,6 +7,31 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [17 Desember 2026 - Rilis 52] Standarisasi Program Rapot (SMA / MTI) & Tombol Simpan Pengaturan Cetak ke Firebase
+**Target Audiens**: Tim Admin, Wali Kelas, & Para Asatidzah Portal Belajar Sahil  
+**Kategori**: Penyempurnaan Pratinjau Cetak Rapot & Persistensi Database Firebase
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Tim Admin, Wali Kelas, dan Para Asatidzah Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, pengelolaan cetak **Buku Rapot (SMA, MTI, & SD)** kini telah diperbarui agar label Program seragam dan setiap editan di panel **Atur Cetak** tidak lagi hilang saat halaman di-refresh:
+
+📝 *YANG DIPERBARUI* 📝
+1. **Label Program Rapot Otomatis Sesuai Jenjang**:
+   • Rapot jenjang **SMA** kini otomatis menampilkan Program **SMA**, sedangkan **MTI / Marwah** otomatis menampilkan Program **MTI** (menggantikan label lama *Reguler* / *Non Reguler*), termasuk pembaruan seluruh 44 data rapot tersimpan di database.
+2. **Tombol "Simpan Pengaturan Cetak" ke Firebase**:
+   • Di dalam panel **Atur Cetak** (pada Pratinjau Rapot Diniyyah SMA/MTI maupun Rapot SD), kini tersedia tombol **Simpan Pengaturan Cetak**.
+   • Perubahan manual pada Program, Semester, Angkatan/Kelas, Tahun Ajaran, Tempat & Tanggal TTD, Nama Direktur/Mudir/Kepsek, Nama Wali Santri/Wali Kelas, Catatan, serta status Adab & Kedisiplinan langsung tersimpan permanen ke Firebase tanpa menimpa nilai mapel yang sudah ada.
+
+Silakan refresh halaman Buku Rapot (`Ctrl+F5` atau tarik ke bawah di HP) lalu gunakan tombol **Simpan Pengaturan Cetak** setelah mengubah data pada panel *Atur Cetak*.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [17 Desember 2026 - Rilis 51] Pemfilteran Ketat Mapel Pengajar, Sinkronisasi Presensi & Tampilan Minimalis Input Nilai Mapel SMA
 **Target Audiens**: Para Asatidzah Pengampu Mapel SMA & Tim Admin Portal Belajar Sahil  
 **Kategori**: Perbaikan Alur Pengajaran, Akurasi Data Presensi/Ujian, & Perapian Tampilan Mobile/Desktop
@@ -2433,6 +2458,12 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 ## 🛠️ RIWAYAT LOG TEKNIS PEMBARUAN (CHANGELOG)
 
 ### [2026-12-17]
+#### Ditambahkan & Diperbarui (Added & Updated)
+- **Standarisasi Program Rapot (`SMA` / `MTI`) & Tombol Simpan Pengaturan Cetak ke Firebase (`src/lib/utils/rapot.ts`, `src/lib/validations/rapot.ts`, `src/types/index.ts`, `src/app/actions/rapot-actions.ts`, `src/components/DiniyahReportEditorModal.tsx`, `src/app/dashboard/admin/rapot/page.tsx`, `src/app/dashboard/guru/rapot-sd/page.tsx`, Firestore `diniyah_reports`)**:
+  - Menambahkan helper `resolveDiniyahProgramLabel` di `src/lib/utils/rapot.ts` agar rapot jenjang SMA otomatis memakai Program `SMA` dan MTI/Marwah memakai `MTI` (menggantikan label lama *Reguler* / *Non Reguler*), serta menyinkronkan seluruh 44 dokumen di koleksi Firestore `diniyah_reports` secara atomik (13 SMA diperbarui + 3 SMA sudah sesuai = 16 SMA; 28 MTI diperbarui).
+  - Menambahkan skema Zod (`saveDiniyahPrintMetaSchema`, `saveSDPrintMetaSchema`) dan server actions non-destruktif (`saveDiniyahPrintMetaAction`, `saveSDPrintMetaAction`) untuk menyimpan `printMeta` langsung ke Firestore (`diniyah_reports` / `sd_reports`) sambil mempertahankan seluruh nilai mapel, hidden subjects, habituation, dan attendance override yang sudah tersimpan.
+  - Menambahkan tombol **Simpan Pengaturan Cetak**, indikator perubahan belum disimpan (`printMetaDirty`), serta input Adab/Kedisiplinan di dalam panel **Atur Cetak** pada Pratinjau Rapot Diniyyah (`admin/rapot`) dan Pratinjau Rapot SD (`guru/rapot-sd`).
+
 #### Diperbaiki (Fixed)
 - **Alur Kepemilikan Jadwal, Akurasi Presensi, & Tampilan Minimalis Input Nilai Mapel SMA (`src/app/dashboard/guru/nilai-mapel/page.tsx`, `src/app/dashboard/layout.tsx`, `src/components/ui/PageHeader.tsx`)**:
   - Memperbaiki bug di `src/app/dashboard/guru/nilai-mapel/page.tsx` di mana guru non-admin sebelumnya melihat seluruh mata pelajaran milik guru lain ketika kelas default (`SMA Kelas 1`) tidak memiliki jadwal mengajar atas namanya (`hasMySubjects === false`). Kini kelas dan mapel dihitung untuk seluruh `SMA_CLASSES` sekaligus: akun Guru/Wali Kelas hanya melihat kelas SMA dan mata pelajaran dengan `isMine === true`, otomatis membuka kelas pertama yang diampu, serta memisahkan `Khat - Imla'` pada jadwal SMA Kelas 1 menjadi `Khat` dan `Imla'`.

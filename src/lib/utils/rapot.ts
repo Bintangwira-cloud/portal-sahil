@@ -961,6 +961,22 @@ export function isMtiReportStudent(student: { category?: string; className?: str
   );
 }
 
+/**
+ * Resolves the Program label for a Diniyyah report card ("SMA" for SMA students,
+ * "MTI" for MTI/Marwah students), upgrading legacy "Reguler"/"Non Reguler" defaults.
+ */
+export function resolveDiniyahProgramLabel(
+  student: { category?: string; className?: string },
+  savedProgram?: string | null
+): string {
+  const fallback = isMtiReportStudent(student) ? "MTI" : "SMA";
+  const trimmed = (savedProgram || "").trim();
+  if (!trimmed || /^(non\s*reguler|reguler)$/i.test(trimmed)) {
+    return fallback;
+  }
+  return trimmed;
+}
+
 export const DEFAULT_MTI_DIRECTOR_TITLE = "Direktur MTI";
 export const DEFAULT_MTI_DIRECTOR_NAME = "Bintang Wira Dharma, B.A";
 export const DEFAULT_SMA_MUDIR_NAME = "Ustadz Ryan R Hakim, S.pd";

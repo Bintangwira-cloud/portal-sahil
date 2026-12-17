@@ -1063,7 +1063,7 @@ export default function RapotNilaiSiswa() {
                   })()}
 
                   {diniyahOverride.printMeta && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-2 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
                       <div className="p-3 rounded-2xl bg-m3-surfaceLow border border-m3-outline">
                         <span className="text-m3-onSurfaceVariant block">Adab Santri</span>
                         <span className="font-semibold text-m3-onSurface text-sm">
@@ -1074,12 +1074,6 @@ export default function RapotNilaiSiswa() {
                         <span className="text-m3-onSurfaceVariant block">Kedisiplinan</span>
                         <span className="font-semibold text-m3-onSurface text-sm">
                           {diniyahOverride.printMeta.kedisiplinanStatus || "-"}
-                        </span>
-                      </div>
-                      <div className="p-3 rounded-2xl bg-m3-surfaceLow border border-m3-outline">
-                        <span className="text-m3-onSurfaceVariant block">Pembina Halaqah</span>
-                        <span className="font-semibold text-m3-onSurface text-sm">
-                          {diniyahOverride.printMeta.pembinaName || "-"}
                         </span>
                       </div>
                       <div className="p-3 rounded-2xl bg-m3-surfaceLow border border-m3-outline">

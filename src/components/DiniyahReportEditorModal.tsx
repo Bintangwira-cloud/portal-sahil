@@ -98,7 +98,7 @@ export default function DiniyahReportEditorModal({
     alpa: 0,
   });
   const [printMeta, setPrintMeta] = useState<DiniyahReportPrintMeta>({
-    program: "Non Reguler",
+    program: "MTI",
     semester: "Semester 6",
     angkatan: "Angkatan 1",
     academicYear: "2025/2026",
@@ -1253,17 +1253,6 @@ export default function DiniyahReportEditorModal({
                         type="text"
                         value={printMeta.datePlace}
                         onChange={(e) => setPrintMeta((p) => ({ ...p, datePlace: e.target.value }))}
-                        className="w-full min-h-[44px] px-3 bg-m3-surfaceLow border border-m3-outline rounded-xl text-[#172B3A] dark:text-white"
-                      />
-                    </div>
-                    <div>
-                      <label className="block font-bold text-m3-onSurface mb-1.5">
-                        Nama Pembina
-                      </label>
-                      <input
-                        type="text"
-                        value={printMeta.pembinaName}
-                        onChange={(e) => setPrintMeta((p) => ({ ...p, pembinaName: e.target.value }))}
                         className="w-full min-h-[44px] px-3 bg-m3-surfaceLow border border-m3-outline rounded-xl text-[#172B3A] dark:text-white"
                       />
                     </div>

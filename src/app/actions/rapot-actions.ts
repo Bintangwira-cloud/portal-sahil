@@ -19,6 +19,8 @@ import {
 import {
   sdReportOverrideSchema,
   diniyahReportOverrideSchema,
+  saveDiniyahPrintMetaSchema,
+  saveSDPrintMetaSchema,
   rapotKopSettingsSchema,
   bulkStudentNomorIndukSchema,
   studentPrintIdentitySchema,
@@ -290,6 +292,134 @@ export async function resetDiniyahReportOverrideAction(
   } catch (err: unknown) {
     console.error("resetDiniyahReportOverrideAction error:", err);
     return { success: false, error: getErrorMessage(err, "Gagal mereset nilai rapot Diniyyah.") };
+  }
+}
+
+export async function saveDiniyahPrintMetaAction(rawInput: unknown): Promise<{
+  success: boolean;
+  data?: DiniyahReportOverride;
+  error?: string;
+  message?: string;
+}> {
+  try {
+    const auth = await verifyStaff();
+    if (!auth.success || !auth.user) return { success: false, error: auth.error };
+
+    const parsed = saveDiniyahPrintMetaSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      return {
+        success: false,
+        error: parsed.error.issues[0]?.message || "Format pengaturan cetak rapot tidak valid.",
+      };
+    }
+
+    const input = parsed.data;
+    const db = getServerDb();
+    const ref = doc(db, "diniyah_reports", input.studentId);
+    const existing = await getDoc(ref);
+    const now = Date.now();
+    const prevData = existing.exists() ? (existing.data() as Partial<DiniyahReportOverride>) : null;
+
+    const payload: DiniyahReportOverride = {
+      id: input.studentId,
+      studentId: input.studentId,
+      studentName: prevData?.studentName || input.studentName,
+      className: prevData?.className || input.className,
+      grades:
+        prevData && Array.isArray(prevData.grades)
+          ? prevData.grades
+          : (input.fallbackGrades || []).map((g) => ({
+              ...g,
+              isManualScore: typeof g.isManualScore === "boolean" ? g.isManualScore : false,
+            })),
+      ...(prevData?.hiddenSubjectKeys ? { hiddenSubjectKeys: prevData.hiddenSubjectKeys } : {}),
+      ...(prevData?.attendanceOverride ? { attendanceOverride: prevData.attendanceOverride } : {}),
+      ...(prevData?.tahfidzQuranRows ? { tahfidzQuranRows: prevData.tahfidzQuranRows } : {}),
+      ...(prevData?.tahfidzMutunRows ? { tahfidzMutunRows: prevData.tahfidzMutunRows } : {}),
+      printMeta: input.printMeta,
+      createdAt: prevData?.createdAt || now,
+      updatedAt: now,
+      updatedBy: auth.user.id,
+      updatedByName: auth.user.name,
+    };
+
+    await setDoc(ref, payload);
+    revalidateTag("rapot-dataset");
+
+    return {
+      success: true,
+      data: payload,
+      message: `Pengaturan cetak rapot ${input.studentName} berhasil disimpan ke database.`,
+    };
+  } catch (err: unknown) {
+    console.error("saveDiniyahPrintMetaAction error:", err);
+    return {
+      success: false,
+      error: getErrorMessage(err, "Gagal menyimpan pengaturan cetak rapot."),
+    };
+  }
+}
+
+export async function saveSDPrintMetaAction(rawInput: unknown): Promise<{
+  success: boolean;
+  data?: SDReportOverride;
+  error?: string;
+  message?: string;
+}> {
+  try {
+    const auth = await verifyStaff();
+    if (!auth.success || !auth.user) return { success: false, error: auth.error };
+
+    const parsed = saveSDPrintMetaSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      return {
+        success: false,
+        error: parsed.error.issues[0]?.message || "Format pengaturan cetak rapot SD tidak valid.",
+      };
+    }
+
+    const input = parsed.data;
+    const db = getServerDb();
+    const docId = buildSDReportDocId(input.studentId, input.academicYear, input.semester);
+    const ref = doc(db, "sd_reports", docId);
+    const existing = await getDoc(ref);
+    const now = Date.now();
+    const prevData = existing.exists() ? (existing.data() as Partial<SDReportOverride>) : null;
+
+    const payload: SDReportOverride = {
+      id: docId,
+      studentId: input.studentId,
+      studentName: prevData?.studentName || input.studentName,
+      className: prevData?.className || input.className,
+      academicYear: input.academicYear,
+      semester: input.semester,
+      grades:
+        prevData && Array.isArray(prevData.grades)
+          ? prevData.grades
+          : input.fallbackGrades || [],
+      ...(prevData?.habituationRows ? { habituationRows: prevData.habituationRows } : {}),
+      ...(prevData?.attendanceOverride ? { attendanceOverride: prevData.attendanceOverride } : {}),
+      printMeta: input.printMeta,
+      createdAt: prevData?.createdAt || now,
+      updatedAt: now,
+      updatedBy: auth.user.id,
+      updatedByName: auth.user.name,
+    };
+
+    await setDoc(ref, payload);
+    revalidateTag("rapot-dataset");
+
+    return {
+      success: true,
+      data: payload,
+      message: `Pengaturan cetak rapot SD ${input.studentName} berhasil disimpan ke database.`,
+    };
+  } catch (err: unknown) {
+    console.error("saveSDPrintMetaAction error:", err);
+    return {
+      success: false,
+      error: getErrorMessage(err, "Gagal menyimpan pengaturan cetak rapot SD."),
+    };
   }
 }
 

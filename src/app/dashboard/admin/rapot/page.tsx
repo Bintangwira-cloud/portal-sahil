@@ -3,7 +3,7 @@
 import React, { Suspense, useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { getCachedRapotDatasetAction } from "@/app/actions/cached-data-actions";
+import { getCachedRapotDatasetAction, getCachedReferenceDataAction } from "@/app/actions/cached-data-actions";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import {
@@ -28,7 +28,9 @@ import {
   ChevronRight,
   Info,
   Edit3,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Save,
+  Loader2
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import { PageHeader, StatusBadge, SurfaceCard } from "@/components/ui";
@@ -47,6 +49,7 @@ import {
   resolveRapotDatePlace,
   formatRapotDatePlaceFromISO,
 } from "@/lib/utils/date";
+import { KaldikJournalExemptEventLike, resolveActiveAcademicPeriod } from "@/lib/utils/kaldik";
 import {
   calculateAttendancePercentage,
   aggregateStudentAttendanceByDate,
@@ -64,10 +67,11 @@ import {
   DEFAULT_MTI_DIRECTOR_NAME,
   DEFAULT_MTI_DIRECTOR_TITLE,
   resolveDiniyahPrincipalName,
+  resolveDiniyahProgramLabel,
   getDiniyahCanonicalSubjectKey,
   extractScheduledDiniyahSubjectsForClass
 } from "@/lib/utils/rapot";
-import { getDiniyahReportsAction, getRapotKopSettingsAction } from "@/app/actions/rapot-actions";
+import { getDiniyahReportsAction, getRapotKopSettingsAction, saveDiniyahPrintMetaAction } from "@/app/actions/rapot-actions";
 import { DiniyahReportOverride, RapotKopSettings } from "@/types";
 import { resolveRapotKopUnit } from "@/lib/utils/rapot-kop";
 import RapotJenjangNav from "@/components/RapotJenjangNav";
@@ -181,10 +185,16 @@ function AdminRapotPageContent() {
   const [editingDiniyahReport, setEditingDiniyahReport] = useState<DiniyahReportEditorInitialData | null>(null);
   const [kopSettings, setKopSettings] = useState<RapotKopSettings | null>(null);
   const [isKopModalOpen, setIsKopModalOpen] = useState(false);
+  const [kaldikEvents, setKaldikEvents] = useState<KaldikJournalExemptEventLike[]>([]);
 
   useEffect(() => {
     getRapotKopSettingsAction().then((res) => {
       if (res.success && res.data) setKopSettings(res.data);
+    });
+    getCachedReferenceDataAction(["kaldik"]).then((res) => {
+      if (res.success && res.data?.kaldik) {
+        setKaldikEvents(res.data.kaldik as KaldikJournalExemptEventLike[]);
+      }
     });
   }, []);
 
@@ -208,18 +218,27 @@ function AdminRapotPageContent() {
   }, [isPrintModalOpen, isDetailModalOpen, isKopModalOpen]);
 
   // Custom Rapot Print State (Editable for Print Out)
+  const defaultPeriod = useMemo(() => resolveActiveAcademicPeriod(kaldikEvents), [kaldikEvents]);
   const [showPrintSettings, setShowPrintSettings] = useState(false);
-  const [printProgram, setPrintProgram] = useState("Non Reguler");
-  const [printSemester, setPrintSemester] = useState("Semester 6");
+  const [printProgram, setPrintProgram] = useState(() => (isSmaMode ? "SMA" : "MTI"));
+  const [printSemester, setPrintSemester] = useState(() => resolveActiveAcademicPeriod([]).shortSemesterLabel);
   const [printAngkatan, setPrintAngkatan] = useState("Angkatan 1");
-  const [printAcademicYear, setPrintAcademicYear] = useState("2025/2026");
+  const [printAcademicYear, setPrintAcademicYear] = useState(() => resolveActiveAcademicPeriod([]).academicYear);
+
+  useEffect(() => {
+    if (!isPrintModalOpen) {
+      setPrintSemester(defaultPeriod.shortSemesterLabel);
+      setPrintAcademicYear(defaultPeriod.academicYear);
+    }
+  }, [defaultPeriod, isPrintModalOpen]);
   const [printDatePlace, setPrintDatePlace] = useState(() => getTodayRapotDatePlace());
-  const [printPembinaTitle, setPrintPembinaTitle] = useState("Pembina");
   const [printPembinaName, setPrintPembinaName] = useState("Ustadz Abu Utsman Arifin");
   const [printMudirName, setPrintMudirName] = useState("Ustadz Ryan R Hakim, S.pd");
   const [printWaliSantriName, setPrintWaliSantriName] = useState("");
   const [printAdabStatus, setPrintAdabStatus] = useState("Baik");
   const [printKedisiplinanStatus, setPrintKedisiplinanStatus] = useState("Baik");
+  const [savingPrintMeta, setSavingPrintMeta] = useState(false);
+  const [printMetaDirty, setPrintMetaDirty] = useState(false);
 
   // Tahfidz Progress Rows (Page 2)
   const [tahfidzQuranRows, setTahfidzQuranRows] = useState<{ desc: string; score: string; predicate: string }[]>([
@@ -917,19 +936,23 @@ function AdminRapotPageContent() {
         : Array.isArray(item.override?.tahfidzMutunRows)
           ? item.override.tahfidzMutunRows.filter((r) => r.desc.trim())
           : [],
-      printMeta: {
-        program: meta?.program || "Non Reguler",
-        semester: meta?.semester || "Semester 6",
-        angkatan: isMtiStudent
-          ? meta?.angkatan || defaultAngkatan
-          : resolveSmaClassLabel(item.student.className, meta?.angkatan),
-        academicYear: meta?.academicYear || "2025/2026",
-        datePlace: resolveRapotDatePlace(meta?.datePlace, unitKop.city || "Semarang", unitKop.signatureDate),
-        pembinaName: meta?.pembinaName || "Ustadz Abu Utsman Arifin",
-        mudirName: resolveDiniyahPrincipalName(item.student, meta?.mudirName, unitKop.principalName),
-        adabStatus: meta?.adabStatus || "Baik",
-        kedisiplinanStatus: meta?.kedisiplinanStatus || "Baik",
-      },
+      printMeta: (() => {
+        const unitPeriod = resolveActiveAcademicPeriod(kaldikEvents, isMtiStudent ? "MTI" : "SMA");
+        return {
+          program: resolveDiniyahProgramLabel(item.student, meta?.program),
+          semester: meta?.semester || unitPeriod.shortSemesterLabel,
+          angkatan: isMtiStudent
+            ? meta?.angkatan || defaultAngkatan
+            : resolveSmaClassLabel(item.student.className, meta?.angkatan),
+          academicYear: meta?.academicYear || unitPeriod.academicYear,
+          datePlace: resolveRapotDatePlace(meta?.datePlace, unitKop.city || "Semarang", unitKop.signatureDate),
+          pembinaName: meta?.pembinaName || "Ustadz Abu Utsman Arifin",
+          mudirName: resolveDiniyahPrincipalName(item.student, meta?.mudirName, unitKop.principalName),
+          ...(meta?.waliSantriName ? { waliSantriName: meta.waliSantriName } : {}),
+          adabStatus: meta?.adabStatus || "Baik",
+          kedisiplinanStatus: meta?.kedisiplinanStatus || "Baik",
+        };
+      })(),
       existingOverride: item.override || null,
     });
     setIsDiniyahEditorOpen(true);
@@ -943,19 +966,22 @@ function AdminRapotPageContent() {
     const meta = item.override?.printMeta;
 
     const unitKop = resolveRapotKopUnit(kopSettings, isMtiStudent ? "mti" : "sma");
-    setPrintProgram(meta?.program || "Non Reguler");
-    setPrintSemester(meta?.semester || "Semester 6");
+    const unitPeriod = resolveActiveAcademicPeriod(kaldikEvents, isMtiStudent ? "MTI" : "SMA");
+    setPrintProgram(resolveDiniyahProgramLabel(item.student, meta?.program));
+    setPrintSemester(meta?.semester || unitPeriod.shortSemesterLabel);
     setPrintAngkatan(
       isMtiStudent
         ? meta?.angkatan || defaultAngkatan
         : resolveSmaClassLabel(item.student.className, meta?.angkatan)
     );
-    setPrintAcademicYear(meta?.academicYear || "2025/2026");
+    setPrintAcademicYear(meta?.academicYear || unitPeriod.academicYear);
     setPrintDatePlace(resolveRapotDatePlace(meta?.datePlace, unitKop.city || "Semarang", unitKop.signatureDate));
     setPrintPembinaName(meta?.pembinaName || "Ustadz Abu Utsman Arifin");
     setPrintMudirName(resolveDiniyahPrincipalName(item.student, meta?.mudirName, unitKop.principalName));
+    setPrintWaliSantriName(meta?.waliSantriName || "");
     setPrintAdabStatus(meta?.adabStatus || "Baik");
     setPrintKedisiplinanStatus(meta?.kedisiplinanStatus || "Baik");
+    setPrintMetaDirty(false);
 
     setTahfidzQuranRows(
       isMtiStudent
@@ -977,6 +1003,67 @@ function AdminRapotPageContent() {
 
     setShowPrintSettings(false);
     setIsPrintModalOpen(true);
+  };
+
+  const handleSavePrintMeta = async () => {
+    if (!selectedStudentReport) return;
+    setSavingPrintMeta(true);
+    try {
+      const res = await saveDiniyahPrintMetaAction({
+        studentId: selectedStudentReport.student.id,
+        studentName: selectedStudentReport.student.name,
+        className: selectedStudentReport.student.className,
+        printMeta: {
+          program:
+            printProgram.trim() || resolveDiniyahProgramLabel(selectedStudentReport.student, ""),
+          semester: printSemester.trim() || "Semester 1",
+          angkatan: printAngkatan.trim() || selectedStudentReport.student.className,
+          academicYear: printAcademicYear.trim() || "2026/2027",
+          datePlace: printDatePlace.trim() || getTodayRapotDatePlace(),
+          pembinaName: printPembinaName.trim() || "Ustadz Abu Utsman Arifin",
+          mudirName:
+            printMudirName.trim() ||
+            resolveDiniyahPrincipalName(selectedStudentReport.student, null, null),
+          waliSantriName: printWaliSantriName.trim(),
+          adabStatus: printAdabStatus.trim() || "Baik",
+          kedisiplinanStatus: printKedisiplinanStatus.trim() || "Baik",
+        },
+        fallbackGrades: selectedStudentReport.diniyahGrades.map((g) => ({
+          subjectKey: g.subjectKey,
+          lessonName: g.lessonName,
+          bookName: g.bookName,
+          tugasAvg: g.tugasAvg,
+          ujianAvg: g.ujianAvg,
+          ...(typeof g.kehadiranScore === "number" ? { kehadiranScore: g.kehadiranScore } : {}),
+          ...(typeof g.adabScore === "number" ? { adabScore: g.adabScore } : {}),
+          ...(Array.isArray(g.ujianScores) ? { ujianScores: g.ujianScores } : {}),
+          score: g.score,
+          isManualScore: g.isManualScore ?? false,
+          ...(g.source ? { source: g.source } : {}),
+          ...(g.gradedByName ? { gradedByName: g.gradedByName } : {}),
+          ...(typeof g.gradedAt === "number" ? { gradedAt: g.gradedAt } : {}),
+        })),
+      });
+
+      if (!res.success || !res.data) {
+        toast.error(res.error || "Gagal menyimpan pengaturan cetak ke database.");
+        return;
+      }
+
+      const savedDoc = res.data;
+      setDiniyahOverridesMap((prev) => ({
+        ...prev,
+        [savedDoc.studentId]: savedDoc,
+      }));
+      setPrintMetaDirty(false);
+      toast.success(res.message || "Pengaturan cetak rapot berhasil disimpan ke database.");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Terjadi kesalahan jaringan saat menyimpan."
+      );
+    } finally {
+      setSavingPrintMeta(false);
+    }
   };
 
   // Keep selectedStudentReport synced when overrides reload
@@ -1849,7 +1936,10 @@ function AdminRapotPageContent() {
                 <input
                   type="text"
                   value={printProgram}
-                  onChange={e => setPrintProgram(e.target.value)}
+                  onChange={e => {
+                    setPrintProgram(e.target.value);
+                    setPrintMetaDirty(true);
+                  }}
                   className="w-full min-h-[44px] px-2.5 py-1.5 text-base sm:text-xs border border-m3-outline rounded-lg bg-m3-surface text-m3-onSurface"
                 />
               </div>
@@ -1862,13 +1952,19 @@ function AdminRapotPageContent() {
                   <input
                     type="text"
                     value={printSemester}
-                    onChange={e => setPrintSemester(e.target.value)}
+                    onChange={e => {
+                      setPrintSemester(e.target.value);
+                      setPrintMetaDirty(true);
+                    }}
                     className="w-1/2 min-h-[44px] px-2.5 py-1.5 text-base sm:text-xs border border-m3-outline rounded-lg bg-m3-surface text-m3-onSurface"
                   />
                   <input
                     type="text"
                     value={printAngkatan}
-                    onChange={e => setPrintAngkatan(e.target.value)}
+                    onChange={e => {
+                      setPrintAngkatan(e.target.value);
+                      setPrintMetaDirty(true);
+                    }}
                     className="w-1/2 min-h-[44px] px-2.5 py-1.5 text-base sm:text-xs border border-m3-outline rounded-lg bg-m3-surface text-m3-onSurface"
                   />
                 </div>
@@ -1879,7 +1975,10 @@ function AdminRapotPageContent() {
                 <input
                   type="text"
                   value={printAcademicYear}
-                  onChange={e => setPrintAcademicYear(e.target.value)}
+                  onChange={e => {
+                    setPrintAcademicYear(e.target.value);
+                    setPrintMetaDirty(true);
+                  }}
                   className="w-full min-h-[44px] px-2.5 py-1.5 text-base sm:text-xs border border-m3-outline rounded-lg bg-m3-surface text-m3-onSurface"
                 />
               </div>
@@ -1890,7 +1989,10 @@ function AdminRapotPageContent() {
                   <input
                     type="text"
                     value={printDatePlace}
-                    onChange={e => setPrintDatePlace(e.target.value)}
+                    onChange={e => {
+                      setPrintDatePlace(e.target.value);
+                      setPrintMetaDirty(true);
+                    }}
                     className="flex-1 min-w-0 min-h-[44px] px-2.5 py-1.5 text-base sm:text-xs border border-m3-outline rounded-lg bg-m3-surface text-m3-onSurface"
                   />
                   <input
@@ -1906,33 +2008,14 @@ function AdminRapotPageContent() {
                         e.target.value,
                         activeUnitKop.city || "Semarang"
                       );
-                      if (formatted) setPrintDatePlace(formatted);
+                      if (formatted) {
+                        setPrintDatePlace(formatted);
+                        setPrintMetaDirty(true);
+                      }
                     }}
                     className="w-[42px] shrink-0 min-h-[44px] px-1.5 py-1.5 text-xs border border-m3-outline rounded-lg bg-m3-surface text-m3-onSurface cursor-pointer"
                   />
                 </div>
-              </div>
-
-              <div>
-                <label className="font-semibold text-m3-onSurface block mb-1">Jabatan Penandatangan Kiri:</label>
-                <input
-                  type="text"
-                  value={printPembinaTitle}
-                  onChange={e => setPrintPembinaTitle(e.target.value)}
-                  placeholder="Misal: Pembina / Wali Kelas"
-                  className="w-full min-h-[44px] px-2.5 py-1.5 text-base sm:text-xs border border-m3-outline rounded-lg bg-m3-surface text-m3-onSurface"
-                />
-              </div>
-
-              <div>
-                <label className="font-semibold text-m3-onSurface block mb-1">Nama Ustadz / Pembina:</label>
-                <input
-                  type="text"
-                  value={printPembinaName}
-                  onChange={e => setPrintPembinaName(e.target.value)}
-                  placeholder="Nama Ustadz / Pembina..."
-                  className="w-full min-h-[44px] px-2.5 py-1.5 text-base sm:text-xs border border-m3-outline rounded-lg bg-m3-surface text-m3-onSurface"
-                />
               </div>
 
               <div>
@@ -1942,7 +2025,10 @@ function AdminRapotPageContent() {
                 <input
                   type="text"
                   value={printMudirName}
-                  onChange={e => setPrintMudirName(e.target.value)}
+                  onChange={e => {
+                    setPrintMudirName(e.target.value);
+                    setPrintMetaDirty(true);
+                  }}
                   placeholder={isMtiReportStudent(selectedStudentReport.student) ? "Nama Direktur MTI..." : "Nama Mudir / Kepala..."}
                   className="w-full min-h-[44px] px-2.5 py-1.5 text-base sm:text-xs border border-m3-outline rounded-lg bg-m3-surface text-m3-onSurface"
                 />
@@ -1954,12 +2040,69 @@ function AdminRapotPageContent() {
                   <input
                     type="text"
                     value={printWaliSantriName}
-                    onChange={e => setPrintWaliSantriName(e.target.value)}
+                    onChange={e => {
+                      setPrintWaliSantriName(e.target.value);
+                      setPrintMetaDirty(true);
+                    }}
                     placeholder="Kosong = garis titik-titik"
                     className="w-full min-h-[44px] px-2.5 py-1.5 text-base sm:text-xs border border-m3-outline rounded-lg bg-m3-surface text-m3-onSurface"
                   />
                 </div>
               )}
+
+              <div>
+                <label className="font-semibold text-m3-onSurface block mb-1">Adab Santri:</label>
+                <input
+                  type="text"
+                  value={printAdabStatus}
+                  onChange={e => {
+                    setPrintAdabStatus(e.target.value);
+                    setPrintMetaDirty(true);
+                  }}
+                  className="w-full min-h-[44px] px-2.5 py-1.5 text-base sm:text-xs border border-m3-outline rounded-lg bg-m3-surface text-m3-onSurface"
+                />
+              </div>
+
+              <div>
+                <label className="font-semibold text-m3-onSurface block mb-1">Kedisiplinan:</label>
+                <input
+                  type="text"
+                  value={printKedisiplinanStatus}
+                  onChange={e => {
+                    setPrintKedisiplinanStatus(e.target.value);
+                    setPrintMetaDirty(true);
+                  }}
+                  className="w-full min-h-[44px] px-2.5 py-1.5 text-base sm:text-xs border border-m3-outline rounded-lg bg-m3-surface text-m3-onSurface"
+                />
+              </div>
+
+              <div className="col-span-2 sm:col-span-4 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-m3-outline/60">
+                <span className={`text-xs font-medium ${printMetaDirty ? "text-m3-tertiary font-semibold" : "text-m3-onSurfaceVariant"}`}>
+                  {printMetaDirty
+                    ? "Ada perubahan pengaturan cetak yang belum disimpan ke Firebase."
+                    : selectedStudentReport.hasManualOverride
+                      ? "Pengaturan cetak tersimpan di database Firebase."
+                      : "Klik Simpan agar perubahan Program, Semester, TTD & Adab tersimpan ke database."}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleSavePrintMeta}
+                  disabled={savingPrintMeta}
+                  className="min-h-[40px] px-4 py-2 bg-mti-navy hover:opacity-95 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                >
+                  {savingPrintMeta ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Menyimpan...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-3.5 h-3.5" />
+                      <span>Simpan Pengaturan Cetak</span>
+                    </>
+                  )}
+                </button>
+              </div>
 
               <RapotPrintIdentityEditor
                 isAdmin={user?.role === "admin"}
@@ -2237,17 +2380,9 @@ function AdminRapotPageContent() {
                         </div>
                       </div>
 
-                      {/* TANDA TANGAN & FOOTER ARAB MONOKROM */}
-                      <div className="space-y-2 pt-2 print-avoid-break">
-                        <div className="grid grid-cols-2 text-center text-[11px] gap-8 px-6">
-                          <div className="flex flex-col items-center justify-between h-28">
-                            <p className="text-slate-500">
-                              <span className="invisible block" aria-hidden="true">{printDatePlace || "-"}</span>
-                              Mengetahui,<br />{printPembinaTitle || "Pembina"}
-                            </p>
-                            <p className="font-bold underline text-slate-900">({printPembinaName})</p>
-                          </div>
-
+                      {/* TANDA TANGAN */}
+                      <div className="pt-2 print-avoid-break">
+                        <div className="flex justify-end text-center text-[11px] px-6">
                           <div className="flex flex-col items-center justify-between h-28">
                             <p className="text-slate-500">
                               <span className="font-semibold text-slate-900 block">{printDatePlace}</span>
@@ -2255,15 +2390,6 @@ function AdminRapotPageContent() {
                             </p>
                             <p className="font-bold underline text-slate-900">({printMudirName || diniyahKop.principalName || DEFAULT_MTI_DIRECTOR_NAME})</p>
                           </div>
-                        </div>
-
-                        <div className="pt-2 pb-0 text-center border-t border-slate-200">
-                          <p className="font-arabic text-xs text-slate-800 font-bold" dir="rtl">
-                            معهد صاحب العلم لتعليم العلوم الشرعية و اللغة العربية
-                          </p>
-                          <p className="font-arabic text-[11px] text-slate-600" dir="rtl">
-                            {diniyahKop.city || "Semarang"} • ١٤٤٧ هـ
-                          </p>
                         </div>
                       </div>
                     </div>
@@ -2551,18 +2677,13 @@ function AdminRapotPageContent() {
                     </div>
                   </div>
 
-                  {/* 4. TANDA TANGAN (PEMBINA, MUDIR, WALI SANTRI) */}
+                  {/* 4. TANDA TANGAN (MUDIR, WALI SANTRI) */}
                   <div className="pt-8 space-y-3">
                     <div className="text-right text-xs font-semibold text-slate-900 pr-4">
                       {printDatePlace}
                     </div>
 
-                    <div className="grid grid-cols-3 text-center text-xs pt-2 gap-4">
-                      <div className="flex flex-col items-center justify-between h-32">
-                        <p className="text-slate-500">Mengetahui,<br />{printPembinaTitle || "Pembina"}</p>
-                        <p className="font-bold underline text-slate-900">({printPembinaName})</p>
-                      </div>
-
+                    <div className="grid grid-cols-2 text-center text-xs pt-2 gap-4">
                       <div className="flex flex-col items-center justify-between h-32">
                         <p className="text-slate-500">Mengetahui,<br />{diniyahKopP2.principalTitle || "Mudir Ma'had"}</p>
                         <p className="font-bold underline text-slate-900">({printMudirName || diniyahKopP2.principalName || "Mudir"})</p>
@@ -2576,16 +2697,6 @@ function AdminRapotPageContent() {
                       </div>
                     </div>
                   </div>
-                </div>
-
-                {/* 5. FOOTER TEKS ARAB MONOKROM */}
-                <div className="pt-4 pb-2 text-center border-t border-slate-200">
-                  <p className="font-arabic text-sm text-slate-800 font-bold" dir="rtl">
-                    معهد صاحب العلم لتعليم العلوم الشرعية و اللغة العربية
-                  </p>
-                  <p className="font-arabic text-xs text-slate-600" dir="rtl">
-                    {diniyahKopP2.city || "Semarang"} • ١٤٤٧ هـ
-                  </p>
                 </div>
               </div>
                 );

@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
-import { getCachedRapotDatasetAction } from "@/app/actions/cached-data-actions";
+import { getCachedRapotDatasetAction, getCachedReferenceDataAction } from "@/app/actions/cached-data-actions";
 import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import {
   FileText,
   Search,
@@ -26,7 +27,9 @@ import {
   ShieldCheck,
   AlertCircle,
   Edit3,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Save,
+  Loader2
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import { PageHeader, StatusBadge, SurfaceCard } from "@/components/ui";
@@ -41,6 +44,7 @@ import {
   resolveRapotDatePlace,
   formatRapotDatePlaceFromISO,
 } from "@/lib/utils/date";
+import { KaldikJournalExemptEventLike, resolveActiveAcademicPeriod } from "@/lib/utils/kaldik";
 import {
   DEFAULT_SD_WALI_KELAS_NAME,
   DEFAULT_SD_KEPSEK_NAME,
@@ -60,7 +64,7 @@ import {
   resolveSDKepsekName,
   formatSDClassNumber,
 } from "@/lib/utils/rapot";
-import { getSDReportsByPeriodAction, getRapotKopSettingsAction, getSDPredicateScaleAction } from "@/app/actions/rapot-actions";
+import { getSDReportsByPeriodAction, getRapotKopSettingsAction, getSDPredicateScaleAction, saveSDPrintMetaAction } from "@/app/actions/rapot-actions";
 import { SDReportOverride, RapotKopSettings, SDPredicateScale } from "@/types";
 import { SDPredicateScaleModal } from "@/components/SDPredicateScaleModal";
 import { resolveRapotKopUnit } from "@/lib/utils/rapot-kop";
@@ -122,6 +126,7 @@ interface SDStudentReportSummary {
 
 export default function RapotSDPage() {
   const { user } = useAuth();
+  const toast = useToast();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -136,8 +141,9 @@ export default function RapotSDPage() {
   // Filter & Search
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedClass, setSelectedClass] = useState<string>("all");
-  const [selectedSemester, setSelectedSemester] = useState<1 | 2>(1);
-  const [academicYear, setAcademicYear] = useState("2026/2027");
+  const [selectedSemester, setSelectedSemester] = useState<1 | 2>(() => resolveActiveAcademicPeriod([], "SD").semesterNumber);
+  const [academicYear, setAcademicYear] = useState(() => resolveActiveAcademicPeriod([], "SD").academicYear);
+  const [hasManualPeriodOverride, setHasManualPeriodOverride] = useState(false);
   const [sortBy, setSortBy] = useState<"name" | "grade_desc" | "grade_asc" | "att_asc">("grade_desc");
 
   // Modals State
@@ -160,7 +166,14 @@ export default function RapotSDPage() {
     getSDPredicateScaleAction().then((res) => {
       if (res.success && res.data) setPredicateScale(res.data);
     });
-  }, []);
+    getCachedReferenceDataAction(["kaldik"]).then((res) => {
+      if (res.success && res.data?.kaldik && !hasManualPeriodOverride) {
+        const period = resolveActiveAcademicPeriod(res.data.kaldik as KaldikJournalExemptEventLike[], "SD");
+        setSelectedSemester(period.semesterNumber);
+        setAcademicYear(period.academicYear);
+      }
+    });
+  }, [hasManualPeriodOverride]);
 
   // Printable Editable Meta
   const [printDatePlace, setPrintDatePlace] = useState(() => getTodayRapotDatePlace());
@@ -170,6 +183,8 @@ export default function RapotSDPage() {
     "Alhamdulillah ananda menunjukkan semangat belajar dan adab yang baik di sekolah. Diharapkan terus istiqomah dalam muroja'ah tahfidz dan sholat berjamaah di rumah."
   );
   const [showAttendanceInPrint, setShowAttendanceInPrint] = useState(true);
+  const [savingPrintMeta, setSavingPrintMeta] = useState(false);
+  const [printMetaDirty, setPrintMetaDirty] = useState(false);
 
   // ESC Listener & Scroll Lock
   useEffect(() => {
@@ -691,8 +706,56 @@ export default function RapotSDPage() {
       meta?.catatanWali ||
         "Alhamdulillah ananda menunjukkan semangat belajar dan adab yang baik di sekolah. Diharapkan terus istiqomah dalam muroja'ah tahfidz dan sholat berjamaah di rumah."
     );
+    setPrintMetaDirty(false);
     setShowPrintSettings(false);
     setIsPrintModalOpen(true);
+  };
+
+  const handleSavePrintMeta = async () => {
+    if (!selectedStudentReport) return;
+    setSavingPrintMeta(true);
+    try {
+      const res = await saveSDPrintMetaAction({
+        studentId: selectedStudentReport.student.id,
+        studentName: selectedStudentReport.student.name,
+        className: selectedStudentReport.student.className,
+        academicYear,
+        semester: selectedSemester,
+        printMeta: {
+          datePlace: printDatePlace.trim() || getTodayRapotDatePlace(),
+          waliKelasName: printWaliKelasName.trim() || DEFAULT_SD_WALI_KELAS_NAME,
+          kepsekName: printKepsekName.trim() || DEFAULT_SD_KEPSEK_NAME,
+          catatanWali: printCatatanWali.trim(),
+        },
+        fallbackGrades: selectedStudentReport.grades.map((g) => ({
+          subject: g.subject,
+          group: g.group,
+          tugasAvg: g.tugasAvg,
+          ujianAvg: g.ujianAvg,
+          finalScore: g.finalScore,
+          achievementNote: g.achievementNote,
+        })),
+      });
+
+      if (!res.success || !res.data) {
+        toast.error(res.error || "Gagal menyimpan pengaturan cetak rapot SD.");
+        return;
+      }
+
+      const savedDoc = res.data;
+      setSdOverridesMap((prev) => ({
+        ...prev,
+        [savedDoc.studentId]: savedDoc,
+      }));
+      setPrintMetaDirty(false);
+      toast.success(res.message || "Pengaturan cetak rapot SD berhasil disimpan ke database.");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Terjadi kesalahan jaringan saat menyimpan."
+      );
+    } finally {
+      setSavingPrintMeta(false);
+    }
   };
 
   // Direct PDF Download for SD Report (2 Pages A4)
@@ -909,7 +972,10 @@ export default function RapotSDPage() {
             <select
               id="rapot-sd-semester"
               value={selectedSemester}
-              onChange={(e) => setSelectedSemester(Number(e.target.value) as 1 | 2)}
+              onChange={(e) => {
+                setHasManualPeriodOverride(true);
+                setSelectedSemester(Number(e.target.value) as 1 | 2);
+              }}
               className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-sm sm:text-xs font-medium bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-primary/30 focus-visible:border-m3-primary transition-colors cursor-pointer"
             >
               <option value={1}>1 (Ganjil)</option>
@@ -924,7 +990,10 @@ export default function RapotSDPage() {
             <select
               id="rapot-sd-tahun"
               value={academicYear}
-              onChange={(e) => setAcademicYear(e.target.value)}
+              onChange={(e) => {
+                setHasManualPeriodOverride(true);
+                setAcademicYear(e.target.value);
+              }}
               className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-sm sm:text-xs font-medium bg-m3-surfaceLow border border-m3-outline rounded-xl text-m3-onSurface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-primary/30 focus-visible:border-m3-primary transition-colors cursor-pointer"
             >
               <option value="2026/2027">2026/2027</option>
@@ -1496,7 +1565,10 @@ export default function RapotSDPage() {
                     <input
                       type="text"
                       value={printDatePlace}
-                      onChange={(e) => setPrintDatePlace(e.target.value)}
+                      onChange={(e) => {
+                        setPrintDatePlace(e.target.value);
+                        setPrintMetaDirty(true);
+                      }}
                       className="flex-1 min-w-0 min-h-[38px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
                     />
                     <input
@@ -1508,7 +1580,10 @@ export default function RapotSDPage() {
                           e.target.value,
                           kopSettings?.sd?.city || "Semarang"
                         );
-                        if (formatted) setPrintDatePlace(formatted);
+                        if (formatted) {
+                          setPrintDatePlace(formatted);
+                          setPrintMetaDirty(true);
+                        }
                       }}
                       className="w-[40px] shrink-0 min-h-[38px] px-1 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-xs cursor-pointer"
                     />
@@ -1521,7 +1596,10 @@ export default function RapotSDPage() {
                   <input
                     type="text"
                     value={printWaliKelasName}
-                    onChange={(e) => setPrintWaliKelasName(e.target.value)}
+                    onChange={(e) => {
+                      setPrintWaliKelasName(e.target.value);
+                      setPrintMetaDirty(true);
+                    }}
                     className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
                   />
                 </div>
@@ -1533,7 +1611,10 @@ export default function RapotSDPage() {
                     <input
                       type="text"
                       value={printKepsekName}
-                      onChange={(e) => setPrintKepsekName(e.target.value)}
+                      onChange={(e) => {
+                        setPrintKepsekName(e.target.value);
+                        setPrintMetaDirty(true);
+                      }}
                       className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
                     />
                   </div>
@@ -1546,9 +1627,40 @@ export default function RapotSDPage() {
                 <input
                   type="text"
                   value={printCatatanWali}
-                  onChange={(e) => setPrintCatatanWali(e.target.value)}
+                  onChange={(e) => {
+                    setPrintCatatanWali(e.target.value);
+                    setPrintMetaDirty(true);
+                  }}
                   className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
                 />
+              </div>
+
+              <div className="sm:col-span-3 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-m3-outline/60">
+                <span className={`text-xs font-medium ${printMetaDirty ? "text-m3-tertiary font-semibold" : "text-m3-onSurfaceVariant"}`}>
+                  {printMetaDirty
+                    ? "Ada perubahan pengaturan cetak yang belum disimpan ke Firebase."
+                    : selectedStudentReport.hasManualOverride
+                      ? "Pengaturan cetak tersimpan di database Firebase."
+                      : "Klik Simpan agar perubahan TTD & catatan wali kelas tersimpan ke database."}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleSavePrintMeta}
+                  disabled={savingPrintMeta}
+                  className="min-h-[40px] px-4 py-2 bg-mti-navy hover:opacity-95 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                >
+                  {savingPrintMeta ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Menyimpan...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-3.5 h-3.5" />
+                      <span>Simpan Pengaturan Cetak</span>
+                    </>
+                  )}
+                </button>
               </div>
 
               <RapotPrintIdentityEditor

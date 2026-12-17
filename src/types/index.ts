@@ -617,6 +617,7 @@ export interface DiniyahReportPrintMeta {
   datePlace: string;
   pembinaName: string;
   mudirName: string;
+  waliSantriName?: string;
   adabStatus: string;
   kedisiplinanStatus: string;
 }
