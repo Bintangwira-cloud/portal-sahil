@@ -7,6 +7,33 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [17 Desember 2026 - Rilis 47] Arsip Rapot MTI Angkatan 1 (Semester Ganjil TA 2025/2026) Sudah Dapat Dilihat di Portal
+**Target Audiens**: Santri MTI Angkatan 1 (Non Reguler), Pengurus, & Admin Akademik  
+**Kategori**: Dokumentasi Arsip Nilai & Penyempurnaan Tampilan Rapot Masa Lalu
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Para santri Ma'had Ta'shil Ilmu (MTI) Angkatan 1, Asatidzah, dan Pengurus yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, seluruh data nilai **Rapot Semester Ganjil (Semester 6 - TA 2025/2026)** dari dokumen resmi *RAPOT SMT GANJIL NREG 01* kini telah diinput dan didokumentasikan ke dalam sistem **Portal Belajar Sahil**:
+
+📜 *CARA MELIHAT ARSIP RAPOT SEBELUMNYA (SANTRI MTI ANGKATAN 1)* 📜
+1. Login ke akun santri masing-masing di **Portal Belajar Sahil**.
+2. Buka menu **Rapot Belajar**.
+3. Di pojok kanan atas, klik pilihan **Periode** lalu ubah dari *Semester Aktif (Berjalan)* ke **`Semester 1 / Ganjil (Sem 6) - TA 2025/2026`**.
+4. Seluruh rincian nilai mata pelajaran beserta **Nama Kitab**, **Predikat**, **Total Akhir**, **Laporan Kehadiran** (*Izin, Sakit, Alpha, Terlambat*), **Catatan Adab & Kedisiplinan**, **Pesan**, dan **Pengesahan** akan langsung tampil lengkap.
+
+✨ *Pembaruan untuk Admin (`Arsip Rapot Lama`)*:
+Admin kini dapat menekan ikon **Lihat Detail** pada daftar arsip untuk meninjau rincian kitab, nilai akhir, kehadiran, dan pengesahan setiap santri.
+
+Apabila ada data nilai atau nama yang perlu disesuaikan, silakan hubungi tim Admin Akademik Sahil.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [16 Desember 2026 - Rilis 46] Sinkronisasi 26 NIS Resmi Siswa SD & Penyederhanaan Label "Kelas: 1" di Rapot SD
 **Target Audiens**: Kepala Sekolah, Wali Kelas, & Tim Admin SD Sahabat Ilmu  
 **Kategori**: Sinkronisasi Data Induk Resmi & Kerapian Identitas Rapot SD
@@ -2291,6 +2318,19 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 ---
 
 ## 🛠️ RIWAYAT LOG TEKNIS PEMBARUAN (CHANGELOG)
+
+### [2026-12-17]
+#### Ditambahkan & Diperbarui (Added & Updated)
+- **Import & Dokumentasi Arsip Rapot MTI Angkatan 1 (`rapot_archives` Firestore)**:
+  - Mengimpor secara atomik (`writeBatch`) seluruh 9 data rapot resmi MTI Angkatan 1 (*Program Non Reguler*, *Semester 6 / Ganjil*, *Tahun Ajaran 2025/2026*, bertanggal *Semarang, 03 Januari 2026*) dari dokumen `RAPOT SMT GANJIL NREG 01.pdf` ke koleksi Firestore `rapot_archives` dengan ID dokumen deterministik (`mti_nreg01_2025_2026_sem6_*`).
+  - Memetakan 8 santri ke akun aktif di koleksi `users` (`agung1`, `bayu1`, `fajar1`, `ikhwan1`, `jishnu1`, `rifanzi1`, `wahab1`, `yudho1`) dan mendokumentasikan 1 santri (`Bayu Aji Nugroho`, NIS `NR104`) sebagai arsip non-aktif portal (`studentId: "unmatched_nr104"`, `accountStatus: "non_aktif_portal"`) tanpa membuat akun baru di `users`.
+  - Setiap arsip menyimpan rincian 4 mata pelajaran beserta nama kitab (*Adab Penuntut Ilmu*, *Hadits 02*, *Fiqh 01*, *Tatbiq Qiraatil Kutub*), `totalScore`, `totalPredicate`, `attendance` (`izin`, `sakit`, `alpha`, `terlambat`), `notes` (`adab`, `kedisiplinan`), `quote`, `pembinaName`, `mudirName`, dan `reportDate`.
+- **Peningkatan Tampilan Arsip Rapot Siswa (`src/app/dashboard/siswa/rapot/page.tsx`)**:
+  - Menambahkan tipe data `RapotArchiveMapelStat` dan `RapotArchiveRecord` (menggantikan `any`) serta memperbarui label dropdown pemilih semester menjadi `Periode:`.
+  - Menampilkan detail lengkap arsip rapot: `NIS`, `Program`, `Tahun Ajaran`, kolom `Nama Kitab` (kondisional), nomor urut tabel, perbaikan `dir="auto"` pada lencana predikat agar tanda petik Latin (seperti `Mumtaz Murtafi'`) tidak terbalik, penandaan warna merah untuk nilai `< 60` (`Rasib`), baris ringkasan `Total Akhir`, serta kartu `Laporan Kehadiran`, `Catatan Keadaan Siswa`, `Pengesahan Rapot`, dan `Pesan`.
+- **Peningkatan Tampilan Admin Arsip Rapot (`src/app/dashboard/admin/arsip-rapot/page.tsx`)**:
+  - Menambahkan tipe data `ArchiveRecord` dan `StudentOption` serta menampilkan `NIS` dan ringkasan `Total Akhir` pada tabel daftar arsip.
+  - Menambahkan tombol **Lihat Detail** (`Eye`) dan modal pratinjau detail arsip rapot agar admin dapat meninjau nilai mapel, nama kitab, total akhir, kehadiran, adab/kedisiplinan, dan pengesahan secara langsung.
 
 ### [2026-12-16]
 #### Ditambahkan (Added)

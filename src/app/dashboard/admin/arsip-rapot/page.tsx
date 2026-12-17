@@ -5,8 +5,49 @@ import Link from "next/link";
 import { getDb } from "@/lib/firebase";
 import { collection, getDocs, addDoc, query, where, deleteDoc, doc } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
-import { FileArchive, Plus, Trash2, Save, ArrowLeft } from "lucide-react";
+import { FileArchive, Plus, Trash2, Save, ArrowLeft, Eye, X } from "lucide-react";
 import { getEquivalentClasses } from "@/lib/constants";
+
+interface ArchiveMapelStat {
+  mapel: string;
+  bookName?: string;
+  finalScore: number;
+  predicate: string;
+}
+
+interface ArchiveRecord {
+  id: string;
+  studentId: string;
+  studentName: string;
+  nis?: string;
+  className: string;
+  semesterName: string;
+  program?: string;
+  academicYear?: string;
+  mapelStats: ArchiveMapelStat[];
+  totalScore?: number;
+  totalPredicate?: string;
+  attendance?: {
+    izin?: number;
+    sakit?: number;
+    alpha?: number;
+    terlambat?: number;
+  };
+  notes?: {
+    adab?: string;
+    kedisiplinan?: string;
+  };
+  pembinaName?: string;
+  mudirName?: string;
+  reportDate?: string;
+  createdAt: number;
+}
+
+interface StudentOption {
+  id: string;
+  name?: string;
+  className?: string;
+}
 
 const COMMON_MAPELS = [
   // MTI
@@ -18,8 +59,9 @@ const COMMON_MAPELS = [
 export default function ArsipRapotAdmin() {
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
-  const [students, setStudents] = useState<any[]>([]);
-  const [archives, setArchives] = useState<any[]>([]);
+  const [students, setStudents] = useState<StudentOption[]>([]);
+  const [archives, setArchives] = useState<ArchiveRecord[]>([]);
+  const [selectedArchiveDetail, setSelectedArchiveDetail] = useState<ArchiveRecord | null>(null);
 
   // Form States
   const [selectedStudent, setSelectedStudent] = useState("");
@@ -40,12 +82,12 @@ export default function ArsipRapotAdmin() {
       
       // Get all students
       const usersSnap = await getDocs(query(collection(db, "users"), where("role", "==", "siswa")));
-      const studentsData = usersSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-      setStudents(studentsData.sort((a: any, b: any) => (a.name || "").localeCompare(b.name || "")));
+      const studentsData = usersSnap.docs.map(d => ({ id: d.id, ...(d.data() as Omit<StudentOption, "id">) }));
+      setStudents(studentsData.sort((a, b) => (a.name || "").localeCompare(b.name || "")));
 
       // Get all archives
       const archivesSnap = await getDocs(collection(db, "rapot_archives"));
-      setArchives(archivesSnap.docs.map(d => ({ id: d.id, ...d.data() })));
+      setArchives(archivesSnap.docs.map(d => ({ id: d.id, ...(d.data() as Omit<ArchiveRecord, "id">) })));
     } catch (e) {
       console.error("Gagal load data", e);
     } finally {
@@ -328,24 +370,45 @@ export default function ArsipRapotAdmin() {
                       <tr key={arc.id} className="border-b border-m3-outlineVariant hover:bg-m3-surfaceLow/60">
                         <td className="p-3.5">
                           <div className="font-semibold text-m3-onSurface">{arc.studentName}</div>
+                          {arc.nis && (
+                            <div className="text-[11px] text-m3-onSurfaceVariant tabular-nums">NIS: {arc.nis}</div>
+                          )}
                         </td>
                         <td className="p-3.5 text-m3-onSurfaceVariant">{arc.className}</td>
                         <td className="p-3.5 text-m3-onSurface font-medium">{arc.semesterName}</td>
                         <td className="p-3.5 text-center">
-                          <span className="bg-m3-primaryContainer text-m3-onPrimaryContainer px-2.5 py-0.5 rounded-full text-xs font-medium tabular-nums">
-                            {arc.mapelStats?.length || 0} Mapel
-                          </span>
+                          <div className="flex flex-col items-center gap-1">
+                            <span className="bg-m3-primaryContainer text-m3-onPrimaryContainer px-2.5 py-0.5 rounded-full text-xs font-medium tabular-nums">
+                              {arc.mapelStats?.length || 0} Mapel
+                            </span>
+                            {typeof arc.totalScore === "number" && (
+                              <span className="text-[11px] font-semibold text-m3-onSurfaceVariant tabular-nums">
+                                Total: {arc.totalScore} ({arc.totalPredicate || "-"})
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="p-3.5 text-center">
-                          <button 
-                            type="button"
-                            onClick={() => handleDelete(arc.id)} 
-                            className="w-9 h-9 inline-flex items-center justify-center text-m3-onSurfaceVariant hover:text-m3-error hover:bg-m3-errorContainer rounded-lg cursor-pointer"
-                            title="Hapus Arsip"
-                            aria-label={`Hapus arsip rapot ${arc.studentName}`}
-                          >
-                            <Trash2 className="w-4 h-4" strokeWidth={1.5} />
-                          </button>
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedArchiveDetail(arc)}
+                              className="w-9 h-9 inline-flex items-center justify-center text-m3-onSurfaceVariant hover:text-m3-primary hover:bg-m3-primaryContainer/40 rounded-lg cursor-pointer"
+                              title="Lihat Detail Rapot"
+                              aria-label={`Lihat detail arsip rapot ${arc.studentName}`}
+                            >
+                              <Eye className="w-4 h-4" strokeWidth={1.5} />
+                            </button>
+                            <button 
+                              type="button"
+                              onClick={() => handleDelete(arc.id)} 
+                              className="w-9 h-9 inline-flex items-center justify-center text-m3-onSurfaceVariant hover:text-m3-error hover:bg-m3-errorContainer rounded-lg cursor-pointer"
+                              title="Hapus Arsip"
+                              aria-label={`Hapus arsip rapot ${arc.studentName}`}
+                            >
+                              <Trash2 className="w-4 h-4" strokeWidth={1.5} />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))
@@ -357,6 +420,116 @@ export default function ArsipRapotAdmin() {
         </div>
 
       </div>
+
+      {selectedArchiveDetail && (
+        <div
+          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setSelectedArchiveDetail(null)}
+        >
+          <div
+            className="bg-m3-surface border border-m3-outline rounded-2xl shadow-m3-2 w-full max-w-2xl max-h-[85vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-5 bg-mti-navy text-white flex items-start justify-between gap-4 border-b border-m3-outline">
+              <div>
+                <h3 className="font-bold text-lg">{selectedArchiveDetail.studentName}</h3>
+                <p className="text-xs sm:text-sm text-white/85 mt-0.5">
+                  {selectedArchiveDetail.semesterName} • {selectedArchiveDetail.className}
+                  {selectedArchiveDetail.nis ? ` • NIS: ${selectedArchiveDetail.nis}` : ""}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedArchiveDetail(null)}
+                aria-label="Tutup detail arsip"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-5">
+              <div className="overflow-x-auto rounded-xl border border-m3-outline">
+                <table className="w-full text-left text-xs sm:text-sm">
+                  <thead className="bg-m3-surfaceLow text-m3-onSurfaceVariant border-b border-m3-outline">
+                    <tr>
+                      <th className="p-3 font-semibold">Mata Pelajaran</th>
+                      {selectedArchiveDetail.mapelStats.some(m => Boolean(m.bookName)) && (
+                        <th className="p-3 font-semibold">Nama Kitab</th>
+                      )}
+                      <th className="p-3 font-semibold text-center w-24">Nilai</th>
+                      <th className="p-3 font-semibold text-center w-36">Predikat</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-m3-outlineVariant">
+                    {selectedArchiveDetail.mapelStats.map((m, idx) => (
+                      <tr key={idx}>
+                        <td className="p-3 font-medium text-m3-onSurface">{m.mapel}</td>
+                        {selectedArchiveDetail.mapelStats.some(item => Boolean(item.bookName)) && (
+                          <td className="p-3 text-m3-onSurfaceVariant">{m.bookName || "-"}</td>
+                        )}
+                        <td className="p-3 text-center font-bold text-m3-onSurface tabular-nums">{m.finalScore}</td>
+                        <td className="p-3 text-center">
+                          <span className="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-m3-secondaryContainer text-m3-onSecondaryContainer" dir="auto">
+                            {m.predicate}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                    {typeof selectedArchiveDetail.totalScore === "number" && (
+                      <tr className="bg-m3-surfaceLow font-bold">
+                        <td
+                          colSpan={selectedArchiveDetail.mapelStats.some(m => Boolean(m.bookName)) ? 2 : 1}
+                          className="p-3 text-right text-m3-onSurface"
+                        >
+                          Total Akhir :
+                        </td>
+                        <td className="p-3 text-center text-m3-onSurface tabular-nums">
+                          {selectedArchiveDetail.totalScore}
+                        </td>
+                        <td className="p-3 text-center">
+                          <span className="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-m3-primaryContainer text-m3-onPrimaryContainer" dir="auto">
+                            {selectedArchiveDetail.totalPredicate || "-"}
+                          </span>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {(selectedArchiveDetail.attendance || selectedArchiveDetail.notes || selectedArchiveDetail.pembinaName || selectedArchiveDetail.mudirName) && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  {selectedArchiveDetail.attendance && (
+                    <div className="p-3.5 rounded-xl bg-m3-surfaceLow border border-m3-outline space-y-1 tabular-nums">
+                      <div className="font-semibold text-m3-onSurfaceVariant uppercase tracking-wide mb-1.5">Kehadiran</div>
+                      <div>Izin: <b>{selectedArchiveDetail.attendance.izin ?? 0} Hari</b></div>
+                      <div>Sakit: <b>{selectedArchiveDetail.attendance.sakit ?? 0} Hari</b></div>
+                      <div>Alpha: <b>{selectedArchiveDetail.attendance.alpha ?? 0} Hari</b></div>
+                      <div>Terlambat: <b>{selectedArchiveDetail.attendance.terlambat ?? 0} Hari</b></div>
+                    </div>
+                  )}
+                  {selectedArchiveDetail.notes && (
+                    <div className="p-3.5 rounded-xl bg-m3-surfaceLow border border-m3-outline space-y-1">
+                      <div className="font-semibold text-m3-onSurfaceVariant uppercase tracking-wide mb-1.5">Keadaan Siswa</div>
+                      <div>Adab: <b>{selectedArchiveDetail.notes.adab || "-"}</b></div>
+                      <div>Kedisiplinan: <b>{selectedArchiveDetail.notes.kedisiplinan || "-"}</b></div>
+                    </div>
+                  )}
+                  {(selectedArchiveDetail.pembinaName || selectedArchiveDetail.mudirName || selectedArchiveDetail.reportDate) && (
+                    <div className="p-3.5 rounded-xl bg-m3-surfaceLow border border-m3-outline space-y-1">
+                      <div className="font-semibold text-m3-onSurfaceVariant uppercase tracking-wide mb-1.5">Pengesahan</div>
+                      {selectedArchiveDetail.pembinaName && <div>Pembina: <b>{selectedArchiveDetail.pembinaName}</b></div>}
+                      {selectedArchiveDetail.mudirName && <div>Mudir: <b>{selectedArchiveDetail.mudirName}</b></div>}
+                      {selectedArchiveDetail.reportDate && <div className="text-m3-onSurfaceVariant pt-1">{selectedArchiveDetail.reportDate}</div>}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

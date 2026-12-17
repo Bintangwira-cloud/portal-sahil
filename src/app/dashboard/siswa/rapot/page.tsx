@@ -39,6 +39,44 @@ interface ReportItem {
   predicate: string;
 }
 
+interface RapotArchiveMapelStat {
+  mapel: string;
+  bookName?: string;
+  finalScore: number;
+  predicate: string;
+}
+
+interface RapotArchiveRecord {
+  id: string;
+  studentId: string;
+  studentName: string;
+  nis?: string;
+  className: string;
+  semesterName: string;
+  program?: string;
+  semesterLabel?: string;
+  academicYear?: string;
+  mapelStats: RapotArchiveMapelStat[];
+  totalScore?: number;
+  totalPredicate?: string;
+  attendance?: {
+    izin?: number;
+    sakit?: number;
+    alpha?: number;
+    terlambat?: number;
+  };
+  notes?: {
+    adab?: string;
+    kedisiplinan?: string;
+  };
+  quote?: string;
+  pembinaName?: string;
+  mudirName?: string;
+  reportDate?: string;
+  sourceDocument?: string;
+  createdAt: number;
+}
+
 const getPredicate = (score: number) => {
   if (score >= 97) return "Mumtaz Murtafi' (ممتاز مرتفع)";
   if (score >= 90) return "Mumtaz (ممتاز)";
@@ -68,7 +106,7 @@ export default function RapotNilaiSiswa() {
   const [mapelStats, setMapelStats] = useState<{ mapel: string; canonicalKey: string; tapAvg: number; ujianAvg: number; finalScore: number; predicate: string; tapDone: number; tapTotal: number; ujianDone: number; ujianTotal: number; hasGrade: boolean }[]>([]);
 
   // Archives State
-  const [archives, setArchives] = useState<any[]>([]);
+  const [archives, setArchives] = useState<RapotArchiveRecord[]>([]);
   const [selectedArchive, setSelectedArchive] = useState<string>("aktif");
   const [selectedMapel, setSelectedMapel] = useState<string>("Semua");
 
@@ -431,7 +469,11 @@ export default function RapotNilaiSiswa() {
 
         // 6. Fetch Rapot Archives
         const arcSnap = await getDocs(query(collection(db, "rapot_archives"), where("studentId", "==", user.id)));
-        setArchives(arcSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a: any, b: any) => b.createdAt - a.createdAt));
+        setArchives(
+          arcSnap.docs
+            .map(d => ({ id: d.id, ...(d.data() as Omit<RapotArchiveRecord, "id">) }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        );
 
       } catch (error) {
         console.error("Error fetching report:", error);
@@ -555,7 +597,7 @@ export default function RapotNilaiSiswa() {
           
           {archives.length > 0 && (
             <div className="bg-m3-surface p-2 rounded-xl shadow-m3-1 border border-m3-outline flex items-center gap-2">
-              <span className="text-xs sm:text-sm font-semibold text-m3-onSurfaceVariant ml-2">Semester:</span>
+              <span className="text-xs sm:text-sm font-semibold text-m3-onSurfaceVariant ml-2">Periode:</span>
               <select 
                 value={selectedArchive}
                 onChange={(e) => setSelectedArchive(e.target.value)}
@@ -578,42 +620,172 @@ export default function RapotNilaiSiswa() {
           const arc = archives.find(a => a.id === selectedArchive);
           if (!arc) return <div className="text-center p-8 text-m3-onSurfaceVariant">Arsip tidak ditemukan.</div>;
 
+          const hasBookNames = arc.mapelStats.some(m => Boolean(m.bookName));
+          const computedAvg =
+            arc.mapelStats.length > 0
+              ? Number(
+                  (
+                    arc.mapelStats.reduce((sum, m) => sum + Number(m.finalScore || 0), 0) /
+                    arc.mapelStats.length
+                  ).toFixed(2)
+                )
+              : 0;
+          const displayTotalScore = typeof arc.totalScore === "number" ? arc.totalScore : computedAvg;
+          const displayTotalPredicate = arc.totalPredicate || getPredicate(displayTotalScore);
+          const formatAttendanceDays = (val?: number) => (val && val > 0 ? `${val} Hari` : "- Hari");
+
           return (
             <div className="bg-m3-surface rounded-2xl shadow-m3-1 border border-m3-outline overflow-hidden">
-              <div className="p-5 bg-mti-navy text-white flex justify-between items-center border-b border-m3-outline">
-                <div>
+              <div className="p-5 bg-mti-navy text-white flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-m3-outline">
+                <div className="space-y-1">
                   <h2 className="font-bold text-lg">Arsip Rapot: {arc.semesterName}</h2>
-                  <p className="text-sm text-white/80">Kelas: {arc.className}</p>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-white/85">
+                    <span>Kelas: {arc.className}</span>
+                    {arc.nis && <span className="tabular-nums">• NIS: {arc.nis}</span>}
+                    {arc.program && <span>• Program: {arc.program}</span>}
+                    {arc.academicYear && <span className="tabular-nums">• TA {arc.academicYear}</span>}
+                  </div>
                 </div>
-                <FileArchive className="h-6 w-6 text-white/80" />
+                <FileArchive className="h-6 w-6 text-white/80 shrink-0" />
               </div>
+
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm min-w-[500px]">
+                <table className="w-full text-left text-sm min-w-[540px]">
                   <thead className="bg-m3-surfaceLow text-m3-onSurfaceVariant border-b border-m3-outline">
                     <tr>
+                      <th className="p-4 font-semibold text-center w-14">No</th>
                       <th className="p-4 font-semibold">Mata Pelajaran</th>
+                      {hasBookNames && <th className="p-4 font-semibold">Nama Kitab</th>}
                       <th className="p-4 font-semibold text-center w-32">Nilai Akhir</th>
-                      <th className="p-4 font-semibold text-center w-32">Predikat</th>
+                      <th className="p-4 font-semibold text-center w-40">Predikat</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {arc.mapelStats.map((m: any, idx: number) => (
+                    {arc.mapelStats.map((m, idx) => (
                       <tr key={idx} className="border-b border-m3-outline hover:bg-m3-surfaceLow transition-colors">
+                        <td className="p-4 text-center text-m3-onSurfaceVariant font-medium tabular-nums">{idx + 1}.</td>
                         <td className="p-4 font-semibold text-m3-onSurface">{m.mapel}</td>
+                        {hasBookNames && (
+                          <td className="p-4 text-m3-onSurfaceVariant">{m.bookName || "-"}</td>
+                        )}
                         <td className="p-4 text-center">
                           <span className="font-bold text-xl text-m3-onSurface tabular-nums">{m.finalScore}</span>
                         </td>
                         <td className="p-4 text-center">
-                          <span className="bg-m3-secondaryContainer text-m3-onSecondaryContainer px-3 py-1 rounded-lg text-base font-bold" dir="rtl">
+                          <span
+                            className={`px-3 py-1 rounded-lg text-sm font-bold inline-block ${
+                              m.finalScore < 60
+                                ? "bg-m3-errorContainer text-m3-onErrorContainer"
+                                : "bg-m3-secondaryContainer text-m3-onSecondaryContainer"
+                            }`}
+                            dir="auto"
+                          >
                             {m.predicate}
                           </span>
                         </td>
                       </tr>
                     ))}
+                    <tr className="bg-m3-surfaceLow font-bold border-b border-m3-outline">
+                      <td colSpan={hasBookNames ? 3 : 2} className="p-4 text-right text-m3-onSurface">
+                        Total Akhir :
+                      </td>
+                      <td className="p-4 text-center text-xl text-m3-onSurface tabular-nums">
+                        {displayTotalScore}
+                      </td>
+                      <td className="p-4 text-center">
+                        <span
+                          className={`px-3 py-1 rounded-lg text-sm font-bold inline-block ${
+                            displayTotalScore < 60
+                              ? "bg-m3-errorContainer text-m3-onErrorContainer"
+                              : "bg-m3-primaryContainer text-m3-onPrimaryContainer"
+                          }`}
+                          dir="auto"
+                        >
+                          {displayTotalPredicate}
+                        </span>
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
               </div>
-              <div className="p-4 bg-m3-surfaceLow border-t border-m3-outline text-xs text-m3-onSurfaceVariant text-center">
+
+              {(arc.attendance || arc.notes || arc.pembinaName || arc.mudirName || arc.quote) && (
+                <div className="p-5 space-y-4 bg-m3-surface border-b border-m3-outline">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {arc.attendance && (
+                      <div className="p-4 rounded-2xl bg-m3-surfaceLow border border-m3-outline space-y-2">
+                        <h3 className="text-xs font-semibold uppercase tracking-wide text-m3-onSurfaceVariant">
+                          Laporan Kehadiran
+                        </h3>
+                        <div className="grid grid-cols-2 gap-y-1.5 text-xs sm:text-sm text-m3-onSurface tabular-nums">
+                          <span>1. Izin</span>
+                          <span className="font-semibold text-right">{formatAttendanceDays(arc.attendance.izin)}</span>
+                          <span>2. Sakit</span>
+                          <span className="font-semibold text-right">{formatAttendanceDays(arc.attendance.sakit)}</span>
+                          <span>3. Alpha</span>
+                          <span className="font-semibold text-right">{formatAttendanceDays(arc.attendance.alpha)}</span>
+                          <span>4. Terlambat</span>
+                          <span className="font-semibold text-right">{formatAttendanceDays(arc.attendance.terlambat)}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {arc.notes && (
+                      <div className="p-4 rounded-2xl bg-m3-surfaceLow border border-m3-outline space-y-2">
+                        <h3 className="text-xs font-semibold uppercase tracking-wide text-m3-onSurfaceVariant">
+                          Catatan Keadaan Siswa
+                        </h3>
+                        <div className="space-y-1.5 text-xs sm:text-sm text-m3-onSurface">
+                          <div className="flex justify-between gap-2">
+                            <span>1. Adab</span>
+                            <span className="font-semibold">{arc.notes.adab || "-"}</span>
+                          </div>
+                          <div className="flex justify-between gap-2">
+                            <span>2. Kedisiplinan</span>
+                            <span className="font-semibold">{arc.notes.kedisiplinan || "-"}</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {(arc.pembinaName || arc.mudirName || arc.reportDate) && (
+                      <div className="p-4 rounded-2xl bg-m3-surfaceLow border border-m3-outline space-y-2">
+                        <h3 className="text-xs font-semibold uppercase tracking-wide text-m3-onSurfaceVariant">
+                          Pengesahan Rapot
+                        </h3>
+                        <div className="space-y-1.5 text-xs sm:text-sm text-m3-onSurface">
+                          {arc.pembinaName && (
+                            <div>
+                              <span className="text-m3-onSurfaceVariant block text-xs">Pembina</span>
+                              <span className="font-semibold">{arc.pembinaName}</span>
+                            </div>
+                          )}
+                          {arc.mudirName && (
+                            <div>
+                              <span className="text-m3-onSurfaceVariant block text-xs">Mudir</span>
+                              <span className="font-semibold">{arc.mudirName}</span>
+                            </div>
+                          )}
+                          {arc.reportDate && (
+                            <div className="text-xs text-m3-onSurfaceVariant pt-1">{arc.reportDate}</div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {arc.quote && (
+                    <div className="p-4 rounded-2xl bg-m3-surfaceLow border border-m3-outline text-xs sm:text-sm text-m3-onSurface italic">
+                      <span className="not-italic font-semibold block text-xs uppercase tracking-wide text-m3-onSurfaceVariant mb-1">
+                        Pesan
+                      </span>
+                      {arc.quote}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="p-4 bg-m3-surfaceLow text-xs text-m3-onSurfaceVariant text-center">
                 Catatan: Ini adalah data nilai rapot masa lalu (arsip) yang diinput resmi oleh sekolah.
               </div>
             </div>
