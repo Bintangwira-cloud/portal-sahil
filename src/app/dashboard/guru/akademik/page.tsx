@@ -70,6 +70,7 @@ import {
   Headphones,
   PlayCircle,
   ExternalLink,
+  ClipboardCheck,
 } from "lucide-react";
 import {
   getEmbedMediaInfo,
@@ -2457,10 +2458,10 @@ export default function GuruAkademikPage() {
           </div>
         </div>
 
-        {/* Sliding Tabs Container on Mobile, 5-col Grid on Desktop */}
+        {/* Sliding Tabs Container on Mobile, Grid on Desktop */}
         <div
           ref={tabsSliderRef}
-          className="flex lg:grid lg:grid-cols-5 gap-2.5 sm:gap-3.5 overflow-x-auto pb-2 pt-0.5 px-0.5 custom-scrollbar snap-x snap-mandatory scroll-smooth -mx-1 sm:mx-0"
+          className="flex lg:grid lg:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3.5 overflow-x-auto pb-2 pt-0.5 px-0.5 custom-scrollbar snap-x snap-mandatory scroll-smooth -mx-1 sm:mx-0"
         >
           {/* Card 1: Jurnal KBM */}
           <button
@@ -2662,6 +2663,29 @@ export default function GuruAkademikPage() {
               </span>
             </div>
           </button>
+
+          {/* Card 6: Input Nilai Mapel SMA */}
+          <Link
+            href="/dashboard/guru/nilai-mapel"
+            className="w-[175px] sm:w-[210px] lg:w-auto shrink-0 snap-start text-left rounded-2xl p-4 sm:p-5 border shadow-m3-1 flex flex-col justify-between min-h-[110px] transition cursor-pointer group bg-m3-surface border-m3-outline hover:bg-m3-surfaceLow"
+          >
+            <div className="flex items-center justify-between w-full">
+              <span className="text-xs font-semibold text-m3-onSurfaceVariant group-hover:text-m3-primary transition-colors">
+                Input Nilai Mapel
+              </span>
+              <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-m3-primaryContainer text-m3-onPrimaryContainer">
+                <ClipboardCheck className="w-4 h-4" />
+              </div>
+            </div>
+            <div>
+              <div className="text-2xl sm:text-3xl font-bold tabular-nums text-m3-onSurface">
+                SMA <span className="text-xs font-medium text-m3-onSurfaceVariant">40/30/20/10</span>
+              </div>
+              <span className="text-[11px] font-semibold block truncate text-m3-primary">
+                Input &amp; Kirim ke Rapot
+              </span>
+            </div>
+          </Link>
         </div>
       </div>
 

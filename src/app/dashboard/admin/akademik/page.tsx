@@ -34,6 +34,7 @@ import {
   AlertCircle,
   SunMedium,
   Check,
+  ClipboardCheck,
 } from "lucide-react";
 import {
   MATA_PELAJARAN,
@@ -568,6 +569,15 @@ export default function AkademikDashboard() {
                 <Clock className="w-3.5 h-3.5 text-m3-onSurfaceVariant" />
                 <span>Kelola Jadwal</span>
                 <ChevronRight className="w-3.5 h-3.5 text-m3-onSurfaceVariant" />
+              </Link>
+
+              <Link
+                href="/dashboard/guru/nilai-mapel"
+                className="px-3.5 py-2 bg-m3-primaryContainer hover:opacity-90 text-m3-onPrimaryContainer border border-m3-outline text-xs font-semibold rounded-m3-md transition-opacity motion-reduce:transition-none flex items-center gap-1.5"
+                title="Input Nilai Guru Mapel SMA (40% Ujian · 30% Tugas · 20% Kehadiran · 10% Adab)"
+              >
+                <ClipboardCheck className="w-3.5 h-3.5" />
+                <span>Input Nilai Mapel SMA</span>
               </Link>
 
               <Link

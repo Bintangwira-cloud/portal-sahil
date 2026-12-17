@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowLeft,
   BookOpen,
   CheckCircle2,
   ClipboardCheck,
@@ -791,6 +792,15 @@ export default function GuruInputNilaiMapelPage() {
 
   return (
     <div className="w-full flex flex-col gap-5 pb-28">
+      <div className="flex items-center">
+        <Link
+          href={user.role === "admin" ? "/dashboard/admin/akademik" : "/dashboard/guru/akademik"}
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-m3-onSurfaceVariant hover:text-m3-onSurface transition-colors min-h-[36px]"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Kembali ke Akademik</span>
+        </Link>
+      </div>
       <PageHeader
         title="Input Nilai Guru Mapel (SMA)"
         subtitle="Kelola rekap nilai transparan sebelum masuk ke Buku Rapot SMA: Ujian (40%) · Tugas Pekanan (30%) · Kehadiran (20%) · Adab (10%)."
