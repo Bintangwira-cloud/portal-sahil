@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
   X,
   Save,
@@ -112,6 +112,13 @@ export default function DiniyahReportEditorModal({
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const bodyScrollRef = useRef<HTMLDivElement>(null);
+
+  const reportError = (msg: string) => {
+    setErrorMsg(msg);
+    toast.error(msg);
+    bodyScrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   useEffect(() => {
     if (!isOpen || !data) return;
@@ -225,7 +232,7 @@ export default function DiniyahReportEditorModal({
           return { ...item, [field]: val };
         }
         const parsed = val === "" ? 0 : clampScore(Number(val));
-        return { ...item, [field]: parsed, isManualScore: true };
+        return { ...item, [field]: parsed, isManualScore: true, source: "admin_override" };
       })
     );
   };
@@ -260,12 +267,20 @@ export default function DiniyahReportEditorModal({
 
     const hiddenSet = new Set(hiddenSubjectKeys.map((k) => getDiniyahCanonicalSubjectKey(k)));
     const seenCanonicals = new Set<string>();
+    let syncedAutoCount = 0;
+    let preservedManualCount = 0;
+    let addedCount = 0;
 
     const synced = grades.map((item) => {
       const canonical = getDiniyahCanonicalSubjectKey(item.subjectKey || item.lessonName);
       seenCanonicals.add(canonical);
+      if (item.isManualScore !== false) {
+        preservedManualCount++;
+        return item;
+      }
       const live = autoByCanonical.get(canonical);
       if (!live) return item;
+      syncedAutoCount++;
       return {
         ...item,
         tugasAvg: live.tugasAvg ?? 0,
@@ -278,6 +293,7 @@ export default function DiniyahReportEditorModal({
     autoList.forEach((live) => {
       const canonical = getDiniyahCanonicalSubjectKey(live.subjectKey || live.lessonName);
       if (!seenCanonicals.has(canonical) && !hiddenSet.has(canonical)) {
+        addedCount++;
         synced.push({
           subjectKey: live.subjectKey,
           lessonName: live.lessonName,
@@ -292,7 +308,24 @@ export default function DiniyahReportEditorModal({
 
     synced.sort((a, b) => a.lessonName.localeCompare(b.lessonName));
     setGrades(synced);
-    toast.success("Nilai berhasil disinkronkan dengan data ujian & tugas terbaru.");
+
+    if (syncedAutoCount === 0 && addedCount === 0 && preservedManualCount > 0) {
+      toast.info(
+        `Seluruh ${preservedManualCount} mapel berstatus Manual/Guru Mapel dan tetap dipertahankan. Gunakan tombol "Reset Auto" pada baris tertentu jika ingin mengembalikannya ke nilai sistem.`
+      );
+      return;
+    }
+
+    const parts: string[] = [];
+    if (syncedAutoCount > 0) parts.push(`${syncedAutoCount} mapel Auto diperbarui`);
+    if (addedCount > 0) parts.push(`${addedCount} mapel baru ditambahkan`);
+    if (preservedManualCount > 0) parts.push(`${preservedManualCount} nilai Manual tetap aman`);
+
+    toast.success(
+      parts.length > 0
+        ? `Sinkronisasi selesai: ${parts.join(", ")}.`
+        : "Nilai sudah sesuai dengan data ujian & tugas terbaru."
+    );
   };
 
   const handleAddSubject = () => {
@@ -300,7 +333,7 @@ export default function DiniyahReportEditorModal({
     const raw = newSubjectChoice.trim();
 
     if (!raw) {
-      setErrorMsg("Pilih mata pelajaran terlebih dahulu sebelum menambahkan.");
+      reportError("Pilih mata pelajaran terlebih dahulu sebelum menambahkan.");
       return;
     }
 
@@ -312,7 +345,7 @@ export default function DiniyahReportEditorModal({
       lessonName = customLessonName.trim();
       bookName = customBookName.trim() || "-";
       if (!lessonName) {
-        setErrorMsg("Ketik nama pelajaran baru terlebih dahulu.");
+        reportError("Ketik nama pelajaran baru terlebih dahulu.");
         return;
       }
       subjectKey = bookName !== "-" ? `${lessonName} - ${bookName}` : lessonName;
@@ -329,7 +362,7 @@ export default function DiniyahReportEditorModal({
           g.bookName.toLowerCase() === bookName.toLowerCase())
     );
     if (exists) {
-      setErrorMsg(`Mata pelajaran "${lessonName}" sudah ada di daftar nilai santri ini.`);
+      reportError(`Mata pelajaran "${lessonName}" sudah ada di daftar nilai santri ini.`);
       return;
     }
 
@@ -409,7 +442,7 @@ export default function DiniyahReportEditorModal({
     setErrorMsg(null);
 
     if (grades.some((g) => !g.lessonName.trim() || !g.bookName.trim())) {
-      setErrorMsg("Pastikan semua Nama Pelajaran dan Nama Kitab terisi dengan lengkap.");
+      reportError("Pastikan semua Nama Pelajaran dan Nama Kitab terisi dengan lengkap.");
       return;
     }
 
@@ -449,7 +482,7 @@ export default function DiniyahReportEditorModal({
       });
 
       if (!res.success) {
-        setErrorMsg(res.error || "Gagal menyimpan perubahan Buku Rapot Diniyyah.");
+        reportError(res.error || "Gagal menyimpan perubahan Buku Rapot Diniyyah.");
         return;
       }
 
@@ -457,7 +490,7 @@ export default function DiniyahReportEditorModal({
       onSaved();
       onClose();
     } catch (err: unknown) {
-      setErrorMsg(
+      reportError(
         err instanceof Error ? err.message : "Terjadi kesalahan jaringan saat menyimpan."
       );
     } finally {
@@ -479,14 +512,14 @@ export default function DiniyahReportEditorModal({
     try {
       const res = await resetDiniyahReportOverrideAction(data.student.id);
       if (!res.success) {
-        setErrorMsg(res.error || "Gagal mereset nilai rapot.");
+        reportError(res.error || "Gagal mereset nilai rapot.");
         return;
       }
       toast.success(res.message || "Nilai rapot dikembalikan ke hitungan sistem.");
       onSaved();
       onClose();
     } catch (err: unknown) {
-      setErrorMsg(err instanceof Error ? err.message : "Gagal mereset data rapot.");
+      reportError(err instanceof Error ? err.message : "Gagal mereset data rapot.");
     } finally {
       setResetting(false);
     }
@@ -600,7 +633,7 @@ export default function DiniyahReportEditorModal({
 
         {/* Form */}
         <form onSubmit={handleSave} className="flex-1 flex flex-col overflow-hidden min-w-0">
-          <div className="p-4 sm:p-6 overflow-y-auto overflow-x-hidden space-y-5 flex-1 min-w-0">
+          <div ref={bodyScrollRef} className="p-4 sm:p-6 overflow-y-auto overflow-x-hidden space-y-5 flex-1 min-w-0">
             {errorMsg && (
               <div
                 role="alert"
@@ -664,7 +697,7 @@ export default function DiniyahReportEditorModal({
                   {data.autoGrades && data.autoGrades.length > 0 && (
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-m3-outline/60">
                       <p className="text-[11px] text-m3-onSurfaceVariant">
-                        Baris bertanda <strong className="text-[#006B36] dark:text-emerald-400">Auto</strong> otomatis mengikuti nilai ujian &amp; tugas terbaru; baris <strong className="text-amber-700 dark:text-amber-300">Manual</strong> tetap mempertahankan angka inputan Anda.
+                        Baris bertanda <strong className="text-[#006B36] dark:text-emerald-400">Auto</strong> otomatis mengikuti nilai ujian &amp; tugas terbaru; tombol <strong>Sinkronkan Nilai Terbaru</strong> hanya memperbarui baris Auto &amp; mapel baru tanpa mengubah nilai <strong className="text-amber-700 dark:text-amber-300">Manual / Guru Mapel</strong>.
                       </p>
                       <button
                         type="button"
@@ -881,7 +914,7 @@ export default function DiniyahReportEditorModal({
                                             : "font-semibold text-amber-700 dark:text-amber-300"
                                         }
                                       >
-                                        {isAuto ? "Auto" : "Manual"}
+                                        {isAuto ? "Auto" : g.source === "guru_mapel" ? "Guru Mapel" : "Manual"}
                                       </span>
                                       {!isAuto && hasLiveMatch && (
                                         <button

@@ -7,6 +7,33 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [17 Desember 2026 - Rilis 50] Perlindungan Nilai Manual & Sinkronisasi Aman pada Editor Rapot Diniyyah (SMA & MTI)
+**Target Audiens**: Tim Admin & Para Asatidzah Pengampu Rapot Portal Belajar Sahil  
+**Kategori**: Perbaikan Bug Sinkronisasi Nilai Manual, Cache Segarkan Data, & Notifikasi Simpan
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Tim Admin dan Para Asatidzah Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, telah dilakukan perbaikan penting pada fitur **Edit Buku Rapot Diniyyah (SMA, MTI, & Marwah)** agar nilai editan manual tidak lagi tertimpa oleh nilai otomatis saat melakukan sinkronisasi:
+
+🛡️ *YANG DIPERBAIKI* 🛡️
+1. **Nilai Manual & Guru Mapel Kini Terlindungi**:
+   • Tombol **Sinkronkan Nilai Terbaru** di modal Edit Rapot kini hanya memperbarui mapel berstatus *Auto* dan menambahkan mapel baru.
+   • Seluruh nilai yang sudah berstatus *Manual* atau *Guru Mapel* tetap aman dipertahankan (tidak tertimpa ulang). Jika ingin mengembalikan satu mapel tertentu ke hitungan sistem, gunakan tombol **Reset Auto** di baris mapel tersebut.
+2. **Tombol "Segarkan Data" Kini Membypass Cache**:
+   • Mengklik **Segarkan Data** di halaman Buku Rapot Diniyyah kini langsung membersihkan cache server sehingga hasil koreksi kuis terbaru langsung termuat akurat.
+3. **Notifikasi Simpan Lebih Jelas**:
+   • Jika terjadi kendala validasi/jaringan saat menyimpan rapot, peringatan langsung muncul di layar melalui notifikasi *toast* dan layar modal otomatis menggulir ke pesan error.
+
+Silakan refresh halaman Buku Rapot (`Ctrl+F5` atau muat ulang di HP) sebelum melanjutkan pengeditan rapot.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [17 Desember 2026 - Rilis 49] Penataan Ulang Alur Halaman Akademik (2 Grup Alur Kerja & Penghapusan Kartu Ganda)
 **Target Audiens**: Para Asatidzah, Wali Kelas, & Tim Admin Portal Belajar Sahil  
 **Kategori**: Penyederhanaan Alur Akademik & Keselarasan Desain Neumorphism
@@ -2376,6 +2403,13 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 ## 🛠️ RIWAYAT LOG TEKNIS PEMBARUAN (CHANGELOG)
 
 ### [2026-12-17]
+#### Diperbaiki (Fixed)
+- **Perlindungan Nilai Manual, Cache Refresh, & Notifikasi Error Rapot Diniyyah (`src/components/DiniyahReportEditorModal.tsx`, `src/app/dashboard/admin/rapot/page.tsx`)**:
+  - Memperbaiki `handleSyncFromLiveExams` pada `DiniyahReportEditorModal.tsx` agar hanya memperbarui baris mapel berstatus `Auto` (`isManualScore === false`) serta menambahkan mapel baru, tanpa menimpa baris `Manual` atau `Guru Mapel` (`isManualScore !== false`). Menambahkan ringkasan toast informatif tentang jumlah mapel yang disinkronkan dan yang tetap dipertahankan.
+  - Memastikan `handleGradeChange` saat mengubah nilai secara eksplisit menandai `isManualScore: true` dan `source: "admin_override"`, serta menyamakan badge status mobile (*Auto* / *Guru Mapel* / *Manual*) dengan tampilan desktop.
+  - Menambahkan helper `reportError` disertai `bodyScrollRef` di `DiniyahReportEditorModal.tsx` agar kegagalan validasi/simpan/reset selalu memunculkan `toast.error` dan menggulir ke banner peringatan.
+  - Memperbaiki tombol **Segarkan Data** di `src/app/dashboard/admin/rapot/page.tsx` dari `onClick={fetchData}` menjadi `onClick={() => fetchData(true)}` agar cache dataset rapot server (`getCachedRapotDatasetAction(true)`) benar-benar dibersihkan, menambahkan `toast.error` saat pemuatan gagal, dan menandai item kalkulasi otomatis awal dengan `isManualScore: false`.
+
 #### Ditambahkan & Diperbarui (Added & Updated)
 - **Penataan Ulang Halaman Akademik Berbasis 2 Grup Alur Soft-Neumorphism (`src/app/dashboard/guru/akademik/page.tsx`, `src/app/dashboard/admin/akademik/page.tsx`)**:
   - Menghapus kartu ganda/berlebih (`Sesi Hari Ini` dan `Bank Soal AI`), slider horizontal seluler (`tabsSliderRef` / `handleSlideTabs`), serta kicker pill duplikat di atas H1 *Akademik & Evaluasi* dan tombol ganda di header `admin/akademik`.

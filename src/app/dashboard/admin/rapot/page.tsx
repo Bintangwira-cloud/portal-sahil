@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { getCachedRapotDatasetAction } from "@/app/actions/cached-data-actions";
 import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import {
   FileText,
   Search,
@@ -144,6 +145,7 @@ interface StudentReportSummary {
 
 function AdminRapotPageContent() {
   const { user } = useAuth();
+  const toast = useToast();
   const searchParams = useSearchParams();
   const isSmaMode = (searchParams.get("jenjang") || "").toLowerCase() === "sma";
   const [loading, setLoading] = useState(true);
@@ -256,6 +258,8 @@ function AdminRapotPageContent() {
         setAllAssignments(datasetRes.data.assignments);
         setAllAnswers(datasetRes.data.answers);
         setAllSchedules((datasetRes.data.schedules || []) as ScheduleDocLike[]);
+      } else if (!datasetRes.success) {
+        toast.error(datasetRes.error || "Gagal memuat dataset rapot terbaru.");
       }
 
       if (overridesRes.success && overridesRes.data) {
@@ -264,9 +268,12 @@ function AdminRapotPageContent() {
           map[item.studentId] = item;
         });
         setDiniyahOverridesMap(map);
+      } else if (!overridesRes.success) {
+        toast.error(overridesRes.error || "Gagal memuat data edit manual rapot Diniyyah.");
       }
     } catch (err) {
       console.error("Gagal memuat data rapot:", err);
+      toast.error(err instanceof Error ? err.message : "Gagal memuat data rapot.");
     } finally {
       clearTimeout(timeoutTimer);
       setLoading(false);
@@ -471,6 +478,7 @@ function AdminRapotPageContent() {
             predicateArabic: "-",
             hasGrade: false,
             fromSchedule,
+            isManualScore: false,
           });
           return;
         }
@@ -542,6 +550,7 @@ function AdminRapotPageContent() {
           predicateArabic: pred.arabic,
           hasGrade: true,
           fromSchedule,
+          isManualScore: false,
         });
       });
 
@@ -1103,7 +1112,7 @@ function AdminRapotPageContent() {
 
               <button
                 type="button"
-                onClick={fetchData}
+                onClick={() => fetchData(true)}
                 disabled={refreshing}
                 className="px-4 py-2.5 bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap transition-colors motion-reduce:transition-none border border-m3-outline shadow-m3-1 cursor-pointer disabled:opacity-50"
               >
