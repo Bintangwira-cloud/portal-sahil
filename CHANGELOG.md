@@ -7,6 +7,36 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [17 Desember 2026 - Rilis 51] Pemfilteran Ketat Mapel Pengajar, Sinkronisasi Presensi & Tampilan Minimalis Input Nilai Mapel SMA
+**Target Audiens**: Para Asatidzah Pengampu Mapel SMA & Tim Admin Portal Belajar Sahil  
+**Kategori**: Perbaikan Alur Pengajaran, Akurasi Data Presensi/Ujian, & Perapian Tampilan Mobile/Desktop
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Para Asatidzah pengampu mata pelajaran SMA dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, halaman **Input Nilai Mapel SMA** kini telah diperbarui agar jauh lebih tepat sasaran, minimalis, dan nyaman dibuka dari HP maupun laptop:
+
+🧭 *YANG DIPERBAIKI* 🧭
+1. **Hanya Menampilkan Kelas & Mapel yang Diampu**:
+   • Sebelumnya, saat membuka kelas yang tidak memiliki jadwal mapel pengajar bersangkutan, sistem menampilkan seluruh mapel milik guru lain.
+   • Kini akun Guru/Asatidzah hanya menampilkan kelas SMA dan mata pelajaran yang benar-benar diampu (sesuai jadwal & tugas), sementara Admin tetap dapat meninjau seluruh kelas dan mapel SMA.
+   • Di **SMA Kelas 1**, mata pelajaran **Khat** dan **Imla'** otomatis terpisah agar selaras dengan struktur Buku Rapot SMA.
+2. **Tampilan Minimalis & Rapi di HP**:
+   • Pemilih kelas dan mata pelajaran diringkas menjadi deretan chip kompak satu panel tanpa tumpukan kartu panjang ke bawah.
+   • Teks header tidak lagi terpotong di layar sempit, dan tombol Simpan di bagian bawah tidak tertutup navigasi seluler.
+3. **Deteksi Ujian Portal Baru & Proteksi Perubahan**:
+   • Apabila ada ujian portal baru setelah nilai pernah disimpan, muncul pemberitahuan untuk menariknya ke tabel tanpa menghapus nilai Adab atau kolom manual yang sudah ada.
+   • Perhitungan kehadiran dan izin kini disinkronkan persis dengan Buku Rapot SMA, disertai konfirmasi sebelum berpindah kelas/mapel jika ada perubahan yang belum disimpan.
+
+Silakan muat ulang halaman Akademik (`Ctrl+F5` atau tarik ke bawah di HP) lalu buka menu **Input Nilai Mapel SMA**.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [17 Desember 2026 - Rilis 50] Perlindungan Nilai Manual & Sinkronisasi Aman pada Editor Rapot Diniyyah (SMA & MTI)
 **Target Audiens**: Tim Admin & Para Asatidzah Pengampu Rapot Portal Belajar Sahil  
 **Kategori**: Perbaikan Bug Sinkronisasi Nilai Manual, Cache Segarkan Data, & Notifikasi Simpan
@@ -2404,6 +2434,11 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-17]
 #### Diperbaiki (Fixed)
+- **Alur Kepemilikan Jadwal, Akurasi Presensi, & Tampilan Minimalis Input Nilai Mapel SMA (`src/app/dashboard/guru/nilai-mapel/page.tsx`, `src/app/dashboard/layout.tsx`, `src/components/ui/PageHeader.tsx`)**:
+  - Memperbaiki bug di `src/app/dashboard/guru/nilai-mapel/page.tsx` di mana guru non-admin sebelumnya melihat seluruh mata pelajaran milik guru lain ketika kelas default (`SMA Kelas 1`) tidak memiliki jadwal mengajar atas namanya (`hasMySubjects === false`). Kini kelas dan mapel dihitung untuk seluruh `SMA_CLASSES` sekaligus: akun Guru/Wali Kelas hanya melihat kelas SMA dan mata pelajaran dengan `isMine === true`, otomatis membuka kelas pertama yang diampu, serta memisahkan `Khat - Imla'` pada jadwal SMA Kelas 1 menjadi `Khat` dan `Imla'`.
+  - Menyamakan pencocokan dan deduplikasi presensi serta izin disetujui (`attByStudentKey`, `leavesByStudentKey`, `answersByStudentKey` via `id`, `username`, dan `name`) agar persentase kehadiran 100% selaras dengan Buku Rapot SMA.
+  - Menambahkan deteksi ujian portal baru (`untrackedPortalExams`) dengan tombol **Tarik Ujian Baru** non-destruktif serta konfirmasi berpindah kelas/mapel saat masih ada perubahan belum disimpan (`isDirty`).
+  - Merombak tampilan menjadi minimalis dan responsif: menghapus badge berulang, 3 kartu KPI dekoratif, serta kartu mapel tinggi di mobile; menggantinya dengan chip kelas/mapel ringkas dalam satu panel, ringkasan angka `tabular-nums` satu baris, tombol fokus aksesibel (`focus-visible:ring-2`), serta menambahkan `min-w-0` dan `break-words` pada `<main>` di `layout.tsx` dan `PageHeader.tsx` agar teks judul tidak terpotong di layar HP sempit.
 - **Perlindungan Nilai Manual, Cache Refresh, & Notifikasi Error Rapot Diniyyah (`src/components/DiniyahReportEditorModal.tsx`, `src/app/dashboard/admin/rapot/page.tsx`)**:
   - Memperbaiki `handleSyncFromLiveExams` pada `DiniyahReportEditorModal.tsx` agar hanya memperbarui baris mapel berstatus `Auto` (`isManualScore === false`) serta menambahkan mapel baru, tanpa menimpa baris `Manual` atau `Guru Mapel` (`isManualScore !== false`). Menambahkan ringkasan toast informatif tentang jumlah mapel yang disinkronkan dan yang tetap dipertahankan.
   - Memastikan `handleGradeChange` saat mengubah nilai secara eksplisit menandai `isManualScore: true` dan `source: "admin_override"`, serta menyamakan badge status mobile (*Auto* / *Guru Mapel* / *Manual*) dengan tampilan desktop.

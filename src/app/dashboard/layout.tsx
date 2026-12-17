@@ -797,7 +797,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         )}
 
         {/* Page Content */}
-        <main className="flex-1 p-4 sm:p-6 md:p-8 pb-24 md:pb-8 w-full max-w-[1440px] mx-auto">
+        <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 pb-24 md:pb-8 w-full max-w-[1440px] mx-auto">
           <PullToRefresh>{children}</PullToRefresh>
         </main>
       </div>

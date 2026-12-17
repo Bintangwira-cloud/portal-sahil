@@ -14,11 +14,10 @@ import {
   RefreshCw,
   Save,
   Trash2,
-  Users,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
-import { PageHeader, StatusBadge } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
 import { getCachedRapotDatasetAction } from "@/app/actions/cached-data-actions";
 import {
   getSmaSubjectGradebooksAction,
@@ -88,14 +87,20 @@ interface AnswerSummaryRecord {
 interface AttendanceSummaryRecord {
   id?: string;
   studentId?: string;
+  username?: string;
+  studentName?: string;
   status?: string;
   date?: string;
   timestamp?: number;
 }
 
 interface LeaveSummaryRecord {
+  id?: string;
   studentId?: string;
+  username?: string;
   studentName?: string;
+  startDate?: string;
+  endDate?: string;
   date?: string;
   type?: string;
   reason?: string;
@@ -144,11 +149,20 @@ function normalizeSmaClass(rawClass?: string, rawCategory?: string): SmaClassNam
   return null;
 }
 
+function buildStudentMatchKeys(st: StudentRecord): Set<string> {
+  const keys = new Set<string>();
+  if (st.id) keys.add(st.id);
+  if (st.username) keys.add(st.username);
+  if (st.name) keys.add(st.name.toLowerCase().trim());
+  return keys;
+}
+
 export default function GuruInputNilaiMapelPage() {
   const { user } = useAuth();
   const toast = useToast();
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -161,7 +175,6 @@ export default function GuruInputNilaiMapelPage() {
   const [savedGradebooks, setSavedGradebooks] = useState<SubjectGradebookDoc[]>([]);
 
   const [selectedClass, setSelectedClass] = useState<SmaClassName>("SMA Kelas 1");
-  const [subjectScope, setSubjectScope] = useState<"mine" | "all">("mine");
   const [selectedCanonicalKey, setSelectedCanonicalKey] = useState<string>("");
 
   const [examColumns, setExamColumns] = useState<SubjectGradebookExamColumn[]>([]);
@@ -169,6 +182,7 @@ export default function GuruInputNilaiMapelPage() {
   const [bulkAdabValue, setBulkAdabValue] = useState<string>("85");
   const [isDirty, setIsDirty] = useState(false);
 
+  const isAdmin = user?.role === "admin";
   const isStaff = Boolean(
     user && (user.role === "admin" || user.role === "guru" || user.role === "wali_kelas")
   );
@@ -177,6 +191,7 @@ export default function GuruInputNilaiMapelPage() {
     async (forceRefresh = false) => {
       if (forceRefresh) setRefreshing(true);
       else setLoading(true);
+      setLoadError(null);
 
       try {
         const [datasetRes, gradebooksRes] = await Promise.all([
@@ -185,7 +200,9 @@ export default function GuruInputNilaiMapelPage() {
         ]);
 
         if (!datasetRes.success || !datasetRes.data) {
-          toast?.error(datasetRes.error || "Gagal memuat data akademik portal.");
+          const msg = datasetRes.error || "Gagal memuat data akademik portal.";
+          setLoadError(msg);
+          toast?.error(msg);
           return;
         }
 
@@ -205,7 +222,9 @@ export default function GuruInputNilaiMapelPage() {
         }
       } catch (err) {
         console.error("Load subject gradebook error:", err);
-        toast?.error("Terjadi kesalahan saat memuat data nilai mapel.");
+        const msg = "Terjadi kesalahan saat memuat data nilai mapel. Klik Segarkan untuk mencoba lagi.";
+        setLoadError(msg);
+        toast?.error(msg);
       } finally {
         setLoading(false);
         setRefreshing(false);
@@ -219,32 +238,21 @@ export default function GuruInputNilaiMapelPage() {
     loadAllData(false);
   }, [isStaff, loadAllData]);
 
-  // Default scope to "all" for admin; "mine" for teachers when matched
-  useEffect(() => {
-    if (!user) return;
-    if (user.role === "admin") {
-      setSubjectScope("all");
-    }
-  }, [user]);
-
-  const classStudentCounts = useMemo(() => {
-    const counts: Record<SmaClassName, number> = {
-      "SMA Kelas 1": 0,
-      "SMA Kelas 2": 0,
-      "SMA Kelas 3": 0,
+  const studentsByClass = useMemo(() => {
+    const grouped: Record<SmaClassName, StudentRecord[]> = {
+      "SMA Kelas 1": [],
+      "SMA Kelas 2": [],
+      "SMA Kelas 3": [],
     };
     students.forEach((st) => {
       const normalized = normalizeSmaClass(st.className, st.category);
-      if (normalized) counts[normalized]++;
+      if (normalized) grouped[normalized].push(st);
     });
-    return counts;
+    SMA_CLASSES.forEach((cls) => {
+      grouped[cls].sort((a, b) => a.name.localeCompare(b.name));
+    });
+    return grouped;
   }, [students]);
-
-  const classStudents = useMemo(() => {
-    return students
-      .filter((st) => normalizeSmaClass(st.className, st.category) === selectedClass)
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [students, selectedClass]);
 
   const savedById = useMemo(() => {
     const map = new Map<string, SubjectGradebookDoc>();
@@ -254,78 +262,75 @@ export default function GuruInputNilaiMapelPage() {
     return map;
   }, [savedGradebooks]);
 
-  const classAssignments = useMemo(() => {
-    const equivalents = getEquivalentClasses(selectedClass);
-    const studentIdSet = new Set(classStudents.map((s) => s.id));
-    const usernameSet = new Set(classStudents.map((s) => s.username));
+  const classAssignmentsByClass = useMemo(() => {
+    const grouped: Record<SmaClassName, Assignment[]> = {
+      "SMA Kelas 1": [],
+      "SMA Kelas 2": [],
+      "SMA Kelas 3": [],
+    };
 
-    return assignments.filter((a) => {
-      const rawSubject = (a.subject || a.quizTitle || "").trim();
-      if (!rawSubject || isMapelUmum(rawSubject) || isTahfidzOrMutunSubject(rawSubject)) {
-        return false;
-      }
-      if (matchesStudentTargetClass(a, equivalents, selectedClass, "SMA")) {
-        return true;
-      }
-      return answers.some((ans) => {
-        const isClassStudent =
-          (ans.studentId && studentIdSet.has(ans.studentId)) ||
-          (ans.username && usernameSet.has(ans.username));
-        if (!isClassStudent) return false;
-        return (
-          ans.assignmentId === a.id ||
-          (Boolean(a.quizId) && (ans.quizId === a.quizId || ans.assignmentId === a.quizId))
-        );
+    SMA_CLASSES.forEach((cls) => {
+      const equivalents = getEquivalentClasses(cls);
+      const clsStudents = studentsByClass[cls];
+      const studentIdSet = new Set(clsStudents.map((s) => s.id));
+      const usernameSet = new Set(clsStudents.map((s) => s.username));
+
+      grouped[cls] = assignments.filter((a) => {
+        const rawSubject = (a.subject || a.quizTitle || "").trim();
+        if (!rawSubject || isMapelUmum(rawSubject) || isTahfidzOrMutunSubject(rawSubject)) {
+          return false;
+        }
+        if (matchesStudentTargetClass(a, equivalents, cls, "SMA")) {
+          return true;
+        }
+        return answers.some((ans) => {
+          const isClassStudent =
+            (ans.studentId && studentIdSet.has(ans.studentId)) ||
+            (ans.username && usernameSet.has(ans.username));
+          if (!isClassStudent) return false;
+          return (
+            ans.assignmentId === a.id ||
+            (Boolean(a.quizId) && (ans.quizId === a.quizId || ans.assignmentId === a.quizId))
+          );
+        });
       });
     });
-  }, [assignments, answers, classStudents, selectedClass]);
 
-  const subjectOptions = useMemo(() => {
-    const map = new Map<
-      string,
-      {
-        canonicalKey: string;
-        subjectKey: string;
-        fromSchedule: boolean;
-        teachers: Set<string>;
-        isMine: boolean;
-        examCount: number;
-        tugasCount: number;
-      }
-    >();
+    return grouped;
+  }, [assignments, answers, studentsByClass]);
 
-    const equivalentsLower = new Set(
-      getEquivalentClasses(selectedClass).map((c) => c.toLowerCase().trim())
-    );
+  const subjectsByClass = useMemo(() => {
+    const result: Record<SmaClassName, SubjectOption[]> = {
+      "SMA Kelas 1": [],
+      "SMA Kelas 2": [],
+      "SMA Kelas 3": [],
+    };
 
-    // 1. Seed from class schedules (authoritative schedule + teacher ownership)
-    schedules.forEach((sched) => {
-      const rawClass = (sched.className || sched.angkatan || sched.kelas || "").trim();
-      if (!rawClass) return;
-      const schedClass = normalizeSmaClass(rawClass, sched.category || "SMA");
-      if (schedClass !== selectedClass && !equivalentsLower.has(rawClass.toLowerCase())) return;
-
-      const slots = sched.slots;
-      if (!slots || typeof slots !== "object" || Array.isArray(slots)) return;
-
-      Object.values(slots).forEach((slotVal) => {
-        if (!slotVal || typeof slotVal !== "object") return;
-        const slotRec = slotVal as Record<string, unknown>;
-        const subj = String(slotRec.subject || slotRec.mapel || "").trim();
-        if (!subj || isNonLessonScheduleSlot(subj) || isMapelUmum(subj) || isTahfidzOrMutunSubject(subj)) {
-          return;
+    SMA_CLASSES.forEach((cls) => {
+      const map = new Map<
+        string,
+        {
+          canonicalKey: string;
+          subjectKey: string;
+          fromSchedule: boolean;
+          teachers: Set<string>;
+          isMine: boolean;
+          examCount: number;
+          tugasCount: number;
         }
-        const teacherName = String(slotRec.teacher || slotRec.teacherName || "").trim();
-        const canonicalKey = getDiniyahCanonicalSubjectKey(subj);
-        const teacherMatchesUser = Boolean(
-          user && teacherName && isTeacherAssignedToSlot(teacherName, user)
-        );
+      >();
 
+      const upsertScheduleEntry = (
+        canonicalKey: string,
+        subjectKey: string,
+        teacherName: string,
+        teacherMatchesUser: boolean
+      ) => {
         const existing = map.get(canonicalKey);
         if (!existing) {
           map.set(canonicalKey, {
             canonicalKey,
-            subjectKey: subj,
+            subjectKey,
             fromSchedule: true,
             teachers: new Set(teacherName ? [teacherName] : []),
             isMine: teacherMatchesUser,
@@ -334,99 +339,174 @@ export default function GuruInputNilaiMapelPage() {
           });
         } else {
           existing.fromSchedule = true;
-          if (subj.length > existing.subjectKey.length) existing.subjectKey = subj;
+          if (subjectKey.length > existing.subjectKey.length) existing.subjectKey = subjectKey;
           if (teacherName) existing.teachers.add(teacherName);
           if (teacherMatchesUser) existing.isMine = true;
         }
-      });
-    });
+      };
 
-    // 2. Merge subjects appearing in class assignments
-    classAssignments.forEach((a) => {
-      const rawSubject = (a.subject || a.quizTitle || "").trim();
-      if (!rawSubject) return;
-      const canonicalKey = getDiniyahCanonicalSubjectKey(rawSubject);
-      const isUjian = isUjianAssignment(a);
-      const teacherName = (a.teacherName || "").trim();
-      const teacherMatchesUser = Boolean(
-        user &&
-          ((a.teacherId && a.teacherId === user.id) ||
-            (teacherName && isTeacherAssignedToSlot(teacherName, user)))
+      const equivalentsLower = new Set(
+        getEquivalentClasses(cls).map((c) => c.toLowerCase().trim())
       );
 
-      const existing = map.get(canonicalKey);
-      if (!existing) {
-        map.set(canonicalKey, {
-          canonicalKey,
-          subjectKey: rawSubject,
-          fromSchedule: false,
-          teachers: new Set(teacherName ? [teacherName] : []),
-          isMine: teacherMatchesUser,
-          examCount: isUjian ? 1 : 0,
-          tugasCount: isUjian ? 0 : 1,
+      // 1. Seed from weekly class schedules (authoritative subject & teacher ownership)
+      schedules.forEach((sched) => {
+        const rawClass = (sched.className || sched.angkatan || sched.kelas || "").trim();
+        if (!rawClass) return;
+        const schedClass = normalizeSmaClass(rawClass, sched.category || "SMA");
+        if (schedClass !== cls && !equivalentsLower.has(rawClass.toLowerCase())) return;
+
+        const slots = sched.slots;
+        if (!slots || typeof slots !== "object" || Array.isArray(slots)) return;
+
+        Object.values(slots).forEach((slotVal) => {
+          if (!slotVal || typeof slotVal !== "object") return;
+          const slotRec = slotVal as Record<string, unknown>;
+          const subj = String(slotRec.subject || slotRec.mapel || "").trim();
+          if (
+            !subj ||
+            isNonLessonScheduleSlot(subj) ||
+            isMapelUmum(subj) ||
+            isTahfidzOrMutunSubject(subj)
+          ) {
+            return;
+          }
+
+          const teacherName = String(slotRec.teacher || slotRec.teacherName || "").trim();
+          const slotTeacherId = String(slotRec.teacherId || "").trim();
+          const canonicalKey = getDiniyahCanonicalSubjectKey(subj);
+          const teacherMatchesUser = Boolean(
+            user &&
+              ((slotTeacherId && slotTeacherId === user.id) ||
+                (teacherName && isTeacherAssignedToSlot(teacherName, user, undefined, slotTeacherId)))
+          );
+
+          if (cls === "SMA Kelas 1" && canonicalKey === "khat-imla") {
+            upsertScheduleEntry("khat", "Khat", teacherName, teacherMatchesUser);
+            upsertScheduleEntry("imla", "Imla'", teacherName, teacherMatchesUser);
+            return;
+          }
+
+          upsertScheduleEntry(canonicalKey, subj, teacherName, teacherMatchesUser);
         });
-      } else {
-        if (isUjian) existing.examCount += 1;
-        else existing.tugasCount += 1;
-        if (!existing.fromSchedule && teacherName) existing.teachers.add(teacherName);
-        if (teacherMatchesUser) existing.isMine = true;
-      }
-    });
+      });
 
-    // 3. Merge previously saved gradebook documents for this class
-    savedGradebooks.forEach((gb) => {
-      if (gb.className !== selectedClass) return;
-      if (!map.has(gb.canonicalKey)) {
-        map.set(gb.canonicalKey, {
-          canonicalKey: gb.canonicalKey,
-          subjectKey: gb.subjectKey,
-          fromSchedule: false,
-          teachers: new Set(gb.updatedByName ? [gb.updatedByName] : []),
-          isMine: Boolean(user && gb.updatedBy === user.id),
-          examCount: 0,
-          tugasCount: 0,
+      // 2. Merge subjects appearing in class assignments
+      classAssignmentsByClass[cls].forEach((a) => {
+        const rawSubject = (a.subject || a.quizTitle || "").trim();
+        if (!rawSubject) return;
+        const canonicalKey = getDiniyahCanonicalSubjectKey(rawSubject);
+        const isUjian = isUjianAssignment(a);
+        const teacherName = (a.teacherName || "").trim();
+        const teacherMatchesUser = Boolean(
+          user &&
+            ((a.teacherId && a.teacherId === user.id) ||
+              (teacherName && isTeacherAssignedToSlot(teacherName, user, undefined, a.teacherId)))
+        );
+
+        const targetKeys =
+          cls === "SMA Kelas 1" && canonicalKey === "khat-imla"
+            ? [
+                { key: "khat", label: "Khat" },
+                { key: "imla", label: "Imla'" },
+              ]
+            : [{ key: canonicalKey, label: rawSubject }];
+
+        targetKeys.forEach(({ key, label }) => {
+          const existing = map.get(key);
+          if (!existing) {
+            map.set(key, {
+              canonicalKey: key,
+              subjectKey: label,
+              fromSchedule: false,
+              teachers: new Set(teacherName ? [teacherName] : []),
+              isMine: teacherMatchesUser,
+              examCount: isUjian ? 1 : 0,
+              tugasCount: isUjian ? 0 : 1,
+            });
+          } else {
+            if (isUjian) existing.examCount += 1;
+            else existing.tugasCount += 1;
+            if (!existing.fromSchedule && teacherName) existing.teachers.add(teacherName);
+            if (teacherMatchesUser) existing.isMine = true;
+          }
         });
-      }
+      });
+
+      // 3. Merge previously saved gradebook documents for this class
+      savedGradebooks.forEach((gb) => {
+        if (gb.className !== cls) return;
+        if (!map.has(gb.canonicalKey)) {
+          map.set(gb.canonicalKey, {
+            canonicalKey: gb.canonicalKey,
+            subjectKey: gb.subjectKey,
+            fromSchedule: false,
+            teachers: new Set(gb.updatedByName ? [gb.updatedByName] : []),
+            isMine: Boolean(user && gb.updatedBy === user.id),
+            examCount: 0,
+            tugasCount: 0,
+          });
+        }
+      });
+
+      const options: SubjectOption[] = Array.from(map.values()).map((entry) => {
+        const { lessonName, bookName } = parseSubjectAndBook(entry.subjectKey);
+        const docId = buildSubjectGradebookDocId(cls, entry.canonicalKey);
+        return {
+          canonicalKey: entry.canonicalKey,
+          subjectKey: entry.subjectKey,
+          lessonName,
+          bookName,
+          fromSchedule: entry.fromSchedule,
+          isMine: entry.isMine,
+          scheduledTeachers: Array.from(entry.teachers),
+          portalExamCount: entry.examCount,
+          portalTugasCount: entry.tugasCount,
+          savedDoc: savedById.get(docId),
+        };
+      });
+
+      options.sort((a, b) => {
+        if (a.fromSchedule !== b.fromSchedule) return a.fromSchedule ? -1 : 1;
+        return a.lessonName.localeCompare(b.lessonName);
+      });
+
+      result[cls] = options;
     });
 
-    const options: SubjectOption[] = Array.from(map.values()).map((entry) => {
-      const { lessonName, bookName } = parseSubjectAndBook(entry.subjectKey);
-      const docId = buildSubjectGradebookDocId(selectedClass, entry.canonicalKey);
-      return {
-        canonicalKey: entry.canonicalKey,
-        subjectKey: entry.subjectKey,
-        lessonName,
-        bookName,
-        fromSchedule: entry.fromSchedule,
-        isMine: entry.isMine,
-        scheduledTeachers: Array.from(entry.teachers),
-        portalExamCount: entry.examCount,
-        portalTugasCount: entry.tugasCount,
-        savedDoc: savedById.get(docId),
-      };
-    });
+    return result;
+  }, [schedules, classAssignmentsByClass, savedGradebooks, savedById, user]);
 
-    options.sort((a, b) => {
-      if (a.fromSchedule !== b.fromSchedule) return a.fromSchedule ? -1 : 1;
-      return a.lessonName.localeCompare(b.lessonName);
-    });
+  // Teachers/wali kelas only see classes & subjects they actually teach.
+  // Admin sees all 3 SMA classes and all Diniyyah subjects.
+  const visibleSubjectsByClass = useMemo(() => {
+    if (isAdmin) return subjectsByClass;
+    return {
+      "SMA Kelas 1": subjectsByClass["SMA Kelas 1"].filter((opt) => opt.isMine),
+      "SMA Kelas 2": subjectsByClass["SMA Kelas 2"].filter((opt) => opt.isMine),
+      "SMA Kelas 3": subjectsByClass["SMA Kelas 3"].filter((opt) => opt.isMine),
+    };
+  }, [isAdmin, subjectsByClass]);
 
-    return options;
-  }, [selectedClass, schedules, classAssignments, savedGradebooks, savedById, user]);
+  const availableClasses = useMemo(() => {
+    if (isAdmin) return SMA_CLASSES;
+    return SMA_CLASSES.filter((cls) => visibleSubjectsByClass[cls].length > 0);
+  }, [isAdmin, visibleSubjectsByClass]);
 
-  const hasMySubjects = useMemo(
-    () => subjectOptions.some((opt) => opt.isMine),
-    [subjectOptions]
+  // Keep selectedClass valid for user's accessible classes
+  useEffect(() => {
+    if (availableClasses.length === 0) return;
+    if (!availableClasses.includes(selectedClass)) {
+      setSelectedClass(availableClasses[0]);
+    }
+  }, [availableClasses, selectedClass]);
+
+  const visibleSubjectOptions = useMemo(
+    () => visibleSubjectsByClass[selectedClass] || [],
+    [visibleSubjectsByClass, selectedClass]
   );
 
-  const visibleSubjectOptions = useMemo(() => {
-    if (subjectScope === "mine" && hasMySubjects) {
-      return subjectOptions.filter((opt) => opt.isMine);
-    }
-    return subjectOptions;
-  }, [subjectOptions, subjectScope, hasMySubjects]);
-
-  // Keep selectedCanonicalKey valid for current class/scope
+  // Keep selectedCanonicalKey valid for current class
   useEffect(() => {
     if (visibleSubjectOptions.length === 0) {
       setSelectedCanonicalKey("");
@@ -437,17 +517,83 @@ export default function GuruInputNilaiMapelPage() {
     }
   }, [visibleSubjectOptions, selectedCanonicalKey]);
 
-  const selectedSubject = useMemo(
-    () => subjectOptions.find((opt) => opt.canonicalKey === selectedCanonicalKey) || null,
-    [subjectOptions, selectedCanonicalKey]
+  const classStudents = useMemo(
+    () => studentsByClass[selectedClass] || [],
+    [studentsByClass, selectedClass]
   );
+
+  const classAssignments = useMemo(
+    () => classAssignmentsByClass[selectedClass] || [],
+    [classAssignmentsByClass, selectedClass]
+  );
+
+  const selectedSubject = useMemo(
+    () => visibleSubjectOptions.find((opt) => opt.canonicalKey === selectedCanonicalKey) || null,
+    [visibleSubjectOptions, selectedCanonicalKey]
+  );
+
+  // Pre-index attendance & leaves by id, username, and normalized name (matching admin/rapot)
+  const attByStudentKey = useMemo(() => {
+    const map = new Map<string, AttendanceSummaryRecord[]>();
+    attendanceList.forEach((a) => {
+      const keys = new Set<string>();
+      if (a.studentId) keys.add(a.studentId);
+      if (a.username) keys.add(a.username);
+      if (a.studentName) keys.add(a.studentName.toLowerCase().trim());
+      keys.forEach((k) => {
+        if (!map.has(k)) map.set(k, []);
+        map.get(k)!.push(a);
+      });
+    });
+    return map;
+  }, [attendanceList]);
+
+  const leavesByStudentKey = useMemo(() => {
+    const map = new Map<string, LeaveSummaryRecord[]>();
+    leaveList.forEach((l) => {
+      const keys = new Set<string>();
+      if (l.studentId) keys.add(l.studentId);
+      if (l.username) keys.add(l.username);
+      if (l.studentName) keys.add(l.studentName.toLowerCase().trim());
+      keys.forEach((k) => {
+        if (!map.has(k)) map.set(k, []);
+        map.get(k)!.push(l);
+      });
+    });
+    return map;
+  }, [leaveList]);
+
+  const answersByStudentKey = useMemo(() => {
+    const map = new Map<string, AnswerSummaryRecord[]>();
+    answers.forEach((ans) => {
+      const keys = new Set<string>();
+      if (ans.studentId) keys.add(ans.studentId);
+      if (ans.username) keys.add(ans.username);
+      if (ans.studentName) keys.add(ans.studentName.toLowerCase().trim());
+      keys.forEach((k) => {
+        if (!map.has(k)) map.set(k, []);
+        map.get(k)!.push(ans);
+      });
+    });
+    return map;
+  }, [answers]);
 
   // Build live portal metrics & initialize editable state whenever class/subject/dataset changes
   const computePortalSnapshot = useCallback(
     (subjectOpt: SubjectOption) => {
-      const matchingAssignments = classAssignments.filter(
-        (a) => getDiniyahCanonicalSubjectKey(a.subject || a.quizTitle || "") === subjectOpt.canonicalKey
-      );
+      const matchingAssignments = classAssignments.filter((a) => {
+        const assignCanonical = getDiniyahCanonicalSubjectKey(a.subject || a.quizTitle || "");
+        if (assignCanonical === subjectOpt.canonicalKey) return true;
+        if (
+          selectedClass === "SMA Kelas 1" &&
+          assignCanonical === "khat-imla" &&
+          (subjectOpt.canonicalKey === "khat" || subjectOpt.canonicalKey === "imla")
+        ) {
+          return true;
+        }
+        return false;
+      });
+
       const portalExams = matchingAssignments
         .filter((a) => isUjianAssignment(a))
         .sort((a, b) => Number(a.timestamp || 0) - Number(b.timestamp || 0));
@@ -473,23 +619,36 @@ export default function GuruInputNilaiMapelPage() {
             ];
 
       const studentSnapshots = classStudents.map((st) => {
-        const myAtt = attendanceList.filter((att) => att.studentId === st.id);
-        const myLeaves = leaveList.filter(
-          (l) =>
-            (l.studentId === st.id ||
-              (l.studentName &&
-                l.studentName.toLowerCase().trim() === st.name.toLowerCase().trim())) &&
-            (l.status === "approved" || l.status === "disetujui")
+        const matchKeys = buildStudentMatchKeys(st);
+
+        const attMap = new Map<string, AttendanceSummaryRecord>();
+        matchKeys.forEach((k) => {
+          (attByStudentKey.get(k) || []).forEach((a) => {
+            attMap.set(a.id || `${a.date || ""}_${a.studentId || ""}`, a);
+          });
+        });
+        const myAtt = Array.from(attMap.values());
+
+        const leaveMap = new Map<string, LeaveSummaryRecord>();
+        matchKeys.forEach((k) => {
+          (leavesByStudentKey.get(k) || []).forEach((l) => {
+            leaveMap.set(l.id || `${l.startDate || l.date || ""}_${l.studentId || ""}`, l);
+          });
+        });
+        const myLeaves = Array.from(leaveMap.values()).filter(
+          (l) => !l.status || l.status === "approved" || l.status === "disetujui"
         );
+
         const attSummary = aggregateStudentAttendanceByDate(myAtt, myLeaves);
         const attScore = calculateAttendancePercentage(attSummary);
 
-        const stAnswers = answers.filter(
-          (ans) =>
-            ans.studentId === st.id ||
-            ans.username === st.username ||
-            (ans.studentName && ans.studentName.toLowerCase().trim() === st.name.toLowerCase().trim())
-        );
+        const ansMap = new Map<string, AnswerSummaryRecord>();
+        matchKeys.forEach((k) => {
+          (answersByStudentKey.get(k) || []).forEach((ans) => {
+            ansMap.set(ans.id || ans.assignmentId || `${ans.quizId || ""}_${st.id}`, ans);
+          });
+        });
+        const stAnswers = Array.from(ansMap.values());
 
         let tugasSum = 0;
         let tugasDone = 0;
@@ -533,18 +692,42 @@ export default function GuruInputNilaiMapelPage() {
 
       return { portalExamCols, studentSnapshots };
     },
-    [classAssignments, classStudents, attendanceList, leaveList, answers]
+    [
+      classAssignments,
+      classStudents,
+      selectedClass,
+      attByStudentKey,
+      leavesByStudentKey,
+      answersByStudentKey,
+    ]
   );
 
+  const portalSnapshot = useMemo(
+    () => (selectedSubject ? computePortalSnapshot(selectedSubject) : null),
+    [selectedSubject, computePortalSnapshot]
+  );
+
+  const untrackedPortalExams = useMemo(() => {
+    if (!portalSnapshot) return [] as SubjectGradebookExamColumn[];
+    const trackedAssignmentIds = new Set(
+      examColumns
+        .filter((col) => col.isPortal && col.assignmentId)
+        .map((col) => col.assignmentId as string)
+    );
+    return portalSnapshot.portalExamCols.filter(
+      (col) => Boolean(col.isPortal && col.assignmentId && !trackedAssignmentIds.has(col.assignmentId))
+    );
+  }, [portalSnapshot, examColumns]);
+
   useEffect(() => {
-    if (!selectedSubject) {
+    if (!selectedSubject || !portalSnapshot) {
       setExamColumns([]);
       setRows([]);
       setIsDirty(false);
       return;
     }
 
-    const { portalExamCols, studentSnapshots } = computePortalSnapshot(selectedSubject);
+    const { portalExamCols, studentSnapshots } = portalSnapshot;
     const saved = selectedSubject.savedDoc;
 
     const activeCols =
@@ -587,7 +770,23 @@ export default function GuruInputNilaiMapelPage() {
     setExamColumns(activeCols);
     setRows(initialRows);
     setIsDirty(false);
-  }, [selectedSubject, computePortalSnapshot]);
+  }, [selectedSubject, portalSnapshot]);
+
+  const handleSelectClass = (cls: SmaClassName) => {
+    if (cls === selectedClass) return;
+    if (isDirty && !confirm("Perubahan nilai belum disimpan. Yakin ingin pindah tanpa menyimpan?")) {
+      return;
+    }
+    setSelectedClass(cls);
+  };
+
+  const handleSelectSubject = (canonicalKey: string) => {
+    if (canonicalKey === selectedCanonicalKey) return;
+    if (isDirty && !confirm("Perubahan nilai belum disimpan. Yakin ingin pindah tanpa menyimpan?")) {
+      return;
+    }
+    setSelectedCanonicalKey(canonicalKey);
+  };
 
   const handleAddExamColumn = () => {
     const nextNum = examColumns.length + 1;
@@ -662,15 +861,15 @@ export default function GuruInputNilaiMapelPage() {
     const numeric = bulkAdabValue.trim() === "" ? 0 : clampScore(Number(bulkAdabValue));
     setRows((prev) => prev.map((row) => ({ ...row, adabScore: numeric })));
     setIsDirty(true);
-    toast?.success(`Nilai Adab (${numeric}) diterapkan ke semua ${rows.length} santri.`);
+    toast?.success(`Nilai Adab ${numeric} diterapkan ke ${rows.length} santri.`);
   };
 
   const handlePullPortalValues = () => {
-    if (!selectedSubject) return;
-    const { portalExamCols, studentSnapshots } = computePortalSnapshot(selectedSubject);
+    if (!selectedSubject || !portalSnapshot) return;
+    const { portalExamCols, studentSnapshots } = portalSnapshot;
     const snapMap = new Map(studentSnapshots.map((s) => [s.student.id, s]));
 
-    // Preserve any extra manual columns the teacher added, alongside fresh portal columns
+    // Preserve extra manual columns the teacher added, alongside fresh portal columns
     const manualExtras = examColumns.filter((col) => !col.isPortal);
     const mergedCols = [...portalExamCols.filter((c) => c.isPortal), ...manualExtras];
     const finalCols = mergedCols.length > 0 ? mergedCols : portalExamCols;
@@ -702,7 +901,40 @@ export default function GuruInputNilaiMapelPage() {
       })
     );
     setIsDirty(true);
-    toast?.success("Nilai Ujian, Tugas Pekanan, dan Kehadiran ditarik ulang dari data portal.");
+    toast?.success("Nilai Ujian, Tugas Pekanan, dan Kehadiran ditarik ulang dari portal.");
+  };
+
+  const handlePullNewPortalExams = () => {
+    if (!portalSnapshot || untrackedPortalExams.length === 0) return;
+    const snapMap = new Map(portalSnapshot.studentSnapshots.map((s) => [s.student.id, s]));
+
+    // Keep existing manual & tracked columns, remove placeholder empty manual column if still untouched
+    const hasOnlyPlaceholder =
+      examColumns.length === 1 &&
+      examColumns[0].id === "manual_ujian_1" &&
+      rows.every((r) => r.examScores["manual_ujian_1"] === null || r.examScores["manual_ujian_1"] === undefined);
+
+    const baseCols = hasOnlyPlaceholder ? [] : examColumns;
+    const updatedCols = [...baseCols, ...untrackedPortalExams];
+
+    setExamColumns(updatedCols);
+    setRows((prev) =>
+      prev.map((row) => {
+        const snap = snapMap.get(row.studentId);
+        if (!snap) return row;
+        const nextExamScores: Record<string, number | null> = hasOnlyPlaceholder ? {} : { ...row.examScores };
+        untrackedPortalExams.forEach((col) => {
+          nextExamScores[col.id] = snap.portalExamScores[col.id] ?? null;
+        });
+        return {
+          ...row,
+          examScores: nextExamScores,
+          portalExamScores: snap.portalExamScores,
+        };
+      })
+    );
+    setIsDirty(true);
+    toast?.success(`${untrackedPortalExams.length} ujian portal baru ditambahkan.`);
   };
 
   const handleSave = async () => {
@@ -784,435 +1016,579 @@ export default function GuruInputNilaiMapelPage() {
 
   if (!isStaff) {
     return (
-      <div className="p-6 text-center text-m3-onSurfaceVariant">
+      <div className="p-6 text-center text-sm text-m3-onSurfaceVariant">
         Halaman ini hanya tersedia untuk Pengajar, Wali Kelas, dan Admin.
       </div>
     );
   }
 
   return (
-    <div className="w-full flex flex-col gap-5 pb-28">
+    <div className="w-full min-w-0 flex flex-col gap-4 pb-36 md:pb-16">
       <div className="flex items-center">
         <Link
-          href={user.role === "admin" ? "/dashboard/admin/akademik" : "/dashboard/guru/akademik"}
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-m3-onSurfaceVariant hover:text-m3-onSurface transition-colors min-h-[36px]"
+          href={isAdmin ? "/dashboard/admin/akademik" : "/dashboard/guru/akademik"}
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-m3-onSurfaceVariant hover:text-m3-onSurface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy rounded-md px-1 py-1 min-h-[36px]"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Kembali ke Akademik</span>
         </Link>
       </div>
+
       <PageHeader
-        title="Input Nilai Guru Mapel (SMA)"
-        subtitle="Kelola rekap nilai transparan sebelum masuk ke Buku Rapot SMA: Ujian (40%) · Tugas Pekanan (30%) · Kehadiran (20%) · Adab (10%)."
+        title="Input Nilai Mapel SMA"
+        subtitle="Bobot nilai rapot: Ujian 40% · Tugas 30% · Kehadiran 20% · Adab 10%."
         icon={<ClipboardCheck className="w-5 h-5" />}
-        badge={<StatusBadge variant="primary">Khusus SMA</StatusBadge>}
         actions={
           <>
             <button
               type="button"
               onClick={() => loadAllData(true)}
               disabled={refreshing}
-              className="min-h-[44px] px-4 py-2 bg-m3-surfaceLow hover:bg-m3-outlineVariant text-m3-onSurface border border-m3-outline rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="min-h-[40px] px-3.5 py-2 bg-m3-surfaceLow hover:bg-m3-outlineVariant text-m3-onSurface border border-m3-outline rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
             >
               <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
-              <span>{refreshing ? "Menyegarkan..." : "Segarkan Data Portal"}</span>
+              <span>{refreshing ? "Menyegarkan..." : "Segarkan"}</span>
             </button>
             <Link
               href="/dashboard/admin/rapot?jenjang=sma"
-              className="min-h-[44px] px-4 py-2 bg-m3-surfaceLow hover:bg-m3-outlineVariant text-m3-onSurface border border-m3-outline rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2"
+              className="min-h-[40px] px-3.5 py-2 bg-m3-surfaceLow hover:bg-m3-outlineVariant text-m3-onSurface border border-m3-outline rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
             >
-              <span>Lihat di Rapot SMA</span>
+              <span>Rapot SMA</span>
               <ExternalLink className="w-4 h-4" />
             </Link>
           </>
         }
       />
 
-      {/* Class & Subject Selector Panel */}
-      <section className="bg-m3-surface rounded-m3-xl border border-m3-outline shadow-m3-1 p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Pilih Kelas SMA">
-            {SMA_CLASSES.map((cls) => {
-              const active = selectedClass === cls;
-              return (
-                <button
-                  key={cls}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setSelectedClass(cls)}
-                  className={`min-h-[44px] px-4 py-2 rounded-m3-md text-xs sm:text-sm font-semibold border transition-colors cursor-pointer flex items-center gap-2 tabular-nums ${
-                    active
-                      ? "bg-mti-navy text-white border-mti-navy shadow-m3-1"
-                      : "bg-m3-surfaceLow text-m3-onSurfaceVariant border-m3-outline hover:text-m3-onSurface"
-                  }`}
-                >
-                  <span>{cls}</span>
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-                      active
-                        ? "bg-white/20 text-white"
-                        : "bg-m3-surface text-m3-onSurfaceVariant border border-m3-outlineVariant"
-                    }`}
-                  >
-                    {classStudentCounts[cls]} santri
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setSubjectScope("mine")}
-              disabled={!hasMySubjects}
-              className={`min-h-[44px] px-3.5 py-2 rounded-m3-md text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
-                subjectScope === "mine" && hasMySubjects
-                  ? "bg-m3-primaryContainer text-m3-onPrimaryContainer border-m3-outline"
-                  : "bg-m3-surfaceLow text-m3-onSurfaceVariant border-m3-outline hover:text-m3-onSurface"
-              }`}
-              title={
-                hasMySubjects
-                  ? "Tampilkan mapel sesuai jadwal mengajar Anda"
-                  : "Nama Anda tidak terdeteksi di jadwal kelas ini"
-              }
-            >
-              Mapel Saya
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubjectScope("all")}
-              className={`min-h-[44px] px-3.5 py-2 rounded-m3-md text-xs font-semibold border transition-colors cursor-pointer ${
-                subjectScope === "all" || !hasMySubjects
-                  ? "bg-m3-primaryContainer text-m3-onPrimaryContainer border-m3-outline"
-                  : "bg-m3-surfaceLow text-m3-onSurfaceVariant border-m3-outline hover:text-m3-onSurface"
-              }`}
-            >
-              Semua Mapel ({subjectOptions.length})
-            </button>
-          </div>
+      {loading ? (
+        <div className="bg-m3-surface rounded-m3-lg border border-m3-outline p-6 text-sm text-m3-onSurfaceVariant flex items-center gap-2.5">
+          <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+          <span>Memuat jadwal mengajar SMA, data santri, dan nilai portal...</span>
         </div>
-
-        {/* Subject chips */}
-        {loading ? (
-          <div className="p-6 text-center text-sm text-m3-onSurfaceVariant flex items-center justify-center gap-2">
-            <Loader2 className="w-4 h-4 animate-spin" />
-            <span>Memuat daftar mata pelajaran dan nilai portal...</span>
-          </div>
-        ) : visibleSubjectOptions.length === 0 ? (
-          <div className="p-5 rounded-m3-lg bg-m3-surfaceLow border border-m3-outline text-sm text-m3-onSurfaceVariant">
-            Belum ada mata pelajaran Diniyyah terdaftar pada jadwal atau tugas {selectedClass}.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            {visibleSubjectOptions.map((opt) => {
-              const active = opt.canonicalKey === selectedCanonicalKey;
-              return (
-                <button
-                  key={opt.canonicalKey}
-                  type="button"
-                  onClick={() => setSelectedCanonicalKey(opt.canonicalKey)}
-                  className={`min-h-[60px] p-3.5 rounded-m3-lg border text-left transition-colors cursor-pointer flex flex-col justify-between gap-1.5 ${
-                    active
-                      ? "bg-m3-primaryContainer/50 border-m3-primary shadow-m3-1"
-                      : "bg-m3-surfaceLow border-m3-outline hover:bg-m3-surfaceContainer/60"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="font-semibold text-sm text-m3-onSurface truncate">
-                        {opt.lessonName}
-                      </div>
-                      <div className="text-xs text-m3-onSurfaceVariant truncate">
-                        {opt.bookName !== opt.lessonName ? opt.bookName : "Kitab Kurikulum"}
-                      </div>
-                    </div>
-                    {opt.savedDoc ? (
-                      <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-m3-secondaryContainer text-m3-onSecondaryContainer">
-                        <CheckCircle2 className="w-3 h-3" />
-                        Tersimpan
-                      </span>
-                    ) : null}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                    {opt.fromSchedule ? (
-                      <span className="px-2 py-0.5 rounded-full bg-m3-surface text-m3-onSurfaceVariant border border-m3-outlineVariant font-medium">
-                        Jadwal Kelas
-                      </span>
-                    ) : (
-                      <span className="px-2 py-0.5 rounded-full bg-m3-tertiaryContainer text-m3-onTertiaryContainer font-semibold">
-                        Di Luar Jadwal
-                      </span>
-                    )}
-                    <span className="text-m3-onSurfaceVariant tabular-nums">
-                      {opt.portalExamCount} Ujian · {opt.portalTugasCount} TAP
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* Non-scheduled subject transparency warning */}
-      {selectedSubject && !selectedSubject.fromSchedule && (
+      ) : loadError ? (
         <div
           role="alert"
-          className="rounded-m3-xl border border-m3-outline bg-m3-tertiaryContainer/60 text-m3-onTertiaryContainer p-4 flex items-start gap-3 text-xs sm:text-sm"
+          className="bg-m3-surface rounded-m3-lg border border-m3-error p-5 space-y-3"
         >
-          <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <div className="font-semibold">
-              Mata pelajaran ini terdeteksi dari tugas/kuis, tetapi tidak tercantum di Jadwal {selectedClass}.
-            </div>
-            <p className="opacity-90 leading-relaxed">
-              Periksa apakah soal sebelumnya keliru memilih nama mapel (misalnya Tafsir 01 vs Tafsir 02). Jika mapel ini tidak seharusnya masuk rapot, cukup abaikan (jangan klik Simpan) atau kelola melalui admin rapot.
-            </p>
+          <div className="flex items-start gap-2.5 text-sm text-m3-error font-semibold">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{loadError}</span>
           </div>
+          <button
+            type="button"
+            onClick={() => loadAllData(true)}
+            className="min-h-[40px] px-4 py-2 bg-m3-surfaceLow hover:bg-m3-outlineVariant border border-m3-outline rounded-m3-md text-xs sm:text-sm font-semibold text-m3-onSurface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+          >
+            Coba Muat Ulang
+          </button>
         </div>
-      )}
-
-      {/* Selected Subject Workspace */}
-      {!loading && selectedSubject && (
+      ) : availableClasses.length === 0 ? (
+        <section className="bg-m3-surface rounded-m3-lg border border-m3-outline p-6 space-y-3">
+          <h2 className="text-base font-semibold text-m3-onSurface">
+            Belum ada mata pelajaran SMA yang terhubung ke akun Anda
+          </h2>
+          <p className="text-sm text-m3-onSurfaceVariant leading-relaxed">
+            Halaman ini menampilkan mata pelajaran Diniyyah SMA sesuai jadwal mengajar dan tugas atas nama Anda ({user.name}). Jika jadwal atau tugas baru saja diperbarui, klik Segarkan atau hubungi Admin agar nama pengajar pada Jadwal SMA disamakan.
+          </p>
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => loadAllData(true)}
+              className="min-h-[40px] px-4 py-2 bg-m3-surfaceLow hover:bg-m3-outlineVariant border border-m3-outline rounded-m3-md text-xs sm:text-sm font-semibold text-m3-onSurface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+            >
+              Segarkan Data
+            </button>
+            <Link
+              href="/dashboard/guru/akademik"
+              className="min-h-[40px] px-4 py-2 bg-mti-navy text-white rounded-m3-md text-xs sm:text-sm font-semibold inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+            >
+              Kembali ke Akademik
+            </Link>
+          </div>
+        </section>
+      ) : (
         <>
-          {/* Transparency Formula Bar & Bulk Controls */}
-          <section className="bg-m3-surface rounded-m3-xl border border-m3-outline shadow-m3-1 p-4 sm:p-5 space-y-4">
-            <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-m3-outlineVariant pb-4">
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-m3-primary shrink-0" />
-                  <h2 className="text-base sm:text-lg font-bold text-m3-onSurface">
-                    {selectedSubject.lessonName}
-                  </h2>
-                  {selectedSubject.bookName !== selectedSubject.lessonName && (
-                    <span className="text-xs sm:text-sm text-m3-onSurfaceVariant">
-                      ({selectedSubject.bookName})
-                    </span>
-                  )}
-                </div>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-m3-onSurfaceVariant">
-                  <span>
-                    Pengajar Jadwal:{" "}
-                    <strong className="text-m3-onSurface">
-                      {selectedSubject.scheduledTeachers.length > 0
-                        ? selectedSubject.scheduledTeachers.join(", ")
-                        : "-"}
-                    </strong>
-                  </span>
-                  {selectedSubject.savedDoc && (
-                    <span>
-                      Terakhir disinkronkan oleh{" "}
-                      <strong className="text-m3-onSurface">
-                        {selectedSubject.savedDoc.updatedByName}
-                      </strong>{" "}
-                      pada{" "}
-                      <span className="tabular-nums">
+          {/* Compact Class & Subject Selector */}
+          <section className="bg-m3-surface rounded-m3-lg border border-m3-outline p-3.5 sm:p-4 space-y-3">
+            {availableClasses.length > 1 ? (
+              <div
+                className="flex flex-wrap items-center gap-2"
+                role="tablist"
+                aria-label="Pilih Kelas SMA"
+              >
+                {availableClasses.map((cls) => {
+                  const active = selectedClass === cls;
+                  return (
+                    <button
+                      key={cls}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => handleSelectClass(cls)}
+                      className={`min-h-[40px] px-3.5 py-1.5 rounded-m3-md text-xs sm:text-sm font-semibold border transition-colors cursor-pointer flex items-center gap-1.5 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy ${
+                        active
+                          ? "bg-mti-navy text-white border-mti-navy"
+                          : "bg-m3-surfaceLow text-m3-onSurfaceVariant border-m3-outline hover:text-m3-onSurface"
+                      }`}
+                    >
+                      <span>{cls}</span>
+                      <span
+                        className={`text-[11px] font-medium ${
+                          active ? "text-white/80" : "text-m3-onSurfaceVariant"
+                        }`}
+                      >
+                        · {studentsByClass[cls].length} santri
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="text-xs sm:text-sm font-semibold text-m3-onSurface tabular-nums">
+                {selectedClass} · {classStudents.length} santri
+              </div>
+            )}
+
+            {visibleSubjectOptions.length === 0 ? (
+              <div className="p-4 rounded-m3-md bg-m3-surfaceLow border border-m3-outline text-xs sm:text-sm text-m3-onSurfaceVariant">
+                Belum ada mata pelajaran Diniyyah terdaftar untuk {selectedClass}. Tambahkan jadwal atau tugas kelas terlebih dahulu agar daftar mapel muncul di sini.
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-2" role="tablist" aria-label="Pilih Mata Pelajaran">
+                {visibleSubjectOptions.map((opt) => {
+                  const active = opt.canonicalKey === selectedCanonicalKey;
+                  return (
+                    <button
+                      key={opt.canonicalKey}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => handleSelectSubject(opt.canonicalKey)}
+                      className={`min-h-[40px] px-3 py-1.5 rounded-m3-md border text-xs sm:text-sm font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy ${
+                        active
+                          ? "bg-mti-navy text-white border-mti-navy"
+                          : "bg-m3-surfaceLow text-m3-onSurface border-m3-outline hover:bg-m3-surfaceContainer/70"
+                      }`}
+                    >
+                      <span>{opt.lessonName}</span>
+                      {!opt.fromSchedule && (
+                        <span
+                          className={`text-[11px] ${
+                            active ? "text-white/80" : "text-m3-onSurfaceVariant"
+                          }`}
+                        >
+                          (Non-jadwal)
+                        </span>
+                      )}
+                      {opt.savedDoc && (
+                        <CheckCircle2
+                          aria-label="Sudah tersimpan di rapot"
+                          className={`w-3.5 h-3.5 shrink-0 ${
+                            active ? "text-white" : "text-m3-secondary"
+                          }`}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* Selected Subject Workspace */}
+          {selectedSubject && (
+            <section className="bg-m3-surface rounded-m3-lg border border-m3-outline p-3.5 sm:p-4 space-y-3.5">
+              {/* Subject Meta + Inline Summary */}
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 border-b border-m3-outlineVariant pb-3">
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <BookOpen className="w-4 h-4 text-mti-navy dark:text-blue-400 shrink-0" />
+                    <h2 className="text-base sm:text-lg font-bold text-m3-onSurface break-words">
+                      {selectedSubject.lessonName}
+                    </h2>
+                    {selectedSubject.bookName !== selectedSubject.lessonName && (
+                      <span className="text-xs sm:text-sm text-m3-onSurfaceVariant">
+                        ({selectedSubject.bookName})
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-m3-onSurfaceVariant">
+                    {isAdmin && (
+                      <span>
+                        Pengajar:{" "}
+                        <strong className="text-m3-onSurface">
+                          {selectedSubject.scheduledTeachers.length > 0
+                            ? selectedSubject.scheduledTeachers.join(", ")
+                            : "-"}
+                        </strong>
+                      </span>
+                    )}
+                    {selectedSubject.savedDoc ? (
+                      <span className="text-m3-secondary font-medium tabular-nums">
+                        Tersimpan{" "}
                         {new Date(selectedSubject.savedDoc.updatedAt).toLocaleString("id-ID", {
                           day: "numeric",
                           month: "short",
-                          year: "numeric",
                           hour: "2-digit",
                           minute: "2-digit",
-                        })}
+                        })}{" "}
+                        oleh {selectedSubject.savedDoc.updatedByName}
                       </span>
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tabular-nums">
-                <span className="px-2.5 py-1.5 rounded-m3-md bg-m3-surfaceLow border border-m3-outline text-m3-onSurface">
-                  Ujian 40%
-                </span>
-                <span className="px-2.5 py-1.5 rounded-m3-md bg-m3-surfaceLow border border-m3-outline text-m3-onSurface">
-                  Tugas Pekanan 30%
-                </span>
-                <span className="px-2.5 py-1.5 rounded-m3-md bg-m3-surfaceLow border border-m3-outline text-m3-onSurface">
-                  Kehadiran 20%
-                </span>
-                <span className="px-2.5 py-1.5 rounded-m3-md bg-m3-surfaceLow border border-m3-outline text-m3-onSurface">
-                  Adab 10%
-                </span>
-              </div>
-            </div>
-
-            {/* Action & Bulk Fill Toolbar */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleAddExamColumn}
-                  disabled={examColumns.length >= 12}
-                  className="min-h-[44px] px-3.5 py-2 rounded-m3-md bg-m3-primaryContainer text-m3-onPrimaryContainer hover:opacity-90 text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Tambah Kolom Ujian</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handlePullPortalValues}
-                  className="min-h-[44px] px-3.5 py-2 rounded-m3-md bg-m3-surfaceLow hover:bg-m3-outlineVariant text-m3-onSurface border border-m3-outline text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                  <span>Tarik Ulang dari Portal</span>
-                </button>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <label
-                  htmlFor="bulk-adab-input"
-                  className="text-xs font-semibold text-m3-onSurfaceVariant"
-                >
-                  Isi Adab Massal (0-100):
-                </label>
-                <input
-                  id="bulk-adab-input"
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={bulkAdabValue}
-                  onChange={(e) => setBulkAdabValue(e.target.value)}
-                  className="w-20 min-h-[44px] px-2.5 py-1.5 rounded-m3-md border border-m3-outline bg-m3-surfaceLow text-center font-semibold text-sm text-m3-onSurface tabular-nums outline-none focus:border-m3-primary"
-                />
-                <button
-                  type="button"
-                  onClick={handleApplyBulkAdab}
-                  className="min-h-[44px] px-3.5 py-2 rounded-m3-md bg-m3-surfaceLow hover:bg-m3-outlineVariant border border-m3-outline text-xs sm:text-sm font-semibold text-m3-onSurface cursor-pointer"
-                >
-                  Terapkan ke Semua
-                </button>
-              </div>
-            </div>
-
-            {/* Summary KPI Strip */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-              <div className="p-3.5 rounded-m3-lg bg-m3-surfaceLow border border-m3-outline flex items-center justify-between">
-                <div>
-                  <div className="text-xs text-m3-onSurfaceVariant">Jumlah Santri</div>
-                  <div className="text-lg font-bold text-m3-onSurface tabular-nums">
-                    {rows.length} Santri
+                    ) : (
+                      <span>Belum disimpan ke rapot</span>
+                    )}
                   </div>
                 </div>
-                <Users className="w-5 h-5 text-m3-onSurfaceVariant" />
-              </div>
-              <div className="p-3.5 rounded-m3-lg bg-m3-surfaceLow border border-m3-outline flex items-center justify-between">
-                <div>
-                  <div className="text-xs text-m3-onSurfaceVariant">Rata-rata Kelas</div>
-                  <div className="text-lg font-bold text-m3-onSurface tabular-nums">
-                    {computedSummary.classAverage}
-                  </div>
-                </div>
-                <StatusBadge variant={computedSummary.classAverage >= 60 ? "success" : "warning"}>
-                  {getDiniyahPredicate(computedSummary.classAverage).latin}
-                </StatusBadge>
-              </div>
-              <div className="p-3.5 rounded-m3-lg bg-m3-surfaceLow border border-m3-outline flex items-center justify-between">
-                <div>
-                  <div className="text-xs text-m3-onSurfaceVariant">Ketuntasan (&ge; 60)</div>
-                  <div className="text-lg font-bold text-m3-onSurface tabular-nums">
-                    {computedSummary.passedCount} Tuntas · {computedSummary.remedialCount} Rasib
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
 
-          {/* Desktop Matrix Table (lg+) */}
-          <section className="hidden lg:block bg-m3-surface rounded-m3-xl border border-m3-outline shadow-m3-1 overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-sm">
-                <thead className="bg-m3-surfaceLow text-m3-onSurfaceVariant border-b border-m3-outline">
-                  <tr>
-                    <th className="p-3.5 font-semibold w-12 text-center">No</th>
-                    <th className="p-3.5 font-semibold min-w-[200px]">Nama Santri</th>
-                    {examColumns.map((col, colIdx) => (
-                      <th key={col.id} className="p-3 font-semibold text-center min-w-[136px]">
-                        <div className="flex flex-col items-center gap-1">
-                          <div className="flex items-center gap-1 w-full">
-                            <input
-                              type="text"
-                              value={col.label}
-                              aria-label={`Nama kolom ujian ${colIdx + 1}`}
-                              onChange={(e) => handleRenameExamColumn(col.id, e.target.value)}
-                              className="w-full min-h-[32px] px-2 py-1 rounded-m3-sm border border-m3-outline bg-m3-surface text-xs font-semibold text-m3-onSurface text-center outline-none focus:border-m3-primary"
-                            />
-                            {examColumns.length > 1 && (
-                              <button
-                                type="button"
-                                onClick={() => handleRemoveExamColumn(col.id)}
-                                title="Hapus kolom ujian"
-                                aria-label={`Hapus ${col.label}`}
-                                className="w-7 h-7 inline-flex items-center justify-center rounded-m3-sm text-m3-onSurfaceVariant hover:text-m3-error hover:bg-m3-errorContainer cursor-pointer shrink-0"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                          </div>
-                          <span className="text-[10px] font-medium text-m3-onSurfaceVariant">
-                            {col.isPortal ? "Dari Ujian Portal" : "Kolom Tambahan"}
-                          </span>
-                        </div>
-                      </th>
-                    ))}
-                    <th className="p-3 font-semibold text-center w-28">
-                      <div>Rata² Ujian</div>
-                      <div className="text-[10px] font-normal">Bobot 40%</div>
-                    </th>
-                    <th className="p-3 font-semibold text-center w-32">
-                      <div>Tugas Pekanan</div>
-                      <div className="text-[10px] font-normal">Bobot 30%</div>
-                    </th>
-                    <th className="p-3 font-semibold text-center w-32">
-                      <div>Kehadiran</div>
-                      <div className="text-[10px] font-normal">Bobot 20%</div>
-                    </th>
-                    <th className="p-3 font-semibold text-center w-28">
-                      <div>Adab</div>
-                      <div className="text-[10px] font-normal">Bobot 10%</div>
-                    </th>
-                    <th className="p-3 font-semibold text-center w-36 bg-m3-surfaceContainer/60">
-                      <div>Nilai Akhir</div>
-                      <div className="text-[10px] font-normal">Masuk Rapot</div>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-m3-outlineVariant">
-                  {rows.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan={examColumns.length + 7}
-                        className="p-8 text-center text-m3-onSurfaceVariant"
+                <div className="text-xs sm:text-sm font-medium text-m3-onSurfaceVariant tabular-nums">
+                  <span className="text-m3-onSurface font-semibold">{rows.length} santri</span>
+                  <span> · Rata-rata </span>
+                  <span className="text-m3-onSurface font-semibold">
+                    {computedSummary.classAverage} ({getDiniyahPredicate(computedSummary.classAverage).latin})
+                  </span>
+                  <span> · {computedSummary.passedCount} tuntas</span>
+                </div>
+              </div>
+
+              {/* Polite non-schedule subject note */}
+              {!selectedSubject.fromSchedule && (
+                <div
+                  role="note"
+                  className="rounded-m3-md border border-m3-outline bg-m3-tertiaryContainer/45 text-m3-onTertiaryContainer px-3 py-2 flex items-start gap-2 text-xs"
+                >
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>
+                    Mapel ini berasal dari tugas atau ujian kelas (belum ada di jadwal mingguan). Pastikan nama mapel sudah sesuai sebelum menyimpan.
+                  </span>
+                </div>
+              )}
+
+              {/* New portal exams alert after gradebook save */}
+              {untrackedPortalExams.length > 0 && (
+                <div
+                  role="status"
+                  className="rounded-m3-md border border-m3-outline bg-m3-primaryContainer/40 text-m3-onPrimaryContainer px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+                >
+                  <span>
+                    Terdeteksi {untrackedPortalExams.length} ujian portal baru yang belum masuk tabel nilai ini.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handlePullNewPortalExams}
+                    className="min-h-[34px] px-3 py-1 rounded-m3-sm bg-mti-navy text-white font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                  >
+                    Tarik Ujian Baru
+                  </button>
+                </div>
+              )}
+
+              {/* Single-row Action Toolbar */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleAddExamColumn}
+                    disabled={examColumns.length >= 12}
+                    className="min-h-[40px] px-3 py-1.5 rounded-m3-md bg-m3-surfaceLow hover:bg-m3-outlineVariant text-m3-onSurface border border-m3-outline text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Tambah Ujian</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handlePullPortalValues}
+                    className="min-h-[40px] px-3 py-1.5 rounded-m3-md bg-m3-surfaceLow hover:bg-m3-outlineVariant text-m3-onSurface border border-m3-outline text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                    <span>Tarik Ulang Portal</span>
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <label
+                    htmlFor="bulk-adab-input"
+                    className="text-xs font-semibold text-m3-onSurfaceVariant"
+                  >
+                    Adab semua:
+                  </label>
+                  <input
+                    id="bulk-adab-input"
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={bulkAdabValue}
+                    onChange={(e) => setBulkAdabValue(e.target.value)}
+                    className="w-16 min-h-[40px] px-2 py-1 rounded-m3-md border border-m3-outline bg-m3-surfaceLow text-center font-semibold text-sm text-m3-onSurface tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleApplyBulkAdab}
+                    className="min-h-[40px] px-3 py-1.5 rounded-m3-md bg-m3-surfaceLow hover:bg-m3-outlineVariant border border-m3-outline text-xs sm:text-sm font-semibold text-m3-onSurface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                  >
+                    Terapkan
+                  </button>
+                </div>
+              </div>
+
+              {/* Desktop Matrix Table (lg+) */}
+              <div className="hidden lg:block rounded-m3-md border border-m3-outline overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-sm">
+                    <thead className="bg-m3-surfaceLow text-m3-onSurfaceVariant border-b border-m3-outline">
+                      <tr>
+                        <th className="p-3 font-semibold w-12 text-center">No</th>
+                        <th className="p-3 font-semibold min-w-[190px]">Nama Santri</th>
+                        {examColumns.map((col, colIdx) => (
+                          <th key={col.id} className="p-2.5 font-semibold text-center min-w-[132px]">
+                            <div className="flex flex-col items-center gap-1">
+                              <div className="flex items-center gap-1 w-full">
+                                <input
+                                  type="text"
+                                  value={col.label}
+                                  aria-label={`Nama kolom ujian ${colIdx + 1}`}
+                                  onChange={(e) => handleRenameExamColumn(col.id, e.target.value)}
+                                  className="w-full min-h-[32px] px-2 py-1 rounded-m3-sm border border-m3-outline bg-m3-surface text-xs font-semibold text-m3-onSurface text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                />
+                                {examColumns.length > 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveExamColumn(col.id)}
+                                    title="Hapus kolom ujian"
+                                    aria-label={`Hapus ${col.label}`}
+                                    className="w-7 h-7 inline-flex items-center justify-center rounded-m3-sm text-m3-onSurfaceVariant hover:text-m3-error hover:bg-m3-errorContainer cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                              </div>
+                              <span className="text-[10px] font-medium text-m3-onSurfaceVariant">
+                                {col.isPortal ? "Ujian Portal" : "Manual"}
+                              </span>
+                            </div>
+                          </th>
+                        ))}
+                        <th className="p-2.5 font-semibold text-center w-24">
+                          <div>Rata² Ujian</div>
+                          <div className="text-[10px] font-normal">40%</div>
+                        </th>
+                        <th className="p-2.5 font-semibold text-center w-28">
+                          <div>Tugas</div>
+                          <div className="text-[10px] font-normal">30%</div>
+                        </th>
+                        <th className="p-2.5 font-semibold text-center w-28">
+                          <div>Kehadiran</div>
+                          <div className="text-[10px] font-normal">20%</div>
+                        </th>
+                        <th className="p-2.5 font-semibold text-center w-24">
+                          <div>Adab</div>
+                          <div className="text-[10px] font-normal">10%</div>
+                        </th>
+                        <th className="p-2.5 font-semibold text-center w-32 bg-m3-surfaceContainer/60">
+                          <div>Nilai Akhir</div>
+                          <div className="text-[10px] font-normal">Rapot</div>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-m3-outlineVariant">
+                      {rows.length === 0 ? (
+                        <tr>
+                          <td
+                            colSpan={examColumns.length + 7}
+                            className="p-6 text-center text-sm text-m3-onSurfaceVariant"
+                          >
+                            Belum ada santri aktif pada {selectedClass}. Tambahkan data santri di menu Pengguna jika kelas ini seharusnya memiliki santri.
+                          </td>
+                        </tr>
+                      ) : (
+                        rows.map((row, idx) => {
+                          const ujianAvg = calculateAverageExamScore(
+                            examColumns.map((col) => row.examScores[col.id] ?? null)
+                          );
+                          const finalScore = calculateSubjectGradebookFinalScore({
+                            ujianAvg,
+                            tugasScore: row.tugasScore,
+                            kehadiranScore: row.kehadiranScore,
+                            adabScore: row.adabScore,
+                          });
+                          const pred = getDiniyahPredicate(finalScore);
+                          return (
+                            <tr key={row.studentId} className="hover:bg-m3-surfaceLow/60 transition-colors">
+                              <td className="p-3 text-center text-m3-onSurfaceVariant font-medium tabular-nums">
+                                {idx + 1}.
+                              </td>
+                              <td className="p-3 font-semibold text-m3-onSurface">
+                                {row.studentName}
+                              </td>
+                              {examColumns.map((col) => {
+                                const val = row.examScores[col.id];
+                                const portalVal = row.portalExamScores[col.id];
+                                return (
+                                  <td key={col.id} className="p-2 text-center align-top">
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      max={100}
+                                      step="0.01"
+                                      placeholder="-"
+                                      value={val === null || val === undefined ? "" : val}
+                                      onChange={(e) =>
+                                        handleExamScoreChange(row.studentId, col.id, e.target.value)
+                                      }
+                                      aria-label={`${col.label} - ${row.studentName}`}
+                                      className="w-20 min-h-[38px] px-2 py-1 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-center font-semibold text-m3-onSurface tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                    />
+                                    {col.isPortal && (
+                                      <div className="text-[10px] text-m3-onSurfaceVariant mt-1 tabular-nums">
+                                        Portal: {portalVal !== null && portalVal !== undefined ? portalVal : "Kosong"}
+                                      </div>
+                                    )}
+                                  </td>
+                                );
+                              })}
+                              <td className="p-2.5 text-center font-bold text-m3-onSurface tabular-nums">
+                                {ujianAvg}
+                              </td>
+                              <td className="p-2 text-center align-top">
+                                <input
+                                  type="number"
+                                  min={0}
+                                  max={100}
+                                  step="0.01"
+                                  value={row.tugasScore}
+                                  onChange={(e) =>
+                                    handleComponentChange(row.studentId, "tugasScore", e.target.value)
+                                  }
+                                  aria-label={`Tugas Pekanan - ${row.studentName}`}
+                                  className="w-20 min-h-[38px] px-2 py-1 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-center font-semibold text-m3-onSurface tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                />
+                                <div className="text-[10px] text-m3-onSurfaceVariant mt-1 tabular-nums">
+                                  {row.portalTugasTotal > 0
+                                    ? `${row.portalTugasDone}/${row.portalTugasTotal} TAP (${row.portalTugasAvg})`
+                                    : "Tanpa TAP (100)"}
+                                </div>
+                              </td>
+                              <td className="p-2 text-center align-top">
+                                <input
+                                  type="number"
+                                  min={0}
+                                  max={100}
+                                  step="0.01"
+                                  value={row.kehadiranScore}
+                                  onChange={(e) =>
+                                    handleComponentChange(row.studentId, "kehadiranScore", e.target.value)
+                                  }
+                                  aria-label={`Kehadiran - ${row.studentName}`}
+                                  className="w-20 min-h-[38px] px-2 py-1 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-center font-semibold text-m3-onSurface tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                />
+                                <div className="text-[10px] text-m3-onSurfaceVariant mt-1 tabular-nums">
+                                  {row.portalAttendanceScore}% ({row.portalAttSummary.hadir}H · {row.portalAttSummary.izin + row.portalAttSummary.sakit}I · {row.portalAttSummary.alpa}A)
+                                </div>
+                              </td>
+                              <td className="p-2 text-center align-top">
+                                <input
+                                  type="number"
+                                  min={0}
+                                  max={100}
+                                  step="0.01"
+                                  value={row.adabScore}
+                                  onChange={(e) =>
+                                    handleComponentChange(row.studentId, "adabScore", e.target.value)
+                                  }
+                                  aria-label={`Adab - ${row.studentName}`}
+                                  className="w-20 min-h-[38px] px-2 py-1 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-center font-semibold text-m3-onSurface tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                />
+                              </td>
+                              <td className="p-2.5 text-center bg-m3-surfaceContainer/40">
+                                <div
+                                  className={`inline-flex flex-col items-center px-2.5 py-1 rounded-m3-sm tabular-nums ${
+                                    finalScore < 60
+                                      ? "bg-m3-errorContainer text-m3-onErrorContainer"
+                                      : "bg-m3-secondaryContainer text-m3-onSecondaryContainer"
+                                  }`}
+                                >
+                                  <span className="text-base font-bold leading-tight">{finalScore}</span>
+                                  <span className="text-[11px] font-semibold">{pred.latin}</span>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Mobile & Tablet Reflow Cards (< lg) */}
+              <div className="lg:hidden space-y-2.5">
+                {rows.length === 0 ? (
+                  <div className="rounded-m3-md border border-m3-outline p-5 text-center text-sm text-m3-onSurfaceVariant">
+                    Belum ada santri aktif pada {selectedClass}.
+                  </div>
+                ) : (
+                  rows.map((row, idx) => {
+                    const ujianAvg = calculateAverageExamScore(
+                      examColumns.map((col) => row.examScores[col.id] ?? null)
+                    );
+                    const finalScore = calculateSubjectGradebookFinalScore({
+                      ujianAvg,
+                      tugasScore: row.tugasScore,
+                      kehadiranScore: row.kehadiranScore,
+                      adabScore: row.adabScore,
+                    });
+                    const pred = getDiniyahPredicate(finalScore);
+
+                    return (
+                      <article
+                        key={row.studentId}
+                        className="rounded-m3-md border border-m3-outline bg-m3-surfaceLow/40 p-3.5 space-y-3 min-w-0"
                       >
-                        Belum ada santri terdaftar pada kelas {selectedClass}.
-                      </td>
-                    </tr>
-                  ) : (
-                    rows.map((row, idx) => {
-                      const ujianAvg = calculateAverageExamScore(
-                        examColumns.map((col) => row.examScores[col.id] ?? null)
-                      );
-                      const finalScore = calculateSubjectGradebookFinalScore({
-                        ujianAvg,
-                        tugasScore: row.tugasScore,
-                        kehadiranScore: row.kehadiranScore,
-                        adabScore: row.adabScore,
-                      });
-                      const pred = getDiniyahPredicate(finalScore);
-                      return (
-                        <tr key={row.studentId} className="hover:bg-m3-surfaceLow/60 transition-colors">
-                          <td className="p-3.5 text-center text-m3-onSurfaceVariant font-medium tabular-nums">
-                            {idx + 1}.
-                          </td>
-                          <td className="p-3.5 font-semibold text-m3-onSurface">
-                            {row.studentName}
-                          </td>
-                          {examColumns.map((col) => {
+                        <div className="flex items-center justify-between gap-2.5 border-b border-m3-outlineVariant pb-2.5">
+                          <div className="min-w-0">
+                            <h3 className="font-semibold text-sm text-m3-onSurface truncate">
+                              {idx + 1}. {row.studentName}
+                            </h3>
+                            <p className="text-xs text-m3-onSurfaceVariant tabular-nums">
+                              Rata² Ujian: {ujianAvg}
+                            </p>
+                          </div>
+                          <div
+                            className={`shrink-0 px-2.5 py-1 rounded-m3-sm text-right tabular-nums ${
+                              finalScore < 60
+                                ? "bg-m3-errorContainer text-m3-onErrorContainer"
+                                : "bg-m3-secondaryContainer text-m3-onSecondaryContainer"
+                            }`}
+                          >
+                            <div className="text-base font-bold leading-tight">{finalScore}</div>
+                            <div className="text-[11px] font-semibold">{pred.latin}</div>
+                          </div>
+                        </div>
+
+                        {/* Multi-exam inputs */}
+                        <div className="grid grid-cols-2 gap-2">
+                          {examColumns.map((col, colIdx) => {
                             const val = row.examScores[col.id];
                             const portalVal = row.portalExamScores[col.id];
                             return (
-                              <td key={col.id} className="p-2.5 text-center align-top">
+                              <div
+                                key={col.id}
+                                className="p-2 rounded-m3-sm bg-m3-surface border border-m3-outline space-y-1 min-w-0"
+                              >
+                                <div className="flex items-center justify-between gap-1">
+                                  <span className="text-xs font-medium text-m3-onSurface truncate">
+                                    {col.label || `Ujian ${colIdx + 1}`}
+                                  </span>
+                                  {examColumns.length > 1 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleRemoveExamColumn(col.id)}
+                                      aria-label={`Hapus ${col.label}`}
+                                      className="w-7 h-7 inline-flex items-center justify-center rounded-m3-sm text-m3-onSurfaceVariant hover:text-m3-error shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
+                                </div>
                                 <input
                                   type="number"
                                   min={0}
@@ -1224,20 +1600,24 @@ export default function GuruInputNilaiMapelPage() {
                                     handleExamScoreChange(row.studentId, col.id, e.target.value)
                                   }
                                   aria-label={`${col.label} - ${row.studentName}`}
-                                  className="w-24 min-h-[40px] px-2 py-1.5 rounded-m3-md border border-m3-outline bg-m3-surfaceLow text-center font-semibold text-m3-onSurface tabular-nums outline-none focus:border-m3-primary"
+                                  className="w-full min-h-[44px] px-2.5 py-1.5 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-base font-semibold text-m3-onSurface text-center tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
                                 />
                                 {col.isPortal && (
-                                  <div className="text-[10px] text-m3-onSurfaceVariant mt-1 tabular-nums">
+                                  <div className="text-[11px] text-m3-onSurfaceVariant tabular-nums">
                                     Portal: {portalVal !== null && portalVal !== undefined ? portalVal : "Kosong"}
                                   </div>
                                 )}
-                              </td>
+                              </div>
                             );
                           })}
-                          <td className="p-3 text-center font-bold text-m3-onSurface tabular-nums">
-                            {ujianAvg}
-                          </td>
-                          <td className="p-2.5 text-center align-top">
+                        </div>
+
+                        {/* Tugas, Hadir, Adab */}
+                        <div className="grid grid-cols-3 gap-2">
+                          <label className="p-2 rounded-m3-sm bg-m3-surface border border-m3-outline space-y-1 block min-w-0">
+                            <span className="block text-[11px] font-semibold text-m3-onSurface truncate">
+                              Tugas (30%)
+                            </span>
                             <input
                               type="number"
                               min={0}
@@ -1247,16 +1627,19 @@ export default function GuruInputNilaiMapelPage() {
                               onChange={(e) =>
                                 handleComponentChange(row.studentId, "tugasScore", e.target.value)
                               }
-                              aria-label={`Tugas Pekanan - ${row.studentName}`}
-                              className="w-24 min-h-[40px] px-2 py-1.5 rounded-m3-md border border-m3-outline bg-m3-surfaceLow text-center font-semibold text-m3-onSurface tabular-nums outline-none focus:border-m3-primary"
+                              className="w-full min-h-[44px] px-2 py-1.5 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-base font-semibold text-m3-onSurface text-center tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
                             />
-                            <div className="text-[10px] text-m3-onSurfaceVariant mt-1 tabular-nums">
+                            <span className="block text-[10px] text-m3-onSurfaceVariant tabular-nums truncate">
                               {row.portalTugasTotal > 0
-                                ? `Portal: ${row.portalTugasDone}/${row.portalTugasTotal} TAP (${row.portalTugasAvg})`
-                                : "Belum ada TAP (100)"}
-                            </div>
-                          </td>
-                          <td className="p-2.5 text-center align-top">
+                                ? `${row.portalTugasDone}/${row.portalTugasTotal} TAP`
+                                : "Tanpa TAP"}
+                            </span>
+                          </label>
+
+                          <label className="p-2 rounded-m3-sm bg-m3-surface border border-m3-outline space-y-1 block min-w-0">
+                            <span className="block text-[11px] font-semibold text-m3-onSurface truncate">
+                              Hadir (20%)
+                            </span>
                             <input
                               type="number"
                               min={0}
@@ -1266,14 +1649,17 @@ export default function GuruInputNilaiMapelPage() {
                               onChange={(e) =>
                                 handleComponentChange(row.studentId, "kehadiranScore", e.target.value)
                               }
-                              aria-label={`Kehadiran - ${row.studentName}`}
-                              className="w-24 min-h-[40px] px-2 py-1.5 rounded-m3-md border border-m3-outline bg-m3-surfaceLow text-center font-semibold text-m3-onSurface tabular-nums outline-none focus:border-m3-primary"
+                              className="w-full min-h-[44px] px-2 py-1.5 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-base font-semibold text-m3-onSurface text-center tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
                             />
-                            <div className="text-[10px] text-m3-onSurfaceVariant mt-1 tabular-nums">
-                              Portal: {row.portalAttendanceScore}% ({row.portalAttSummary.hadir}H · {row.portalAttSummary.izin + row.portalAttSummary.sakit}I · {row.portalAttSummary.alpa}A)
-                            </div>
-                          </td>
-                          <td className="p-2.5 text-center align-top">
+                            <span className="block text-[10px] text-m3-onSurfaceVariant tabular-nums truncate">
+                              {row.portalAttendanceScore}% ({row.portalAttSummary.hadir}H)
+                            </span>
+                          </label>
+
+                          <label className="p-2 rounded-m3-sm bg-m3-surface border border-m3-outline space-y-1 block min-w-0">
+                            <span className="block text-[11px] font-semibold text-m3-onSurface truncate">
+                              Adab (10%)
+                            </span>
                             <input
                               type="number"
                               min={0}
@@ -1283,240 +1669,62 @@ export default function GuruInputNilaiMapelPage() {
                               onChange={(e) =>
                                 handleComponentChange(row.studentId, "adabScore", e.target.value)
                               }
-                              aria-label={`Adab - ${row.studentName}`}
-                              className="w-20 min-h-[40px] px-2 py-1.5 rounded-m3-md border border-m3-outline bg-m3-surfaceLow text-center font-semibold text-m3-onSurface tabular-nums outline-none focus:border-m3-primary"
+                              className="w-full min-h-[44px] px-2 py-1.5 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-base font-semibold text-m3-onSurface text-center tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
                             />
-                          </td>
-                          <td className="p-3 text-center bg-m3-surfaceContainer/40">
-                            <div
-                              className={`inline-flex flex-col items-center px-3 py-1.5 rounded-m3-md tabular-nums ${
-                                finalScore < 60
-                                  ? "bg-m3-errorContainer text-m3-onErrorContainer"
-                                  : "bg-m3-secondaryContainer text-m3-onSecondaryContainer"
-                              }`}
-                            >
-                              <span className="text-lg font-bold leading-tight">{finalScore}</span>
-                              <span className="text-[11px] font-semibold">{pred.latin}</span>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          {/* Mobile & Tablet Reflow Cards (< lg) */}
-          <section className="lg:hidden space-y-3">
-            {rows.length === 0 ? (
-              <div className="bg-m3-surface rounded-m3-xl border border-m3-outline p-6 text-center text-sm text-m3-onSurfaceVariant">
-                Belum ada santri terdaftar pada kelas {selectedClass}.
-              </div>
-            ) : (
-              rows.map((row, idx) => {
-                const ujianAvg = calculateAverageExamScore(
-                  examColumns.map((col) => row.examScores[col.id] ?? null)
-                );
-                const finalScore = calculateSubjectGradebookFinalScore({
-                  ujianAvg,
-                  tugasScore: row.tugasScore,
-                  kehadiranScore: row.kehadiranScore,
-                  adabScore: row.adabScore,
-                });
-                const pred = getDiniyahPredicate(finalScore);
-
-                return (
-                  <article
-                    key={row.studentId}
-                    className="bg-m3-surface rounded-m3-xl border border-m3-outline shadow-m3-1 p-4 space-y-3.5"
-                  >
-                    <div className="flex items-center justify-between gap-3 border-b border-m3-outlineVariant pb-3">
-                      <div className="min-w-0">
-                        <div className="text-xs text-m3-onSurfaceVariant tabular-nums">
-                          Santri #{idx + 1}
+                            <span className="block text-[10px] text-m3-onSurfaceVariant truncate">
+                              Guru mapel
+                            </span>
+                          </label>
                         </div>
-                        <h3 className="font-bold text-base text-m3-onSurface truncate">
-                          {row.studentName}
-                        </h3>
-                      </div>
-                      <div
-                        className={`shrink-0 px-3 py-1.5 rounded-m3-md text-right tabular-nums ${
-                          finalScore < 60
-                            ? "bg-m3-errorContainer text-m3-onErrorContainer"
-                            : "bg-m3-secondaryContainer text-m3-onSecondaryContainer"
-                        }`}
-                      >
-                        <div className="text-lg font-bold leading-none">{finalScore}</div>
-                        <div className="text-[11px] font-semibold mt-0.5">{pred.latin}</div>
-                      </div>
-                    </div>
-
-                    {/* Multi-exam inputs */}
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between text-xs font-semibold text-m3-onSurfaceVariant">
-                        <span>Nilai Ujian (40%)</span>
-                        <span className="text-m3-onSurface tabular-nums">
-                          Rata-rata Ujian: {ujianAvg}
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2.5">
-                        {examColumns.map((col, colIdx) => {
-                          const val = row.examScores[col.id];
-                          const portalVal = row.portalExamScores[col.id];
-                          return (
-                            <div
-                              key={col.id}
-                              className="p-2.5 rounded-m3-md bg-m3-surfaceLow border border-m3-outline space-y-1.5"
-                            >
-                              <div className="flex items-center justify-between gap-1">
-                                <span className="text-xs font-semibold text-m3-onSurface truncate">
-                                  {col.label || `Ujian ${colIdx + 1}`}
-                                </span>
-                                {examColumns.length > 1 && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleRemoveExamColumn(col.id)}
-                                    aria-label={`Hapus ${col.label}`}
-                                    className="w-7 h-7 inline-flex items-center justify-center rounded-m3-sm text-m3-onSurfaceVariant hover:text-m3-error"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                )}
-                              </div>
-                              <input
-                                type="number"
-                                min={0}
-                                max={100}
-                                step="0.01"
-                                placeholder="-"
-                                value={val === null || val === undefined ? "" : val}
-                                onChange={(e) =>
-                                  handleExamScoreChange(row.studentId, col.id, e.target.value)
-                                }
-                                className="w-full min-h-[44px] px-3 py-2 rounded-m3-sm border border-m3-outline bg-m3-surface text-base font-semibold text-m3-onSurface text-center tabular-nums outline-none focus:border-m3-primary"
-                              />
-                              {col.isPortal && (
-                                <div className="text-[11px] text-m3-onSurfaceVariant tabular-nums">
-                                  Portal: {portalVal !== null && portalVal !== undefined ? portalVal : "Kosong"}
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* Tugas, Kehadiran, Adab */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                      <label className="p-2.5 rounded-m3-md bg-m3-surfaceLow border border-m3-outline space-y-1 block">
-                        <span className="block text-xs font-semibold text-m3-onSurface">
-                          Tugas Pekanan (30%)
-                        </span>
-                        <input
-                          type="number"
-                          min={0}
-                          max={100}
-                          step="0.01"
-                          value={row.tugasScore}
-                          onChange={(e) =>
-                            handleComponentChange(row.studentId, "tugasScore", e.target.value)
-                          }
-                          className="w-full min-h-[44px] px-3 py-2 rounded-m3-sm border border-m3-outline bg-m3-surface text-base font-semibold text-m3-onSurface text-center tabular-nums outline-none focus:border-m3-primary"
-                        />
-                        <span className="block text-[11px] text-m3-onSurfaceVariant tabular-nums">
-                          {row.portalTugasTotal > 0
-                            ? `Portal: ${row.portalTugasDone}/${row.portalTugasTotal} TAP (${row.portalTugasAvg})`
-                            : "Belum ada TAP (100)"}
-                        </span>
-                      </label>
-
-                      <label className="p-2.5 rounded-m3-md bg-m3-surfaceLow border border-m3-outline space-y-1 block">
-                        <span className="block text-xs font-semibold text-m3-onSurface">
-                          Kehadiran (20%)
-                        </span>
-                        <input
-                          type="number"
-                          min={0}
-                          max={100}
-                          step="0.01"
-                          value={row.kehadiranScore}
-                          onChange={(e) =>
-                            handleComponentChange(row.studentId, "kehadiranScore", e.target.value)
-                          }
-                          className="w-full min-h-[44px] px-3 py-2 rounded-m3-sm border border-m3-outline bg-m3-surface text-base font-semibold text-m3-onSurface text-center tabular-nums outline-none focus:border-m3-primary"
-                        />
-                        <span className="block text-[11px] text-m3-onSurfaceVariant tabular-nums">
-                          Portal: {row.portalAttendanceScore}% ({row.portalAttSummary.hadir}H · {row.portalAttSummary.izin + row.portalAttSummary.sakit}I · {row.portalAttSummary.alpa}A)
-                        </span>
-                      </label>
-
-                      <label className="p-2.5 rounded-m3-md bg-m3-surfaceLow border border-m3-outline space-y-1 block">
-                        <span className="block text-xs font-semibold text-m3-onSurface">
-                          Adab (10%)
-                        </span>
-                        <input
-                          type="number"
-                          min={0}
-                          max={100}
-                          step="0.01"
-                          value={row.adabScore}
-                          onChange={(e) =>
-                            handleComponentChange(row.studentId, "adabScore", e.target.value)
-                          }
-                          className="w-full min-h-[44px] px-3 py-2 rounded-m3-sm border border-m3-outline bg-m3-surface text-base font-semibold text-m3-onSurface text-center tabular-nums outline-none focus:border-m3-primary"
-                        />
-                        <span className="block text-[11px] text-m3-onSurfaceVariant">
-                          Penilaian guru mapel
-                        </span>
-                      </label>
-                    </div>
-                  </article>
-                );
-              })
-            )}
-          </section>
+                      </article>
+                    );
+                  })
+                )}
+              </div>
+            </section>
+          )}
 
           {/* Sticky Bottom Save Action Bar */}
-          <div className="sticky bottom-20 lg:bottom-4 z-20">
-            <div className="bg-m3-surface border border-m3-outline shadow-m3-2 rounded-m3-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="text-xs sm:text-sm text-m3-onSurfaceVariant">
-                {isDirty ? (
-                  <span className="font-semibold text-m3-tertiary">
-                    Ada perubahan nilai yang belum disimpan ke Rapot SMA.
-                  </span>
-                ) : selectedSubject.savedDoc ? (
-                  <span className="font-medium text-m3-secondary">
-                    Semua nilai mapel ini sudah tersinkron dengan Buku Rapot SMA.
-                  </span>
-                ) : (
-                  <span>
-                    Periksa kolom Ujian, Tugas Pekanan, Kehadiran, dan Adab lalu klik Simpan untuk mengirim ke Rapot SMA.
-                  </span>
-                )}
-              </div>
+          {selectedSubject && (
+            <div className="sticky bottom-16 md:bottom-4 z-30">
+              <div className="bg-m3-surface border border-m3-outline shadow-m3-2 rounded-m3-lg p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="text-xs sm:text-sm text-m3-onSurfaceVariant">
+                  {isDirty ? (
+                    <span className="font-semibold text-m3-tertiary">
+                      Ada perubahan nilai yang belum disimpan ke Rapot SMA.
+                    </span>
+                  ) : selectedSubject.savedDoc ? (
+                    <span className="font-medium text-m3-secondary">
+                      Nilai mapel ini sudah tersinkron dengan Rapot SMA.
+                    </span>
+                  ) : (
+                    <span>
+                      Simpan agar nilai mapel ini masuk ke Buku Rapot SMA.
+                    </span>
+                  )}
+                </div>
 
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={saving || rows.length === 0}
-                className="min-h-[44px] px-5 py-2.5 bg-mti-navy hover:opacity-95 text-white rounded-m3-md font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
-              >
-                {saving ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Menyimpan &amp; Sinkronisasi...</span>
-                  </>
-                ) : (
-                  <>
-                    <Save className="w-4 h-4" />
-                    <span>Simpan &amp; Sinkronkan ke Rapot SMA</span>
-                  </>
-                )}
-              </button>
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  disabled={saving || rows.length === 0}
+                  className="min-h-[44px] px-5 py-2 bg-mti-navy hover:opacity-95 text-white rounded-m3-md font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                >
+                  {saving ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Menyimpan...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-4 h-4" />
+                      <span>Simpan ke Rapot SMA</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </>
       )}
     </div>

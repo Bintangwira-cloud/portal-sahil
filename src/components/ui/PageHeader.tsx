@@ -35,15 +35,15 @@ export function PageHeader({
             {icon}
           </div>
         ) : null}
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-m3-onSurface">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-m3-onSurface break-words">
               {title}
             </h1>
             {badge}
           </div>
           {subtitle ? (
-            <p className="text-sm text-m3-onSurfaceVariant mt-0.5 leading-relaxed">
+            <p className="text-sm text-m3-onSurfaceVariant mt-0.5 leading-relaxed break-words">
               {subtitle}
             </p>
           ) : null}
