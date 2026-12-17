@@ -79,6 +79,7 @@ const MENU_ITEMS: {
   { href: "/dashboard/admin/notifikasi", icon: <FileText className="h-4 w-4" strokeWidth={1.5} />, label: "Pusat Tindakan", roles: ["admin"], divider: true },
   { href: "/dashboard/admin/akademik", icon: <Calendar className="h-4 w-4" strokeWidth={1.5} />, label: "Akademik", roles: ["admin"] },
   { href: "/dashboard/admin/rapot", icon: <FileText className="h-4 w-4" strokeWidth={1.5} />, label: "Buku Rapot", roles: ["admin"] },
+  { href: "/dashboard/guru/nilai-mapel", icon: <ClipboardCheck className="h-4 w-4" strokeWidth={1.5} />, label: "Input Nilai Mapel", roles: ["admin"] },
   { href: "/dashboard/admin/arsip-pembelajaran", icon: <BookOpen className="h-4 w-4" strokeWidth={1.5} />, label: "Arsip KBM", roles: ["admin"] },
   { href: "/dashboard/admin/data-kehadiran", icon: <UserCheck className="h-4 w-4" strokeWidth={1.5} />, label: "Kehadiran", roles: ["admin"] },
   { href: "/dashboard/admin/keuangan", icon: <Wallet className="h-4 w-4" strokeWidth={1.5} />, label: "Keuangan & Inventaris", roles: ["admin"], divider: true },
@@ -93,7 +94,7 @@ const MENU_ITEMS: {
   { href: "/dashboard/guru/akademik", icon: <BookOpen className="h-4 w-4" strokeWidth={1.5} />, label: "Akademik", roles: ["guru", "wali_kelas"] },
   { href: "/dashboard/guru/jadwal", icon: <Calendar className="h-4 w-4" strokeWidth={1.5} />, label: "Jadwal", roles: ["guru", "wali_kelas"] },
   { href: "/dashboard/guru/absen", icon: <UserCheck className="h-4 w-4" strokeWidth={1.5} />, label: "Presensi Guru", roles: ["guru", "wali_kelas"] },
-  { href: "/dashboard/guru/nilai-mapel", icon: <ClipboardCheck className="h-4 w-4" strokeWidth={1.5} />, label: "Input Nilai Mapel", roles: ["guru", "wali_kelas", "admin"] },
+  { href: "/dashboard/guru/nilai-mapel", icon: <ClipboardCheck className="h-4 w-4" strokeWidth={1.5} />, label: "Input Nilai Mapel", roles: ["guru", "wali_kelas"] },
   { href: "/dashboard/guru/rapot-sd", icon: <FileText className="h-4 w-4" strokeWidth={1.5} />, label: "Buku Rapot", roles: ["guru", "wali_kelas"], divider: true },
   { href: "/dashboard/guru/mutabaah", icon: <BookOpen className="h-4 w-4" strokeWidth={1.5} />, label: "Tahfidz", roles: ["guru", "wali_kelas"], isTahfidzRequired: true, divider: true },
 
