@@ -105,12 +105,17 @@ interface DiniyahGradeRow {
   tugasCount: number;
   ujianAvg: number;
   ujianCount: number;
+  adabScore?: number;
+  ujianScores?: number[];
   score: number;
   predicate: string;
   predicateArabic: string;
   hasGrade: boolean;
   fromSchedule?: boolean;
   isManualScore?: boolean;
+  source?: "guru_mapel" | "admin_override";
+  gradedByName?: string;
+  gradedAt?: number;
 }
 
 interface StudentReportSummary {
@@ -589,17 +594,22 @@ function AdminRapotPageContent() {
             subjectKey: g.subjectKey,
             lessonName: g.lessonName,
             bookName: g.bookName,
-            kehadiranScore: calculatedAttScore,
+            kehadiranScore: typeof g.kehadiranScore === "number" ? g.kehadiranScore : calculatedAttScore,
             tugasAvg: g.tugasAvg ?? live?.tugasAvg ?? numericScore,
             tugasCount: live?.tugasCount ?? (hasGrade ? 1 : 0),
             ujianAvg: g.ujianAvg ?? live?.ujianAvg ?? numericScore,
             ujianCount: live?.ujianCount ?? (hasGrade ? 1 : 0),
+            ...(typeof g.adabScore === "number" ? { adabScore: g.adabScore } : {}),
+            ...(Array.isArray(g.ujianScores) ? { ujianScores: g.ujianScores } : {}),
             score: numericScore,
             predicate: pred.latin,
             predicateArabic: pred.arabic,
             hasGrade,
             fromSchedule: live?.fromSchedule,
             isManualScore: g.isManualScore !== false,
+            ...(g.source ? { source: g.source } : {}),
+            ...(g.gradedByName ? { gradedByName: g.gradedByName } : {}),
+            ...(typeof g.gradedAt === "number" ? { gradedAt: g.gradedAt } : {}),
           };
         });
 
@@ -870,8 +880,14 @@ function AdminRapotPageContent() {
         bookName: g.bookName,
         tugasAvg: g.tugasAvg,
         ujianAvg: g.ujianAvg,
+        ...(typeof g.kehadiranScore === "number" ? { kehadiranScore: g.kehadiranScore } : {}),
+        ...(typeof g.adabScore === "number" ? { adabScore: g.adabScore } : {}),
+        ...(Array.isArray(g.ujianScores) ? { ujianScores: g.ujianScores } : {}),
         score: g.score,
         isManualScore: g.isManualScore,
+        ...(g.source ? { source: g.source } : {}),
+        ...(g.gradedByName ? { gradedByName: g.gradedByName } : {}),
+        ...(typeof g.gradedAt === "number" ? { gradedAt: g.gradedAt } : {}),
       })),
       autoGrades: item.autoDiniyahGrades.map((g) => ({
         subjectKey: g.subjectKey,
@@ -1059,6 +1075,16 @@ function AdminRapotPageContent() {
           }
           actions={
             <>
+              {isSmaMode && (
+                <Link
+                  href="/dashboard/guru/nilai-mapel"
+                  className="px-4 py-2.5 bg-m3-primaryContainer hover:opacity-90 text-m3-onPrimaryContainer border border-m3-outline shadow-m3-1 rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap transition-opacity motion-reduce:transition-none cursor-pointer"
+                  title="Buka halaman khusus input nilai guru mapel SMA (40% Ujian · 30% Tugas · 20% Kehadiran · 10% Adab)"
+                >
+                  <SlidersHorizontal className="w-4 h-4" />
+                  <span>Input Nilai Mapel</span>
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => setIsManualGradeModalOpen(true)}

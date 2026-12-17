@@ -1156,3 +1156,70 @@ export function extractScheduledDiniyahSubjectsForClass(
 
   return Array.from(byCanonicalKey.values());
 }
+
+export const SUBJECT_GRADE_WEIGHTS = {
+  ujian: 0.4,
+  tugas: 0.3,
+  kehadiran: 0.2,
+  adab: 0.1,
+} as const;
+
+/**
+ * Computes the arithmetic mean of non-empty exam scores (0-100) rounded to 2 decimals.
+ */
+export function calculateAverageExamScore(
+  scores: Array<number | null | undefined>
+): number {
+  const valid = scores
+    .filter((s): s is number => typeof s === "number" && Number.isFinite(s))
+    .map((s) => Math.max(0, Math.min(100, s)));
+  if (valid.length === 0) return 0;
+  const sum = valid.reduce((acc, s) => acc + s, 0);
+  return Number((sum / valid.length).toFixed(2));
+}
+
+/**
+ * Computes the weighted subject final score for SMA teacher gradebooks:
+ * 40% Ujian + 30% Tugas Pekanan + 20% Kehadiran + 10% Adab.
+ */
+export function calculateSubjectGradebookFinalScore(parts: {
+  ujianAvg: number;
+  tugasScore: number;
+  kehadiranScore: number;
+  adabScore: number;
+}): number {
+  const clamp = (v: number) =>
+    Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 0;
+  const u = clamp(parts.ujianAvg);
+  const t = clamp(parts.tugasScore);
+  const k = clamp(parts.kehadiranScore);
+  const a = clamp(parts.adabScore);
+  return Number(
+    (
+      u * SUBJECT_GRADE_WEIGHTS.ujian +
+      t * SUBJECT_GRADE_WEIGHTS.tugas +
+      k * SUBJECT_GRADE_WEIGHTS.kehadiran +
+      a * SUBJECT_GRADE_WEIGHTS.adab
+    ).toFixed(2)
+  );
+}
+
+/**
+ * Builds deterministic Firestore doc ID for a class + canonical subject gradebook.
+ */
+export function buildSubjectGradebookDocId(
+  className: string,
+  canonicalKey: string
+): string {
+  const classSlug = (className || "sma")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_|_$/g, "");
+  const subjSlug = (canonicalKey || "mapel")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9-_]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return `${classSlug}__${subjSlug}`;
+}

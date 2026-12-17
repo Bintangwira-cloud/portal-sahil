@@ -128,8 +128,14 @@ export default function DiniyahReportEditorModal({
         bookName: g.bookName,
         tugasAvg: g.tugasAvg ?? 0,
         ujianAvg: g.ujianAvg ?? 0,
+        ...(typeof g.kehadiranScore === "number" ? { kehadiranScore: g.kehadiranScore } : {}),
+        ...(typeof g.adabScore === "number" ? { adabScore: g.adabScore } : {}),
+        ...(Array.isArray(g.ujianScores) ? { ujianScores: g.ujianScores } : {}),
         score: g.score,
         isManualScore: g.isManualScore,
+        ...(g.source ? { source: g.source } : {}),
+        ...(g.gradedByName ? { gradedByName: g.gradedByName } : {}),
+        ...(typeof g.gradedAt === "number" ? { gradedAt: g.gradedAt } : {}),
       }))
     );
     setHiddenSubjectKeys(data.existingOverride?.hiddenSubjectKeys || []);
@@ -419,8 +425,14 @@ export default function DiniyahReportEditorModal({
           bookName: g.bookName.trim(),
           tugasAvg: clampScore(g.tugasAvg ?? 0),
           ujianAvg: clampScore(g.ujianAvg ?? 0),
+          ...(typeof g.kehadiranScore === "number" ? { kehadiranScore: clampScore(g.kehadiranScore) } : {}),
+          ...(typeof g.adabScore === "number" ? { adabScore: clampScore(g.adabScore) } : {}),
+          ...(Array.isArray(g.ujianScores) ? { ujianScores: g.ujianScores } : {}),
           score: Math.max(0, Math.min(100, Number(g.score) || 0)),
           ...(typeof g.isManualScore === "boolean" ? { isManualScore: g.isManualScore } : {}),
+          ...(g.source ? { source: g.source } : {}),
+          ...(g.gradedByName ? { gradedByName: g.gradedByName } : {}),
+          ...(typeof g.gradedAt === "number" ? { gradedAt: g.gradedAt } : {}),
         })),
         hiddenSubjectKeys,
         attendanceOverride: {
@@ -745,7 +757,7 @@ export default function DiniyahReportEditorModal({
                                               : "font-semibold text-amber-700 dark:text-amber-300"
                                           }
                                         >
-                                          {isAuto ? "Auto" : "Manual"}
+                                          {isAuto ? "Auto" : g.source === "guru_mapel" ? "Guru Mapel" : "Manual"}
                                         </span>
                                         {!isAuto && hasLiveMatch && (
                                           <button

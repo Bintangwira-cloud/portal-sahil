@@ -7,6 +7,34 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [17 Desember 2026 - Rilis 48] Halaman Khusus Input Nilai Guru Mapel SMA (Transparansi 40% Ujian · 30% Tugas · 20% Kehadiran · 10% Adab)
+**Target Audiens**: Para Asatidzah Pengampu Mapel SMA, Wali Kelas SMA, & Tim Admin Akademik  
+**Kategori**: Fitur Baru Penilaian Guru Mapel & Sinkronisasi Langsung ke Rapot SMA
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Para Asatidzah pengampu mata pelajaran SMA dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, agar perhitungan nilai lebih transparan dan memudahkan guru mapel sebelum masuk ke Buku Rapot SMA, kini telah tersedia halaman khusus **Input Nilai Mapel** (`/dashboard/guru/nilai-mapel`):
+
+📊 *FITUR INPUT NILAI GURU MAPEL SMA* 📊
+1. **Menu Baru di Sidebar**: Buka menu **Input Nilai Mapel** (atau tombol *Input Nilai Mapel* di halaman *Buku Rapot SMA*).
+2. **Rumus Transparan Skala 100**:
+   • **Nilai Ujian (40%)**: Otomatis menarik seluruh ujian dari portal (bisa lebih dari 1 ujian & ditambah kolom ujian lisan/tulis manual), lalu dihitung otomatis **rata-rata akhirnya**.
+   • **Tugas Pekanan (30%)**: Otomatis menarik nilai Tugas Akhir Pekan (TAP) dari portal dan bisa disesuaikan oleh pengajar.
+   • **Kehadiran (20%)**: Otomatis terhitung dari rekap presensi santri di portal dan bisa ditinjau ulang.
+   • **Adab (10%)**: Kolom khusus penilaian adab dari guru mapel (tersedia fitur *Isi Adab Massal* untuk seluruh santri di kelas).
+3. **Deteksi Mapel Jadwal vs Di Luar Jadwal**: Sistem otomatis menandai apakah mapel sesuai *Jadwal Kelas* atau terdeteksi *Di Luar Jadwal* agar tidak terjadi kekeliruan soal seperti mapel beda tingkat.
+4. **Sinkron Langsung ke Rapot**: Setelah diklik **Simpan & Sinkronkan ke Rapot SMA**, nilai akhir langsung tercatat di **Buku Rapot SMA** maupun tampilan rincian nilai pada akun **Santri/Wali Murid**.
+
+Silakan login ke portal dan me-refresh halaman (`Ctrl+F5` / tarik ke bawah di HP) untuk mulai mengisi nilai mapel SMA.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [17 Desember 2026 - Rilis 47] Arsip Rapot MTI Angkatan 1 (Semester Ganjil TA 2025/2026) Sudah Dapat Dilihat di Portal
 **Target Audiens**: Santri MTI Angkatan 1 (Non Reguler), Pengurus, & Admin Akademik  
 **Kategori**: Dokumentasi Arsip Nilai & Penyempurnaan Tampilan Rapot Masa Lalu
@@ -2321,6 +2349,13 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-17]
 #### Ditambahkan & Diperbarui (Added & Updated)
+- **Halaman Khusus Input Nilai Guru Mapel SMA (`src/app/dashboard/guru/nilai-mapel/page.tsx`, `src/app/actions/subject-gradebook-actions.ts`, `src/lib/validations/subject-gradebook.ts`, `src/lib/utils/rapot.ts`, `src/types/index.ts`)**:
+  - Menambahkan halaman `/dashboard/guru/nilai-mapel` khusus jenjang SMA (*SMA Kelas 1–3*) dengan bobot transparan skala 100: **Ujian 40% (rata-rata multi-ujian, otomatis menarik semua ujian portal + dukungan tambah/ubah/hapus kolom ujian)**, **Tugas Pekanan 30%**, **Kehadiran 20%**, dan **Adab 10%** (dilengkapi tombol *Isi Adab Massal* serta *Tarik Ulang dari Portal*).
+  - Menambahkan deteksi filter **Mapel Saya** vs **Semua Mapel** berbasis jadwal (`isTeacherAssignedToSlot`) serta penanda visual *Jadwal Kelas* vs *Di Luar Jadwal* guna mencegah kekeliruan input mapel.
+  - Membuat server action `getSmaSubjectGradebooksAction` dan `saveSubjectGradebookAction` dengan validasi Zod (`saveSubjectGradebookSchema`), kalkulasi ulang otoritatif di sisi server (`calculateAverageExamScore`, `calculateSubjectGradebookFinalScore`), serta penyimpanan atomik `writeBatch` ke koleksi `subject_gradebooks` dan penggabungan non-destruktif ke `diniyah_reports/{studentId}`.
+- **Integrasi Navigasi & Tampilan Rapot (`src/app/dashboard/layout.tsx`, `src/app/dashboard/admin/rapot/page.tsx`, `src/components/DiniyahReportEditorModal.tsx`, `src/app/dashboard/siswa/rapot/page.tsx`)**:
+  - Menambahkan menu **Input Nilai Mapel** di sidebar guru, wali kelas, dan admin serta tautan cepat di header *Buku Rapot SMA*.
+  - Mempertahankan rincian `kehadiranScore`, `adabScore`, `ujianScores`, `source` (`"guru_mapel"`), `gradedByName`, dan `gradedAt` pada `DiniyahReportGradeOverride`, editor rapot admin (menampilkan label *Guru Mapel*), dan rincian rapot santri (`Rapot Belajar`).
 - **Import & Dokumentasi Arsip Rapot MTI Angkatan 1 (`rapot_archives` Firestore)**:
   - Mengimpor secara atomik (`writeBatch`) seluruh 9 data rapot resmi MTI Angkatan 1 (*Program Non Reguler*, *Semester 6 / Ganjil*, *Tahun Ajaran 2025/2026*, bertanggal *Semarang, 03 Januari 2026*) dari dokumen `RAPOT SMT GANJIL NREG 01.pdf` ke koleksi Firestore `rapot_archives` dengan ID dokumen deterministik (`mti_nreg01_2025_2026_sem6_*`).
   - Memetakan 8 santri ke akun aktif di koleksi `users` (`agung1`, `bayu1`, `fajar1`, `ikhwan1`, `jishnu1`, `rifanzi1`, `wahab1`, `yudho1`) dan mendokumentasikan 1 santri (`Bayu Aji Nugroho`, NIS `NR104`) sebagai arsip non-aktif portal (`studentId: "unmatched_nr104"`, `accountStatus: "non_aktif_portal"`) tanpa membuat akun baru di `users`.

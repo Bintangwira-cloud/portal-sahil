@@ -558,8 +558,49 @@ export interface DiniyahReportGradeOverride {
   bookName: string;
   tugasAvg?: number;
   ujianAvg?: number;
+  kehadiranScore?: number;
+  adabScore?: number;
+  ujianScores?: number[];
   score: number;
   isManualScore?: boolean;
+  source?: "guru_mapel" | "admin_override";
+  gradedByName?: string;
+  gradedAt?: number;
+}
+
+export interface SubjectGradebookExamColumn {
+  id: string;
+  label: string;
+  assignmentId?: string;
+  isPortal?: boolean;
+}
+
+export interface SubjectGradebookStudentEntry {
+  studentId: string;
+  studentName: string;
+  examScores: Record<string, number | null>;
+  ujianAvg: number;
+  tugasScore: number;
+  kehadiranScore: number;
+  adabScore: number;
+  finalScore: number;
+  note?: string;
+}
+
+export interface SubjectGradebookDoc {
+  id: string;
+  level: "SMA";
+  className: string;
+  subjectKey: string;
+  canonicalKey: string;
+  lessonName: string;
+  bookName: string;
+  examColumns: SubjectGradebookExamColumn[];
+  entries: Record<string, SubjectGradebookStudentEntry>;
+  updatedAt: number;
+  updatedBy: string;
+  updatedByName: string;
+  createdAt?: number;
 }
 
 export interface DiniyahTahfidzRow {

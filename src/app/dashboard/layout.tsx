@@ -22,6 +22,7 @@ import {
   LayoutGrid,
   MessageSquare,
   Loader2,
+  ClipboardCheck,
 } from "lucide-react";
 import { getDb } from "@/lib/firebase";
 import { collection, query, where, getDocs, doc, getDoc } from "firebase/firestore";
@@ -59,6 +60,7 @@ function getShortLabel(label: string): string {
     "Info Tagihan": "Tagihan",
     "Mutabaah Tahfidz": "Tahfidz",
     "Pusat Masukan & Helpdesk": "Helpdesk",
+    "Input Nilai Mapel": "Nilai Mapel",
   };
   return map[label] || label;
 }
@@ -91,6 +93,7 @@ const MENU_ITEMS: {
   { href: "/dashboard/guru/akademik", icon: <BookOpen className="h-4 w-4" strokeWidth={1.5} />, label: "Akademik", roles: ["guru", "wali_kelas"] },
   { href: "/dashboard/guru/jadwal", icon: <Calendar className="h-4 w-4" strokeWidth={1.5} />, label: "Jadwal", roles: ["guru", "wali_kelas"] },
   { href: "/dashboard/guru/absen", icon: <UserCheck className="h-4 w-4" strokeWidth={1.5} />, label: "Presensi Guru", roles: ["guru", "wali_kelas"] },
+  { href: "/dashboard/guru/nilai-mapel", icon: <ClipboardCheck className="h-4 w-4" strokeWidth={1.5} />, label: "Input Nilai Mapel", roles: ["guru", "wali_kelas", "admin"] },
   { href: "/dashboard/guru/rapot-sd", icon: <FileText className="h-4 w-4" strokeWidth={1.5} />, label: "Buku Rapot", roles: ["guru", "wali_kelas"], divider: true },
   { href: "/dashboard/guru/mutabaah", icon: <BookOpen className="h-4 w-4" strokeWidth={1.5} />, label: "Tahfidz", roles: ["guru", "wali_kelas"], isTahfidzRequired: true, divider: true },
 

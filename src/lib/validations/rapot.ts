@@ -51,8 +51,14 @@ export const diniyahReportGradeOverrideSchema = z.object({
   bookName: z.string().min(1, "Nama kitab wajib diisi"),
   tugasAvg: z.number().min(0).max(100).optional(),
   ujianAvg: z.number().min(0).max(100).optional(),
+  kehadiranScore: z.number().min(0).max(100).optional(),
+  adabScore: z.number().min(0).max(100).optional(),
+  ujianScores: z.array(z.number().min(0).max(100)).max(12).optional(),
   score: z.number().min(0, "Nilai minimal 0").max(100, "Nilai maksimal 100"),
   isManualScore: z.boolean().optional(),
+  source: z.enum(["guru_mapel", "admin_override"]).optional(),
+  gradedByName: z.string().max(120).optional(),
+  gradedAt: z.number().optional(),
 });
 
 export const diniyahTahfidzRowSchema = z.object({

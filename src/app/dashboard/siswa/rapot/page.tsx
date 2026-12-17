@@ -103,7 +103,7 @@ export default function RapotNilaiSiswa() {
   const [attStats, setAttStats] = useState({ hadir: 0, terlambat: 0, excused: 0, total: 0 });
   const [tapStats, setTapStats] = useState({ done: 0, total: 0 });
   const [ujianStats, setUjianStats] = useState({ done: 0, total: 0 });
-  const [mapelStats, setMapelStats] = useState<{ mapel: string; canonicalKey: string; tapAvg: number; ujianAvg: number; finalScore: number; predicate: string; tapDone: number; tapTotal: number; ujianDone: number; ujianTotal: number; hasGrade: boolean }[]>([]);
+  const [mapelStats, setMapelStats] = useState<{ mapel: string; canonicalKey: string; tapAvg: number; ujianAvg: number; finalScore: number; predicate: string; tapDone: number; tapTotal: number; ujianDone: number; ujianTotal: number; hasGrade: boolean; kehadiranScore?: number; adabScore?: number; source?: "guru_mapel" | "admin_override" }[]>([]);
 
   // Archives State
   const [archives, setArchives] = useState<RapotArchiveRecord[]>([]);
@@ -441,6 +441,9 @@ export default function RapotNilaiSiswa() {
               ujianDone: matched?.ujianDone ?? (hasGrade ? 1 : 0),
               ujianTotal: matched?.ujianTotal ?? (hasGrade ? 1 : 0),
               hasGrade,
+              ...(typeof g.kehadiranScore === "number" ? { kehadiranScore: g.kehadiranScore } : {}),
+              ...(typeof g.adabScore === "number" ? { adabScore: g.adabScore } : {}),
+              ...(g.source ? { source: g.source } : {}),
             };
           });
 
@@ -927,7 +930,14 @@ export default function RapotNilaiSiswa() {
                   <tbody>
                     {mapelStats.map((item, idx) => (
                       <tr key={item.mapel} className={`border-b border-m3-outline hover:bg-m3-surfaceLow transition-colors ${idx % 2 === 0 ? 'bg-m3-surface' : 'bg-m3-surfaceLow/50'}`}>
-                        <td className="p-4 font-semibold text-m3-onSurface text-base">{item.mapel}</td>
+                        <td className="p-4 font-semibold text-m3-onSurface text-base">
+                          <div>{item.mapel}</div>
+                          {item.source === "guru_mapel" && (
+                            <div className="text-[11px] font-normal text-m3-onSurfaceVariant mt-0.5 tabular-nums">
+                              Ujian 40% · Tugas 30% · Kehadiran {item.kehadiranScore ?? attendanceScore} (20%) · Adab {item.adabScore ?? "-"} (10%)
+                            </div>
+                          )}
+                        </td>
                         <td className="p-4 text-center font-semibold text-m3-tertiary tabular-nums">
                           {item.hasGrade ? item.tapAvg : <span className="text-m3-onSurfaceVariant font-normal">-</span>}
                         </td>
