@@ -71,6 +71,8 @@ import {
   PlayCircle,
   ExternalLink,
   ClipboardCheck,
+  UserCheck,
+  ArrowLeft,
 } from "lucide-react";
 import {
   getEmbedMediaInfo,
@@ -302,14 +304,6 @@ export default function GuruAkademikPage() {
   const [activeTab, setActiveTab] = useState<"jurnal" | "tugas" | "buat_kuis" | "silabus">("jurnal");
   const [syllabi, setSyllabi] = useState<Syllabus[]>([]);
   const deepLinkHandledRef = useRef<boolean>(false);
-  const tabsSliderRef = useRef<HTMLDivElement>(null);
-
-  const handleSlideTabs = (direction: "left" | "right") => {
-    if (tabsSliderRef.current) {
-      const scrollAmount = direction === "left" ? -220 : 220;
-      tabsSliderRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
-    }
-  };
 
   useEffect(() => {
     const tabParam = searchParams.get("tab");
@@ -2358,7 +2352,7 @@ export default function GuruAkademikPage() {
     <div className="flex flex-col gap-6 pb-16 w-full">
 
       {/* ----------------------------------------------------------------- */}
-      {/* 1. EXECUTIVE HERO HEADER & LIVE STATS                             */}
+      {/* 1. EXECUTIVE HERO HEADER & CONTEXTUAL ACTIONS                     */}
       {/* ----------------------------------------------------------------- */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-m3-surface rounded-2xl p-5 sm:p-6 border border-m3-outline shadow-m3-1">
         <div className="flex items-start gap-3.5 min-w-0">
@@ -2366,327 +2360,289 @@ export default function GuruAkademikPage() {
             <BookOpen className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           <div className="space-y-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-semibold text-m3-primary">
-                Akademik Guru
-              </span>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="text-lg sm:text-2xl font-bold text-m3-onSurface tracking-tight">
+                Akademik &amp; Evaluasi
+              </h1>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-m3-surfaceLow text-[11px] font-mono font-semibold tabular-nums text-m3-onSurfaceVariant border border-m3-outline">
                 <span className="w-1.5 h-1.5 rounded-full bg-m3-secondary" />
                 {todayWIBName}, {getWIBDateString()}
               </span>
             </div>
-            <h1 className="text-lg sm:text-2xl font-bold text-m3-onSurface tracking-tight">
-              Akademik & Evaluasi
-            </h1>
             <p className="text-xs sm:text-sm text-m3-onSurfaceVariant font-medium">
-              Jurnal harian KBM, tugas & kuis siswa, serta bank soal AI.
+              Kelola KBM harian, tugas &amp; ujian, serta rekap nilai mata pelajaran.
             </p>
           </div>
         </div>
 
-        {/* Action Buttons: Prioritized by Primary Action & Utility */}
-        <div className="flex items-center gap-2 shrink-0 self-start lg:self-center flex-wrap sm:flex-nowrap">
+        {/* Contextual Action Buttons */}
+        <div className="flex items-center gap-2 shrink-0 self-start lg:self-center flex-wrap">
           <button
+            type="button"
             onClick={() => handleOpenCreateJournal()}
-            className="px-3.5 py-2 bg-mti-navy hover:opacity-95 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-m3-1 cursor-pointer shrink-0"
+            className="min-h-[44px] px-4 py-2 bg-mti-navy hover:opacity-95 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-m3-1 cursor-pointer shrink-0"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-4 h-4" />
             <span>Tulis Jurnal</span>
           </button>
 
-          <button
-            onClick={() => {
-              setActiveTab("buat_kuis");
-              setReviewMode(false);
-            }}
-            className="px-3.5 py-2 bg-m3-primaryContainer hover:opacity-90 text-m3-onPrimaryContainer rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0"
-          >
-            <PenTool className="w-3.5 h-3.5" />
-            <span>Buat Tugas</span>
-          </button>
+          {activeTab === "buat_kuis" ? (
+            <button
+              type="button"
+              onClick={() => setActiveTab("tugas")}
+              className="min-h-[44px] px-4 py-2 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface border border-m3-outline rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Kembali ke Tugas &amp; Ujian</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("buat_kuis");
+                setReviewMode(false);
+              }}
+              className="min-h-[44px] px-4 py-2 bg-m3-primaryContainer hover:opacity-90 text-m3-onPrimaryContainer rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0"
+            >
+              <PenTool className="w-4 h-4" />
+              <span>Buat Tugas / Soal</span>
+            </button>
+          )}
+
+          {activeTab === "jurnal" && (
+            <button
+              type="button"
+              onClick={exportJournalsExcel}
+              className="min-h-[44px] px-3.5 py-2 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface border border-m3-outline rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0"
+              title="Unduh Excel Jurnal KBM"
+            >
+              <FileSpreadsheet className="w-4 h-4 text-m3-secondary" />
+              <span>Ekspor</span>
+            </button>
+          )}
 
           <button
-            onClick={exportJournalsExcel}
-            className="px-3 py-2 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface border border-m3-outline rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0"
-            title="Unduh Excel Jurnal KBM"
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-m3-secondary" />
-            <span>Ekspor</span>
-          </button>
-
-          <button
+            type="button"
             onClick={fetchAllData}
             disabled={loading}
-            className="p-2 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface border border-m3-outline rounded-xl text-xs font-semibold transition flex items-center justify-center cursor-pointer shrink-0"
-            title="Refresh Data"
+            aria-label="Segarkan data akademik"
+            className="min-w-[44px] min-h-[44px] p-2 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface border border-m3-outline rounded-xl text-xs font-semibold transition flex items-center justify-center cursor-pointer shrink-0"
+            title="Segarkan Data"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
           </button>
         </div>
       </div>
 
       {/* ----------------------------------------------------------------- */}
-      {/* 2. TOP 5 INTERACTIVE NAVIGATION CARDS / SLIDING TABS              */}
+      {/* 2. PATH-BASED 2-GROUP NEUMORPHIC WORKSPACE HUB                    */}
       {/* ----------------------------------------------------------------- */}
-      <div className="space-y-2">
-        {/* Mobile Slide Hint & Arrow Controls */}
-        <div className="flex items-center justify-between text-xs text-m3-onSurfaceVariant font-medium px-1 lg:hidden">
-          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-m3-onSurface">
-            <span className="w-1.5 h-1.5 rounded-full bg-m3-primary" />
-            <span>Kategori & Metrik Akademik</span>
-            <span className="text-[10px] font-normal text-m3-onSurfaceVariant">(Geser ke samping)</span>
-          </span>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => handleSlideTabs("left")}
-              className="p-1.5 rounded-lg bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurfaceVariant transition-colors cursor-pointer border border-m3-outline"
-              title="Geser Kiri"
-              aria-label="Geser Kiri"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSlideTabs("right")}
-              className="p-1.5 rounded-lg bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurfaceVariant transition-colors cursor-pointer border border-m3-outline"
-              title="Geser Kanan"
-              aria-label="Geser Kanan"
-            >
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Sliding Tabs Container on Mobile, Grid on Desktop */}
-        <div
-          ref={tabsSliderRef}
-          className="flex lg:grid lg:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3.5 overflow-x-auto pb-2 pt-0.5 px-0.5 custom-scrollbar snap-x snap-mandatory scroll-smooth -mx-1 sm:mx-0"
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Group 1: KBM & Kebutuhan Harian */}
+        <section
+          aria-label="Alur KBM dan kebutuhan harian"
+          className="lg:col-span-7 bg-m3-surfaceLow rounded-2xl p-3.5 sm:p-4 border border-m3-outline space-y-2.5"
         >
-          {/* Card 1: Jurnal KBM */}
-          <button
-            type="button"
-            onClick={(e) => {
-              setActiveTab("jurnal");
-              setSelectedPeriod("all");
-              (e.currentTarget as HTMLElement).scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-            }}
-            className={`w-[175px] sm:w-[210px] lg:w-auto shrink-0 snap-start text-left rounded-2xl p-4 sm:p-5 border shadow-m3-1 flex flex-col justify-between min-h-[110px] transition cursor-pointer group ${
-              activeTab === "jurnal" && selectedPeriod !== "today"
-                ? "bg-m3-primaryContainer/50 border-m3-outline shadow-m3-2"
-                : "bg-m3-surface border-m3-outline hover:bg-m3-surfaceLow"
-            }`}
-          >
-            <div className="flex items-center justify-between w-full">
-              <span className={`text-xs font-semibold ${
-                activeTab === "jurnal" && selectedPeriod !== "today"
-                  ? "text-m3-primary"
-                  : "text-m3-onSurfaceVariant"
-              }`}>
-                Jurnal KBM
-              </span>
-              <div className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors ${
-                activeTab === "jurnal" && selectedPeriod !== "today"
-                  ? "bg-mti-navy text-white"
-                  : "bg-m3-primaryContainer text-m3-onPrimaryContainer"
-              }`}>
-                <BookOpen className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-bold tabular-nums text-m3-onSurface">
-                {stats.thisMonthJournals} <span className="text-xs font-medium text-m3-onSurfaceVariant">Bulan Ini</span>
-              </div>
-              <span className="text-[11px] font-semibold tabular-nums block truncate text-m3-primary">
-                {stats.totalJournals} Jurnal Terarsip
-              </span>
-            </div>
-          </button>
+          <div className="flex items-center justify-between gap-2 px-1">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider text-m3-onSurfaceVariant">
+              KBM &amp; Kebutuhan Harian
+            </h2>
+            <span className="text-[11px] font-medium text-m3-onSurfaceVariant tabular-nums">
+              {todaySchedule.length > 0
+                ? `${todaySchedule.filter((s) => s.hasJournal).length}/${todaySchedule.length} sesi hari ini`
+                : "Alur harian guru"}
+            </span>
+          </div>
 
-          {/* Card 2: Silabus Mapel */}
-          <button
-            type="button"
-            onClick={(e) => {
-              setActiveTab("silabus");
-              (e.currentTarget as HTMLElement).scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-            }}
-            className={`w-[175px] sm:w-[210px] lg:w-auto shrink-0 snap-start text-left rounded-2xl p-4 sm:p-5 border shadow-m3-1 flex flex-col justify-between min-h-[110px] transition cursor-pointer group ${
-              activeTab === "silabus"
-                ? "bg-m3-secondaryContainer/50 border-m3-outline shadow-m3-2"
-                : "bg-m3-surface border-m3-outline hover:bg-m3-surfaceLow"
-            }`}
-          >
-            <div className="flex items-center justify-between w-full">
-              <span className={`text-xs font-semibold ${
-                activeTab === "silabus"
-                  ? "text-m3-secondary"
-                  : "text-m3-onSurfaceVariant"
-              }`}>
-                {user?.role === "admin" ? "Silabus Mapel" : "Mapel Diampu"}
-              </span>
-              <div className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors ${
-                activeTab === "silabus"
-                  ? "bg-m3-secondary text-white"
-                  : "bg-m3-secondaryContainer text-m3-onSecondaryContainer"
-              }`}>
-                <Layers className="w-4 h-4" />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {/* Tile 1: Jurnal KBM */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("jurnal");
+                setSelectedPeriod("all");
+              }}
+              className={`min-h-[84px] rounded-xl p-3.5 border transition flex flex-col justify-between text-left cursor-pointer ${
+                activeTab === "jurnal"
+                  ? "bg-mti-navy text-white border-mti-navy shadow-m3-2"
+                  : "bg-m3-surface text-m3-onSurface border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 w-full">
+                <span className="text-xs font-semibold">Jurnal KBM</span>
+                <BookOpen
+                  className={`w-4 h-4 shrink-0 ${
+                    activeTab === "jurnal" ? "text-white/90" : "text-m3-primary"
+                  }`}
+                />
               </div>
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-bold tabular-nums text-m3-onSurface">
-                {user?.role === "admin" ? syllabi.length : mySyllabiCount}{" "}
-                <span className="text-xs font-medium text-m3-onSurfaceVariant">
-                  {user?.role === "admin" ? "Silabus" : "Mapel Diampu"}
+              <div className="pt-2">
+                <div className="text-lg font-bold tabular-nums leading-tight">
+                  {stats.thisMonthJournals}{" "}
+                  <span
+                    className={`text-xs font-medium ${
+                      activeTab === "jurnal" ? "text-white/80" : "text-m3-onSurfaceVariant"
+                    }`}
+                  >
+                    bulan ini
+                  </span>
+                </div>
+                <span
+                  className={`text-[11px] tabular-nums block truncate mt-0.5 ${
+                    activeTab === "jurnal" ? "text-white/80" : "text-m3-onSurfaceVariant"
+                  }`}
+                >
+                  {todaySchedule.length > 0
+                    ? `${todaySchedule.filter((s) => s.hasJournal).length}/${todaySchedule.length} sesi hari ini`
+                    : `${stats.totalJournals} arsip`}
                 </span>
               </div>
-              <span className="text-[11px] font-semibold block truncate text-m3-secondary">
-                {user?.role === "admin" ? "Target & Capaian KBM" : "Target & Capaian Guru"}
-              </span>
-            </div>
-          </button>
+            </button>
 
-          {/* Card 3: Tugas & Ujian */}
-          <button
-            type="button"
-            onClick={(e) => {
-              setActiveTab("tugas");
-              (e.currentTarget as HTMLElement).scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-            }}
-            className={`w-[175px] sm:w-[210px] lg:w-auto shrink-0 snap-start text-left rounded-2xl p-4 sm:p-5 border shadow-m3-1 flex flex-col justify-between min-h-[110px] transition cursor-pointer group ${
-              activeTab === "tugas"
-                ? "bg-m3-primaryContainer/50 border-m3-outline shadow-m3-2"
-                : "bg-m3-surface border-m3-outline hover:bg-m3-surfaceLow"
-            }`}
-          >
-            <div className="flex items-center justify-between w-full">
-              <span className={`text-xs font-semibold ${
-                activeTab === "tugas"
-                  ? "text-m3-primary"
-                  : "text-m3-onSurfaceVariant"
-              }`}>
-                Tugas & Ujian
-              </span>
-              <div className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors ${
-                activeTab === "tugas"
-                  ? "bg-mti-navy text-white"
-                  : "bg-m3-primaryContainer text-m3-onPrimaryContainer"
-              }`}>
-                <ClipboardList className="w-4 h-4" />
+            {/* Tile 2: Mapel Diampu / Silabus Mapel */}
+            <button
+              type="button"
+              onClick={() => setActiveTab("silabus")}
+              className={`min-h-[84px] rounded-xl p-3.5 border transition flex flex-col justify-between text-left cursor-pointer ${
+                activeTab === "silabus"
+                  ? "bg-mti-navy text-white border-mti-navy shadow-m3-2"
+                  : "bg-m3-surface text-m3-onSurface border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 w-full">
+                <span className="text-xs font-semibold">
+                  {user?.role === "admin" ? "Silabus Mapel" : "Mapel Diampu"}
+                </span>
+                <Layers
+                  className={`w-4 h-4 shrink-0 ${
+                    activeTab === "silabus" ? "text-white/90" : "text-m3-secondary"
+                  }`}
+                />
               </div>
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-bold tabular-nums text-m3-onSurface">
-                {stats.totalActiveAssignments} <span className="text-xs font-medium text-m3-onSurfaceVariant">Aktif</span>
+              <div className="pt-2">
+                <div className="text-lg font-bold tabular-nums leading-tight">
+                  {user?.role === "admin" ? syllabi.length : mySyllabiCount}{" "}
+                  <span
+                    className={`text-xs font-medium ${
+                      activeTab === "silabus" ? "text-white/80" : "text-m3-onSurfaceVariant"
+                    }`}
+                  >
+                    mapel
+                  </span>
+                </div>
+                <span
+                  className={`text-[11px] block truncate mt-0.5 ${
+                    activeTab === "silabus" ? "text-white/80" : "text-m3-onSurfaceVariant"
+                  }`}
+                >
+                  Target &amp; capaian
+                </span>
               </div>
-              <span className="text-[11px] font-semibold tabular-nums block truncate text-m3-primary">
-                {stats.totalAssignments} Total Penugasan
-              </span>
-            </div>
-          </button>
+            </button>
 
-          {/* Card 4: Sesi Hari Ini */}
-          <button
-            type="button"
-            onClick={(e) => {
-              setActiveTab("jurnal");
-              setSelectedPeriod("today");
-              (e.currentTarget as HTMLElement).scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-            }}
-            className={`w-[175px] sm:w-[210px] lg:w-auto shrink-0 snap-start text-left rounded-2xl p-4 sm:p-5 border shadow-m3-1 flex flex-col justify-between min-h-[110px] transition cursor-pointer group ${
-              activeTab === "jurnal" && selectedPeriod === "today"
-                ? "bg-m3-secondaryContainer/50 border-m3-outline shadow-m3-2"
-                : "bg-m3-surface border-m3-outline hover:bg-m3-surfaceLow"
-            }`}
-          >
-            <div className="flex items-center justify-between w-full">
-              <span className={`text-xs font-semibold ${
-                activeTab === "jurnal" && selectedPeriod === "today"
-                  ? "text-m3-secondary"
-                  : "text-m3-onSurfaceVariant"
-              }`}>
-                Sesi Hari Ini
-              </span>
-              <div className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors ${
-                activeTab === "jurnal" && selectedPeriod === "today"
-                  ? "bg-m3-secondary text-white"
-                  : "bg-m3-secondaryContainer text-m3-onSecondaryContainer"
-              }`}>
-                <Clock className="w-4 h-4" />
+            {/* Tile 3: Presensi & Absensi */}
+            <Link
+              href="/dashboard/guru/absen"
+              className="min-h-[84px] rounded-xl p-3.5 border bg-m3-surface text-m3-onSurface border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow transition flex flex-col justify-between text-left group"
+            >
+              <div className="flex items-center justify-between gap-2 w-full">
+                <span className="text-xs font-semibold">Presensi &amp; Absensi</span>
+                <span className="inline-flex items-center gap-0.5 text-m3-secondary shrink-0">
+                  <UserCheck className="w-4 h-4" />
+                  <ChevronRight className="w-3.5 h-3.5 text-m3-onSurfaceVariant group-hover:translate-x-0.5 transition-transform" />
+                </span>
               </div>
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-bold tabular-nums text-m3-onSurface">
-                {todaySchedule.length} <span className="text-xs font-medium text-m3-onSurfaceVariant">Sesi KBM</span>
+              <div className="pt-2">
+                <div className="text-lg font-bold leading-tight">Harian</div>
+                <span className="text-[11px] text-m3-onSurfaceVariant block truncate mt-0.5">
+                  Absen guru &amp; kelas
+                </span>
               </div>
-              <span className="text-[11px] font-semibold tabular-nums block truncate text-m3-secondary">
-                {todaySchedule.filter((s) => s.hasJournal).length} Sesi Terisi Jurnal
-              </span>
-            </div>
-          </button>
+            </Link>
+          </div>
+        </section>
 
-          {/* Card 5: Bank Soal AI */}
-          <button
-            type="button"
-            onClick={(e) => {
-              setActiveTab("buat_kuis");
-              setReviewMode(false);
-              (e.currentTarget as HTMLElement).scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-            }}
-            className={`w-[175px] sm:w-[210px] lg:w-auto shrink-0 snap-start text-left rounded-2xl p-4 sm:p-5 border shadow-m3-1 flex flex-col justify-between min-h-[110px] transition cursor-pointer group ${
-              activeTab === "buat_kuis"
-                ? "bg-m3-tertiaryContainer/60 border-m3-outline shadow-m3-2"
-                : "bg-m3-surface border-m3-outline hover:bg-m3-surfaceLow"
-            }`}
-          >
-            <div className="flex items-center justify-between w-full">
-              <span className={`text-xs font-semibold ${
-                activeTab === "buat_kuis"
-                  ? "text-m3-tertiary"
-                  : "text-m3-onSurfaceVariant"
-              }`}>
-                Bank Soal AI
-              </span>
-              <div className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors ${
-                activeTab === "buat_kuis"
-                  ? "bg-m3-tertiary text-white"
-                  : "bg-m3-tertiaryContainer text-m3-onTertiaryContainer"
-              }`}>
-                <PenTool className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-bold tabular-nums text-m3-onSurface">
-                {stats.totalQuizzesCreated} <span className="text-xs font-medium text-m3-onSurfaceVariant">Bank Soal</span>
-              </div>
-              <span className="text-[11px] font-semibold block truncate text-m3-tertiary">
-                Racik Soal Instan AI
-              </span>
-            </div>
-          </button>
+        {/* Group 2: Evaluasi, Tugas & Nilai */}
+        <section
+          aria-label="Alur evaluasi, tugas, dan nilai"
+          className="lg:col-span-5 bg-m3-surfaceLow rounded-2xl p-3.5 sm:p-4 border border-m3-outline space-y-2.5"
+        >
+          <div className="flex items-center justify-between gap-2 px-1">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider text-m3-onSurfaceVariant">
+              Evaluasi, Tugas &amp; Nilai
+            </h2>
+            <span className="text-[11px] font-medium text-m3-onSurfaceVariant">
+              Penugasan hingga rapot
+            </span>
+          </div>
 
-          {/* Card 6: Input Nilai Mapel SMA */}
-          <Link
-            href="/dashboard/guru/nilai-mapel"
-            className="w-[175px] sm:w-[210px] lg:w-auto shrink-0 snap-start text-left rounded-2xl p-4 sm:p-5 border shadow-m3-1 flex flex-col justify-between min-h-[110px] transition cursor-pointer group bg-m3-surface border-m3-outline hover:bg-m3-surfaceLow"
-          >
-            <div className="flex items-center justify-between w-full">
-              <span className="text-xs font-semibold text-m3-onSurfaceVariant group-hover:text-m3-primary transition-colors">
-                Input Nilai Mapel
-              </span>
-              <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-m3-primaryContainer text-m3-onPrimaryContainer">
-                <ClipboardCheck className="w-4 h-4" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {/* Tile 1: Tugas & Ujian */}
+            <button
+              type="button"
+              onClick={() => setActiveTab("tugas")}
+              className={`min-h-[84px] rounded-xl p-3.5 border transition flex flex-col justify-between text-left cursor-pointer ${
+                activeTab === "tugas" || activeTab === "buat_kuis"
+                  ? "bg-mti-navy text-white border-mti-navy shadow-m3-2"
+                  : "bg-m3-surface text-m3-onSurface border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 w-full">
+                <span className="text-xs font-semibold">Tugas &amp; Ujian</span>
+                <ClipboardList
+                  className={`w-4 h-4 shrink-0 ${
+                    activeTab === "tugas" || activeTab === "buat_kuis"
+                      ? "text-white/90"
+                      : "text-m3-primary"
+                  }`}
+                />
               </div>
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-bold tabular-nums text-m3-onSurface">
-                SMA <span className="text-xs font-medium text-m3-onSurfaceVariant">40/30/20/10</span>
+              <div className="pt-2">
+                <div className="text-lg font-bold tabular-nums leading-tight">
+                  {stats.totalActiveAssignments}{" "}
+                  <span
+                    className={`text-xs font-medium ${
+                      activeTab === "tugas" || activeTab === "buat_kuis"
+                        ? "text-white/80"
+                        : "text-m3-onSurfaceVariant"
+                    }`}
+                  >
+                    aktif
+                  </span>
+                </div>
+                <span
+                  className={`text-[11px] tabular-nums block truncate mt-0.5 ${
+                    activeTab === "tugas" || activeTab === "buat_kuis"
+                      ? "text-white/80"
+                      : "text-m3-onSurfaceVariant"
+                  }`}
+                >
+                  {stats.totalAssignments} tugas, ujian &amp; soal AI
+                </span>
               </div>
-              <span className="text-[11px] font-semibold block truncate text-m3-primary">
-                Input &amp; Kirim ke Rapot
-              </span>
-            </div>
-          </Link>
-        </div>
+            </button>
+
+            {/* Tile 2: Input Nilai Mapel */}
+            <Link
+              href="/dashboard/guru/nilai-mapel"
+              className="min-h-[84px] rounded-xl p-3.5 border bg-m3-surface text-m3-onSurface border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow transition flex flex-col justify-between text-left group"
+            >
+              <div className="flex items-center justify-between gap-2 w-full">
+                <span className="text-xs font-semibold">Input Nilai Mapel</span>
+                <span className="inline-flex items-center gap-0.5 text-m3-primary shrink-0">
+                  <ClipboardCheck className="w-4 h-4" />
+                  <ChevronRight className="w-3.5 h-3.5 text-m3-onSurfaceVariant group-hover:translate-x-0.5 transition-transform" />
+                </span>
+              </div>
+              <div className="pt-2">
+                <div className="text-lg font-bold leading-tight">SMA</div>
+                <span className="text-[11px] text-m3-onSurfaceVariant tabular-nums block truncate mt-0.5">
+                  Ujian 40 · Tugas 30 · Hadir 20 · Adab 10
+                </span>
+              </div>
+            </Link>
+          </div>
+        </section>
       </div>
 
       {/* ----------------------------------------------------------------- */}
@@ -3071,10 +3027,10 @@ export default function GuruAkademikPage() {
                   setActiveTab("buat_kuis");
                   setReviewMode(false);
                 }}
-                className="px-4 py-2 bg-mti-navy hover:opacity-95 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-m3-1 cursor-pointer self-start sm:self-center"
+                className="min-h-[44px] px-4 py-2 bg-mti-navy hover:opacity-95 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-m3-1 cursor-pointer self-start sm:self-center"
               >
                 <Plus className="w-4 h-4" />
-                <span>Buat Penugasan Baru</span>
+                <span>Buat Tugas / Soal AI</span>
               </button>
             </div>
 
@@ -3299,18 +3255,28 @@ export default function GuruAkademikPage() {
           {!reviewMode ? (
             <div className="bg-m3-surface rounded-2xl p-5 sm:p-7 border border-m3-outline shadow-m3-1 max-w-3xl mx-auto space-y-6">
 
-              <div className="flex items-center gap-3 pb-4 border-b border-m3-outline">
-                <div className="p-3 rounded-xl bg-m3-primaryContainer text-m3-onPrimaryContainer">
-                  <PenTool className="w-6 h-6" />
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-m3-outline">
+                <div className="flex items-center gap-3">
+                  <div className="p-3 rounded-xl bg-m3-primaryContainer text-m3-onPrimaryContainer shrink-0">
+                    <PenTool className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-m3-onSurface text-base sm:text-lg">
+                      Pembuat Soal &amp; Evaluasi KBM
+                    </h3>
+                    <p className="text-xs text-m3-onSurfaceVariant">
+                      Impor naskah soal siap saji dari Notepad atau racik soal otomatis dari kitab rujukan dengan AI.
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-bold text-m3-onSurface text-base sm:text-lg">
-                    Pembuat Soal &amp; Evaluasi KBM
-                  </h3>
-                  <p className="text-xs text-m3-onSurfaceVariant">
-                    Impor naskah soal siap saji dari Notepad atau racik soal otomatis dari kitab rujukan dengan AI.
-                  </p>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("tugas")}
+                  className="min-h-[40px] px-3.5 py-2 rounded-xl bg-m3-surfaceLow hover:bg-m3-surfaceContainer border border-m3-outline text-xs font-semibold text-m3-onSurface flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-center"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Kembali ke Tugas &amp; Ujian</span>
+                </button>
               </div>
 
               {/* Form Generator */}

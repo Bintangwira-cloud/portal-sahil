@@ -35,6 +35,7 @@ import {
   SunMedium,
   Check,
   ClipboardCheck,
+  UserCheck,
 } from "lucide-react";
 import {
   MATA_PELAJARAN,
@@ -556,50 +557,117 @@ export default function AkademikDashboard() {
           icon={<GraduationCap className="w-5 h-5" />}
           badge={<StatusBadge variant="primary">TA 2026/2027 • Semester Ganjil</StatusBadge>}
           actions={
-            <>
-              <div className="flex items-center gap-2 px-3.5 py-2 rounded-m3-md bg-m3-surfaceLow border border-m3-outline text-xs font-semibold text-m3-onSurface tabular-nums">
-                <Clock className="w-4 h-4 text-m3-secondary" />
-                <span>{currentTimeStr || "WIB"}</span>
-              </div>
-
-              <Link
-                href="/dashboard/admin/jadwal"
-                className="px-3.5 py-2 bg-m3-surfaceLow hover:bg-m3-outline/30 text-m3-onSurface text-xs font-semibold rounded-m3-md transition-colors motion-reduce:transition-none flex items-center gap-1.5 border border-m3-outline"
-              >
-                <Clock className="w-3.5 h-3.5 text-m3-onSurfaceVariant" />
-                <span>Kelola Jadwal</span>
-                <ChevronRight className="w-3.5 h-3.5 text-m3-onSurfaceVariant" />
-              </Link>
-
-              <Link
-                href="/dashboard/guru/nilai-mapel"
-                className="px-3.5 py-2 bg-m3-primaryContainer hover:opacity-90 text-m3-onPrimaryContainer border border-m3-outline text-xs font-semibold rounded-m3-md transition-opacity motion-reduce:transition-none flex items-center gap-1.5"
-                title="Input Nilai Guru Mapel SMA (40% Ujian · 30% Tugas · 20% Kehadiran · 10% Adab)"
-              >
-                <ClipboardCheck className="w-3.5 h-3.5" />
-                <span>Input Nilai Mapel SMA</span>
-              </Link>
-
-              <Link
-                href="/dashboard/admin/bank-materi"
-                className="px-3.5 py-2 bg-m3-secondaryContainer hover:bg-m3-secondaryContainer/80 text-m3-onSecondaryContainer text-xs font-semibold rounded-m3-md transition-colors motion-reduce:transition-none flex items-center gap-1.5"
-              >
-                <Library className="w-3.5 h-3.5" />
-                <span>Bank Materi</span>
-              </Link>
-
-              <Link
-                href="/dashboard/admin/kaldik"
-                className="px-3.5 py-2 bg-m3-primary hover:opacity-95 text-m3-onPrimary text-xs font-semibold rounded-m3-md transition-opacity motion-reduce:transition-none flex items-center gap-1.5"
-              >
-                <Calendar className="w-3.5 h-3.5" />
-                <span>Kelola Kaldik</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </Link>
-            </>
+            <div className="flex items-center gap-2 px-3.5 py-2 rounded-m3-md bg-m3-surfaceLow border border-m3-outline text-xs font-semibold text-m3-onSurface tabular-nums">
+              <Clock className="w-4 h-4 text-m3-secondary" />
+              <span>{currentTimeStr || "WIB"}</span>
+            </div>
           }
         />
       </SurfaceCard>
+
+      {/* ----------------------------------------------------------------- */}
+      {/* PATH-BASED 2-GROUP NEUMORPHIC NAVIGATION HUB                      */}
+      {/* ----------------------------------------------------------------- */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Group 1: KBM, Jadwal & Kehadiran */}
+        <section
+          aria-label="Alur KBM, jadwal, dan kehadiran"
+          className="lg:col-span-7 bg-m3-surfaceLow rounded-2xl p-3.5 sm:p-4 border border-m3-outline space-y-2.5"
+        >
+          <div className="flex items-center justify-between gap-2 px-1">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider text-m3-onSurfaceVariant">
+              KBM, Jadwal &amp; Kehadiran
+            </h2>
+            <span className="text-[11px] font-medium text-m3-onSurfaceVariant">
+              Operasional harian
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <Link
+              href="/dashboard/admin/jadwal"
+              className="min-h-[68px] p-3.5 rounded-xl bg-m3-surface hover:bg-m3-surfaceLow border border-m3-outline shadow-m3-1 transition flex flex-col justify-between group"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-m3-onSurface">Kelola Jadwal</span>
+                <Clock className="w-4 h-4 text-m3-primary shrink-0" />
+              </div>
+              <span className="text-[11px] text-m3-onSurfaceVariant mt-1 block truncate">
+                Atur jam &amp; pengampu
+              </span>
+            </Link>
+
+            <Link
+              href="/dashboard/admin/kaldik"
+              className="min-h-[68px] p-3.5 rounded-xl bg-m3-surface hover:bg-m3-surfaceLow border border-m3-outline shadow-m3-1 transition flex flex-col justify-between group"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-m3-onSurface">Kelola Kaldik</span>
+                <CalendarDays className="w-4 h-4 text-m3-tertiary shrink-0" />
+              </div>
+              <span className="text-[11px] text-m3-onSurfaceVariant mt-1 block truncate">
+                Agenda, libur &amp; ujian
+              </span>
+            </Link>
+
+            <Link
+              href="/dashboard/admin/data-kehadiran"
+              className="min-h-[68px] p-3.5 rounded-xl bg-m3-surface hover:bg-m3-surfaceLow border border-m3-outline shadow-m3-1 transition flex flex-col justify-between group"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-m3-onSurface">Data Kehadiran</span>
+                <UserCheck className="w-4 h-4 text-m3-secondary shrink-0" />
+              </div>
+              <span className="text-[11px] text-m3-onSurfaceVariant mt-1 block truncate">
+                Absensi guru &amp; santri
+              </span>
+            </Link>
+          </div>
+        </section>
+
+        {/* Group 2: Materi, Evaluasi & Nilai */}
+        <section
+          aria-label="Alur materi, evaluasi, dan nilai"
+          className="lg:col-span-5 bg-m3-surfaceLow rounded-2xl p-3.5 sm:p-4 border border-m3-outline space-y-2.5"
+        >
+          <div className="flex items-center justify-between gap-2 px-1">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider text-m3-onSurfaceVariant">
+              Materi, Evaluasi &amp; Nilai
+            </h2>
+            <span className="text-[11px] font-medium text-m3-onSurfaceVariant">
+              Kurikulum &amp; rapot
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <Link
+              href="/dashboard/admin/bank-materi"
+              className="min-h-[68px] p-3.5 rounded-xl bg-m3-surface hover:bg-m3-surfaceLow border border-m3-outline shadow-m3-1 transition flex flex-col justify-between group"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-m3-onSurface">Bank Materi</span>
+                <Library className="w-4 h-4 text-m3-secondary shrink-0" />
+              </div>
+              <span className="text-[11px] text-m3-onSurfaceVariant mt-1 block truncate">
+                Kitab &amp; modul ajar
+              </span>
+            </Link>
+
+            <Link
+              href="/dashboard/guru/nilai-mapel"
+              className="min-h-[68px] p-3.5 rounded-xl bg-m3-surface hover:bg-m3-surfaceLow border border-m3-outline shadow-m3-1 transition flex flex-col justify-between group"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-m3-onSurface">Input Nilai Mapel SMA</span>
+                <ClipboardCheck className="w-4 h-4 text-m3-primary shrink-0" />
+              </div>
+              <span className="text-[11px] text-m3-onSurfaceVariant mt-1 block truncate">
+                Rekap 40/30/20/10 ke Rapot
+              </span>
+            </Link>
+          </div>
+        </section>
+      </div>
 
       {/* ----------------------------------------------------------------- */}
       {/* LIVE ACTIVE PERIOD BANNER (IF KBM IS IN SESSION)                  */}

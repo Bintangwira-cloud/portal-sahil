@@ -7,6 +7,34 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [17 Desember 2026 - Rilis 49] Penataan Ulang Alur Halaman Akademik (2 Grup Alur Kerja & Penghapusan Kartu Ganda)
+**Target Audiens**: Para Asatidzah, Wali Kelas, & Tim Admin Portal Belajar Sahil  
+**Kategori**: Penyederhanaan Alur Akademik & Keselarasan Desain Neumorphism
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Para Asatidzah, Wali Kelas, dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, halaman **Akademik & Evaluasi** (Guru maupun Admin) kini telah ditata ulang agar jauh lebih ringkas, tidak berulang-ulang, dan alurnya langsung mengikuti urutan kerja sehari-hari:
+
+🧭 *ALUR BARU HALAMAN AKADEMIK* 🧭
+1. **Grup 1 — KBM & Kebutuhan Harian**:
+   • **Jurnal KBM**: Catat jurnal harian mengajar beserta sesi jadwal hari ini.
+   • **Mapel Diampu / Silabus Mapel**: Pantau target bab & capaian kurikulum.
+   • **Presensi & Absensi**: Pintasan langsung ke presensi harian guru & kelas.
+2. **Grup 2 — Evaluasi, Tugas & Nilai**:
+   • **Tugas & Ujian**: Daftar penugasan aktif sekaligus tombol **Buat Tugas / Soal AI** di dalamnya.
+   • **Input Nilai Mapel SMA**: Rekap transparan 40% Ujian · 30% Tugas · 20% Kehadiran · 10% Adab yang langsung sinkron ke Rapot SMA.
+3. **Lebih Ringkas Tanpa Kartu Ganda**: Kartu *Sesi Hari Ini* dan *Bank Soal AI* yang sebelumnya tumpang tindih kini dilebur ke dalam alur di atas sehingga tampilan di desktop maupun HP lebih lega, rapi, dan konsisten bertema *soft-neumorphism*.
+
+Silakan refresh halaman Akademik (`Ctrl+F5` atau tarik ke bawah di HP) untuk mencoba tampilan terbarunya.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [17 Desember 2026 - Rilis 48] Halaman Khusus Input Nilai Guru Mapel SMA (Transparansi 40% Ujian · 30% Tugas · 20% Kehadiran · 10% Adab)
 **Target Audiens**: Para Asatidzah Pengampu Mapel SMA, Wali Kelas SMA, & Tim Admin Akademik  
 **Kategori**: Fitur Baru Penilaian Guru Mapel & Sinkronisasi Langsung ke Rapot SMA
@@ -2349,6 +2377,12 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-17]
 #### Ditambahkan & Diperbarui (Added & Updated)
+- **Penataan Ulang Halaman Akademik Berbasis 2 Grup Alur Soft-Neumorphism (`src/app/dashboard/guru/akademik/page.tsx`, `src/app/dashboard/admin/akademik/page.tsx`)**:
+  - Menghapus kartu ganda/berlebih (`Sesi Hari Ini` dan `Bank Soal AI`), slider horizontal seluler (`tabsSliderRef` / `handleSlideTabs`), serta kicker pill duplikat di atas H1 *Akademik & Evaluasi* dan tombol ganda di header `admin/akademik`.
+  - Mengganti navigasi kartu di `guru/akademik` dan tautan aksi di `admin/akademik` dengan **Hub 2 Grup Alur Kerja** (*recessed tray* `bg-m3-surfaceLow` berisi kartu timbul *soft-neumorphic* `shadow-m3-1` / `shadow-m3-2`):
+    - **Grup 1 (KBM & Kebutuhan Harian)**: `Jurnal KBM`, `Mapel Diampu / Silabus Mapel`, `Presensi & Absensi` (`/dashboard/guru/absen`); dan di Admin: `Kelola Jadwal`, `Kelola Kaldik`, `Data Kehadiran`.
+    - **Grup 2 (Evaluasi, Tugas & Nilai)**: `Tugas & Ujian` (mencakup sub-alur pembuatan tugas & soal AI dengan tombol kembali langsung) dan `Input Nilai Mapel` (`/dashboard/guru/nilai-mapel`); dan di Admin: `Bank Materi` dan `Input Nilai Mapel SMA`.
+  - Membuat tombol header `guru/akademik` bersifat kontekstual (`Ekspor` hanya tampil di tab `Jurnal KBM`; tombol `Buat Tugas / Soal` berganti menjadi `Kembali ke Tugas & Ujian` saat mode pembuat kuis aktif).
 - **Halaman Khusus Input Nilai Guru Mapel SMA (`src/app/dashboard/guru/nilai-mapel/page.tsx`, `src/app/actions/subject-gradebook-actions.ts`, `src/lib/validations/subject-gradebook.ts`, `src/lib/utils/rapot.ts`, `src/types/index.ts`)**:
   - Menambahkan halaman `/dashboard/guru/nilai-mapel` khusus jenjang SMA (*SMA Kelas 1–3*) dengan bobot transparan skala 100: **Ujian 40% (rata-rata multi-ujian, otomatis menarik semua ujian portal + dukungan tambah/ubah/hapus kolom ujian)**, **Tugas Pekanan 30%**, **Kehadiran 20%**, dan **Adab 10%** (dilengkapi tombol *Isi Adab Massal* serta *Tarik Ulang dari Portal*).
   - Menambahkan deteksi filter **Mapel Saya** vs **Semua Mapel** berbasis jadwal (`isTeacherAssignedToSlot`) serta penanda visual *Jadwal Kelas* vs *Di Luar Jadwal* guna mencegah kekeliruan input mapel.
