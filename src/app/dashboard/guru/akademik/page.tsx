@@ -2349,18 +2349,18 @@ export default function GuruAkademikPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 pb-16 w-full">
+    <div className="flex flex-col gap-4 sm:gap-6 pb-16 w-full">
 
       {/* ----------------------------------------------------------------- */}
       {/* 1. EXECUTIVE HERO HEADER & CONTEXTUAL ACTIONS                     */}
       {/* ----------------------------------------------------------------- */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-m3-surface rounded-2xl p-5 sm:p-6 border border-m3-outline shadow-m3-1">
-        <div className="flex items-start gap-3.5 min-w-0">
-          <div className="p-2.5 rounded-xl bg-m3-primaryContainer text-m3-onPrimaryContainer shrink-0">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 bg-m3-surface rounded-2xl p-4 sm:p-6 border border-m3-outline shadow-m3-1">
+        <div className="flex items-start gap-3 sm:gap-3.5 min-w-0">
+          <div className="p-2 sm:p-2.5 rounded-xl bg-m3-primaryContainer text-m3-onPrimaryContainer shrink-0">
             <BookOpen className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <div className="space-y-1 min-w-0">
-            <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="space-y-0.5 sm:space-y-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-lg sm:text-2xl font-bold text-m3-onSurface tracking-tight">
                 Akademik &amp; Evaluasi
               </h1>
@@ -2376,13 +2376,13 @@ export default function GuruAkademikPage() {
         </div>
 
         {/* Contextual Action Buttons */}
-        <div className="flex items-center gap-2 shrink-0 self-start lg:self-center flex-wrap">
+        <div className="flex items-center gap-2 shrink-0 w-full lg:w-auto">
           <button
             type="button"
             onClick={() => handleOpenCreateJournal()}
-            className="min-h-[44px] px-4 py-2 bg-mti-navy hover:opacity-95 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-m3-1 cursor-pointer shrink-0"
+            className="flex-1 sm:flex-none justify-center min-h-[44px] px-3 sm:px-4 py-2 bg-mti-navy hover:opacity-95 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-m3-1 cursor-pointer shrink-0"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 shrink-0" />
             <span>Tulis Jurnal</span>
           </button>
 
@@ -2390,10 +2390,11 @@ export default function GuruAkademikPage() {
             <button
               type="button"
               onClick={() => setActiveTab("tugas")}
-              className="min-h-[44px] px-4 py-2 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface border border-m3-outline rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="flex-1 sm:flex-none justify-center min-h-[44px] px-3 sm:px-4 py-2 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface border border-m3-outline rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0"
             >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Kembali ke Tugas &amp; Ujian</span>
+              <ArrowLeft className="w-4 h-4 shrink-0" />
+              <span className="sm:hidden">Tugas</span>
+              <span className="hidden sm:inline">Kembali ke Tugas &amp; Ujian</span>
             </button>
           ) : (
             <button
@@ -2402,10 +2403,11 @@ export default function GuruAkademikPage() {
                 setActiveTab("buat_kuis");
                 setReviewMode(false);
               }}
-              className="min-h-[44px] px-4 py-2 bg-m3-primaryContainer hover:opacity-90 text-m3-onPrimaryContainer rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="flex-1 sm:flex-none justify-center min-h-[44px] px-3 sm:px-4 py-2 bg-m3-primaryContainer hover:opacity-90 text-m3-onPrimaryContainer rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0"
             >
-              <PenTool className="w-4 h-4" />
-              <span>Buat Tugas / Soal</span>
+              <PenTool className="w-4 h-4 shrink-0" />
+              <span className="sm:hidden">Buat Tugas</span>
+              <span className="hidden sm:inline">Buat Tugas / Soal</span>
             </button>
           )}
 
@@ -2413,11 +2415,12 @@ export default function GuruAkademikPage() {
             <button
               type="button"
               onClick={exportJournalsExcel}
-              className="min-h-[44px] px-3.5 py-2 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface border border-m3-outline rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0"
+              aria-label="Ekspor Excel Jurnal KBM"
+              className="min-w-[44px] min-h-[44px] px-2.5 sm:px-3.5 py-2 bg-m3-surfaceLow hover:bg-m3-surfaceContainer text-m3-onSurface border border-m3-outline rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
               title="Unduh Excel Jurnal KBM"
             >
-              <FileSpreadsheet className="w-4 h-4 text-m3-secondary" />
-              <span>Ekspor</span>
+              <FileSpreadsheet className="w-4 h-4 text-m3-secondary shrink-0" />
+              <span className="hidden sm:inline">Ekspor</span>
             </button>
           )}
 
@@ -2437,11 +2440,11 @@ export default function GuruAkademikPage() {
       {/* ----------------------------------------------------------------- */}
       {/* 2. PATH-BASED 2-GROUP NEUMORPHIC WORKSPACE HUB                    */}
       {/* ----------------------------------------------------------------- */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
         {/* Group 1: KBM & Kebutuhan Harian */}
         <section
           aria-label="Alur KBM dan kebutuhan harian"
-          className="lg:col-span-7 bg-m3-surfaceLow rounded-2xl p-3.5 sm:p-4 border border-m3-outline space-y-2.5"
+          className="lg:col-span-7 bg-m3-surfaceLow rounded-2xl p-2.5 sm:p-4 border border-m3-outline space-y-2 sm:space-y-2.5"
         >
           <div className="flex items-center justify-between gap-2 px-1">
             <h2 className="text-[11px] font-bold uppercase tracking-wider text-m3-onSurfaceVariant">
@@ -2454,7 +2457,7 @@ export default function GuruAkademikPage() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
             {/* Tile 1: Jurnal KBM */}
             <button
               type="button"
@@ -2462,22 +2465,32 @@ export default function GuruAkademikPage() {
                 setActiveTab("jurnal");
                 setSelectedPeriod("all");
               }}
-              className={`min-h-[84px] rounded-xl p-3.5 border transition flex flex-col justify-between text-left cursor-pointer ${
+              className={`min-h-[68px] sm:min-h-[84px] rounded-xl p-2.5 sm:p-3.5 border transition flex flex-col justify-between text-left cursor-pointer ${
                 activeTab === "jurnal"
                   ? "bg-mti-navy text-white border-mti-navy shadow-m3-2"
                   : "bg-m3-surface text-m3-onSurface border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow"
               }`}
             >
-              <div className="flex items-center justify-between gap-2 w-full">
-                <span className="text-xs font-semibold">Jurnal KBM</span>
+              <div className="flex items-center justify-between gap-1.5 w-full">
                 <BookOpen
-                  className={`w-4 h-4 shrink-0 ${
+                  className={`w-4 h-4 shrink-0 sm:order-2 ${
                     activeTab === "jurnal" ? "text-white/90" : "text-m3-primary"
                   }`}
                 />
+                <span className="hidden sm:inline text-xs font-semibold sm:order-1">Jurnal KBM</span>
+                <span
+                  className={`sm:hidden text-xs font-bold tabular-nums ${
+                    activeTab === "jurnal" ? "text-white" : "text-m3-onSurface"
+                  }`}
+                >
+                  {stats.thisMonthJournals}
+                </span>
               </div>
-              <div className="pt-2">
-                <div className="text-lg font-bold tabular-nums leading-tight">
+              <div className="pt-1.5 sm:pt-2">
+                <div className="sm:hidden text-[11px] font-bold leading-tight truncate">
+                  Jurnal KBM
+                </div>
+                <div className="hidden sm:block text-lg font-bold tabular-nums leading-tight">
                   {stats.thisMonthJournals}{" "}
                   <span
                     className={`text-xs font-medium ${
@@ -2488,7 +2501,7 @@ export default function GuruAkademikPage() {
                   </span>
                 </div>
                 <span
-                  className={`text-[11px] tabular-nums block truncate mt-0.5 ${
+                  className={`hidden sm:block text-[11px] tabular-nums truncate mt-0.5 ${
                     activeTab === "jurnal" ? "text-white/80" : "text-m3-onSurfaceVariant"
                   }`}
                 >
@@ -2503,24 +2516,34 @@ export default function GuruAkademikPage() {
             <button
               type="button"
               onClick={() => setActiveTab("silabus")}
-              className={`min-h-[84px] rounded-xl p-3.5 border transition flex flex-col justify-between text-left cursor-pointer ${
+              className={`min-h-[68px] sm:min-h-[84px] rounded-xl p-2.5 sm:p-3.5 border transition flex flex-col justify-between text-left cursor-pointer ${
                 activeTab === "silabus"
                   ? "bg-mti-navy text-white border-mti-navy shadow-m3-2"
                   : "bg-m3-surface text-m3-onSurface border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow"
               }`}
             >
-              <div className="flex items-center justify-between gap-2 w-full">
-                <span className="text-xs font-semibold">
-                  {user?.role === "admin" ? "Silabus Mapel" : "Mapel Diampu"}
-                </span>
+              <div className="flex items-center justify-between gap-1.5 w-full">
                 <Layers
-                  className={`w-4 h-4 shrink-0 ${
+                  className={`w-4 h-4 shrink-0 sm:order-2 ${
                     activeTab === "silabus" ? "text-white/90" : "text-m3-secondary"
                   }`}
                 />
+                <span className="hidden sm:inline text-xs font-semibold sm:order-1">
+                  {user?.role === "admin" ? "Silabus Mapel" : "Mapel Diampu"}
+                </span>
+                <span
+                  className={`sm:hidden text-xs font-bold tabular-nums ${
+                    activeTab === "silabus" ? "text-white" : "text-m3-onSurface"
+                  }`}
+                >
+                  {user?.role === "admin" ? syllabi.length : mySyllabiCount}
+                </span>
               </div>
-              <div className="pt-2">
-                <div className="text-lg font-bold tabular-nums leading-tight">
+              <div className="pt-1.5 sm:pt-2">
+                <div className="sm:hidden text-[11px] font-bold leading-tight truncate">
+                  {user?.role === "admin" ? "Silabus" : "Mapel"}
+                </div>
+                <div className="hidden sm:block text-lg font-bold tabular-nums leading-tight">
                   {user?.role === "admin" ? syllabi.length : mySyllabiCount}{" "}
                   <span
                     className={`text-xs font-medium ${
@@ -2531,7 +2554,7 @@ export default function GuruAkademikPage() {
                   </span>
                 </div>
                 <span
-                  className={`text-[11px] block truncate mt-0.5 ${
+                  className={`hidden sm:block text-[11px] truncate mt-0.5 ${
                     activeTab === "silabus" ? "text-white/80" : "text-m3-onSurfaceVariant"
                   }`}
                 >
@@ -2543,18 +2566,21 @@ export default function GuruAkademikPage() {
             {/* Tile 3: Presensi & Absensi */}
             <Link
               href="/dashboard/guru/absen"
-              className="min-h-[84px] rounded-xl p-3.5 border bg-m3-surface text-m3-onSurface border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow transition flex flex-col justify-between text-left group"
+              className="min-h-[68px] sm:min-h-[84px] rounded-xl p-2.5 sm:p-3.5 border bg-m3-surface text-m3-onSurface border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow transition flex flex-col justify-between text-left group"
             >
-              <div className="flex items-center justify-between gap-2 w-full">
-                <span className="text-xs font-semibold">Presensi &amp; Absensi</span>
-                <span className="inline-flex items-center gap-0.5 text-m3-secondary shrink-0">
+              <div className="flex items-center justify-between gap-1.5 w-full">
+                <span className="hidden sm:inline text-xs font-semibold">Presensi &amp; Absensi</span>
+                <span className="inline-flex items-center justify-between sm:justify-end gap-0.5 text-m3-secondary w-full sm:w-auto shrink-0">
                   <UserCheck className="w-4 h-4" />
                   <ChevronRight className="w-3.5 h-3.5 text-m3-onSurfaceVariant group-hover:translate-x-0.5 transition-transform" />
                 </span>
               </div>
-              <div className="pt-2">
-                <div className="text-lg font-bold leading-tight">Harian</div>
-                <span className="text-[11px] text-m3-onSurfaceVariant block truncate mt-0.5">
+              <div className="pt-1.5 sm:pt-2">
+                <div className="sm:hidden text-[11px] font-bold leading-tight truncate">
+                  Presensi
+                </div>
+                <div className="hidden sm:block text-lg font-bold leading-tight">Harian</div>
+                <span className="hidden sm:block text-[11px] text-m3-onSurfaceVariant truncate mt-0.5">
                   Absen guru &amp; kelas
                 </span>
               </div>
@@ -2565,7 +2591,7 @@ export default function GuruAkademikPage() {
         {/* Group 2: Evaluasi, Tugas & Nilai */}
         <section
           aria-label="Alur evaluasi, tugas, dan nilai"
-          className="lg:col-span-5 bg-m3-surfaceLow rounded-2xl p-3.5 sm:p-4 border border-m3-outline space-y-2.5"
+          className="lg:col-span-5 bg-m3-surfaceLow rounded-2xl p-2.5 sm:p-4 border border-m3-outline space-y-2 sm:space-y-2.5"
         >
           <div className="flex items-center justify-between gap-2 px-1">
             <h2 className="text-[11px] font-bold uppercase tracking-wider text-m3-onSurfaceVariant">
@@ -2576,29 +2602,41 @@ export default function GuruAkademikPage() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
             {/* Tile 1: Tugas & Ujian */}
             <button
               type="button"
               onClick={() => setActiveTab("tugas")}
-              className={`min-h-[84px] rounded-xl p-3.5 border transition flex flex-col justify-between text-left cursor-pointer ${
+              className={`min-h-[68px] sm:min-h-[84px] rounded-xl p-2.5 sm:p-3.5 border transition flex flex-col justify-between text-left cursor-pointer ${
                 activeTab === "tugas" || activeTab === "buat_kuis"
                   ? "bg-mti-navy text-white border-mti-navy shadow-m3-2"
                   : "bg-m3-surface text-m3-onSurface border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow"
               }`}
             >
-              <div className="flex items-center justify-between gap-2 w-full">
-                <span className="text-xs font-semibold">Tugas &amp; Ujian</span>
+              <div className="flex items-center justify-between gap-1.5 w-full">
                 <ClipboardList
-                  className={`w-4 h-4 shrink-0 ${
+                  className={`w-4 h-4 shrink-0 sm:order-2 ${
                     activeTab === "tugas" || activeTab === "buat_kuis"
                       ? "text-white/90"
                       : "text-m3-primary"
                   }`}
                 />
+                <span className="hidden sm:inline text-xs font-semibold sm:order-1">Tugas &amp; Ujian</span>
+                <span
+                  className={`sm:hidden text-[11px] font-bold tabular-nums ${
+                    activeTab === "tugas" || activeTab === "buat_kuis"
+                      ? "text-white/90"
+                      : "text-m3-onSurfaceVariant"
+                  }`}
+                >
+                  {stats.totalActiveAssignments} aktif
+                </span>
               </div>
-              <div className="pt-2">
-                <div className="text-lg font-bold tabular-nums leading-tight">
+              <div className="pt-1.5 sm:pt-2">
+                <div className="sm:hidden text-xs font-bold leading-tight truncate">
+                  Tugas &amp; Ujian
+                </div>
+                <div className="hidden sm:block text-lg font-bold tabular-nums leading-tight">
                   {stats.totalActiveAssignments}{" "}
                   <span
                     className={`text-xs font-medium ${
@@ -2611,7 +2649,7 @@ export default function GuruAkademikPage() {
                   </span>
                 </div>
                 <span
-                  className={`text-[11px] tabular-nums block truncate mt-0.5 ${
+                  className={`hidden sm:block text-[11px] tabular-nums truncate mt-0.5 ${
                     activeTab === "tugas" || activeTab === "buat_kuis"
                       ? "text-white/80"
                       : "text-m3-onSurfaceVariant"
@@ -2625,19 +2663,23 @@ export default function GuruAkademikPage() {
             {/* Tile 2: Input Nilai Mapel */}
             <Link
               href="/dashboard/guru/nilai-mapel"
-              className="min-h-[84px] rounded-xl p-3.5 border bg-m3-surface text-m3-onSurface border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow transition flex flex-col justify-between text-left group"
+              className="min-h-[68px] sm:min-h-[84px] rounded-xl p-2.5 sm:p-3.5 border bg-m3-surface text-m3-onSurface border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow transition flex flex-col justify-between text-left group"
             >
-              <div className="flex items-center justify-between gap-2 w-full">
-                <span className="text-xs font-semibold">Input Nilai Mapel</span>
-                <span className="inline-flex items-center gap-0.5 text-m3-primary shrink-0">
+              <div className="flex items-center justify-between gap-1.5 w-full">
+                <span className="hidden sm:inline text-xs font-semibold">Input Nilai Mapel</span>
+                <span className="inline-flex items-center justify-between sm:justify-end gap-1 text-m3-primary w-full sm:w-auto shrink-0">
                   <ClipboardCheck className="w-4 h-4" />
-                  <ChevronRight className="w-3.5 h-3.5 text-m3-onSurfaceVariant group-hover:translate-x-0.5 transition-transform" />
+                  <span className="sm:hidden text-[11px] font-bold text-m3-onSurfaceVariant">SMA</span>
+                  <ChevronRight className="w-3.5 h-3.5 text-m3-onSurfaceVariant hidden sm:inline group-hover:translate-x-0.5 transition-transform" />
                 </span>
               </div>
-              <div className="pt-2">
-                <div className="text-lg font-bold leading-tight">SMA</div>
-                <span className="text-[11px] text-m3-onSurfaceVariant tabular-nums block truncate mt-0.5">
-                  Ujian 40 · Tugas 30 · Hadir 20 · Adab 10
+              <div className="pt-1.5 sm:pt-2">
+                <div className="sm:hidden text-xs font-bold leading-tight truncate">
+                  Input Nilai Mapel
+                </div>
+                <div className="hidden sm:block text-lg font-bold leading-tight">SMA</div>
+                <span className="text-[10px] sm:text-[11px] text-m3-onSurfaceVariant tabular-nums block truncate mt-0.5">
+                  40 · 30 · 20 · 10
                 </span>
               </div>
             </Link>

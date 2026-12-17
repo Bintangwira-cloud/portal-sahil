@@ -568,11 +568,11 @@ export default function AkademikDashboard() {
       {/* ----------------------------------------------------------------- */}
       {/* PATH-BASED 2-GROUP NEUMORPHIC NAVIGATION HUB                      */}
       {/* ----------------------------------------------------------------- */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
         {/* Group 1: KBM, Jadwal & Kehadiran */}
         <section
           aria-label="Alur KBM, jadwal, dan kehadiran"
-          className="lg:col-span-7 bg-m3-surfaceLow rounded-2xl p-3.5 sm:p-4 border border-m3-outline space-y-2.5"
+          className="lg:col-span-7 bg-m3-surfaceLow rounded-2xl p-2.5 sm:p-4 border border-m3-outline space-y-2 sm:space-y-2.5"
         >
           <div className="flex items-center justify-between gap-2 px-1">
             <h2 className="text-[11px] font-bold uppercase tracking-wider text-m3-onSurfaceVariant">
@@ -583,44 +583,59 @@ export default function AkademikDashboard() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
             <Link
               href="/dashboard/admin/jadwal"
-              className="min-h-[68px] p-3.5 rounded-xl bg-m3-surface hover:bg-m3-surfaceLow border border-m3-outline shadow-m3-1 transition flex flex-col justify-between group"
+              className="min-h-[62px] sm:min-h-[68px] p-2.5 sm:p-3.5 rounded-xl bg-m3-surface hover:bg-m3-surfaceLow border border-m3-outline shadow-m3-1 transition flex flex-col justify-between group"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-m3-onSurface">Kelola Jadwal</span>
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="hidden sm:inline text-xs font-bold text-m3-onSurface">Kelola Jadwal</span>
                 <Clock className="w-4 h-4 text-m3-primary shrink-0" />
               </div>
-              <span className="text-[11px] text-m3-onSurfaceVariant mt-1 block truncate">
-                Atur jam &amp; pengampu
-              </span>
+              <div className="pt-1 sm:pt-0">
+                <span className="sm:hidden text-[11px] font-bold text-m3-onSurface block leading-tight truncate">
+                  Jadwal
+                </span>
+                <span className="hidden sm:block text-[11px] text-m3-onSurfaceVariant mt-1 truncate">
+                  Atur jam &amp; pengampu
+                </span>
+              </div>
             </Link>
 
             <Link
               href="/dashboard/admin/kaldik"
-              className="min-h-[68px] p-3.5 rounded-xl bg-m3-surface hover:bg-m3-surfaceLow border border-m3-outline shadow-m3-1 transition flex flex-col justify-between group"
+              className="min-h-[62px] sm:min-h-[68px] p-2.5 sm:p-3.5 rounded-xl bg-m3-surface hover:bg-m3-surfaceLow border border-m3-outline shadow-m3-1 transition flex flex-col justify-between group"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-m3-onSurface">Kelola Kaldik</span>
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="hidden sm:inline text-xs font-bold text-m3-onSurface">Kelola Kaldik</span>
                 <CalendarDays className="w-4 h-4 text-m3-tertiary shrink-0" />
               </div>
-              <span className="text-[11px] text-m3-onSurfaceVariant mt-1 block truncate">
-                Agenda, libur &amp; ujian
-              </span>
+              <div className="pt-1 sm:pt-0">
+                <span className="sm:hidden text-[11px] font-bold text-m3-onSurface block leading-tight truncate">
+                  Kaldik
+                </span>
+                <span className="hidden sm:block text-[11px] text-m3-onSurfaceVariant mt-1 truncate">
+                  Agenda, libur &amp; ujian
+                </span>
+              </div>
             </Link>
 
             <Link
               href="/dashboard/admin/data-kehadiran"
-              className="min-h-[68px] p-3.5 rounded-xl bg-m3-surface hover:bg-m3-surfaceLow border border-m3-outline shadow-m3-1 transition flex flex-col justify-between group"
+              className="min-h-[62px] sm:min-h-[68px] p-2.5 sm:p-3.5 rounded-xl bg-m3-surface hover:bg-m3-surfaceLow border border-m3-outline shadow-m3-1 transition flex flex-col justify-between group"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-m3-onSurface">Data Kehadiran</span>
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="hidden sm:inline text-xs font-bold text-m3-onSurface">Data Kehadiran</span>
                 <UserCheck className="w-4 h-4 text-m3-secondary shrink-0" />
               </div>
-              <span className="text-[11px] text-m3-onSurfaceVariant mt-1 block truncate">
-                Absensi guru &amp; santri
-              </span>
+              <div className="pt-1 sm:pt-0">
+                <span className="sm:hidden text-[11px] font-bold text-m3-onSurface block leading-tight truncate">
+                  Kehadiran
+                </span>
+                <span className="hidden sm:block text-[11px] text-m3-onSurfaceVariant mt-1 truncate">
+                  Absensi guru &amp; santri
+                </span>
+              </div>
             </Link>
           </div>
         </section>
@@ -628,7 +643,7 @@ export default function AkademikDashboard() {
         {/* Group 2: Materi, Evaluasi & Nilai */}
         <section
           aria-label="Alur materi, evaluasi, dan nilai"
-          className="lg:col-span-5 bg-m3-surfaceLow rounded-2xl p-3.5 sm:p-4 border border-m3-outline space-y-2.5"
+          className="lg:col-span-5 bg-m3-surfaceLow rounded-2xl p-2.5 sm:p-4 border border-m3-outline space-y-2 sm:space-y-2.5"
         >
           <div className="flex items-center justify-between gap-2 px-1">
             <h2 className="text-[11px] font-bold uppercase tracking-wider text-m3-onSurfaceVariant">
@@ -639,31 +654,41 @@ export default function AkademikDashboard() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
             <Link
               href="/dashboard/admin/bank-materi"
-              className="min-h-[68px] p-3.5 rounded-xl bg-m3-surface hover:bg-m3-surfaceLow border border-m3-outline shadow-m3-1 transition flex flex-col justify-between group"
+              className="min-h-[62px] sm:min-h-[68px] p-2.5 sm:p-3.5 rounded-xl bg-m3-surface hover:bg-m3-surfaceLow border border-m3-outline shadow-m3-1 transition flex flex-col justify-between group"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-m3-onSurface">Bank Materi</span>
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="hidden sm:inline text-xs font-bold text-m3-onSurface">Bank Materi</span>
                 <Library className="w-4 h-4 text-m3-secondary shrink-0" />
               </div>
-              <span className="text-[11px] text-m3-onSurfaceVariant mt-1 block truncate">
-                Kitab &amp; modul ajar
-              </span>
+              <div className="pt-1 sm:pt-0">
+                <span className="sm:hidden text-xs font-bold text-m3-onSurface block leading-tight truncate">
+                  Bank Materi
+                </span>
+                <span className="text-[10px] sm:text-[11px] text-m3-onSurfaceVariant mt-0.5 sm:mt-1 block truncate">
+                  Kitab &amp; modul ajar
+                </span>
+              </div>
             </Link>
 
             <Link
               href="/dashboard/guru/nilai-mapel"
-              className="min-h-[68px] p-3.5 rounded-xl bg-m3-surface hover:bg-m3-surfaceLow border border-m3-outline shadow-m3-1 transition flex flex-col justify-between group"
+              className="min-h-[62px] sm:min-h-[68px] p-2.5 sm:p-3.5 rounded-xl bg-m3-surface hover:bg-m3-surfaceLow border border-m3-outline shadow-m3-1 transition flex flex-col justify-between group"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-m3-onSurface">Input Nilai Mapel SMA</span>
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="hidden sm:inline text-xs font-bold text-m3-onSurface">Input Nilai Mapel SMA</span>
                 <ClipboardCheck className="w-4 h-4 text-m3-primary shrink-0" />
               </div>
-              <span className="text-[11px] text-m3-onSurfaceVariant mt-1 block truncate">
-                Rekap 40/30/20/10 ke Rapot
-              </span>
+              <div className="pt-1 sm:pt-0">
+                <span className="sm:hidden text-xs font-bold text-m3-onSurface block leading-tight truncate">
+                  Nilai Mapel SMA
+                </span>
+                <span className="text-[10px] sm:text-[11px] text-m3-onSurfaceVariant mt-0.5 sm:mt-1 block truncate">
+                  40 · 30 · 20 · 10 ke Rapot
+                </span>
+              </div>
             </Link>
           </div>
         </section>
