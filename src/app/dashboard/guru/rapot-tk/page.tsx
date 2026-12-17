@@ -193,6 +193,8 @@ export default function RapotTKPage() {
   const [isPrintOpen, setIsPrintOpen] = useState<boolean>(false);
   const [showPrintSettings, setShowPrintSettings] = useState<boolean>(false);
   const [printReport, setPrintReport] = useState<TKReport | null>(null);
+  const [savingPrintMeta, setSavingPrintMeta] = useState<boolean>(false);
+  const [printMetaDirty, setPrintMetaDirty] = useState<boolean>(false);
   const [showAttendanceInPrint, setShowAttendanceInPrint] = useState<boolean>(true);
   const [printSections, setPrintSections] = useState({
     cover: true,
@@ -224,13 +226,14 @@ export default function RapotTKPage() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         if (isKopModalOpen) return;
-        if (isPrintOpen) setIsPrintOpen(false);
+        if (isPrintOpen) void handleClosePrintModal();
         else if (isEditorOpen) setIsEditorOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isEditorOpen, isPrintOpen, isKopModalOpen]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isEditorOpen, isPrintOpen, isKopModalOpen, printMetaDirty, printReport]);
 
   // Load Students & Existing Reports
   const loadData = async () => {
@@ -293,7 +296,10 @@ export default function RapotTKPage() {
       if (reportRes.success && reportRes.data) {
         const map: Record<string, TKReport> = {};
         reportRes.data.forEach((rep) => {
-          map[rep.studentId] = rep;
+          const prev = map[rep.studentId];
+          if (!prev || (rep.updatedAt || 0) >= (prev.updatedAt || 0)) {
+            map[rep.studentId] = rep;
+          }
         });
         setReportsMap(map);
       }
@@ -763,16 +769,83 @@ export default function RapotTKPage() {
       ...report,
       reportDate: resolveTKReportDate(report.reportDate, kopSettings?.tk?.signatureDate),
     });
+    setPrintMetaDirty(false);
     setShowPrintSettings(false);
     setIsPrintOpen(true);
   };
 
-  const handleExecutePrint = () => {
+  const handleSavePrintReportMeta = async (silent = false) => {
+    if (!printReport || savingPrintMeta) return;
+    setSavingPrintMeta(true);
+    try {
+      const payload: TKReport = {
+        ...printReport,
+        academicYear: printReport.academicYear || academicYear,
+        semester: printReport.semester || semester,
+        teacherName: (printReport.teacherName || "").trim() || user?.name || "Ustadzah TK Sahil",
+        headmasterName: (printReport.headmasterName || "").trim() || "Catur Krissetiyana, S.Pd.",
+        updatedAt: Date.now(),
+      };
+      const res = await saveTKReportAction(payload);
+      if (!res.success) {
+        if (!silent) toast.error(res.error || "Gagal menyimpan pengaturan cetak rapot TK.");
+        return;
+      }
+      const savedDoc: TKReport = {
+        ...payload,
+        id: res.id || payload.id,
+      };
+      setPrintReport((prev) =>
+        prev && prev.studentId === savedDoc.studentId
+          ? { ...prev, id: savedDoc.id, updatedAt: savedDoc.updatedAt }
+          : prev
+      );
+      setReportsMap((prev) => ({
+        ...prev,
+        [savedDoc.studentId]: savedDoc,
+      }));
+      setPrintMetaDirty(false);
+      if (!silent) {
+        toast.success("Pengaturan cetak rapot TK berhasil disimpan ke Firebase.");
+      }
+    } catch (err: unknown) {
+      if (!silent) {
+        toast.error(err instanceof Error ? err.message : "Gagal menyimpan pengaturan cetak rapot TK.");
+      }
+    } finally {
+      setSavingPrintMeta(false);
+    }
+  };
+
+  const handleClosePrintModal = async () => {
+    if (printMetaDirty && printReport) {
+      await handleSavePrintReportMeta(true);
+    }
+    setIsPrintOpen(false);
+  };
+
+  // Auto-save TK print settings edits to Firebase after 900ms idle
+  useEffect(() => {
+    if (!isPrintOpen || !printReport || !printMetaDirty || savingPrintMeta) return;
+    const timer = setTimeout(() => {
+      void handleSavePrintReportMeta(true);
+    }, 900);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPrintOpen, printMetaDirty, savingPrintMeta, printReport?.teacherName, printReport?.headmasterName, printReport?.reportDate, printReport?.teacherNotes]);
+
+  const handleExecutePrint = async () => {
+    if (printMetaDirty && printReport) {
+      await handleSavePrintReportMeta(true);
+    }
     window.print();
   };
 
   const handleDirectDownloadTKPDF = async () => {
     if (!printReport) return;
+    if (printMetaDirty) {
+      await handleSavePrintReportMeta(true);
+    }
     const sectionIds = [
       printSections.cover ? "rapot-tk-sec-cover" : null,
       printSections.biodata ? "rapot-tk-sec-biodata" : null,
@@ -2535,7 +2608,7 @@ export default function RapotTKPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-print-tk-title"
-          onClick={() => setIsPrintOpen(false)}
+          onClick={() => void handleClosePrintModal()}
         >
           <div
             className="bg-m3-surface print:bg-white w-full h-[100dvh] sm:h-auto sm:max-w-4xl sm:max-h-[94dvh] print:h-auto print:max-h-none rounded-none sm:rounded-2xl border-0 sm:border border-m3-outline print:border-none shadow-m3-3 flex flex-col overflow-hidden print:block print:overflow-visible print:shadow-none"
@@ -2559,7 +2632,7 @@ export default function RapotTKPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setIsPrintOpen(false)}
+                  onClick={() => void handleClosePrintModal()}
                   aria-label="Tutup pratinjau cetak rapot TK"
                   className="sm:hidden min-w-[44px] min-h-[44px] p-2 rounded-xl text-m3-onSurfaceVariant hover:text-m3-onSurface hover:bg-m3-surface cursor-pointer flex items-center justify-center shrink-0"
                 >
@@ -2582,11 +2655,11 @@ export default function RapotTKPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={async () => {
                     const targetStudent = students.find((s) => s.id === printReport.studentId);
-                    setIsPrintOpen(false);
+                    await handleClosePrintModal();
                     if (targetStudent) {
-                      handleOpenEditor(targetStudent);
+                      await handleOpenEditor(targetStudent);
                     }
                   }}
                   className="min-h-[38px] sm:min-h-[40px] inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs font-semibold bg-m3-surface border border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow text-m3-onSurface rounded-xl whitespace-nowrap shrink-0 cursor-pointer"
@@ -2614,7 +2687,7 @@ export default function RapotTKPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={handleExecutePrint}
+                  onClick={() => void handleExecutePrint()}
                   className="min-h-[38px] sm:min-h-[40px] inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold bg-mti-navy hover:opacity-90 text-white rounded-xl whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -2623,7 +2696,7 @@ export default function RapotTKPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setIsPrintOpen(false)}
+                  onClick={() => void handleClosePrintModal()}
                   aria-label="Tutup pratinjau cetak rapot TK"
                   className="hidden sm:flex min-w-[40px] min-h-[40px] p-2 rounded-xl text-m3-onSurfaceVariant hover:text-m3-onSurface hover:bg-m3-surface cursor-pointer items-center justify-center shrink-0"
                 >
@@ -2643,9 +2716,10 @@ export default function RapotTKPage() {
                 <input
                   type="text"
                   value={printReport.teacherName || ""}
-                  onChange={(e) =>
-                    setPrintReport((prev) => (prev ? { ...prev, teacherName: e.target.value } : prev))
-                  }
+                  onChange={(e) => {
+                    setPrintReport((prev) => (prev ? { ...prev, teacherName: e.target.value } : prev));
+                    setPrintMetaDirty(true);
+                  }}
                   className="w-full min-h-[44px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
                 />
               </div>
@@ -2656,9 +2730,10 @@ export default function RapotTKPage() {
                 <input
                   type="text"
                   value={printReport.headmasterName || ""}
-                  onChange={(e) =>
-                    setPrintReport((prev) => (prev ? { ...prev, headmasterName: e.target.value } : prev))
-                  }
+                  onChange={(e) => {
+                    setPrintReport((prev) => (prev ? { ...prev, headmasterName: e.target.value } : prev));
+                    setPrintMetaDirty(true);
+                  }}
                   className="w-full min-h-[44px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
                 />
               </div>
@@ -2669,9 +2744,10 @@ export default function RapotTKPage() {
                 <input
                   type="date"
                   value={printReport.reportDate || getWIBDateString()}
-                  onChange={(e) =>
-                    setPrintReport((prev) => (prev ? { ...prev, reportDate: e.target.value } : prev))
-                  }
+                  onChange={(e) => {
+                    setPrintReport((prev) => (prev ? { ...prev, reportDate: e.target.value } : prev));
+                    setPrintMetaDirty(true);
+                  }}
                   className="w-full min-h-[44px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs tabular-nums"
                 />
               </div>
@@ -2682,11 +2758,40 @@ export default function RapotTKPage() {
                 <input
                   type="text"
                   value={printReport.teacherNotes || ""}
-                  onChange={(e) =>
-                    setPrintReport((prev) => (prev ? { ...prev, teacherNotes: e.target.value } : prev))
-                  }
+                  onChange={(e) => {
+                    setPrintReport((prev) => (prev ? { ...prev, teacherNotes: e.target.value } : prev));
+                    setPrintMetaDirty(true);
+                  }}
                   className="w-full min-h-[44px] px-2.5 py-1.5 rounded-lg border border-m3-outline bg-m3-surface text-m3-onSurface text-base sm:text-xs"
                 />
+              </div>
+
+              <div className="sm:col-span-3 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-m3-outline/60">
+                <span className={`text-xs font-medium ${printMetaDirty ? "text-m3-tertiary font-semibold" : "text-m3-onSurfaceVariant"}`}>
+                  {savingPrintMeta
+                    ? "Menyimpan otomatis ke database Firebase..."
+                    : printMetaDirty
+                      ? "Menunggu simpan otomatis ke Firebase..."
+                      : "Pengaturan cetak tersimpan di database Firebase."}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void handleSavePrintReportMeta(false)}
+                  disabled={savingPrintMeta}
+                  className="min-h-[40px] px-4 py-2 bg-mti-navy hover:opacity-95 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                >
+                  {savingPrintMeta ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Menyimpan...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-3.5 h-3.5" />
+                      <span>Simpan Pengaturan Cetak</span>
+                    </>
+                  )}
+                </button>
               </div>
 
               <div className="sm:col-span-3 space-y-2">

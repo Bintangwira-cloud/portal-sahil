@@ -27,23 +27,35 @@ export function RapotPrintIdentityEditor({
   onSaved,
 }: RapotPrintIdentityEditorProps) {
   const toast = useToast();
+  const [savedBaseline, setSavedBaseline] = useState({
+    studentId: student.studentId,
+    name: student.name,
+    nomorInduk: student.nomorInduk,
+    address: student.address,
+  });
   const [name, setName] = useState(student.name);
   const [nomorInduk, setNomorInduk] = useState(student.nomorInduk);
   const [address, setAddress] = useState(student.address);
   const [saving, setSaving] = useState(false);
 
+  // Sync baseline & fields only when switching to a different student (do not wipe edits echoed via onDraftChange)
   useEffect(() => {
+    setSavedBaseline({
+      studentId: student.studentId,
+      name: student.name,
+      nomorInduk: student.nomorInduk,
+      address: student.address,
+    });
     setName(student.name);
     setNomorInduk(student.nomorInduk);
     setAddress(student.address);
-  }, [student.studentId, student.name, student.nomorInduk, student.address]);
-
-  if (!isAdmin) return null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [student.studentId]);
 
   const isDirty =
-    name.trim() !== student.name.trim() ||
-    nomorInduk.trim() !== student.nomorInduk.trim() ||
-    address.trim() !== student.address.trim();
+    name.trim() !== savedBaseline.name.trim() ||
+    nomorInduk.trim() !== savedBaseline.nomorInduk.trim() ||
+    address.trim() !== savedBaseline.address.trim();
 
   const emitDraft = (nextName: string, nextNis: string, nextAddress: string) => {
     onDraftChange?.({
@@ -54,9 +66,9 @@ export function RapotPrintIdentityEditor({
     });
   };
 
-  const handleSave = async () => {
+  const handleSave = async (silent = false) => {
     if (name.trim().length < 2) {
-      toast.warning("Nama santri minimal 2 karakter.");
+      if (!silent) toast.warning("Nama santri minimal 2 karakter.");
       return;
     }
 
@@ -70,27 +82,54 @@ export function RapotPrintIdentityEditor({
       });
 
       if (!res.success || !res.data) {
-        toast.error(res.error || "Gagal menyimpan identitas santri.");
+        if (!silent) toast.error(res.error || "Gagal menyimpan identitas santri.");
         return;
       }
 
+      setSavedBaseline({
+        studentId: res.data.studentId,
+        name: res.data.name,
+        nomorInduk: res.data.nomorInduk,
+        address: res.data.address,
+      });
       onSaved(res.data);
-      toast.success(res.message || "Identitas santri berhasil disimpan.");
+      if (!silent) toast.success(res.message || "Identitas santri berhasil disimpan ke Firebase.");
     } finally {
       setSaving(false);
     }
   };
 
+  // Auto-save identity edits to Firebase after 900ms idle typing
+  useEffect(() => {
+    if (!isAdmin || !isDirty || saving || name.trim().length < 2) return;
+    const timer = setTimeout(() => {
+      void handleSave(true);
+    }, 900);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin, isDirty, saving, name, nomorInduk, address, student.studentId]);
+
+  if (!isAdmin) return null;
+
   return (
     <div className="col-span-full pt-3 mt-1 border-t border-m3-outline">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-        <span className="text-xs font-bold text-m3-onSurface flex items-center gap-1.5">
-          <UserCheck className="w-4 h-4 text-m3-tertiary" />
-          Identitas &amp; NIS Santri (Tersimpan ke Database Utama)
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-bold text-m3-onSurface flex items-center gap-1.5">
+            <UserCheck className="w-4 h-4 text-m3-tertiary" />
+            Identitas &amp; NIS Santri (Tersimpan ke Database Utama)
+          </span>
+          <span className="text-[11px] font-medium text-m3-onSurfaceVariant">
+            {saving
+              ? "• Menyimpan otomatis ke Firebase..."
+              : isDirty
+                ? "• Menunggu simpan otomatis..."
+                : "• Tersimpan di Firebase"}
+          </span>
+        </div>
         <button
           type="button"
-          onClick={handleSave}
+          onClick={() => void handleSave(false)}
           disabled={saving || !isDirty}
           className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-m3-tertiary hover:opacity-90 disabled:opacity-45 text-m3-onTertiary font-semibold text-xs transition cursor-pointer"
         >

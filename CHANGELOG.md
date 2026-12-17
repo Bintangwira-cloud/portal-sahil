@@ -7,6 +7,37 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [17 Desember 2026 - Rilis 53] Auto-Save Pengisian Rapot Semua Jenjang (TK, SD, SMA, & MTI) Langsung ke Firebase
+**Target Audiens**: Kepala Sekolah, Wali Kelas, Asatidzah, & Tim Admin (TK, SD, SMA, & MTI)  
+**Kategori**: Keamanan Data, Auto-Save Langsung ke Database Firebase, & Perbaikan Sinkronisasi Edit Manual
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Kepala Sekolah, Wali Kelas, Asatidzah, dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, seluruh sistem penyimpanan **Buku Rapot di semua jenjang (TK, SD, SMA, & MTI)** kini telah diperkuat dengan **Auto-Save Langsung ke Firebase** agar Bapak/Ibu Ustadz & Ustadzah bisa mencicil pengisian rapot dari jauh hari dengan tenang tanpa khawatir perubahan hilang besoknya:
+
+💾 *PENINGKATAN AUTO-SAVE & KEAMANAN DATA RAPOT SEMUA JENJANG* 💾
+1. **Rapot TK (`tk_reports`)**:
+   • Edit *Nama Ustadzah, Kepala Sekolah, Tanggal Rapot,* dan *Catatan Ustadzah* di panel **Atur Cetak** kini otomatis tersimpan ke Firebase + dilengkapi tombol **Simpan Pengaturan Cetak**.
+   • Penyimpanan menggunakan ID dokumen tetap per santri, tahun ajaran, dan semester (mencegah tertimpanya data antar tahun ajaran).
+2. **Rapot SD (`sd_reports`)**:
+   • Pengaturan *Tempat/Tanggal TTD, Wali Kelas, Kepala Sekolah, Catatan Wali Kelas,* serta centang *Tampilkan Rekap Kehadiran* kini otomatis tersimpan ke Firebase.
+3. **Rapot SMA & MTI (`diniyah_reports` + `subject_gradebooks`)**:
+   • Perubahan *Program, Semester, Kelas/Angkatan, Tahun Ajaran, TTD, Adab,* dan *Kedisiplinan* di panel **Atur Cetak** otomatis tersimpan ke Firebase.
+4. **Identitas & NIS Santri (Semua Jenjang)**:
+   • Memperbaiki bug di editor *Identitas & NIS* (yang sebelumnya membuat tombol Simpan terkunci saat mengetik) serta menambahkan auto-save langsung ke koleksi utama `users`.
+5. **Pengaman Otomatis Saat Menutup / Cetak / Unduh PDF**:
+   • Setiap perubahan yang baru diketik otomatis tersimpan dalam ~1 detik, dan jika jendela pratinjau langsung ditutup, dicetak, atau diunduh PDF, sistem tetap memastikan seluruh perubahan masuk ke Firebase terlebih dahulu.
+
+Silakan refresh halaman rapot (`Ctrl+F5` atau tarik ke bawah di HP) sebelum melanjutkan pengisian.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [17 Desember 2026 - Rilis 52] Standarisasi Program Rapot (SMA / MTI) & Tombol Simpan Pengaturan Cetak ke Firebase
 **Target Audiens**: Tim Admin, Wali Kelas, & Para Asatidzah Portal Belajar Sahil  
 **Kategori**: Penyempurnaan Pratinjau Cetak Rapot & Persistensi Database Firebase
@@ -2459,6 +2490,10 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-17]
 #### Ditambahkan & Diperbarui (Added & Updated)
+- **Persistensi & Auto-Save Menyeluruh pada Buku Rapot Seluruh Jenjang TK, SD, SMA, & MTI (`src/components/RapotPrintIdentityEditor.tsx`, `src/app/actions/tk-report-actions.ts`, `src/app/dashboard/guru/rapot-tk/page.tsx`, `src/app/dashboard/guru/rapot-sd/page.tsx`, `src/app/dashboard/admin/rapot/page.tsx`, `src/types/index.ts`, `src/lib/validations/rapot.ts`)**:
+  - Memperbaiki bug pada `RapotPrintIdentityEditor` di mana `onDraftChange` menimpa prop `student` sehingga `isDirty` selalu `false` dan tombol *Simpan Identitas* tidak aktif; menambahkan pembanding `savedBaseline` per `studentId` serta auto-save debounced 900ms ke Firebase `users`.
+  - Memperbaiki `saveTKReportAction` dan `getTKReportsByClassAction` agar selalu memakai ID dokumen deterministik `${studentId}_${academicYear}_sem${semester}`, selalu memanggil `revalidateTag("rapot-dataset")`, serta menduplikasi-aman berdasarkan `updatedAt` terbaru; menambahkan auto-save, tombol *Simpan Pengaturan Cetak*, dan flush-before-close/print/PDF di `guru/rapot-tk`.
+  - Menambahkan field `showAttendance?: boolean` pada `SDReportPrintMeta` (`src/types/index.ts`, `src/lib/validations/rapot.ts`) agar preferensi tampilan kehadiran di rapot SD tersimpan permanen di Firestore `sd_reports`, beserta auto-save 900ms, flush sebelum tutup/cetak/PDF/edit nilai, dan sinkronisasi state `selectedStudentReport` di `guru/rapot-sd` maupun `admin/rapot` (SMA & MTI).
 - **Standarisasi Program Rapot (`SMA` / `MTI`) & Tombol Simpan Pengaturan Cetak ke Firebase (`src/lib/utils/rapot.ts`, `src/lib/validations/rapot.ts`, `src/types/index.ts`, `src/app/actions/rapot-actions.ts`, `src/components/DiniyahReportEditorModal.tsx`, `src/app/dashboard/admin/rapot/page.tsx`, `src/app/dashboard/guru/rapot-sd/page.tsx`, Firestore `diniyah_reports`)**:
   - Menambahkan helper `resolveDiniyahProgramLabel` di `src/lib/utils/rapot.ts` agar rapot jenjang SMA otomatis memakai Program `SMA` dan MTI/Marwah memakai `MTI` (menggantikan label lama *Reguler* / *Non Reguler*), serta menyinkronkan seluruh 44 dokumen di koleksi Firestore `diniyah_reports` secara atomik (13 SMA diperbarui + 3 SMA sudah sesuai = 16 SMA; 28 MTI diperbarui).
   - Menambahkan skema Zod (`saveDiniyahPrintMetaSchema`, `saveSDPrintMetaSchema`) dan server actions non-destruktif (`saveDiniyahPrintMetaAction`, `saveSDPrintMetaAction`) untuk menyimpan `printMeta` langsung ke Firestore (`diniyah_reports` / `sd_reports`) sambil mempertahankan seluruh nilai mapel, hidden subjects, habituation, dan attendance override yang sudah tersimpan.

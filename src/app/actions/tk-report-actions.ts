@@ -173,9 +173,9 @@ export async function saveTKReportAction(rawInput: unknown): Promise<{ success: 
     const db = getServerDb();
     const now = Date.now();
 
-    // Deterministic or explicit ID
+    // Deterministic doc ID keyed by student + period so edits never overwrite another period
     const sanitizedYear = data.academicYear.replace(/[\/\\]/g, "-");
-    const docId = data.id || `${data.studentId}_${sanitizedYear}_sem${data.semester}`;
+    const docId = `${data.studentId}_${sanitizedYear}_sem${data.semester}`;
     const reportDocRef = doc(db, "tk_reports", docId);
 
     const existingSnap = await getDoc(reportDocRef);
@@ -211,8 +211,8 @@ export async function saveTKReportAction(rawInput: unknown): Promise<{ success: 
         },
         { merge: true }
       );
-      revalidateTag("rapot-dataset");
     }
+    revalidateTag("rapot-dataset");
 
     return {
       success: true,
@@ -320,7 +320,9 @@ export async function getTKReportsByClassAction(
     );
 
     const snap = await getDocs(q);
-    const reports: TKReport[] = snap.docs.map(d => ({ id: d.id, ...(d.data() as TKReport) }));
+    const reports: TKReport[] = snap.docs
+      .map(d => ({ id: d.id, ...(d.data() as TKReport) }))
+      .sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
 
     return { success: true, data: reports };
   } catch (error: any) {

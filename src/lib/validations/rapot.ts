@@ -23,6 +23,7 @@ export const sdReportPrintMetaSchema = z.object({
   waliKelasName: z.string().max(120).default(""),
   kepsekName: z.string().max(120).default(""),
   catatanWali: z.string().max(1500).default(""),
+  showAttendance: z.boolean().optional(),
 });
 
 export const sdHabituationItemSchema = z.object({

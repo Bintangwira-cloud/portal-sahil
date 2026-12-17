@@ -516,6 +516,7 @@ export interface SDReportPrintMeta {
   waliKelasName: string;
   kepsekName: string;
   catatanWali: string;
+  showAttendance?: boolean;
 }
 
 export interface SDHabituationItem {

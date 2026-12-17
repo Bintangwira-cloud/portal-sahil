@@ -191,8 +191,11 @@ export default function RapotSDPage() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         if (isKopModalOpen) return;
-        setIsPrintModalOpen(false);
-        setIsDetailModalOpen(false);
+        if (isPrintModalOpen) {
+          void handleClosePrintModal();
+        } else {
+          setIsDetailModalOpen(false);
+        }
       }
     };
     if (isPrintModalOpen || isDetailModalOpen) {
@@ -203,7 +206,8 @@ export default function RapotSDPage() {
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = "unset";
     };
-  }, [isPrintModalOpen, isDetailModalOpen, isKopModalOpen]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPrintModalOpen, isDetailModalOpen, isKopModalOpen, printMetaDirty, selectedStudentReport]);
 
   const fetchOverrides = async (year: string, sem: 1 | 2) => {
     try {
@@ -679,11 +683,24 @@ export default function RapotSDPage() {
         waliKelasName: defaultWali,
         kepsekName: defaultKepsek,
         catatanWali: item.override?.printMeta?.catatanWali || printCatatanWali,
+        ...(typeof item.override?.printMeta?.showAttendance === "boolean"
+          ? { showAttendance: item.override.printMeta.showAttendance }
+          : {}),
       },
       existingOverride: item.override || null,
     });
     setIsEditorModalOpen(true);
   };
+
+  // Sync selectedStudentReport when reportsData updates after editor saves
+  useEffect(() => {
+    if (!selectedStudentReport || printMetaDirty) return;
+    const latest = reportsData.find((r) => r.student.id === selectedStudentReport.student.id);
+    if (latest && latest !== selectedStudentReport) {
+      setSelectedStudentReport(latest);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reportsData]);
 
   // Open Print Modal
   const handleOpenPrint = (item: SDStudentReportSummary) => {
@@ -706,13 +723,14 @@ export default function RapotSDPage() {
       meta?.catatanWali ||
         "Alhamdulillah ananda menunjukkan semangat belajar dan adab yang baik di sekolah. Diharapkan terus istiqomah dalam muroja'ah tahfidz dan sholat berjamaah di rumah."
     );
+    setShowAttendanceInPrint(meta?.showAttendance !== false);
     setPrintMetaDirty(false);
     setShowPrintSettings(false);
     setIsPrintModalOpen(true);
   };
 
-  const handleSavePrintMeta = async () => {
-    if (!selectedStudentReport) return;
+  const handleSavePrintMeta = async (silent = false) => {
+    if (!selectedStudentReport || savingPrintMeta) return;
     setSavingPrintMeta(true);
     try {
       const res = await saveSDPrintMetaAction({
@@ -726,6 +744,7 @@ export default function RapotSDPage() {
           waliKelasName: printWaliKelasName.trim() || DEFAULT_SD_WALI_KELAS_NAME,
           kepsekName: printKepsekName.trim() || DEFAULT_SD_KEPSEK_NAME,
           catatanWali: printCatatanWali.trim(),
+          showAttendance: showAttendanceInPrint,
         },
         fallbackGrades: selectedStudentReport.grades.map((g) => ({
           subject: g.subject,
@@ -738,7 +757,7 @@ export default function RapotSDPage() {
       });
 
       if (!res.success || !res.data) {
-        toast.error(res.error || "Gagal menyimpan pengaturan cetak rapot SD.");
+        if (!silent) toast.error(res.error || "Gagal menyimpan pengaturan cetak rapot SD.");
         return;
       }
 
@@ -747,20 +766,57 @@ export default function RapotSDPage() {
         ...prev,
         [savedDoc.studentId]: savedDoc,
       }));
-      setPrintMetaDirty(false);
-      toast.success(res.message || "Pengaturan cetak rapot SD berhasil disimpan ke database.");
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Terjadi kesalahan jaringan saat menyimpan."
+      setSelectedStudentReport((prev) =>
+        prev && prev.student.id === savedDoc.studentId
+          ? { ...prev, override: savedDoc, hasManualOverride: true }
+          : prev
       );
+      setPrintMetaDirty(false);
+      if (!silent) toast.success(res.message || "Pengaturan cetak rapot SD berhasil disimpan ke database.");
+    } catch (err) {
+      if (!silent) {
+        toast.error(
+          err instanceof Error ? err.message : "Terjadi kesalahan jaringan saat menyimpan."
+        );
+      }
     } finally {
       setSavingPrintMeta(false);
     }
   };
 
+  const handleClosePrintModal = async () => {
+    if (printMetaDirty && selectedStudentReport) {
+      await handleSavePrintMeta(true);
+    }
+    setIsPrintModalOpen(false);
+  };
+
+  // Auto-save SD print settings edits to Firebase after 900ms idle
+  useEffect(() => {
+    if (!isPrintModalOpen || !selectedStudentReport || !printMetaDirty || savingPrintMeta) return;
+    const timer = setTimeout(() => {
+      void handleSavePrintMeta(true);
+    }, 900);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    isPrintModalOpen,
+    printMetaDirty,
+    savingPrintMeta,
+    selectedStudentReport?.student?.id,
+    printDatePlace,
+    printWaliKelasName,
+    printKepsekName,
+    printCatatanWali,
+    showAttendanceInPrint,
+  ]);
+
   // Direct PDF Download for SD Report (2 Pages A4)
   const handleDirectDownloadPDF = async () => {
     if (!selectedStudentReport) return;
+    if (printMetaDirty) {
+      await handleSavePrintMeta(true);
+    }
     setIsDownloadingPDF(true);
     try {
       const { jsPDF } = await import("jspdf");
@@ -1459,7 +1515,7 @@ export default function RapotSDPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-print-sd-title"
-          onClick={() => setIsPrintModalOpen(false)}
+          onClick={() => void handleClosePrintModal()}
         >
           <div
             className="bg-m3-surface print:bg-white w-full h-[100dvh] sm:h-auto sm:max-w-4xl sm:max-h-[96dvh] print:h-auto print:max-h-none rounded-none sm:rounded-2xl border-0 sm:border border-m3-outline print:border-none shadow-m3-3 print:shadow-none flex flex-col overflow-hidden print:block print:overflow-visible"
@@ -1483,7 +1539,7 @@ export default function RapotSDPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setIsPrintModalOpen(false)}
+                  onClick={() => void handleClosePrintModal()}
                   aria-label="Tutup pratinjau cetak rapor SD"
                   className="sm:hidden min-w-[44px] min-h-[44px] p-2 rounded-xl text-m3-onSurfaceVariant hover:text-m3-onSurface hover:bg-m3-surface flex items-center justify-center cursor-pointer shrink-0"
                 >
@@ -1505,9 +1561,10 @@ export default function RapotSDPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setIsPrintModalOpen(false);
-                    handleOpenEditor(selectedStudentReport);
+                  onClick={async () => {
+                    const target = selectedStudentReport;
+                    await handleClosePrintModal();
+                    handleOpenEditor(target);
                   }}
                   className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-m3-surface border border-m3-outline shadow-m3-1 hover:bg-m3-surfaceLow text-m3-onSurface rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                 >
@@ -1534,7 +1591,10 @@ export default function RapotSDPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => window.print()}
+                  onClick={async () => {
+                    if (printMetaDirty) await handleSavePrintMeta(true);
+                    window.print();
+                  }}
                   className="min-h-[38px] sm:min-h-[40px] px-3 sm:px-4 py-1.5 sm:py-2 bg-mti-navy hover:opacity-90 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1543,7 +1603,7 @@ export default function RapotSDPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setIsPrintModalOpen(false)}
+                  onClick={() => void handleClosePrintModal()}
                   aria-label="Tutup pratinjau cetak rapor SD"
                   className="hidden sm:flex min-w-[40px] min-h-[40px] p-2 rounded-xl text-m3-onSurfaceVariant hover:text-m3-onSurface hover:bg-m3-surface items-center justify-center cursor-pointer shrink-0"
                 >
@@ -1637,15 +1697,17 @@ export default function RapotSDPage() {
 
               <div className="sm:col-span-3 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-m3-outline/60">
                 <span className={`text-xs font-medium ${printMetaDirty ? "text-m3-tertiary font-semibold" : "text-m3-onSurfaceVariant"}`}>
-                  {printMetaDirty
-                    ? "Ada perubahan pengaturan cetak yang belum disimpan ke Firebase."
-                    : selectedStudentReport.hasManualOverride
-                      ? "Pengaturan cetak tersimpan di database Firebase."
-                      : "Klik Simpan agar perubahan TTD & catatan wali kelas tersimpan ke database."}
+                  {savingPrintMeta
+                    ? "Menyimpan otomatis ke Firebase..."
+                    : printMetaDirty
+                      ? "Menunggu simpan otomatis ke Firebase..."
+                      : selectedStudentReport.hasManualOverride
+                        ? "Pengaturan cetak tersimpan di database Firebase."
+                        : "Perubahan TTD, catatan & tampilan kehadiran otomatis tersimpan ke Firebase."}
                 </span>
                 <button
                   type="button"
-                  onClick={handleSavePrintMeta}
+                  onClick={() => void handleSavePrintMeta(false)}
                   disabled={savingPrintMeta}
                   className="min-h-[40px] px-4 py-2 bg-mti-navy hover:opacity-95 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
                 >
@@ -1716,7 +1778,10 @@ export default function RapotSDPage() {
                   <input
                     type="checkbox"
                     checked={showAttendanceInPrint}
-                    onChange={(e) => setShowAttendanceInPrint(e.target.checked)}
+                    onChange={(e) => {
+                      setShowAttendanceInPrint(e.target.checked);
+                      setPrintMetaDirty(true);
+                    }}
                     className="w-4 h-4 rounded border-m3-outline text-m3-secondary focus:ring-m3-secondary cursor-pointer"
                   />
                   <span>Tampilkan Rekap Kehadiran (Presensi) di Cetak/PDF</span>
