@@ -140,7 +140,30 @@ export async function saveSubjectGradebookAction(rawInput: unknown): Promise<{
       });
 
       const ujianAvg = calculateAverageExamScore(orderedNumericScores);
-      const tugasScore = clampScore(entry.tugasScore);
+
+      let normalizedTaskScores: Record<string, number | null> | undefined;
+      let tugasScore = clampScore(entry.tugasScore);
+
+      if (input.taskColumns && input.taskColumns.length > 0 && entry.taskScores) {
+        normalizedTaskScores = {};
+        const orderedTaskScores: number[] = [];
+
+        input.taskColumns.forEach((col) => {
+          const rawVal = entry.taskScores?.[col.id];
+          if (typeof rawVal === "number" && Number.isFinite(rawVal)) {
+            const clamped = clampScore(rawVal);
+            normalizedTaskScores![col.id] = clamped;
+            orderedTaskScores.push(clamped);
+          } else {
+            normalizedTaskScores![col.id] = null;
+          }
+        });
+
+        if (orderedTaskScores.length > 0) {
+          tugasScore = calculateAverageExamScore(orderedTaskScores);
+        }
+      }
+
       const kehadiranScore = clampScore(entry.kehadiranScore);
       const adabScore = clampScore(entry.adabScore);
       const finalScore = calculateSubjectGradebookFinalScore({
@@ -154,6 +177,7 @@ export async function saveSubjectGradebookAction(rawInput: unknown): Promise<{
         studentId: entry.studentId,
         studentName: entry.studentName,
         examScores: normalizedExamScores,
+        ...(normalizedTaskScores ? { taskScores: normalizedTaskScores } : {}),
         ujianAvg,
         tugasScore,
         kehadiranScore,
@@ -180,6 +204,16 @@ export async function saveSubjectGradebookAction(rawInput: unknown): Promise<{
         ...(col.assignmentId ? { assignmentId: col.assignmentId } : {}),
         ...(typeof col.isPortal === "boolean" ? { isPortal: col.isPortal } : {}),
       })),
+      ...(input.taskColumns
+        ? {
+            taskColumns: input.taskColumns.map((col) => ({
+              id: col.id,
+              label: col.label,
+              ...(col.assignmentId ? { assignmentId: col.assignmentId } : {}),
+              ...(typeof col.isPortal === "boolean" ? { isPortal: col.isPortal } : {}),
+            })),
+          }
+        : {}),
       entries: entriesMap,
       createdAt: existingGradebookSnap.exists()
         ? (existingGradebookSnap.data()?.createdAt || now)

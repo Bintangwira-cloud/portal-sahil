@@ -576,10 +576,13 @@ export interface SubjectGradebookExamColumn {
   isPortal?: boolean;
 }
 
+export type SubjectGradebookColumn = SubjectGradebookExamColumn;
+
 export interface SubjectGradebookStudentEntry {
   studentId: string;
   studentName: string;
   examScores: Record<string, number | null>;
+  taskScores?: Record<string, number | null>;
   ujianAvg: number;
   tugasScore: number;
   kehadiranScore: number;
@@ -597,6 +600,7 @@ export interface SubjectGradebookDoc {
   lessonName: string;
   bookName: string;
   examColumns: SubjectGradebookExamColumn[];
+  taskColumns?: SubjectGradebookExamColumn[];
   entries: Record<string, SubjectGradebookStudentEntry>;
   updatedAt: number;
   updatedBy: string;

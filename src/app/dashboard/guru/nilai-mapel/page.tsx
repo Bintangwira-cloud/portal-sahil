@@ -124,10 +124,12 @@ interface DraftRowState {
   studentId: string;
   studentName: string;
   examScores: Record<string, number | null>;
+  taskScores: Record<string, number | null>;
   tugasScore: number;
   kehadiranScore: number;
   adabScore: number;
   portalExamScores: Record<string, number | null>;
+  portalTaskScores: Record<string, number | null>;
   portalTugasAvg: number;
   portalTugasDone: number;
   portalTugasTotal: number;
@@ -139,6 +141,21 @@ interface DraftRowState {
     izin: number;
     alpa: number;
   };
+}
+
+function computeRowTugasAvg(
+  row: Pick<DraftRowState, "taskScores" | "tugasScore" | "portalTugasTotal">,
+  taskCols: SubjectGradebookExamColumn[]
+): number {
+  const values = taskCols.map((c) => row.taskScores[c.id] ?? null);
+  const valid = values.filter((v): v is number => typeof v === "number" && Number.isFinite(v));
+  if (valid.length > 0) {
+    return calculateAverageExamScore(valid);
+  }
+  if (taskCols.some((c) => c.isPortal) || row.portalTugasTotal > 0) {
+    return 0;
+  }
+  return clampScore(row.tugasScore);
 }
 
 function normalizeSmaClass(rawClass?: string, rawCategory?: string): SmaClassName | null {
@@ -178,6 +195,7 @@ export default function GuruInputNilaiMapelPage() {
   const [selectedCanonicalKey, setSelectedCanonicalKey] = useState<string>("");
 
   const [examColumns, setExamColumns] = useState<SubjectGradebookExamColumn[]>([]);
+  const [taskColumns, setTaskColumns] = useState<SubjectGradebookExamColumn[]>([]);
   const [rows, setRows] = useState<DraftRowState[]>([]);
   const [bulkAdabValue, setBulkAdabValue] = useState<string>("85");
   const [isDirty, setIsDirty] = useState(false);
@@ -597,7 +615,9 @@ export default function GuruInputNilaiMapelPage() {
       const portalExams = matchingAssignments
         .filter((a) => isUjianAssignment(a))
         .sort((a, b) => Number(a.timestamp || 0) - Number(b.timestamp || 0));
-      const portalTugas = matchingAssignments.filter((a) => !isUjianAssignment(a));
+      const portalTugas = matchingAssignments
+        .filter((a) => !isUjianAssignment(a))
+        .sort((a, b) => Number(a.timestamp || 0) - Number(b.timestamp || 0));
 
       const portalExamCols: SubjectGradebookExamColumn[] =
         portalExams.length > 0
@@ -614,6 +634,25 @@ export default function GuruInputNilaiMapelPage() {
               {
                 id: "manual_ujian_1",
                 label: "Ujian 1",
+                isPortal: false,
+              },
+            ];
+
+      const portalTaskCols: SubjectGradebookExamColumn[] =
+        portalTugas.length > 0
+          ? portalTugas.map((t, idx) => ({
+              id: `portal_tugas_${t.id || idx}`,
+              label:
+                portalTugas.length === 1
+                  ? "Tugas 1 (Portal)"
+                  : `Tugas ${idx + 1} (Portal)`,
+              assignmentId: t.id,
+              isPortal: true,
+            }))
+          : [
+              {
+                id: "manual_tugas_1",
+                label: "Tugas 1",
                 isPortal: false,
               },
             ];
@@ -679,6 +718,18 @@ export default function GuruInputNilaiMapelPage() {
           portalExamScores[col.id] = sc !== null ? clampScore(sc) : null;
         });
 
+        const portalTaskScores: Record<string, number | null> = {};
+        portalTaskCols.forEach((col, idx) => {
+          const assignment = portalTugas[idx];
+          if (!assignment) {
+            portalTaskScores[col.id] = null;
+            return;
+          }
+          const best = findBestStudentAnswer(stAnswers as never[], assignment as never);
+          const sc = extractAnswerScore(best);
+          portalTaskScores[col.id] = sc !== null ? clampScore(sc) : null;
+        });
+
         return {
           student: st,
           attSummary,
@@ -687,10 +738,11 @@ export default function GuruInputNilaiMapelPage() {
           tugasDone,
           tugasTotal: portalTugas.length,
           portalExamScores,
+          portalTaskScores,
         };
       });
 
-      return { portalExamCols, studentSnapshots };
+      return { portalExamCols, portalTaskCols, studentSnapshots };
     },
     [
       classAssignments,
@@ -719,19 +771,36 @@ export default function GuruInputNilaiMapelPage() {
     );
   }, [portalSnapshot, examColumns]);
 
+  const untrackedPortalTasks = useMemo(() => {
+    if (!portalSnapshot) return [] as SubjectGradebookExamColumn[];
+    const trackedAssignmentIds = new Set(
+      taskColumns
+        .filter((col) => col.isPortal && col.assignmentId)
+        .map((col) => col.assignmentId as string)
+    );
+    return portalSnapshot.portalTaskCols.filter(
+      (col) => Boolean(col.isPortal && col.assignmentId && !trackedAssignmentIds.has(col.assignmentId))
+    );
+  }, [portalSnapshot, taskColumns]);
+
   useEffect(() => {
     if (!selectedSubject || !portalSnapshot) {
       setExamColumns([]);
+      setTaskColumns([]);
       setRows([]);
       setIsDirty(false);
       return;
     }
 
-    const { portalExamCols, studentSnapshots } = portalSnapshot;
+    const { portalExamCols, portalTaskCols, studentSnapshots } = portalSnapshot;
     const saved = selectedSubject.savedDoc;
 
     const activeCols =
       saved && saved.examColumns.length > 0 ? saved.examColumns : portalExamCols;
+    const activeTaskCols =
+      saved && Array.isArray(saved.taskColumns) && saved.taskColumns.length > 0
+        ? saved.taskColumns
+        : portalTaskCols;
 
     const initialRows: DraftRowState[] = studentSnapshots.map((snap) => {
       const savedEntry = saved?.entries?.[snap.student.id];
@@ -745,14 +814,33 @@ export default function GuruInputNilaiMapelPage() {
         }
       });
 
+      const resolvedTaskScores: Record<string, number | null> = {};
+      activeTaskCols.forEach((col, idx) => {
+        if (savedEntry?.taskScores && col.id in savedEntry.taskScores) {
+          resolvedTaskScores[col.id] = savedEntry.taskScores[col.id];
+        } else if (
+          savedEntry &&
+          !savedEntry.taskScores &&
+          !col.isPortal &&
+          activeTaskCols.length === 1 &&
+          idx === 0
+        ) {
+          resolvedTaskScores[col.id] = savedEntry.tugasScore;
+        } else {
+          resolvedTaskScores[col.id] = snap.portalTaskScores[col.id] ?? null;
+        }
+      });
+
       return {
         studentId: snap.student.id,
         studentName: snap.student.name,
         examScores: resolvedExamScores,
+        taskScores: resolvedTaskScores,
         tugasScore: savedEntry ? savedEntry.tugasScore : snap.tugasAvg,
         kehadiranScore: savedEntry ? savedEntry.kehadiranScore : snap.attScore,
         adabScore: savedEntry ? savedEntry.adabScore : 85,
         portalExamScores: snap.portalExamScores,
+        portalTaskScores: snap.portalTaskScores,
         portalTugasAvg: snap.tugasAvg,
         portalTugasDone: snap.tugasDone,
         portalTugasTotal: snap.tugasTotal,
@@ -768,6 +856,7 @@ export default function GuruInputNilaiMapelPage() {
     });
 
     setExamColumns(activeCols);
+    setTaskColumns(activeTaskCols);
     setRows(initialRows);
     setIsDirty(false);
   }, [selectedSubject, portalSnapshot]);
@@ -789,11 +878,16 @@ export default function GuruInputNilaiMapelPage() {
   };
 
   const handleAddExamColumn = () => {
+    if (examColumns.length >= 12) {
+      toast?.error("Maksimal 12 kolom ujian.");
+      return;
+    }
     const nextNum = examColumns.length + 1;
+    const label = `Ujian ${nextNum}`;
     const newColId = `manual_ujian_${Date.now()}`;
     setExamColumns((prev) => [
       ...prev,
-      { id: newColId, label: `Ujian ${nextNum}`, isPortal: false },
+      { id: newColId, label, isPortal: false },
     ]);
     setRows((prev) =>
       prev.map((row) => ({
@@ -802,6 +896,7 @@ export default function GuruInputNilaiMapelPage() {
       }))
     );
     setIsDirty(true);
+    toast?.success(`Kolom ${label} ditambahkan.`);
   };
 
   const handleRenameExamColumn = (colId: string, label: string) => {
@@ -843,6 +938,67 @@ export default function GuruInputNilaiMapelPage() {
     setIsDirty(true);
   };
 
+  const handleAddTaskColumn = () => {
+    if (taskColumns.length >= 12) {
+      toast?.error("Maksimal 12 kolom tugas.");
+      return;
+    }
+    const nextNum = taskColumns.length + 1;
+    const label = `Tugas ${nextNum}`;
+    const newColId = `manual_tugas_${Date.now()}`;
+    setTaskColumns((prev) => [
+      ...prev,
+      { id: newColId, label, isPortal: false },
+    ]);
+    setRows((prev) =>
+      prev.map((row) => ({
+        ...row,
+        taskScores: { ...row.taskScores, [newColId]: null },
+      }))
+    );
+    setIsDirty(true);
+    toast?.success(`Kolom ${label} ditambahkan.`);
+  };
+
+  const handleRenameTaskColumn = (colId: string, label: string) => {
+    setTaskColumns((prev) =>
+      prev.map((col) => (col.id === colId ? { ...col, label } : col))
+    );
+    setIsDirty(true);
+  };
+
+  const handleRemoveTaskColumn = (colId: string) => {
+    if (taskColumns.length <= 1) {
+      toast?.error("Minimal harus ada 1 kolom tugas.");
+      return;
+    }
+    setTaskColumns((prev) => prev.filter((col) => col.id !== colId));
+    setRows((prev) =>
+      prev.map((row) => {
+        const nextScores = { ...row.taskScores };
+        delete nextScores[colId];
+        return { ...row, taskScores: nextScores };
+      })
+    );
+    setIsDirty(true);
+  };
+
+  const handleTaskScoreChange = (studentId: string, colId: string, rawVal: string) => {
+    const parsedVal: number | null =
+      rawVal.trim() === "" ? null : clampScore(Number(rawVal));
+    setRows((prev) =>
+      prev.map((row) =>
+        row.studentId === studentId
+          ? {
+              ...row,
+              taskScores: { ...row.taskScores, [colId]: parsedVal },
+            }
+          : row
+      )
+    );
+    setIsDirty(true);
+  };
+
   const handleComponentChange = (
     studentId: string,
     field: "tugasScore" | "kehadiranScore" | "adabScore",
@@ -866,33 +1022,48 @@ export default function GuruInputNilaiMapelPage() {
 
   const handlePullPortalValues = () => {
     if (!selectedSubject || !portalSnapshot) return;
-    const { portalExamCols, studentSnapshots } = portalSnapshot;
+    const { portalExamCols, portalTaskCols, studentSnapshots } = portalSnapshot;
     const snapMap = new Map(studentSnapshots.map((s) => [s.student.id, s]));
 
     // Preserve extra manual columns the teacher added, alongside fresh portal columns
-    const manualExtras = examColumns.filter((col) => !col.isPortal);
-    const mergedCols = [...portalExamCols.filter((c) => c.isPortal), ...manualExtras];
-    const finalCols = mergedCols.length > 0 ? mergedCols : portalExamCols;
+    const manualExamExtras = examColumns.filter((col) => !col.isPortal);
+    const mergedExamCols = [...portalExamCols.filter((c) => c.isPortal), ...manualExamExtras];
+    const finalExamCols = mergedExamCols.length > 0 ? mergedExamCols : portalExamCols;
 
-    setExamColumns(finalCols);
+    const manualTaskExtras = taskColumns.filter((col) => !col.isPortal);
+    const mergedTaskCols = [...portalTaskCols.filter((c) => c.isPortal), ...manualTaskExtras];
+    const finalTaskCols = mergedTaskCols.length > 0 ? mergedTaskCols : portalTaskCols;
+
+    setExamColumns(finalExamCols);
+    setTaskColumns(finalTaskCols);
     setRows((prev) =>
       prev.map((row) => {
         const snap = snapMap.get(row.studentId);
         if (!snap) return row;
         const nextExamScores: Record<string, number | null> = {};
-        finalCols.forEach((col) => {
+        finalExamCols.forEach((col) => {
           if (col.isPortal) {
             nextExamScores[col.id] = snap.portalExamScores[col.id] ?? null;
           } else {
             nextExamScores[col.id] = row.examScores[col.id] ?? null;
           }
         });
+        const nextTaskScores: Record<string, number | null> = {};
+        finalTaskCols.forEach((col) => {
+          if (col.isPortal) {
+            nextTaskScores[col.id] = snap.portalTaskScores[col.id] ?? null;
+          } else {
+            nextTaskScores[col.id] = row.taskScores[col.id] ?? null;
+          }
+        });
         return {
           ...row,
           examScores: nextExamScores,
+          taskScores: nextTaskScores,
           tugasScore: snap.tugasAvg,
           kehadiranScore: snap.attScore,
           portalExamScores: snap.portalExamScores,
+          portalTaskScores: snap.portalTaskScores,
           portalTugasAvg: snap.tugasAvg,
           portalTugasDone: snap.tugasDone,
           portalTugasTotal: snap.tugasTotal,
@@ -904,37 +1075,61 @@ export default function GuruInputNilaiMapelPage() {
     toast?.success("Nilai Ujian, Tugas Pekanan, dan Kehadiran ditarik ulang dari portal.");
   };
 
-  const handlePullNewPortalExams = () => {
-    if (!portalSnapshot || untrackedPortalExams.length === 0) return;
+  const handlePullNewPortalItems = () => {
+    if (!portalSnapshot || (untrackedPortalExams.length === 0 && untrackedPortalTasks.length === 0)) return;
     const snapMap = new Map(portalSnapshot.studentSnapshots.map((s) => [s.student.id, s]));
 
-    // Keep existing manual & tracked columns, remove placeholder empty manual column if still untouched
-    const hasOnlyPlaceholder =
+    // Keep existing manual & tracked columns, remove untouched empty placeholder manual columns
+    const hasOnlyExamPlaceholder =
+      untrackedPortalExams.length > 0 &&
       examColumns.length === 1 &&
       examColumns[0].id === "manual_ujian_1" &&
       rows.every((r) => r.examScores["manual_ujian_1"] === null || r.examScores["manual_ujian_1"] === undefined);
 
-    const baseCols = hasOnlyPlaceholder ? [] : examColumns;
-    const updatedCols = [...baseCols, ...untrackedPortalExams];
+    const hasOnlyTaskPlaceholder =
+      untrackedPortalTasks.length > 0 &&
+      taskColumns.length === 1 &&
+      taskColumns[0].id === "manual_tugas_1" &&
+      rows.every((r) => r.taskScores["manual_tugas_1"] === null || r.taskScores["manual_tugas_1"] === undefined);
 
-    setExamColumns(updatedCols);
+    const updatedExamCols = untrackedPortalExams.length > 0
+      ? [...(hasOnlyExamPlaceholder ? [] : examColumns), ...untrackedPortalExams]
+      : examColumns;
+
+    const updatedTaskCols = untrackedPortalTasks.length > 0
+      ? [...(hasOnlyTaskPlaceholder ? [] : taskColumns), ...untrackedPortalTasks]
+      : taskColumns;
+
+    setExamColumns(updatedExamCols);
+    setTaskColumns(updatedTaskCols);
     setRows((prev) =>
       prev.map((row) => {
         const snap = snapMap.get(row.studentId);
         if (!snap) return row;
-        const nextExamScores: Record<string, number | null> = hasOnlyPlaceholder ? {} : { ...row.examScores };
+
+        const nextExamScores: Record<string, number | null> = hasOnlyExamPlaceholder ? {} : { ...row.examScores };
         untrackedPortalExams.forEach((col) => {
           nextExamScores[col.id] = snap.portalExamScores[col.id] ?? null;
         });
+
+        const nextTaskScores: Record<string, number | null> = hasOnlyTaskPlaceholder ? {} : { ...row.taskScores };
+        untrackedPortalTasks.forEach((col) => {
+          nextTaskScores[col.id] = snap.portalTaskScores[col.id] ?? null;
+        });
+
         return {
           ...row,
           examScores: nextExamScores,
+          taskScores: nextTaskScores,
           portalExamScores: snap.portalExamScores,
+          portalTaskScores: snap.portalTaskScores,
         };
       })
     );
     setIsDirty(true);
-    toast?.success(`${untrackedPortalExams.length} ujian portal baru ditambahkan.`);
+    toast?.success(
+      `${untrackedPortalExams.length + untrackedPortalTasks.length} penilaian portal baru ditambahkan.`
+    );
   };
 
   const handleSave = async () => {
@@ -942,6 +1137,10 @@ export default function GuruInputNilaiMapelPage() {
     const cleanedCols = examColumns.map((col, idx) => ({
       ...col,
       label: col.label.trim() || `Ujian ${idx + 1}`,
+    }));
+    const cleanedTaskCols = taskColumns.map((col, idx) => ({
+      ...col,
+      label: col.label.trim() || `Tugas ${idx + 1}`,
     }));
 
     setSaving(true);
@@ -952,11 +1151,13 @@ export default function GuruInputNilaiMapelPage() {
         lessonName: selectedSubject.lessonName,
         bookName: selectedSubject.bookName || selectedSubject.lessonName,
         examColumns: cleanedCols,
+        taskColumns: cleanedTaskCols,
         entries: rows.map((row) => ({
           studentId: row.studentId,
           studentName: row.studentName,
           examScores: row.examScores,
-          tugasScore: clampScore(row.tugasScore),
+          taskScores: row.taskScores,
+          tugasScore: computeRowTugasAvg(row, cleanedTaskCols),
           kehadiranScore: clampScore(row.kehadiranScore),
           adabScore: clampScore(row.adabScore),
         })),
@@ -995,9 +1196,10 @@ export default function GuruInputNilaiMapelPage() {
     rows.forEach((row) => {
       const examList = examColumns.map((c) => row.examScores[c.id] ?? null);
       const ujianAvg = calculateAverageExamScore(examList);
+      const tugasAvg = computeRowTugasAvg(row, taskColumns);
       const finalScore = calculateSubjectGradebookFinalScore({
         ujianAvg,
-        tugasScore: row.tugasScore,
+        tugasScore: tugasAvg,
         kehadiranScore: row.kehadiranScore,
         adabScore: row.adabScore,
       });
@@ -1010,7 +1212,7 @@ export default function GuruInputNilaiMapelPage() {
       passedCount: passed,
       remedialCount: remedial,
     };
-  }, [rows, examColumns]);
+  }, [rows, examColumns, taskColumns]);
 
   if (!user) return null;
 
@@ -1263,21 +1465,25 @@ export default function GuruInputNilaiMapelPage() {
                 </div>
               )}
 
-              {/* New portal exams alert after gradebook save */}
-              {untrackedPortalExams.length > 0 && (
+              {/* New portal exams/tasks alert after gradebook save */}
+              {(untrackedPortalExams.length > 0 || untrackedPortalTasks.length > 0) && (
                 <div
                   role="status"
                   className="rounded-m3-md border border-m3-outline bg-m3-primaryContainer/40 text-m3-onPrimaryContainer px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
                 >
                   <span>
-                    Terdeteksi {untrackedPortalExams.length} ujian portal baru yang belum masuk tabel nilai ini.
+                    Terdeteksi{" "}
+                    {untrackedPortalExams.length > 0 ? `${untrackedPortalExams.length} ujian` : ""}
+                    {untrackedPortalExams.length > 0 && untrackedPortalTasks.length > 0 ? " dan " : ""}
+                    {untrackedPortalTasks.length > 0 ? `${untrackedPortalTasks.length} tugas` : ""}{" "}
+                    portal baru yang belum masuk tabel nilai ini.
                   </span>
                   <button
                     type="button"
-                    onClick={handlePullNewPortalExams}
+                    onClick={handlePullNewPortalItems}
                     className="min-h-[34px] px-3 py-1 rounded-m3-sm bg-mti-navy text-white font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
                   >
-                    Tarik Ujian Baru
+                    Tarik Data Baru
                   </button>
                 </div>
               )}
@@ -1293,6 +1499,15 @@ export default function GuruInputNilaiMapelPage() {
                   >
                     <Plus className="w-4 h-4" />
                     <span>Tambah Ujian</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAddTaskColumn}
+                    disabled={taskColumns.length >= 12}
+                    className="min-h-[40px] px-3 py-1.5 rounded-m3-md bg-m3-surfaceLow hover:bg-m3-outlineVariant text-m3-onSurface border border-m3-outline text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Tambah Tugas</span>
                   </button>
                   <button
                     type="button"
@@ -1367,12 +1582,65 @@ export default function GuruInputNilaiMapelPage() {
                             </div>
                           </th>
                         ))}
-                        <th className="p-2.5 font-semibold text-center w-24">
-                          <div>Rata² Ujian</div>
+                        <th className="p-2.5 font-semibold text-center w-28">
+                          <div className="inline-flex items-center justify-center gap-1">
+                            <span>Rata² Ujian</span>
+                            <button
+                              type="button"
+                              onClick={handleAddExamColumn}
+                              disabled={examColumns.length >= 12}
+                              title="Tambah kolom ujian"
+                              aria-label="Tambah kolom ujian"
+                              className="w-6 h-6 inline-flex items-center justify-center rounded-m3-sm border border-m3-outline bg-m3-surface hover:bg-m3-outlineVariant text-m3-onSurface cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                           <div className="text-[10px] font-normal">40%</div>
                         </th>
+                        {taskColumns.map((col, colIdx) => (
+                          <th key={col.id} className="p-2.5 font-semibold text-center min-w-[132px]">
+                            <div className="flex flex-col items-center gap-1">
+                              <div className="flex items-center gap-1 w-full">
+                                <input
+                                  type="text"
+                                  value={col.label}
+                                  aria-label={`Nama kolom tugas ${colIdx + 1}`}
+                                  onChange={(e) => handleRenameTaskColumn(col.id, e.target.value)}
+                                  className="w-full min-h-[32px] px-2 py-1 rounded-m3-sm border border-m3-outline bg-m3-surface text-xs font-semibold text-m3-onSurface text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                />
+                                {taskColumns.length > 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveTaskColumn(col.id)}
+                                    title="Hapus kolom tugas"
+                                    aria-label={`Hapus ${col.label}`}
+                                    className="w-7 h-7 inline-flex items-center justify-center rounded-m3-sm text-m3-onSurfaceVariant hover:text-m3-error hover:bg-m3-errorContainer cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                              </div>
+                              <span className="text-[10px] font-medium text-m3-onSurfaceVariant">
+                                {col.isPortal ? "Tugas Portal" : "Manual"}
+                              </span>
+                            </div>
+                          </th>
+                        ))}
                         <th className="p-2.5 font-semibold text-center w-28">
-                          <div>Tugas</div>
+                          <div className="inline-flex items-center justify-center gap-1">
+                            <span>Rata² Tugas</span>
+                            <button
+                              type="button"
+                              onClick={handleAddTaskColumn}
+                              disabled={taskColumns.length >= 12}
+                              title="Tambah kolom tugas"
+                              aria-label="Tambah kolom tugas"
+                              className="w-6 h-6 inline-flex items-center justify-center rounded-m3-sm border border-m3-outline bg-m3-surface hover:bg-m3-outlineVariant text-m3-onSurface cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                           <div className="text-[10px] font-normal">30%</div>
                         </th>
                         <th className="p-2.5 font-semibold text-center w-28">
@@ -1393,7 +1661,7 @@ export default function GuruInputNilaiMapelPage() {
                       {rows.length === 0 ? (
                         <tr>
                           <td
-                            colSpan={examColumns.length + 7}
+                            colSpan={examColumns.length + taskColumns.length + 7}
                             className="p-6 text-center text-sm text-m3-onSurfaceVariant"
                           >
                             Belum ada santri aktif pada {selectedClass}. Tambahkan data santri di menu Pengguna jika kelas ini seharusnya memiliki santri.
@@ -1404,9 +1672,10 @@ export default function GuruInputNilaiMapelPage() {
                           const ujianAvg = calculateAverageExamScore(
                             examColumns.map((col) => row.examScores[col.id] ?? null)
                           );
+                          const tugasAvg = computeRowTugasAvg(row, taskColumns);
                           const finalScore = calculateSubjectGradebookFinalScore({
                             ujianAvg,
-                            tugasScore: row.tugasScore,
+                            tugasScore: tugasAvg,
                             kehadiranScore: row.kehadiranScore,
                             adabScore: row.adabScore,
                           });
@@ -1448,24 +1717,34 @@ export default function GuruInputNilaiMapelPage() {
                               <td className="p-2.5 text-center font-bold text-m3-onSurface tabular-nums">
                                 {ujianAvg}
                               </td>
-                              <td className="p-2 text-center align-top">
-                                <input
-                                  type="number"
-                                  min={0}
-                                  max={100}
-                                  step="0.01"
-                                  value={row.tugasScore}
-                                  onChange={(e) =>
-                                    handleComponentChange(row.studentId, "tugasScore", e.target.value)
-                                  }
-                                  aria-label={`Tugas Pekanan - ${row.studentName}`}
-                                  className="w-20 min-h-[38px] px-2 py-1 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-center font-semibold text-m3-onSurface tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
-                                />
-                                <div className="text-[10px] text-m3-onSurfaceVariant mt-1 tabular-nums">
-                                  {row.portalTugasTotal > 0
-                                    ? `${row.portalTugasDone}/${row.portalTugasTotal} TAP (${row.portalTugasAvg})`
-                                    : "Tanpa TAP (100)"}
-                                </div>
+                              {taskColumns.map((col) => {
+                                const val = row.taskScores[col.id];
+                                const portalVal = row.portalTaskScores[col.id];
+                                return (
+                                  <td key={col.id} className="p-2 text-center align-top">
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      max={100}
+                                      step="0.01"
+                                      placeholder={!col.isPortal && row.portalTugasTotal === 0 ? "100" : "-"}
+                                      value={val === null || val === undefined ? "" : val}
+                                      onChange={(e) =>
+                                        handleTaskScoreChange(row.studentId, col.id, e.target.value)
+                                      }
+                                      aria-label={`${col.label} - ${row.studentName}`}
+                                      className="w-20 min-h-[38px] px-2 py-1 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-center font-semibold text-m3-onSurface tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                    />
+                                    {col.isPortal && (
+                                      <div className="text-[10px] text-m3-onSurfaceVariant mt-1 tabular-nums">
+                                        Portal: {portalVal !== null && portalVal !== undefined ? portalVal : "Kosong"}
+                                      </div>
+                                    )}
+                                  </td>
+                                );
+                              })}
+                              <td className="p-2.5 text-center font-bold text-m3-onSurface tabular-nums">
+                                {tugasAvg}
                               </td>
                               <td className="p-2 text-center align-top">
                                 <input
@@ -1530,9 +1809,10 @@ export default function GuruInputNilaiMapelPage() {
                     const ujianAvg = calculateAverageExamScore(
                       examColumns.map((col) => row.examScores[col.id] ?? null)
                     );
+                    const tugasAvg = computeRowTugasAvg(row, taskColumns);
                     const finalScore = calculateSubjectGradebookFinalScore({
                       ujianAvg,
-                      tugasScore: row.tugasScore,
+                      tugasScore: tugasAvg,
                       kehadiranScore: row.kehadiranScore,
                       adabScore: row.adabScore,
                     });
@@ -1549,7 +1829,7 @@ export default function GuruInputNilaiMapelPage() {
                               {idx + 1}. {row.studentName}
                             </h3>
                             <p className="text-xs text-m3-onSurfaceVariant tabular-nums">
-                              Rata² Ujian: {ujianAvg}
+                              Ujian {ujianAvg} · Tugas {tugasAvg}
                             </p>
                           </div>
                           <div
@@ -1564,78 +1844,136 @@ export default function GuruInputNilaiMapelPage() {
                           </div>
                         </div>
 
-                        {/* Multi-exam inputs */}
-                        <div className="grid grid-cols-2 gap-2">
-                          {examColumns.map((col, colIdx) => {
-                            const val = row.examScores[col.id];
-                            const portalVal = row.portalExamScores[col.id];
-                            return (
-                              <div
-                                key={col.id}
-                                className="p-2 rounded-m3-sm bg-m3-surface border border-m3-outline space-y-1 min-w-0"
-                              >
-                                <div className="flex items-center justify-between gap-1">
-                                  <span className="text-xs font-medium text-m3-onSurface truncate">
-                                    {col.label || `Ujian ${colIdx + 1}`}
-                                  </span>
-                                  {examColumns.length > 1 && (
-                                    <button
-                                      type="button"
-                                      onClick={() => handleRemoveExamColumn(col.id)}
-                                      aria-label={`Hapus ${col.label}`}
-                                      className="w-7 h-7 inline-flex items-center justify-center rounded-m3-sm text-m3-onSurfaceVariant hover:text-m3-error shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
-                                    >
-                                      <Trash2 className="w-3.5 h-3.5" />
-                                    </button>
+                        {/* Multi-exam section */}
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-m3-onSurface tabular-nums">
+                              Ujian (40%) · Rata² {ujianAvg}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={handleAddExamColumn}
+                              disabled={examColumns.length >= 12}
+                              className="min-h-[30px] px-2 py-1 rounded-m3-sm bg-m3-surface border border-m3-outline text-[11px] font-semibold text-m3-onSurface inline-flex items-center gap-1 cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                            >
+                              <Plus className="w-3 h-3" />
+                              <span>Ujian</span>
+                            </button>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            {examColumns.map((col, colIdx) => {
+                              const val = row.examScores[col.id];
+                              const portalVal = row.portalExamScores[col.id];
+                              return (
+                                <div
+                                  key={col.id}
+                                  className="p-2 rounded-m3-sm bg-m3-surface border border-m3-outline space-y-1 min-w-0"
+                                >
+                                  <div className="flex items-center justify-between gap-1">
+                                    <span className="text-xs font-medium text-m3-onSurface truncate">
+                                      {col.label || `Ujian ${colIdx + 1}`}
+                                    </span>
+                                    {examColumns.length > 1 && (
+                                      <button
+                                        type="button"
+                                        onClick={() => handleRemoveExamColumn(col.id)}
+                                        aria-label={`Hapus ${col.label}`}
+                                        className="w-7 h-7 inline-flex items-center justify-center rounded-m3-sm text-m3-onSurfaceVariant hover:text-m3-error shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    )}
+                                  </div>
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    max={100}
+                                    step="0.01"
+                                    placeholder="-"
+                                    value={val === null || val === undefined ? "" : val}
+                                    onChange={(e) =>
+                                      handleExamScoreChange(row.studentId, col.id, e.target.value)
+                                    }
+                                    aria-label={`${col.label} - ${row.studentName}`}
+                                    className="w-full min-h-[44px] px-2.5 py-1.5 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-base font-semibold text-m3-onSurface text-center tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                  />
+                                  {col.isPortal && (
+                                    <div className="text-[11px] text-m3-onSurfaceVariant tabular-nums">
+                                      Portal: {portalVal !== null && portalVal !== undefined ? portalVal : "Kosong"}
+                                    </div>
                                   )}
                                 </div>
-                                <input
-                                  type="number"
-                                  min={0}
-                                  max={100}
-                                  step="0.01"
-                                  placeholder="-"
-                                  value={val === null || val === undefined ? "" : val}
-                                  onChange={(e) =>
-                                    handleExamScoreChange(row.studentId, col.id, e.target.value)
-                                  }
-                                  aria-label={`${col.label} - ${row.studentName}`}
-                                  className="w-full min-h-[44px] px-2.5 py-1.5 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-base font-semibold text-m3-onSurface text-center tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
-                                />
-                                {col.isPortal && (
-                                  <div className="text-[11px] text-m3-onSurfaceVariant tabular-nums">
-                                    Portal: {portalVal !== null && portalVal !== undefined ? portalVal : "Kosong"}
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
+                              );
+                            })}
+                          </div>
                         </div>
 
-                        {/* Tugas, Hadir, Adab */}
-                        <div className="grid grid-cols-3 gap-2">
-                          <label className="p-2 rounded-m3-sm bg-m3-surface border border-m3-outline space-y-1 block min-w-0">
-                            <span className="block text-[11px] font-semibold text-m3-onSurface truncate">
-                              Tugas (30%)
+                        {/* Multi-task section */}
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-m3-onSurface tabular-nums">
+                              Tugas (30%) · Rata² {tugasAvg}
                             </span>
-                            <input
-                              type="number"
-                              min={0}
-                              max={100}
-                              step="0.01"
-                              value={row.tugasScore}
-                              onChange={(e) =>
-                                handleComponentChange(row.studentId, "tugasScore", e.target.value)
-                              }
-                              className="w-full min-h-[44px] px-2 py-1.5 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-base font-semibold text-m3-onSurface text-center tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
-                            />
-                            <span className="block text-[10px] text-m3-onSurfaceVariant tabular-nums truncate">
-                              {row.portalTugasTotal > 0
-                                ? `${row.portalTugasDone}/${row.portalTugasTotal} TAP`
-                                : "Tanpa TAP"}
-                            </span>
-                          </label>
+                            <button
+                              type="button"
+                              onClick={handleAddTaskColumn}
+                              disabled={taskColumns.length >= 12}
+                              className="min-h-[30px] px-2 py-1 rounded-m3-sm bg-m3-surface border border-m3-outline text-[11px] font-semibold text-m3-onSurface inline-flex items-center gap-1 cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                            >
+                              <Plus className="w-3 h-3" />
+                              <span>Tugas</span>
+                            </button>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            {taskColumns.map((col, colIdx) => {
+                              const val = row.taskScores[col.id];
+                              const portalVal = row.portalTaskScores[col.id];
+                              return (
+                                <div
+                                  key={col.id}
+                                  className="p-2 rounded-m3-sm bg-m3-surface border border-m3-outline space-y-1 min-w-0"
+                                >
+                                  <div className="flex items-center justify-between gap-1">
+                                    <span className="text-xs font-medium text-m3-onSurface truncate">
+                                      {col.label || `Tugas ${colIdx + 1}`}
+                                    </span>
+                                    {taskColumns.length > 1 && (
+                                      <button
+                                        type="button"
+                                        onClick={() => handleRemoveTaskColumn(col.id)}
+                                        aria-label={`Hapus ${col.label}`}
+                                        className="w-7 h-7 inline-flex items-center justify-center rounded-m3-sm text-m3-onSurfaceVariant hover:text-m3-error shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    )}
+                                  </div>
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    max={100}
+                                    step="0.01"
+                                    placeholder={!col.isPortal && row.portalTugasTotal === 0 ? "100" : "-"}
+                                    value={val === null || val === undefined ? "" : val}
+                                    onChange={(e) =>
+                                      handleTaskScoreChange(row.studentId, col.id, e.target.value)
+                                    }
+                                    aria-label={`${col.label} - ${row.studentName}`}
+                                    className="w-full min-h-[44px] px-2.5 py-1.5 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-base font-semibold text-m3-onSurface text-center tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                  />
+                                  {col.isPortal && (
+                                    <div className="text-[11px] text-m3-onSurfaceVariant tabular-nums">
+                                      Portal: {portalVal !== null && portalVal !== undefined ? portalVal : "Kosong"}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
 
+                        {/* Hadir & Adab */}
+                        <div className="grid grid-cols-2 gap-2">
                           <label className="p-2 rounded-m3-sm bg-m3-surface border border-m3-outline space-y-1 block min-w-0">
                             <span className="block text-[11px] font-semibold text-m3-onSurface truncate">
                               Hadir (20%)

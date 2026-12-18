@@ -14,6 +14,12 @@ export const subjectGradebookEntrySchema = z.object({
     z.string(),
     z.number().min(0, "Nilai ujian minimal 0").max(100, "Nilai ujian maksimal 100").nullable()
   ),
+  taskScores: z
+    .record(
+      z.string(),
+      z.number().min(0, "Nilai tugas minimal 0").max(100, "Nilai tugas maksimal 100").nullable()
+    )
+    .optional(),
   tugasScore: z.number().min(0, "Nilai tugas minimal 0").max(100, "Nilai tugas maksimal 100"),
   kehadiranScore: z.number().min(0, "Nilai kehadiran minimal 0").max(100, "Nilai kehadiran maksimal 100"),
   adabScore: z.number().min(0, "Nilai adab minimal 0").max(100, "Nilai adab maksimal 100"),
@@ -29,6 +35,11 @@ export const saveSubjectGradebookSchema = z.object({
     .array(subjectGradebookExamColumnSchema)
     .min(1, "Minimal 1 kolom ujian wajib tersedia")
     .max(12, "Maksimal 12 kolom ujian"),
+  taskColumns: z
+    .array(subjectGradebookExamColumnSchema)
+    .min(1, "Minimal 1 kolom tugas wajib tersedia")
+    .max(12, "Maksimal 12 kolom tugas")
+    .optional(),
   entries: z
     .array(subjectGradebookEntrySchema)
     .min(1, "Minimal 1 santri wajib dinilai")

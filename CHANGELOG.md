@@ -7,6 +7,32 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [18 Desember 2026 - Rilis 54] Multi-Kolom Tugas & Tombol Tambah Ujian/Tugas Langsung di Kolom Penilaian Mapel SMA
+**Target Audiens**: Para Asatidzah Pengampu Mapel SMA & Tim Admin Portal Belajar Sahil  
+**Kategori**: Penyempurnaan Input Nilai Mapel SMA (Multi-Kolom Ujian & Tugas)
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Para Asatidzah pengampu mata pelajaran SMA dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, halaman **Input Nilai Mapel SMA** kini sudah dilengkapi fitur tambah kolom **Tugas** (selain kolom **Ujian**) beserta pintasan tambah langsung di kolom penilaian:
+
+➕ *YANG BARU DI INPUT NILAI MAPEL SMA* ➕
+1. **Multi-Kolom Tugas (Bobot 30%)**:
+   • Sebelumnya hanya kolom Ujian yang bisa ditambah/dikurangi, sedangkan nilai Tugas masih satu kotak tunggal.
+   • Kini Asatidzah dapat menambah, mengganti nama label, maupun menghapus kolom **Tugas** (hingga 12 kolom tugas) layaknya kolom Ujian — sistem otomatis menghitung **Rata² Tugas** dan menyinkronkannya ke Buku Rapot SMA.
+2. **Tombol Tambah Langsung di Kolom Penilaian**:
+   • Di samping tombol **+ Tambah Ujian** dan **+ Tambah Tugas** pada toolbar atas, kini tersedia tombol **`+`** langsung di header kolom **Rata² Ujian** dan **Rata² Tugas** (tampilan laptop), serta tombol **`+ Ujian`** dan **`+ Tugas`** langsung di setiap bagian kartu santri (tampilan HP).
+   • Setiap penambahan kolom langsung menampilkan notifikasi konfirmasi dan terdeteksi otomatis bila ada tugas atau ujian portal baru.
+
+Silakan refresh halaman Input Nilai Mapel SMA (`Ctrl+F5` atau tarik ke bawah di HP) untuk mencobanya.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [17 Desember 2026 - Rilis 53] Auto-Save Pengisian Rapot Semua Jenjang (TK, SD, SMA, & MTI) Langsung ke Firebase
 **Target Audiens**: Kepala Sekolah, Wali Kelas, Asatidzah, & Tim Admin (TK, SD, SMA, & MTI)  
 **Kategori**: Keamanan Data, Auto-Save Langsung ke Database Firebase, & Perbaikan Sinkronisasi Edit Manual
@@ -2487,6 +2513,13 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 ---
 
 ## 🛠️ RIWAYAT LOG TEKNIS PEMBARUAN (CHANGELOG)
+
+### [2026-12-18]
+#### Ditambahkan & Diperbarui (Added & Updated)
+- **Multi-Kolom Tugas & Tombol Tambah Ujian/Tugas Langsung di Kolom Penilaian Mapel SMA (`src/types/index.ts`, `src/lib/validations/subject-gradebook.ts`, `src/app/actions/subject-gradebook-actions.ts`, `src/app/dashboard/guru/nilai-mapel/page.tsx`)**:
+  - Memperluas tipe `SubjectGradebookStudentEntry` (`taskScores?: Record<string, number | null>`) dan `SubjectGradebookDoc` (`taskColumns?: SubjectGradebookExamColumn[]`), serta skema Zod `subjectGradebookEntrySchema` dan `saveSubjectGradebookSchema` agar mendukung 1 hingga 12 kolom penilaian Tugas per mata pelajaran secara paralel dengan kolom Ujian.
+  - Memperbarui `saveSubjectGradebookAction` agar memvalidasi, menormalisasi, menghitung ulang rata-rata `taskScores` secara otoritatif di server, menyimpan `taskColumns` serta `taskScores` ke `subject_gradebooks`, dan tetap menyinkronkan `tugasAvg` akhir ke `diniyah_reports`.
+  - Menambahkan state & handler multi-kolom Tugas (`handleAddTaskColumn`, `handleRenameTaskColumn`, `handleRemoveTaskColumn`, `handleTaskScoreChange`, `computeRowTugasAvg`, dan deteksi `untrackedPortalTasks`) di `/dashboard/guru/nilai-mapel`, beserta tombol **`+ Tambah Tugas`** di toolbar, tombol **`+`** langsung di header kolom `Rata² Ujian` & `Rata² Tugas` pada tabel desktop, tombol **`+ Ujian`** & **`+ Tugas`** pada kartu mobile, dan umpan balik toast saat kolom ditambahkan.
 
 ### [2026-12-17]
 #### Ditambahkan & Diperbarui (Added & Updated)
