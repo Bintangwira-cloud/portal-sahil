@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -177,6 +177,32 @@ function buildStudentMatchKeys(st: StudentRecord): Set<string> {
 export default function GuruInputNilaiMapelPage() {
   const { user } = useAuth();
   const toast = useToast();
+  const toastRef = useRef(toast);
+  useEffect(() => {
+    toastRef.current = toast;
+  }, [toast]);
+
+  const [recentlyAddedColId, setRecentlyAddedColId] = useState<string | null>(null);
+  const columnHeaderInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+
+  useEffect(() => {
+    if (!recentlyAddedColId) return;
+    const rafId = window.requestAnimationFrame(() => {
+      const el = columnHeaderInputRefs.current[recentlyAddedColId];
+      if (el && el.offsetParent !== null) {
+        el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        el.focus({ preventScroll: true });
+        el.select();
+      }
+    });
+    const timerId = window.setTimeout(() => {
+      setRecentlyAddedColId(null);
+    }, 1800);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
+    };
+  }, [recentlyAddedColId]);
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -220,7 +246,7 @@ export default function GuruInputNilaiMapelPage() {
         if (!datasetRes.success || !datasetRes.data) {
           const msg = datasetRes.error || "Gagal memuat data akademik portal.";
           setLoadError(msg);
-          toast?.error(msg);
+          toastRef.current?.error(msg);
           return;
         }
 
@@ -236,19 +262,19 @@ export default function GuruInputNilaiMapelPage() {
         if (gradebooksRes.success && gradebooksRes.data) {
           setSavedGradebooks(gradebooksRes.data);
         } else if (!gradebooksRes.success && gradebooksRes.error) {
-          toast?.error(gradebooksRes.error);
+          toastRef.current?.error(gradebooksRes.error);
         }
       } catch (err) {
         console.error("Load subject gradebook error:", err);
         const msg = "Terjadi kesalahan saat memuat data nilai mapel. Klik Segarkan untuk mencoba lagi.";
         setLoadError(msg);
-        toast?.error(msg);
+        toastRef.current?.error(msg);
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [toast]
+    []
   );
 
   useEffect(() => {
@@ -896,6 +922,7 @@ export default function GuruInputNilaiMapelPage() {
       }))
     );
     setIsDirty(true);
+    setRecentlyAddedColId(newColId);
     toast?.success(`Kolom ${label} ditambahkan.`);
   };
 
@@ -957,6 +984,7 @@ export default function GuruInputNilaiMapelPage() {
       }))
     );
     setIsDirty(true);
+    setRecentlyAddedColId(newColId);
     toast?.success(`Kolom ${label} ditambahkan.`);
   };
 
@@ -1558,11 +1586,18 @@ export default function GuruInputNilaiMapelPage() {
                             <div className="flex flex-col items-center gap-1">
                               <div className="flex items-center gap-1 w-full">
                                 <input
+                                  ref={(el) => {
+                                    columnHeaderInputRefs.current[col.id] = el;
+                                  }}
                                   type="text"
                                   value={col.label}
                                   aria-label={`Nama kolom ujian ${colIdx + 1}`}
                                   onChange={(e) => handleRenameExamColumn(col.id, e.target.value)}
-                                  className="w-full min-h-[32px] px-2 py-1 rounded-m3-sm border border-m3-outline bg-m3-surface text-xs font-semibold text-m3-onSurface text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                  className={`w-full min-h-[32px] px-2 py-1 rounded-m3-sm border border-m3-outline text-xs font-semibold text-m3-onSurface text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy ${
+                                    recentlyAddedColId === col.id
+                                      ? "ring-2 ring-mti-navy bg-m3-primaryContainer/30"
+                                      : "bg-m3-surface"
+                                  }`}
                                 />
                                 {examColumns.length > 1 && (
                                   <button
@@ -1603,11 +1638,18 @@ export default function GuruInputNilaiMapelPage() {
                             <div className="flex flex-col items-center gap-1">
                               <div className="flex items-center gap-1 w-full">
                                 <input
+                                  ref={(el) => {
+                                    columnHeaderInputRefs.current[col.id] = el;
+                                  }}
                                   type="text"
                                   value={col.label}
                                   aria-label={`Nama kolom tugas ${colIdx + 1}`}
                                   onChange={(e) => handleRenameTaskColumn(col.id, e.target.value)}
-                                  className="w-full min-h-[32px] px-2 py-1 rounded-m3-sm border border-m3-outline bg-m3-surface text-xs font-semibold text-m3-onSurface text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                  className={`w-full min-h-[32px] px-2 py-1 rounded-m3-sm border border-m3-outline text-xs font-semibold text-m3-onSurface text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy ${
+                                    recentlyAddedColId === col.id
+                                      ? "ring-2 ring-mti-navy bg-m3-primaryContainer/30"
+                                      : "bg-m3-surface"
+                                  }`}
                                 />
                                 {taskColumns.length > 1 && (
                                   <button
@@ -1867,7 +1909,11 @@ export default function GuruInputNilaiMapelPage() {
                               return (
                                 <div
                                   key={col.id}
-                                  className="p-2 rounded-m3-sm bg-m3-surface border border-m3-outline space-y-1 min-w-0"
+                                  className={`p-2 rounded-m3-sm border border-m3-outline space-y-1 min-w-0 ${
+                                    recentlyAddedColId === col.id
+                                      ? "ring-2 ring-mti-navy bg-m3-primaryContainer/30"
+                                      : "bg-m3-surface"
+                                  }`}
                                 >
                                   <div className="flex items-center justify-between gap-1">
                                     <span className="text-xs font-medium text-m3-onSurface truncate">
@@ -1931,7 +1977,11 @@ export default function GuruInputNilaiMapelPage() {
                               return (
                                 <div
                                   key={col.id}
-                                  className="p-2 rounded-m3-sm bg-m3-surface border border-m3-outline space-y-1 min-w-0"
+                                  className={`p-2 rounded-m3-sm border border-m3-outline space-y-1 min-w-0 ${
+                                    recentlyAddedColId === col.id
+                                      ? "ring-2 ring-mti-navy bg-m3-primaryContainer/30"
+                                      : "bg-m3-surface"
+                                  }`}
                                 >
                                   <div className="flex items-center justify-between gap-1">
                                     <span className="text-xs font-medium text-m3-onSurface truncate">

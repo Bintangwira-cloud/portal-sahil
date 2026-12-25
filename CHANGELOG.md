@@ -7,6 +7,31 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [25 Desember 2026 - Rilis 55] Perbaikan Bug Refresh & Hilangnya Kolom Baru di Input Nilai Mapel SMA
+**Target Audiens**: Para Asatidzah Pengampu Mapel SMA & Tim Admin Portal Belajar Sahil  
+**Kategori**: Perbaikan Bug Kritis (Reload Otomatis Saat Tambah Tugas/Ujian)
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Para Asatidzah pengampu mata pelajaran SMA dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, kendala pada halaman **Input Nilai Mapel SMA** di mana layar berkedip/refresh dan kolom baru hilang saat menekan tombol **+ Tambah Tugas** atau **+ Tambah Ujian** kini telah diperbaiki sepenuhnya:
+
+🔧 *YANG DIPERBAIKI* 🔧
+1. **Tidak Lagi Refresh Saat Tambah Kolom atau Terapkan Nilai**:
+   • Memperbaiki pemicu reload otomatis dari sistem notifikasi (*toast*) yang sebelumnya memuat ulang halaman dan menghapus perubahan belum tersimpan setiap kali tombol **Tambah Tugas**, **Tambah Ujian**, **Terapkan Adab**, atau **Tarik Ulang Portal** ditekan.
+2. **Sorotan & Fokus Otomatis ke Kolom Baru**:
+   • Setelah menambah kolom **Tugas** atau **Ujian**, tampilan tabel di laptop otomatis bergeser ke kolom baru dan menyorot nama kolom agar langsung bisa diberi judul tanpa harus mencari ke kanan.
+   • Di tampilan HP, kartu kolom baru juga diberi sorotan sementara agar langsung terlihat jelas.
+
+Silakan refresh halaman Input Nilai Mapel SMA (`Ctrl+F5` atau tarik ke bawah di HP) lalu coba kembali.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [18 Desember 2026 - Rilis 54] Multi-Kolom Tugas & Tombol Tambah Ujian/Tugas Langsung di Kolom Penilaian Mapel SMA
 **Target Audiens**: Para Asatidzah Pengampu Mapel SMA & Tim Admin Portal Belajar Sahil  
 **Kategori**: Penyempurnaan Input Nilai Mapel SMA (Multi-Kolom Ujian & Tugas)
@@ -2513,6 +2538,13 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 ---
 
 ## 🛠️ RIWAYAT LOG TEKNIS PEMBARUAN (CHANGELOG)
+
+### [2026-12-25]
+#### Diperbaiki (Fixed)
+- **Bug Refresh & Hilangnya Kolom Baru pada Input Nilai Mapel SMA (`src/context/ToastContext.tsx`, `src/app/dashboard/guru/nilai-mapel/page.tsx`)**:
+  - Mememoisasi objek `contextValue` pada `ToastContext.Provider` menggunakan `useMemo` agar kemunculan/hilangnya notifikasi *toast* tidak lagi menghasilkan referensi konteks baru yang memicu ulang efek pemuatan data di konsumen `useToast` (termasuk `/dashboard/guru/nilai-mapel` dan `/dashboard/admin/notifikasi`).
+  - Memisahkan dependensi `loadAllData` di `src/app/dashboard/guru/nilai-mapel/page.tsx` dari `toast` menggunakan `toastRef` sehingga pemanggilan toast saat menekan **Tambah Tugas**, **Tambah Ujian**, **Terapkan Adab**, atau **Tarik Ulang Portal** tidak pernah lagi memicu `loadAllData(false)` maupun mereset perubahan belum tersimpan.
+  - Menambahkan state `recentlyAddedColId` dan `columnHeaderInputRefs` agar kolom Tugas/Ujian yang baru ditambahkan otomatis di-*scroll*, di-*focus*, di-*select* pada tabel desktop serta diberi sorotan visual sementara di desktop maupun kartu mobile.
 
 ### [2026-12-18]
 #### Ditambahkan & Diperbarui (Added & Updated)
