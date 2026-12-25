@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -24,9 +25,15 @@ import { useToast } from "@/context/ToastContext";
 import { PageHeader } from "@/components/ui";
 import { getCachedRapotDatasetAction } from "@/app/actions/cached-data-actions";
 import {
-  getSmaSubjectGradebooksAction,
+  getDiniyahSubjectGradebooksAction,
   saveSubjectGradebookAction,
 } from "@/app/actions/subject-gradebook-actions";
+import {
+  GRADEBOOK_MTI_CLASSES,
+  GRADEBOOK_SMA_CLASSES,
+  GRADEBOOK_SUPPORTED_CLASSES,
+  GradebookClassName,
+} from "@/lib/validations/subject-gradebook";
 import {
   Assignment,
   SubjectGradebookDoc,
@@ -51,6 +58,7 @@ import {
   findBestStudentAnswer,
   getDiniyahCanonicalSubjectKey,
   isNonLessonScheduleSlot,
+  isMtiReportStudent,
   isSmaStudent,
   isTahfidzOrMutunSubject,
   isUjianAssignment,
@@ -58,9 +66,27 @@ import {
   ScheduleDocLike,
 } from "@/lib/utils/rapot";
 
-type SmaClassName = "SMA Kelas 1" | "SMA Kelas 2" | "SMA Kelas 3";
+type GradebookLevel = "SMA" | "MTI";
 
-const SMA_CLASSES: SmaClassName[] = ["SMA Kelas 1", "SMA Kelas 2", "SMA Kelas 3"];
+const SUPPORTED_CLASS_SET = new Set<string>(GRADEBOOK_SUPPORTED_CLASSES);
+
+function createEmptyClassRecord<T>(factory: () => T): Record<GradebookClassName, T> {
+  const rec = {} as Record<GradebookClassName, T>;
+  GRADEBOOK_SUPPORTED_CLASSES.forEach((cls) => {
+    rec[cls] = factory();
+  });
+  return rec;
+}
+
+function getLevelForClass(cls: GradebookClassName): GradebookLevel {
+  return isMtiReportStudent({ className: cls }) ? "MTI" : "SMA";
+}
+
+function getCategoryForClass(cls: GradebookClassName): "SMA" | "MTI" | "Marwah" {
+  if (cls.startsWith("Marwah")) return "Marwah";
+  if (cls.startsWith("MTI")) return "MTI";
+  return "SMA";
+}
 
 interface StudentRecord {
   id: string;
@@ -162,10 +188,13 @@ function computeRowTugasAvg(
   return clampScore(row.tugasScore);
 }
 
-function normalizeSmaClass(rawClass?: string, rawCategory?: string): SmaClassName | null {
+function normalizeGradebookClass(
+  rawClass?: string,
+  rawCategory?: string
+): GradebookClassName | null {
   const normalized = normalizeClassName(rawClass || "", rawCategory);
-  if (normalized === "SMA Kelas 1" || normalized === "SMA Kelas 2" || normalized === "SMA Kelas 3") {
-    return normalized;
+  if (SUPPORTED_CLASS_SET.has(normalized)) {
+    return normalized as GradebookClassName;
   }
   return null;
 }
@@ -178,9 +207,12 @@ function buildStudentMatchKeys(st: StudentRecord): Set<string> {
   return keys;
 }
 
-export default function GuruInputNilaiMapelPage() {
+function GuruInputNilaiMapelContent() {
   const { user } = useAuth();
   const toast = useToast();
+  const searchParams = useSearchParams();
+  const requestedLevelParam = (searchParams.get("jenjang") || "").toLowerCase();
+  const initialLevel: GradebookLevel = requestedLevelParam === "mti" ? "MTI" : "SMA";
   const toastRef = useRef(toast);
   useEffect(() => {
     toastRef.current = toast;
@@ -226,10 +258,21 @@ export default function GuruInputNilaiMapelPage() {
   const [schedules, setSchedules] = useState<ScheduleDocLike[]>([]);
   const [savedGradebooks, setSavedGradebooks] = useState<SubjectGradebookDoc[]>([]);
 
-  const [selectedClass, setSelectedClass] = useState<SmaClassName>("SMA Kelas 1");
+  const [selectedLevel, setSelectedLevel] = useState<GradebookLevel>(initialLevel);
+  const [selectedClass, setSelectedClass] = useState<GradebookClassName>(
+    initialLevel === "MTI" ? "MTI - Angkatan 1" : "SMA Kelas 1"
+  );
   const [selectedCanonicalKey, setSelectedCanonicalKey] = useState<string>("");
   const [selectedStudentId, setSelectedStudentId] = useState<string>("");
   const [studentSearch, setStudentSearch] = useState<string>("");
+
+  useEffect(() => {
+    if (requestedLevelParam === "mti") {
+      setSelectedLevel("MTI");
+    } else if (requestedLevelParam === "sma") {
+      setSelectedLevel("SMA");
+    }
+  }, [requestedLevelParam]);
 
   const [examColumns, setExamColumns] = useState<SubjectGradebookExamColumn[]>([]);
   const [taskColumns, setTaskColumns] = useState<SubjectGradebookExamColumn[]>([]);
@@ -252,7 +295,7 @@ export default function GuruInputNilaiMapelPage() {
       try {
         const [datasetRes, gradebooksRes] = await Promise.all([
           getCachedRapotDatasetAction(forceRefresh),
-          getSmaSubjectGradebooksAction(forceRefresh),
+          getDiniyahSubjectGradebooksAction(forceRefresh),
         ]);
 
         if (!datasetRes.success || !datasetRes.data) {
@@ -263,8 +306,10 @@ export default function GuruInputNilaiMapelPage() {
         }
 
         const rawStudents = (datasetRes.data.students || []) as unknown as StudentRecord[];
-        const smaStudents = rawStudents.filter((st) => isSmaStudent(st));
-        setStudents(smaStudents);
+        const targetStudents = rawStudents.filter(
+          (st) => isSmaStudent(st) || isMtiReportStudent(st)
+        );
+        setStudents(targetStudents);
         setAttendanceList((datasetRes.data.attendance || []) as unknown as AttendanceSummaryRecord[]);
         setLeaveList((datasetRes.data.leaves || []) as unknown as LeaveSummaryRecord[]);
         setAssignments((datasetRes.data.assignments || []) as unknown as Assignment[]);
@@ -296,16 +341,12 @@ export default function GuruInputNilaiMapelPage() {
   }, [isStaff, loadAllData]);
 
   const studentsByClass = useMemo(() => {
-    const grouped: Record<SmaClassName, StudentRecord[]> = {
-      "SMA Kelas 1": [],
-      "SMA Kelas 2": [],
-      "SMA Kelas 3": [],
-    };
+    const grouped = createEmptyClassRecord<StudentRecord[]>(() => []);
     students.forEach((st) => {
-      const normalized = normalizeSmaClass(st.className, st.category);
+      const normalized = normalizeGradebookClass(st.className, st.category);
       if (normalized) grouped[normalized].push(st);
     });
-    SMA_CLASSES.forEach((cls) => {
+    GRADEBOOK_SUPPORTED_CLASSES.forEach((cls) => {
       grouped[cls].sort((a, b) => a.name.localeCompare(b.name));
     });
     return grouped;
@@ -320,24 +361,21 @@ export default function GuruInputNilaiMapelPage() {
   }, [savedGradebooks]);
 
   const classAssignmentsByClass = useMemo(() => {
-    const grouped: Record<SmaClassName, Assignment[]> = {
-      "SMA Kelas 1": [],
-      "SMA Kelas 2": [],
-      "SMA Kelas 3": [],
-    };
+    const grouped = createEmptyClassRecord<Assignment[]>(() => []);
 
-    SMA_CLASSES.forEach((cls) => {
+    GRADEBOOK_SUPPORTED_CLASSES.forEach((cls) => {
       const equivalents = getEquivalentClasses(cls);
       const clsStudents = studentsByClass[cls];
       const studentIdSet = new Set(clsStudents.map((s) => s.id));
       const usernameSet = new Set(clsStudents.map((s) => s.username));
+      const category = getCategoryForClass(cls);
 
       grouped[cls] = assignments.filter((a) => {
         const rawSubject = (a.subject || a.quizTitle || "").trim();
         if (!rawSubject || isMapelUmum(rawSubject) || isTahfidzOrMutunSubject(rawSubject)) {
           return false;
         }
-        if (matchesStudentTargetClass(a, equivalents, cls, "SMA")) {
+        if (matchesStudentTargetClass(a, equivalents, cls, category)) {
           return true;
         }
         return answers.some((ans) => {
@@ -357,13 +395,9 @@ export default function GuruInputNilaiMapelPage() {
   }, [assignments, answers, studentsByClass]);
 
   const subjectsByClass = useMemo(() => {
-    const result: Record<SmaClassName, SubjectOption[]> = {
-      "SMA Kelas 1": [],
-      "SMA Kelas 2": [],
-      "SMA Kelas 3": [],
-    };
+    const result = createEmptyClassRecord<SubjectOption[]>(() => []);
 
-    SMA_CLASSES.forEach((cls) => {
+    GRADEBOOK_SUPPORTED_CLASSES.forEach((cls) => {
       const map = new Map<
         string,
         {
@@ -410,7 +444,7 @@ export default function GuruInputNilaiMapelPage() {
       schedules.forEach((sched) => {
         const rawClass = (sched.className || sched.angkatan || sched.kelas || "").trim();
         if (!rawClass) return;
-        const schedClass = normalizeSmaClass(rawClass, sched.category || "SMA");
+        const schedClass = normalizeGradebookClass(rawClass, sched.category);
         if (schedClass !== cls && !equivalentsLower.has(rawClass.toLowerCase())) return;
 
         const slots = sched.slots;
@@ -535,22 +569,49 @@ export default function GuruInputNilaiMapelPage() {
   }, [schedules, classAssignmentsByClass, savedGradebooks, savedById, user]);
 
   // Teachers/wali kelas only see classes & subjects they actually teach.
-  // Admin sees all 3 SMA classes and all Diniyyah subjects.
+  // Admin sees all SMA classes and active MTI/Marwah angkatan.
   const visibleSubjectsByClass = useMemo(() => {
     if (isAdmin) return subjectsByClass;
-    return {
-      "SMA Kelas 1": subjectsByClass["SMA Kelas 1"].filter((opt) => opt.isMine),
-      "SMA Kelas 2": subjectsByClass["SMA Kelas 2"].filter((opt) => opt.isMine),
-      "SMA Kelas 3": subjectsByClass["SMA Kelas 3"].filter((opt) => opt.isMine),
-    };
+    const filtered = createEmptyClassRecord<SubjectOption[]>(() => []);
+    GRADEBOOK_SUPPORTED_CLASSES.forEach((cls) => {
+      filtered[cls] = subjectsByClass[cls].filter((opt) => opt.isMine);
+    });
+    return filtered;
   }, [isAdmin, subjectsByClass]);
 
-  const availableClasses = useMemo(() => {
-    if (isAdmin) return SMA_CLASSES;
-    return SMA_CLASSES.filter((cls) => visibleSubjectsByClass[cls].length > 0);
-  }, [isAdmin, visibleSubjectsByClass]);
+  const availableClassesByLevel = useMemo<Record<GradebookLevel, GradebookClassName[]>>(() => {
+    const smaList = isAdmin
+      ? [...GRADEBOOK_SMA_CLASSES]
+      : GRADEBOOK_SMA_CLASSES.filter((cls) => visibleSubjectsByClass[cls].length > 0);
+    const mtiList = isAdmin
+      ? GRADEBOOK_MTI_CLASSES.filter(
+          (cls) => studentsByClass[cls].length > 0 || visibleSubjectsByClass[cls].length > 0
+        )
+      : GRADEBOOK_MTI_CLASSES.filter((cls) => visibleSubjectsByClass[cls].length > 0);
+    return {
+      SMA: smaList,
+      MTI: mtiList,
+    };
+  }, [isAdmin, visibleSubjectsByClass, studentsByClass]);
 
-  // Keep selectedClass valid for user's accessible classes
+  const availableLevels = useMemo<GradebookLevel[]>(() => {
+    return (["SMA", "MTI"] as const).filter((lvl) => availableClassesByLevel[lvl].length > 0);
+  }, [availableClassesByLevel]);
+
+  // Keep selectedLevel valid for user's accessible levels
+  useEffect(() => {
+    if (availableLevels.length === 0) return;
+    if (!availableLevels.includes(selectedLevel)) {
+      setSelectedLevel(availableLevels[0]);
+    }
+  }, [availableLevels, selectedLevel]);
+
+  const availableClasses = useMemo(
+    () => availableClassesByLevel[selectedLevel] || [],
+    [availableClassesByLevel, selectedLevel]
+  );
+
+  // Keep selectedClass valid for current level
   useEffect(() => {
     if (availableClasses.length === 0) return;
     if (!availableClasses.includes(selectedClass)) {
@@ -958,7 +1019,24 @@ export default function GuruInputNilaiMapelPage() {
     return rows.reduce((count, row) => (savedEntriesMap[row.studentId] ? count + 1 : count), 0);
   }, [rows, savedEntriesMap]);
 
-  const handleSelectClass = (cls: SmaClassName) => {
+  const activeLevel: GradebookLevel = getLevelForClass(selectedClass);
+
+  const handleSelectLevel = (lvl: GradebookLevel) => {
+    if (lvl === selectedLevel) return;
+    if (
+      hasUnsavedChanges &&
+      !confirm("Perubahan nilai belum disimpan. Yakin ingin pindah jenjang tanpa menyimpan?")
+    ) {
+      return;
+    }
+    setSelectedLevel(lvl);
+    const nextClasses = availableClassesByLevel[lvl];
+    if (nextClasses.length > 0) {
+      setSelectedClass(nextClasses[0]);
+    }
+  };
+
+  const handleSelectClass = (cls: GradebookClassName) => {
     if (cls === selectedClass) return;
     if (
       hasUnsavedChanges &&
@@ -1298,7 +1376,7 @@ export default function GuruInputNilaiMapelPage() {
       const savedIdSet = new Set(targetRows.map((r) => r.studentId));
       setDirtyStudentIds((prev) => prev.filter((id) => !savedIdSet.has(id)));
       setColumnsDirty(false);
-      toast?.success(res.message || "Nilai berhasil disimpan ke rapot SMA.");
+      toast?.success(res.message || `Nilai berhasil disimpan ke Rapot ${activeLevel}.`);
       return true;
     } catch (err) {
       console.error("Save subject gradebook error:", err);
@@ -1393,7 +1471,11 @@ export default function GuruInputNilaiMapelPage() {
       </div>
 
       <PageHeader
-        title="Input Nilai Mapel SMA"
+        title={
+          availableLevels.length > 1
+            ? "Input Nilai Mapel SMA & MTI"
+            : `Input Nilai Mapel ${selectedLevel}`
+        }
         subtitle="Bobot nilai rapot: Ujian 40% · Tugas 30% · Kehadiran 20% · Adab 10%."
         icon={<ClipboardCheck className="w-5 h-5" />}
         actions={
@@ -1408,10 +1490,14 @@ export default function GuruInputNilaiMapelPage() {
               <span>{refreshing ? "Menyegarkan..." : "Segarkan"}</span>
             </button>
             <Link
-              href="/dashboard/admin/rapot?jenjang=sma"
+              href={
+                selectedLevel === "MTI"
+                  ? "/dashboard/admin/rapot?jenjang=mti"
+                  : "/dashboard/admin/rapot?jenjang=sma"
+              }
               className="min-h-[40px] px-3.5 py-2 bg-m3-surfaceLow hover:bg-m3-outlineVariant text-m3-onSurface border border-m3-outline rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
             >
-              <span>Rapot SMA</span>
+              <span>{selectedLevel === "MTI" ? "Rapot MTI" : "Rapot SMA"}</span>
               <ExternalLink className="w-4 h-4" />
             </Link>
           </>
@@ -1421,7 +1507,7 @@ export default function GuruInputNilaiMapelPage() {
       {loading ? (
         <div className="bg-m3-surface rounded-m3-lg border border-m3-outline p-6 text-sm text-m3-onSurfaceVariant flex items-center gap-2.5">
           <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-          <span>Memuat jadwal mengajar SMA, data santri, dan nilai portal...</span>
+          <span>Memuat jadwal mengajar SMA &amp; MTI, data santri, dan nilai portal...</span>
         </div>
       ) : loadError ? (
         <div
@@ -1443,10 +1529,10 @@ export default function GuruInputNilaiMapelPage() {
       ) : availableClasses.length === 0 ? (
         <section className="bg-m3-surface rounded-m3-lg border border-m3-outline p-6 space-y-3">
           <h2 className="text-base font-semibold text-m3-onSurface">
-            Belum ada mata pelajaran SMA yang terhubung ke akun Anda
+            Belum ada mata pelajaran SMA atau MTI yang terhubung ke akun Anda
           </h2>
           <p className="text-sm text-m3-onSurfaceVariant leading-relaxed">
-            Halaman ini menampilkan mata pelajaran Diniyyah SMA sesuai jadwal mengajar dan tugas atas nama Anda ({user.name}). Jika jadwal atau tugas baru saja diperbarui, klik Segarkan atau hubungi Admin agar nama pengajar pada Jadwal SMA disamakan.
+            Halaman ini menampilkan mata pelajaran Diniyyah SMA, MTI, dan Marwah sesuai jadwal mengajar dan tugas atas nama Anda ({user.name}). Jika jadwal atau tugas baru saja diperbarui, klik Segarkan atau hubungi Admin agar nama pengajar pada jadwal disamakan.
           </p>
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <button
@@ -1466,13 +1552,49 @@ export default function GuruInputNilaiMapelPage() {
         </section>
       ) : (
         <>
-          {/* Compact Class & Subject Selector */}
+          {/* Compact Level, Class & Subject Selector */}
           <section className="bg-m3-surface rounded-m3-lg border border-m3-outline p-3.5 sm:p-4 space-y-3">
+            {availableLevels.length > 1 && (
+              <div
+                className="flex flex-wrap items-center gap-2 border-b border-m3-outlineVariant pb-2.5"
+                role="tablist"
+                aria-label="Pilih Jenjang"
+              >
+                {availableLevels.map((lvl) => {
+                  const active = selectedLevel === lvl;
+                  const classCount = availableClassesByLevel[lvl].length;
+                  return (
+                    <button
+                      key={lvl}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => handleSelectLevel(lvl)}
+                      className={`min-h-[38px] px-3.5 py-1.5 rounded-m3-md text-xs sm:text-sm font-semibold border transition-colors cursor-pointer inline-flex items-center gap-1.5 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy ${
+                        active
+                          ? "bg-mti-navy text-white border-mti-navy"
+                          : "bg-m3-surfaceLow text-m3-onSurfaceVariant border-m3-outline hover:text-m3-onSurface"
+                      }`}
+                    >
+                      <span>{lvl === "MTI" ? "MTI & Marwah" : "SMA"}</span>
+                      <span
+                        className={`text-[11px] font-medium ${
+                          active ? "text-white/80" : "text-m3-onSurfaceVariant"
+                        }`}
+                      >
+                        · {classCount} {lvl === "MTI" ? "angkatan" : "kelas"}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             {availableClasses.length > 1 ? (
               <div
                 className="flex flex-wrap items-center gap-2"
                 role="tablist"
-                aria-label="Pilih Kelas SMA"
+                aria-label={`Pilih Kelas ${selectedLevel}`}
               >
                 {availableClasses.map((cls) => {
                   const active = selectedClass === cls;
@@ -1937,7 +2059,7 @@ export default function GuruInputNilaiMapelPage() {
                               ) : isActiveSaved ? (
                                 <span className="px-2 py-0.5 rounded-full bg-m3-secondaryContainer text-m3-onSecondaryContainer font-semibold text-[11px] inline-flex items-center gap-1">
                                   <CheckCircle2 className="w-3 h-3" />
-                                  <span>Tersimpan di Rapot SMA</span>
+                                  <span>Tersimpan di Rapot {activeLevel}</span>
                                 </span>
                               ) : (
                                 <span className="px-2 py-0.5 rounded-full bg-m3-surfaceContainer text-m3-onSurfaceVariant font-medium text-[11px]">
@@ -2273,5 +2395,20 @@ export default function GuruInputNilaiMapelPage() {
         </>
       )}
     </div>
+  );
+}
+
+export default function GuruInputNilaiMapelPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-6 text-sm text-m3-onSurfaceVariant flex items-center gap-2.5">
+          <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+          <span>Memuat halaman Input Nilai Mapel...</span>
+        </div>
+      }
+    >
+      <GuruInputNilaiMapelContent />
+    </Suspense>
   );
 }

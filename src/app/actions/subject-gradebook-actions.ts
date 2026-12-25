@@ -27,6 +27,7 @@ import {
   calculateSubjectGradebookFinalScore,
   clampScore,
   getDiniyahCanonicalSubjectKey,
+  isMtiReportStudent,
 } from "@/lib/utils/rapot";
 
 const STAFF_ROLES = new Set(["admin", "guru", "wali_kelas"]);
@@ -60,13 +61,13 @@ async function verifyStaff(): Promise<{
   return { success: true, user: sessionUser };
 }
 
-const fetchCachedSmaSubjectGradebooks = unstable_cache(
+const fetchCachedDiniyahSubjectGradebooks = unstable_cache(
   async (): Promise<SubjectGradebookDoc[]> => {
     const db = getServerDb();
     const q = query(
       collection(db, "subject_gradebooks"),
-      where("level", "==", "SMA"),
-      limit(100)
+      where("level", "in", ["SMA", "MTI"]),
+      limit(200)
     );
     const snap = await getDocs(q);
     return snap.docs.map((d) => ({
@@ -74,7 +75,7 @@ const fetchCachedSmaSubjectGradebooks = unstable_cache(
       ...(d.data() as Omit<SubjectGradebookDoc, "id">),
     }));
   },
-  ["sma-subject-gradebooks-v1"],
+  ["diniyah-subject-gradebooks-v2"],
   { revalidate: 1800, tags: ["subject-gradebooks"] }
 );
 
@@ -91,15 +92,23 @@ export async function getSmaSubjectGradebooksAction(forceRefresh = false): Promi
       revalidateTag("subject-gradebooks");
     }
 
-    const data = await fetchCachedSmaSubjectGradebooks();
+    const data = await fetchCachedDiniyahSubjectGradebooks();
     return { success: true, data };
   } catch (err: unknown) {
     console.error("getSmaSubjectGradebooksAction error:", err);
     return {
       success: false,
-      error: getErrorMessage(err, "Gagal memuat rekap nilai mata pelajaran SMA."),
+      error: getErrorMessage(err, "Gagal memuat rekap nilai mata pelajaran."),
     };
   }
+}
+
+export async function getDiniyahSubjectGradebooksAction(forceRefresh = false): Promise<{
+  success: boolean;
+  data?: SubjectGradebookDoc[];
+  error?: string;
+}> {
+  return getSmaSubjectGradebooksAction(forceRefresh);
 }
 
 export async function saveSubjectGradebookAction(rawInput: unknown): Promise<{
@@ -209,9 +218,11 @@ export async function saveSubjectGradebookAction(rawInput: unknown): Promise<{
       ? { ...(existingGradebookData?.entries || {}), ...entriesMap }
       : entriesMap;
 
+    const level: "SMA" | "MTI" = isMtiReportStudent({ className: input.className }) ? "MTI" : "SMA";
+
     const gradebookPayload: SubjectGradebookDoc = {
       id: docId,
-      level: "SMA",
+      level,
       className: input.className,
       subjectKey: input.subjectKey,
       canonicalKey,
@@ -321,7 +332,7 @@ export async function saveSubjectGradebookAction(rawInput: unknown): Promise<{
 
     const message =
       computedPerStudent.length === 1
-        ? `Nilai ${input.lessonName} untuk ${computedPerStudent[0].computedEntry.studentName} berhasil disimpan ke Rapot SMA.`
+        ? `Nilai ${input.lessonName} untuk ${computedPerStudent[0].computedEntry.studentName} berhasil disimpan ke Rapot ${level}.`
         : `Nilai ${input.lessonName} (${input.className}) berhasil disimpan & disinkronkan ke rapot ${computedPerStudent.length} santri.`;
 
     return {

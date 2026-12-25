@@ -678,12 +678,12 @@ export default function AkademikDashboard() {
               className="min-h-[62px] sm:min-h-[68px] p-2.5 sm:p-3.5 rounded-xl bg-m3-surface hover:bg-m3-surfaceLow border border-m3-outline shadow-m3-1 transition flex flex-col justify-between group"
             >
               <div className="flex items-center justify-between gap-1.5">
-                <span className="hidden sm:inline text-xs font-bold text-m3-onSurface">Input Nilai Mapel SMA</span>
+                <span className="hidden sm:inline text-xs font-bold text-m3-onSurface">Input Nilai Mapel SMA &amp; MTI</span>
                 <ClipboardCheck className="w-4 h-4 text-m3-primary shrink-0" />
               </div>
               <div className="pt-1 sm:pt-0">
                 <span className="sm:hidden text-xs font-bold text-m3-onSurface block leading-tight truncate">
-                  Nilai Mapel SMA
+                  Nilai SMA &amp; MTI
                 </span>
                 <span className="text-[10px] sm:text-[11px] text-m3-onSurfaceVariant mt-0.5 sm:mt-1 block truncate">
                   40 · 30 · 20 · 10 ke Rapot

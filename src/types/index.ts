@@ -593,7 +593,7 @@ export interface SubjectGradebookStudentEntry {
 
 export interface SubjectGradebookDoc {
   id: string;
-  level: "SMA";
+  level: "SMA" | "MTI";
   className: string;
   subjectKey: string;
   canonicalKey: string;

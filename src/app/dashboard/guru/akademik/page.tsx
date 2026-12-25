@@ -2669,7 +2669,7 @@ export default function GuruAkademikPage() {
                 <span className="hidden sm:inline text-xs font-semibold">Input Nilai Mapel</span>
                 <span className="inline-flex items-center justify-between sm:justify-end gap-1 text-m3-primary w-full sm:w-auto shrink-0">
                   <ClipboardCheck className="w-4 h-4" />
-                  <span className="sm:hidden text-[11px] font-bold text-m3-onSurfaceVariant">SMA</span>
+                  <span className="sm:hidden text-[11px] font-bold text-m3-onSurfaceVariant">SMA · MTI</span>
                   <ChevronRight className="w-3.5 h-3.5 text-m3-onSurfaceVariant hidden sm:inline group-hover:translate-x-0.5 transition-transform" />
                 </span>
               </div>
@@ -2677,7 +2677,7 @@ export default function GuruAkademikPage() {
                 <div className="sm:hidden text-xs font-bold leading-tight truncate">
                   Input Nilai Mapel
                 </div>
-                <div className="hidden sm:block text-lg font-bold leading-tight">SMA</div>
+                <div className="hidden sm:block text-lg font-bold leading-tight">SMA &amp; MTI</div>
                 <span className="text-[10px] sm:text-[11px] text-m3-onSurfaceVariant tabular-nums block truncate mt-0.5">
                   40 · 30 · 20 · 10
                 </span>

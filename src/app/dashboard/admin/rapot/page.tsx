@@ -1223,12 +1223,16 @@ function AdminRapotPageContent() {
           actions={
             <>
               <Link
-                href="/dashboard/guru/nilai-mapel"
+                href={isSmaMode ? "/dashboard/guru/nilai-mapel?jenjang=sma" : "/dashboard/guru/nilai-mapel?jenjang=mti"}
                 className="px-4 py-2.5 bg-m3-primaryContainer hover:opacity-90 text-m3-onPrimaryContainer border border-m3-outline shadow-m3-1 rounded-m3-md font-semibold text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap transition-opacity motion-reduce:transition-none cursor-pointer"
-                title="Buka halaman khusus input nilai guru mapel SMA (40% Ujian · 30% Tugas · 20% Kehadiran · 10% Adab)"
+                title={
+                  isSmaMode
+                    ? "Buka halaman input nilai guru mapel SMA (40% Ujian · 30% Tugas · 20% Kehadiran · 10% Adab)"
+                    : "Buka halaman input nilai guru mapel MTI & Marwah (40% Ujian · 30% Tugas · 20% Kehadiran · 10% Adab)"
+                }
               >
                 <SlidersHorizontal className="w-4 h-4" />
-                <span>Input Nilai Mapel SMA</span>
+                <span>{isSmaMode ? "Input Nilai Mapel SMA" : "Input Nilai Mapel MTI"}</span>
               </Link>
               <button
                 type="button"

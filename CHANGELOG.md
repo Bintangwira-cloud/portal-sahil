@@ -7,6 +7,32 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [25 Desember 2026 - Rilis 57] Input Nilai Mapel Mode Per-Santri Kini Tersedia untuk MTI & Marwah
+**Target Audiens**: Para Asatidzah Pengampu Mapel MTI, Marwah, SMA, & Tim Admin Portal Belajar Sahil  
+**Kategori**: Perluasan Fitur Input Nilai Mapel Mode Per-Santri ke Jenjang MTI & Marwah
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Para Asatidzah pengampu mata pelajaran MTI, Marwah, dan SMA serta Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, halaman **Input Nilai Mapel (Mode Fokus Per-Santri)** kini juga sudah bisa digunakan untuk jenjang **MTI & Marwah** (tidak hanya SMA saja):
+
+📚 *YANG BARU* 📚
+1. **Dukungan Penuh SMA, MTI & Marwah**:
+   • Asatidzah yang mengajar di MTI/Marwah maupun SMA kini bisa berpindah jenjang (`SMA` / `MTI`) dan angkatan langsung di satu halaman **Input Nilai Mapel**.
+   • Tombol **Input Nilai Mapel MTI** juga tersedia langsung dari halaman **Buku Rapot Diniyyah (MTI & Marwah)**, serta kartu pintasan di halaman Akademik kini berlabel **SMA & MTI**.
+2. **Mode Fokus Per-Santri & Hemat Firebase**:
+   • Lengkap dengan daftar santri, pencarian nama, multi-kolom Ujian (40%) & Tugas (30%), Kehadiran (20%), Adab (10%), serta tombol **Simpan Santri Ini** dan **Simpan & Lanjut →** yang langsung tersinkron ke Buku Rapot MTI & SMA.
+   • Hanya menampilkan angkatan MTI/Marwah yang memiliki santri atau jadwal aktif agar tampilan tetap ringkas dan nyaman.
+
+Silakan refresh halaman portal (`Ctrl+F5` atau tarik ke bawah di HP) untuk mencobanya.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [25 Desember 2026 - Rilis 56] Mode Fokus Per-Santri Input Nilai Mapel SMA & Penghematan Read/Write Firebase
 **Target Audiens**: Para Asatidzah Pengampu Mapel SMA & Tim Admin Portal Belajar Sahil  
 **Kategori**: Penyempurnaan UX Input Nilai Mapel SMA & Optimasi Cache Database Firebase
@@ -2570,6 +2596,11 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 
 ### [2026-12-25]
 #### Ditambahkan & Dioptimalkan (Added & Optimized)
+- **Perluasan Input Nilai Mapel Mode Per-Santri ke Jenjang MTI & Marwah (`src/types/index.ts`, `src/lib/validations/subject-gradebook.ts`, `src/app/actions/subject-gradebook-actions.ts`, `src/app/dashboard/guru/nilai-mapel/page.tsx`, `src/app/dashboard/admin/rapot/page.tsx`, `src/app/dashboard/guru/akademik/page.tsx`, `src/app/dashboard/admin/akademik/page.tsx`)**:
+  - Memperluas tipe `SubjectGradebookDoc.level` menjadi `"SMA" | "MTI"` dan menambahkan konstanta `GRADEBOOK_SMA_CLASSES`, `GRADEBOOK_MTI_CLASSES`, serta `GRADEBOOK_SUPPORTED_CLASSES` (SMA Kelas 1–3, MTI Angkatan 1–6, Marwah Angkatan 1–6) di skema Zod.
+  - Memperbarui `fetchCachedDiniyahSubjectGradebooks` (cache tag `"subject-gradebooks"`, key `"diniyah-subject-gradebooks-v2"`, `where("level", "in", ["SMA", "MTI"])`, `limit(200)`), menambahkan `getDiniyahSubjectGradebooksAction`, serta menentukan `level` dan pesan sukses secara dinamis (`SMA` / `MTI`) di `saveSubjectGradebookAction`.
+  - Menambahkan tab jenjang `SMA` / `MTI`, pembacaan query `?jenjang=mti|sma` (dibungkus `<Suspense>`), filter angkatan MTI/Marwah aktif, serta label & tautan rapot dinamis di `/dashboard/guru/nilai-mapel`.
+  - Memperbarui tautan navigasi di `admin/rapot`, `guru/akademik`, dan `admin/akademik` agar mengarah ke jenjang yang sesuai.
 - **Full Mode Per-Santri, Simpan Parsial, & Isolasi Cache `subject-gradebooks` (`src/lib/validations/subject-gradebook.ts`, `src/app/actions/subject-gradebook-actions.ts`, `src/app/dashboard/guru/nilai-mapel/page.tsx`)**:
   - Menambahkan opsi `mergeEntries?: boolean` pada `saveSubjectGradebookSchema` dan `saveSubjectGradebookAction` agar penyimpanan 1 santri menggabungkan entri terbaru ke `subject_gradebooks.entries` tanpa menimpa nilai santri lain serta hanya membaca/menulis dokumen `diniyah_reports` milik santri yang diubah (2 read + 2 write).
   - Membungkus query `getSmaSubjectGradebooksAction` dengan `unstable_cache` (tag `"subject-gradebooks"`, revalidate 1800 detik) dan mengganti `revalidateTag("rapot-dataset")` menjadi `revalidateTag("subject-gradebooks")` agar setiap klik Simpan tidak lagi mereset cache massal 30 menit untuk koleksi `users`, `attendance`, `leaves`, `assignments`, dan `student_answers`.

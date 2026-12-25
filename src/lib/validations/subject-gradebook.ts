@@ -26,8 +26,36 @@ export const subjectGradebookEntrySchema = z.object({
   note: z.string().max(300).optional(),
 });
 
+export const GRADEBOOK_SMA_CLASSES = [
+  "SMA Kelas 1",
+  "SMA Kelas 2",
+  "SMA Kelas 3",
+] as const;
+
+export const GRADEBOOK_MTI_CLASSES = [
+  "MTI - Angkatan 1",
+  "MTI - Angkatan 2",
+  "MTI - Angkatan 3",
+  "MTI - Angkatan 4",
+  "MTI - Angkatan 5",
+  "MTI - Angkatan 6",
+  "Marwah - Angkatan 1",
+  "Marwah - Angkatan 2",
+  "Marwah - Angkatan 3",
+  "Marwah - Angkatan 4",
+  "Marwah - Angkatan 5",
+  "Marwah - Angkatan 6",
+] as const;
+
+export const GRADEBOOK_SUPPORTED_CLASSES = [
+  ...GRADEBOOK_SMA_CLASSES,
+  ...GRADEBOOK_MTI_CLASSES,
+] as const;
+
+export type GradebookClassName = (typeof GRADEBOOK_SUPPORTED_CLASSES)[number];
+
 export const saveSubjectGradebookSchema = z.object({
-  className: z.enum(["SMA Kelas 1", "SMA Kelas 2", "SMA Kelas 3"]),
+  className: z.enum(GRADEBOOK_SUPPORTED_CLASSES),
   subjectKey: z.string().trim().min(1, "Kunci mata pelajaran wajib diisi").max(180),
   lessonName: z.string().trim().min(1, "Nama pelajaran wajib diisi").max(140),
   bookName: z.string().trim().min(1, "Nama kitab wajib diisi").max(180),
