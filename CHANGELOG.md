@@ -7,6 +7,35 @@ Dokumen ini mencatat seluruh riwayat pembaruan sistem dan memuat **kumpulan draf
 
 ## 📢 ARSIP PESAN RILIS SIAP SHARE (WHATSAPP BROADCAST)
 
+### 📌 [25 Desember 2026 - Rilis 56] Mode Fokus Per-Santri Input Nilai Mapel SMA & Penghematan Read/Write Firebase
+**Target Audiens**: Para Asatidzah Pengampu Mapel SMA & Tim Admin Portal Belajar Sahil  
+**Kategori**: Penyempurnaan UX Input Nilai Mapel SMA & Optimasi Cache Database Firebase
+
+```text
+Assalamu'alaikum Warahmatullahi Wabarakatuh,
+
+Para Asatidzah pengampu mata pelajaran SMA dan Tim Admin Portal Belajar Sahil yang dirahmati Allah Ta'ala, 🌿
+
+Alhamdulillah, halaman **Input Nilai Mapel SMA** kini menggunakan **Mode Fokus Per-Santri** agar pengisian kelas dengan banyak santri (20+) jauh lebih cepat, rapi, tidak perlu scroll panjang, sekaligus menghemat beban pembacaan & penulisan Firebase:
+
+🎯 *YANG BARU DI INPUT NILAI MAPEL SMA* 🎯
+1. **Tampilan Fokus 1 Santri Sekaligus**:
+   • Di laptop tersedia **daftar santri di sisi kiri** lengkap dengan pencarian nama, skor akhir langsung, dan tanda status (*Tersimpan / Belum disimpan*).
+   • Di HP tersedia **bar pilih santri cepat** dengan dropdown + tombol `‹` / `›` dan pencarian nama (jika santri > 8).
+2. **Simpan Langsung di Kartu Santri**:
+   • Tidak perlu scroll ke paling bawah — tombol **Simpan Santri Ini** dan **Simpan & Lanjut →** langsung tersedia di bawah form nilai santri aktif.
+   • Jika mengubah banyak santri sekaligus (misalnya lewat *Adab semua* atau *Tarik Ulang Portal*), tombol **Simpan Semua** otomatis muncul di bagian yang sama.
+3. **Lebih Hemat Database Firebase**:
+   • Simpan per-santri kini hanya menulis santri yang diubah saja tanpa menimpa santri lain.
+   • Cache data nilai mapel dipisahkan dari cache utama rapot agar penyimpanan nilai tidak memicu pemuatan ulang ratusan data presensi/tugas di server.
+
+Silakan refresh halaman Input Nilai Mapel SMA (`Ctrl+F5` atau tarik ke bawah di HP) untuk mencobanya.
+
+Jazakumullahu khayran wa baarakallahu fiikum.
+```
+
+---
+
 ### 📌 [25 Desember 2026 - Rilis 55] Perbaikan Bug Refresh & Hilangnya Kolom Baru di Input Nilai Mapel SMA
 **Target Audiens**: Para Asatidzah Pengampu Mapel SMA & Tim Admin Portal Belajar Sahil  
 **Kategori**: Perbaikan Bug Kritis (Reload Otomatis Saat Tambah Tugas/Ujian)
@@ -2540,6 +2569,13 @@ Jazakumullahu khayran wa barakallahu fiikum atas khidmah dan bimbingan Ustadz.
 ## 🛠️ RIWAYAT LOG TEKNIS PEMBARUAN (CHANGELOG)
 
 ### [2026-12-25]
+#### Ditambahkan & Dioptimalkan (Added & Optimized)
+- **Full Mode Per-Santri, Simpan Parsial, & Isolasi Cache `subject-gradebooks` (`src/lib/validations/subject-gradebook.ts`, `src/app/actions/subject-gradebook-actions.ts`, `src/app/dashboard/guru/nilai-mapel/page.tsx`)**:
+  - Menambahkan opsi `mergeEntries?: boolean` pada `saveSubjectGradebookSchema` dan `saveSubjectGradebookAction` agar penyimpanan 1 santri menggabungkan entri terbaru ke `subject_gradebooks.entries` tanpa menimpa nilai santri lain serta hanya membaca/menulis dokumen `diniyah_reports` milik santri yang diubah (2 read + 2 write).
+  - Membungkus query `getSmaSubjectGradebooksAction` dengan `unstable_cache` (tag `"subject-gradebooks"`, revalidate 1800 detik) dan mengganti `revalidateTag("rapot-dataset")` menjadi `revalidateTag("subject-gradebooks")` agar setiap klik Simpan tidak lagi mereset cache massal 30 menit untuk koleksi `users`, `attendance`, `leaves`, `assignments`, dan `student_answers`.
+  - Merombak `/dashboard/guru/nilai-mapel` menjadi **Full Mode Per-Santri**: daftar santri *sticky* + pencarian & progres di desktop, selector dropdown + `‹`/`›` di mobile/tablet, 1 kartu fokus santri aktif dengan tombol **Simpan Santri Ini**, **Simpan & Lanjut →**, serta tombol kondisional **Simpan Semua** saat lebih dari 1 santri berubah.
+  - Mengganti state `isDirty` tunggal dengan `dirtyStudentIds` & `columnsDirty` serta menjaga hidrasi memakai `initializedContextRef` dan `dataRevision` agar penyimpanan 1 santri tidak mereset draf belum tersimpan milik santri lain.
+
 #### Diperbaiki (Fixed)
 - **Bug Refresh & Hilangnya Kolom Baru pada Input Nilai Mapel SMA (`src/context/ToastContext.tsx`, `src/app/dashboard/guru/nilai-mapel/page.tsx`)**:
   - Mememoisasi objek `contextValue` pada `ToastContext.Provider` menggunakan `useMemo` agar kemunculan/hilangnya notifikasi *toast* tidak lagi menghasilkan referensi konteks baru yang memicu ulang efek pemuatan data di konsumen `useToast` (termasuk `/dashboard/guru/nilai-mapel` dan `/dashboard/admin/notifikasi`).

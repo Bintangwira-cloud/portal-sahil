@@ -1,7 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { revalidateTag } from "next/cache";
+import { unstable_cache, revalidateTag } from "next/cache";
 import { getServerDb } from "@/lib/server/db";
 import { AUTH_COOKIE_NAME, verifySessionToken, SessionUser } from "@/lib/server/jwt";
 import {
@@ -60,7 +60,25 @@ async function verifyStaff(): Promise<{
   return { success: true, user: sessionUser };
 }
 
-export async function getSmaSubjectGradebooksAction(): Promise<{
+const fetchCachedSmaSubjectGradebooks = unstable_cache(
+  async (): Promise<SubjectGradebookDoc[]> => {
+    const db = getServerDb();
+    const q = query(
+      collection(db, "subject_gradebooks"),
+      where("level", "==", "SMA"),
+      limit(100)
+    );
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => ({
+      id: d.id,
+      ...(d.data() as Omit<SubjectGradebookDoc, "id">),
+    }));
+  },
+  ["sma-subject-gradebooks-v1"],
+  { revalidate: 1800, tags: ["subject-gradebooks"] }
+);
+
+export async function getSmaSubjectGradebooksAction(forceRefresh = false): Promise<{
   success: boolean;
   data?: SubjectGradebookDoc[];
   error?: string;
@@ -69,18 +87,11 @@ export async function getSmaSubjectGradebooksAction(): Promise<{
     const auth = await verifyStaff();
     if (!auth.success) return { success: false, error: auth.error };
 
-    const db = getServerDb();
-    const q = query(
-      collection(db, "subject_gradebooks"),
-      where("level", "==", "SMA"),
-      limit(100)
-    );
-    const snap = await getDocs(q);
-    const data = snap.docs.map((d) => ({
-      id: d.id,
-      ...(d.data() as Omit<SubjectGradebookDoc, "id">),
-    }));
+    if (forceRefresh) {
+      revalidateTag("subject-gradebooks");
+    }
 
+    const data = await fetchCachedSmaSubjectGradebooks();
     return { success: true, data };
   } catch (err: unknown) {
     console.error("getSmaSubjectGradebooksAction error:", err);
@@ -190,6 +201,14 @@ export async function saveSubjectGradebookAction(rawInput: unknown): Promise<{
       return { computedEntry, orderedNumericScores };
     });
 
+    const existingGradebookData = existingGradebookSnap.exists()
+      ? (existingGradebookSnap.data() as Partial<SubjectGradebookDoc>)
+      : null;
+
+    const finalEntriesMap: Record<string, SubjectGradebookStudentEntry> = input.mergeEntries
+      ? { ...(existingGradebookData?.entries || {}), ...entriesMap }
+      : entriesMap;
+
     const gradebookPayload: SubjectGradebookDoc = {
       id: docId,
       level: "SMA",
@@ -214,10 +233,8 @@ export async function saveSubjectGradebookAction(rawInput: unknown): Promise<{
             })),
           }
         : {}),
-      entries: entriesMap,
-      createdAt: existingGradebookSnap.exists()
-        ? (existingGradebookSnap.data()?.createdAt || now)
-        : now,
+      entries: finalEntriesMap,
+      createdAt: existingGradebookData?.createdAt || now,
       updatedAt: now,
       updatedBy: auth.user.id,
       updatedByName: auth.user.name,
@@ -300,12 +317,17 @@ export async function saveSubjectGradebookAction(rawInput: unknown): Promise<{
     });
 
     await batch.commit();
-    revalidateTag("rapot-dataset");
+    revalidateTag("subject-gradebooks");
+
+    const message =
+      computedPerStudent.length === 1
+        ? `Nilai ${input.lessonName} untuk ${computedPerStudent[0].computedEntry.studentName} berhasil disimpan ke Rapot SMA.`
+        : `Nilai ${input.lessonName} (${input.className}) berhasil disimpan & disinkronkan ke rapot ${computedPerStudent.length} santri.`;
 
     return {
       success: true,
       data: gradebookPayload,
-      message: `Nilai ${input.lessonName} (${input.className}) berhasil disimpan & disinkronkan ke rapot ${computedPerStudent.length} santri.`,
+      message,
     };
   } catch (err: unknown) {
     console.error("saveSubjectGradebookAction error:", err);

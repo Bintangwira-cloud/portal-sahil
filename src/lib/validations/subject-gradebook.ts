@@ -44,6 +44,7 @@ export const saveSubjectGradebookSchema = z.object({
     .array(subjectGradebookEntrySchema)
     .min(1, "Minimal 1 santri wajib dinilai")
     .max(100, "Maksimal 100 santri dalam satu kelas"),
+  mergeEntries: z.boolean().optional(),
 });
 
 export type SaveSubjectGradebookInput = z.infer<typeof saveSubjectGradebookSchema>;

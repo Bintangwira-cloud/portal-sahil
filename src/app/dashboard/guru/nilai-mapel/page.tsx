@@ -7,13 +7,17 @@ import {
   ArrowLeft,
   BookOpen,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   ClipboardCheck,
   ExternalLink,
   Loader2,
   Plus,
   RefreshCw,
   Save,
+  Search,
   Trash2,
+  UserCheck,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
@@ -184,6 +188,8 @@ export default function GuruInputNilaiMapelPage() {
 
   const [recentlyAddedColId, setRecentlyAddedColId] = useState<string | null>(null);
   const columnHeaderInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const initializedContextRef = useRef<string>("");
+  const activeCardRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!recentlyAddedColId) return;
@@ -191,8 +197,10 @@ export default function GuruInputNilaiMapelPage() {
       const el = columnHeaderInputRefs.current[recentlyAddedColId];
       if (el && el.offsetParent !== null) {
         el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-        el.focus({ preventScroll: true });
-        el.select();
+        if (window.innerWidth >= 1024) {
+          el.focus({ preventScroll: true });
+          el.select();
+        }
       }
     });
     const timerId = window.setTimeout(() => {
@@ -208,6 +216,7 @@ export default function GuruInputNilaiMapelPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [dataRevision, setDataRevision] = useState(0);
 
   const [students, setStudents] = useState<StudentRecord[]>([]);
   const [attendanceList, setAttendanceList] = useState<AttendanceSummaryRecord[]>([]);
@@ -219,12 +228,15 @@ export default function GuruInputNilaiMapelPage() {
 
   const [selectedClass, setSelectedClass] = useState<SmaClassName>("SMA Kelas 1");
   const [selectedCanonicalKey, setSelectedCanonicalKey] = useState<string>("");
+  const [selectedStudentId, setSelectedStudentId] = useState<string>("");
+  const [studentSearch, setStudentSearch] = useState<string>("");
 
   const [examColumns, setExamColumns] = useState<SubjectGradebookExamColumn[]>([]);
   const [taskColumns, setTaskColumns] = useState<SubjectGradebookExamColumn[]>([]);
   const [rows, setRows] = useState<DraftRowState[]>([]);
   const [bulkAdabValue, setBulkAdabValue] = useState<string>("85");
-  const [isDirty, setIsDirty] = useState(false);
+  const [dirtyStudentIds, setDirtyStudentIds] = useState<string[]>([]);
+  const [columnsDirty, setColumnsDirty] = useState(false);
 
   const isAdmin = user?.role === "admin";
   const isStaff = Boolean(
@@ -240,7 +252,7 @@ export default function GuruInputNilaiMapelPage() {
       try {
         const [datasetRes, gradebooksRes] = await Promise.all([
           getCachedRapotDatasetAction(forceRefresh),
-          getSmaSubjectGradebooksAction(),
+          getSmaSubjectGradebooksAction(forceRefresh),
         ]);
 
         if (!datasetRes.success || !datasetRes.data) {
@@ -264,6 +276,7 @@ export default function GuruInputNilaiMapelPage() {
         } else if (!gradebooksRes.success && gradebooksRes.error) {
           toastRef.current?.error(gradebooksRes.error);
         }
+        setDataRevision((v) => v + 1);
       } catch (err) {
         console.error("Load subject gradebook error:", err);
         const msg = "Terjadi kesalahan saat memuat data nilai mapel. Klik Segarkan untuk mencoba lagi.";
@@ -811,12 +824,21 @@ export default function GuruInputNilaiMapelPage() {
 
   useEffect(() => {
     if (!selectedSubject || !portalSnapshot) {
+      initializedContextRef.current = "";
       setExamColumns([]);
       setTaskColumns([]);
       setRows([]);
-      setIsDirty(false);
+      setSelectedStudentId("");
+      setDirtyStudentIds([]);
+      setColumnsDirty(false);
       return;
     }
+
+    const contextKey = `${selectedClass}::${selectedSubject.canonicalKey}::${dataRevision}`;
+    if (initializedContextRef.current === contextKey) {
+      return;
+    }
+    initializedContextRef.current = contextKey;
 
     const { portalExamCols, portalTaskCols, studentSnapshots } = portalSnapshot;
     const saved = selectedSubject.savedDoc;
@@ -884,12 +906,64 @@ export default function GuruInputNilaiMapelPage() {
     setExamColumns(activeCols);
     setTaskColumns(activeTaskCols);
     setRows(initialRows);
-    setIsDirty(false);
-  }, [selectedSubject, portalSnapshot]);
+    setSelectedStudentId((prev) =>
+      initialRows.some((r) => r.studentId === prev) ? prev : initialRows[0]?.studentId || ""
+    );
+    setStudentSearch("");
+    setDirtyStudentIds([]);
+    setColumnsDirty(false);
+  }, [selectedClass, selectedSubject, portalSnapshot, dataRevision]);
+
+  useEffect(() => {
+    if (rows.length === 0) {
+      if (selectedStudentId) setSelectedStudentId("");
+      return;
+    }
+    if (!rows.some((r) => r.studentId === selectedStudentId)) {
+      setSelectedStudentId(rows[0].studentId);
+    }
+  }, [rows, selectedStudentId]);
+
+  const dirtyStudentSet = useMemo(() => new Set(dirtyStudentIds), [dirtyStudentIds]);
+  const hasUnsavedChanges = dirtyStudentIds.length > 0 || columnsDirty;
+
+  const markStudentDirty = useCallback((studentId: string) => {
+    setDirtyStudentIds((prev) => (prev.includes(studentId) ? prev : [...prev, studentId]));
+  }, []);
+
+  const markAllStudentsDirty = useCallback(() => {
+    setDirtyStudentIds(rows.map((r) => r.studentId));
+  }, [rows]);
+
+  const activeStudentIndex = useMemo(() => {
+    if (rows.length === 0) return -1;
+    const idx = rows.findIndex((r) => r.studentId === selectedStudentId);
+    return idx >= 0 ? idx : 0;
+  }, [rows, selectedStudentId]);
+
+  const activeRow = activeStudentIndex >= 0 ? rows[activeStudentIndex] : null;
+
+  const filteredRows = useMemo(() => {
+    const q = studentSearch.trim().toLowerCase();
+    if (!q) return rows.map((row, index) => ({ row, index }));
+    return rows
+      .map((row, index) => ({ row, index }))
+      .filter(({ row }) => row.studentName.toLowerCase().includes(q));
+  }, [rows, studentSearch]);
+
+  const savedEntriesMap = selectedSubject?.savedDoc?.entries;
+
+  const savedStudentsCount = useMemo(() => {
+    if (!savedEntriesMap) return 0;
+    return rows.reduce((count, row) => (savedEntriesMap[row.studentId] ? count + 1 : count), 0);
+  }, [rows, savedEntriesMap]);
 
   const handleSelectClass = (cls: SmaClassName) => {
     if (cls === selectedClass) return;
-    if (isDirty && !confirm("Perubahan nilai belum disimpan. Yakin ingin pindah tanpa menyimpan?")) {
+    if (
+      hasUnsavedChanges &&
+      !confirm("Perubahan nilai belum disimpan. Yakin ingin pindah tanpa menyimpan?")
+    ) {
       return;
     }
     setSelectedClass(cls);
@@ -897,10 +971,18 @@ export default function GuruInputNilaiMapelPage() {
 
   const handleSelectSubject = (canonicalKey: string) => {
     if (canonicalKey === selectedCanonicalKey) return;
-    if (isDirty && !confirm("Perubahan nilai belum disimpan. Yakin ingin pindah tanpa menyimpan?")) {
+    if (
+      hasUnsavedChanges &&
+      !confirm("Perubahan nilai belum disimpan. Yakin ingin pindah tanpa menyimpan?")
+    ) {
       return;
     }
     setSelectedCanonicalKey(canonicalKey);
+  };
+
+  const handleNavigateStudent = (targetIndex: number) => {
+    if (targetIndex < 0 || targetIndex >= rows.length) return;
+    setSelectedStudentId(rows[targetIndex].studentId);
   };
 
   const handleAddExamColumn = () => {
@@ -921,7 +1003,7 @@ export default function GuruInputNilaiMapelPage() {
         examScores: { ...row.examScores, [newColId]: null },
       }))
     );
-    setIsDirty(true);
+    setColumnsDirty(true);
     setRecentlyAddedColId(newColId);
     toast?.success(`Kolom ${label} ditambahkan.`);
   };
@@ -930,7 +1012,7 @@ export default function GuruInputNilaiMapelPage() {
     setExamColumns((prev) =>
       prev.map((col) => (col.id === colId ? { ...col, label } : col))
     );
-    setIsDirty(true);
+    setColumnsDirty(true);
   };
 
   const handleRemoveExamColumn = (colId: string) => {
@@ -946,7 +1028,8 @@ export default function GuruInputNilaiMapelPage() {
         return { ...row, examScores: nextScores };
       })
     );
-    setIsDirty(true);
+    setColumnsDirty(true);
+    markAllStudentsDirty();
   };
 
   const handleExamScoreChange = (studentId: string, colId: string, rawVal: string) => {
@@ -962,7 +1045,7 @@ export default function GuruInputNilaiMapelPage() {
           : row
       )
     );
-    setIsDirty(true);
+    markStudentDirty(studentId);
   };
 
   const handleAddTaskColumn = () => {
@@ -983,7 +1066,7 @@ export default function GuruInputNilaiMapelPage() {
         taskScores: { ...row.taskScores, [newColId]: null },
       }))
     );
-    setIsDirty(true);
+    setColumnsDirty(true);
     setRecentlyAddedColId(newColId);
     toast?.success(`Kolom ${label} ditambahkan.`);
   };
@@ -992,7 +1075,7 @@ export default function GuruInputNilaiMapelPage() {
     setTaskColumns((prev) =>
       prev.map((col) => (col.id === colId ? { ...col, label } : col))
     );
-    setIsDirty(true);
+    setColumnsDirty(true);
   };
 
   const handleRemoveTaskColumn = (colId: string) => {
@@ -1008,7 +1091,8 @@ export default function GuruInputNilaiMapelPage() {
         return { ...row, taskScores: nextScores };
       })
     );
-    setIsDirty(true);
+    setColumnsDirty(true);
+    markAllStudentsDirty();
   };
 
   const handleTaskScoreChange = (studentId: string, colId: string, rawVal: string) => {
@@ -1024,7 +1108,7 @@ export default function GuruInputNilaiMapelPage() {
           : row
       )
     );
-    setIsDirty(true);
+    markStudentDirty(studentId);
   };
 
   const handleComponentChange = (
@@ -1038,14 +1122,14 @@ export default function GuruInputNilaiMapelPage() {
         row.studentId === studentId ? { ...row, [field]: parsed } : row
       )
     );
-    setIsDirty(true);
+    markStudentDirty(studentId);
   };
 
   const handleApplyBulkAdab = () => {
     const numeric = bulkAdabValue.trim() === "" ? 0 : clampScore(Number(bulkAdabValue));
     setRows((prev) => prev.map((row) => ({ ...row, adabScore: numeric })));
-    setIsDirty(true);
-    toast?.success(`Nilai Adab ${numeric} diterapkan ke ${rows.length} santri.`);
+    markAllStudentsDirty();
+    toast?.success(`Nilai Adab ${numeric} diterapkan ke ${rows.length} santri. Klik Simpan Semua untuk menyimpan.`);
   };
 
   const handlePullPortalValues = () => {
@@ -1099,7 +1183,8 @@ export default function GuruInputNilaiMapelPage() {
         };
       })
     );
-    setIsDirty(true);
+    setColumnsDirty(true);
+    markAllStudentsDirty();
     toast?.success("Nilai Ujian, Tugas Pekanan, dan Kehadiran ditarik ulang dari portal.");
   };
 
@@ -1154,14 +1239,18 @@ export default function GuruInputNilaiMapelPage() {
         };
       })
     );
-    setIsDirty(true);
+    setColumnsDirty(true);
+    markAllStudentsDirty();
     toast?.success(
       `${untrackedPortalExams.length + untrackedPortalTasks.length} penilaian portal baru ditambahkan.`
     );
   };
 
-  const handleSave = async () => {
-    if (!selectedSubject || rows.length === 0) return;
+  const saveRowsToServer = async (
+    targetRows: DraftRowState[],
+    mergeEntries: boolean
+  ): Promise<boolean> => {
+    if (!selectedSubject || targetRows.length === 0) return false;
     const cleanedCols = examColumns.map((col, idx) => ({
       ...col,
       label: col.label.trim() || `Ujian ${idx + 1}`,
@@ -1180,7 +1269,7 @@ export default function GuruInputNilaiMapelPage() {
         bookName: selectedSubject.bookName || selectedSubject.lessonName,
         examColumns: cleanedCols,
         taskColumns: cleanedTaskCols,
-        entries: rows.map((row) => ({
+        entries: targetRows.map((row) => ({
           studentId: row.studentId,
           studentName: row.studentName,
           examScores: row.examScores,
@@ -1189,11 +1278,12 @@ export default function GuruInputNilaiMapelPage() {
           kehadiranScore: clampScore(row.kehadiranScore),
           adabScore: clampScore(row.adabScore),
         })),
+        mergeEntries,
       });
 
       if (!res.success || !res.data) {
         toast?.error(res.error || "Gagal menyimpan nilai mata pelajaran.");
-        return;
+        return false;
       }
 
       const savedDoc = res.data;
@@ -1204,14 +1294,52 @@ export default function GuruInputNilaiMapelPage() {
         }
         return [...prev, savedDoc];
       });
-      setIsDirty(false);
+
+      const savedIdSet = new Set(targetRows.map((r) => r.studentId));
+      setDirtyStudentIds((prev) => prev.filter((id) => !savedIdSet.has(id)));
+      setColumnsDirty(false);
       toast?.success(res.message || "Nilai berhasil disimpan ke rapot SMA.");
+      return true;
     } catch (err) {
       console.error("Save subject gradebook error:", err);
       toast?.error("Terjadi kesalahan jaringan saat menyimpan nilai.");
+      return false;
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleSaveActiveStudent = async () => {
+    if (!activeRow) return;
+    await saveRowsToServer([activeRow], true);
+  };
+
+  const handleSaveAndNext = async () => {
+    if (!activeRow) return;
+    const needsSave =
+      dirtyStudentSet.has(activeRow.studentId) ||
+      columnsDirty ||
+      !savedEntriesMap?.[activeRow.studentId];
+
+    if (needsSave) {
+      const ok = await saveRowsToServer([activeRow], true);
+      if (!ok) return;
+    }
+
+    if (activeStudentIndex >= 0 && activeStudentIndex < rows.length - 1) {
+      setSelectedStudentId(rows[activeStudentIndex + 1].studentId);
+      window.requestAnimationFrame(() => {
+        activeCardRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
+  };
+
+  const handleSaveAllDirty = async () => {
+    if (rows.length === 0) return;
+    const dirtyTargets = rows.filter((r) => dirtyStudentSet.has(r.studentId));
+    const targetRows =
+      dirtyTargets.length > 0 && dirtyTargets.length < rows.length ? dirtyTargets : rows;
+    await saveRowsToServer(targetRows, targetRows.length < rows.length);
   };
 
   const computedSummary = useMemo(() => {
@@ -1253,7 +1381,7 @@ export default function GuruInputNilaiMapelPage() {
   }
 
   return (
-    <div className="w-full min-w-0 flex flex-col gap-4 pb-36 md:pb-16">
+    <div className="w-full min-w-0 flex flex-col gap-4 pb-24 md:pb-12">
       <div className="flex items-center">
         <Link
           href={isAdmin ? "/dashboard/admin/akademik" : "/dashboard/guru/akademik"}
@@ -1471,7 +1599,9 @@ export default function GuruInputNilaiMapelPage() {
                 </div>
 
                 <div className="text-xs sm:text-sm font-medium text-m3-onSurfaceVariant tabular-nums">
-                  <span className="text-m3-onSurface font-semibold">{rows.length} santri</span>
+                  <span className="text-m3-onSurface font-semibold">
+                    {savedStudentsCount}/{rows.length} tersimpan
+                  </span>
                   <span> · Rata-rata </span>
                   <span className="text-m3-onSurface font-semibold">
                     {computedSummary.classAverage} ({getDiniyahPredicate(computedSummary.classAverage).latin})
@@ -1573,363 +1703,349 @@ export default function GuruInputNilaiMapelPage() {
                 </div>
               </div>
 
-              {/* Desktop Matrix Table (lg+) */}
-              <div className="hidden lg:block rounded-m3-md border border-m3-outline overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-sm">
-                    <thead className="bg-m3-surfaceLow text-m3-onSurfaceVariant border-b border-m3-outline">
-                      <tr>
-                        <th className="p-3 font-semibold w-12 text-center">No</th>
-                        <th className="p-3 font-semibold min-w-[190px]">Nama Santri</th>
-                        {examColumns.map((col, colIdx) => (
-                          <th key={col.id} className="p-2.5 font-semibold text-center min-w-[132px]">
-                            <div className="flex flex-col items-center gap-1">
-                              <div className="flex items-center gap-1 w-full">
-                                <input
-                                  ref={(el) => {
-                                    columnHeaderInputRefs.current[col.id] = el;
-                                  }}
-                                  type="text"
-                                  value={col.label}
-                                  aria-label={`Nama kolom ujian ${colIdx + 1}`}
-                                  onChange={(e) => handleRenameExamColumn(col.id, e.target.value)}
-                                  className={`w-full min-h-[32px] px-2 py-1 rounded-m3-sm border border-m3-outline text-xs font-semibold text-m3-onSurface text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy ${
-                                    recentlyAddedColId === col.id
-                                      ? "ring-2 ring-mti-navy bg-m3-primaryContainer/30"
-                                      : "bg-m3-surface"
-                                  }`}
-                                />
-                                {examColumns.length > 1 && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleRemoveExamColumn(col.id)}
-                                    title="Hapus kolom ujian"
-                                    aria-label={`Hapus ${col.label}`}
-                                    className="w-7 h-7 inline-flex items-center justify-center rounded-m3-sm text-m3-onSurfaceVariant hover:text-m3-error hover:bg-m3-errorContainer cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                )}
-                              </div>
-                              <span className="text-[10px] font-medium text-m3-onSurfaceVariant">
-                                {col.isPortal ? "Ujian Portal" : "Manual"}
-                              </span>
-                            </div>
-                          </th>
-                        ))}
-                        <th className="p-2.5 font-semibold text-center w-28">
-                          <div className="inline-flex items-center justify-center gap-1">
-                            <span>Rata² Ujian</span>
-                            <button
-                              type="button"
-                              onClick={handleAddExamColumn}
-                              disabled={examColumns.length >= 12}
-                              title="Tambah kolom ujian"
-                              aria-label="Tambah kolom ujian"
-                              className="w-6 h-6 inline-flex items-center justify-center rounded-m3-sm border border-m3-outline bg-m3-surface hover:bg-m3-outlineVariant text-m3-onSurface cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
-                            >
-                              <Plus className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                          <div className="text-[10px] font-normal">40%</div>
-                        </th>
-                        {taskColumns.map((col, colIdx) => (
-                          <th key={col.id} className="p-2.5 font-semibold text-center min-w-[132px]">
-                            <div className="flex flex-col items-center gap-1">
-                              <div className="flex items-center gap-1 w-full">
-                                <input
-                                  ref={(el) => {
-                                    columnHeaderInputRefs.current[col.id] = el;
-                                  }}
-                                  type="text"
-                                  value={col.label}
-                                  aria-label={`Nama kolom tugas ${colIdx + 1}`}
-                                  onChange={(e) => handleRenameTaskColumn(col.id, e.target.value)}
-                                  className={`w-full min-h-[32px] px-2 py-1 rounded-m3-sm border border-m3-outline text-xs font-semibold text-m3-onSurface text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy ${
-                                    recentlyAddedColId === col.id
-                                      ? "ring-2 ring-mti-navy bg-m3-primaryContainer/30"
-                                      : "bg-m3-surface"
-                                  }`}
-                                />
-                                {taskColumns.length > 1 && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleRemoveTaskColumn(col.id)}
-                                    title="Hapus kolom tugas"
-                                    aria-label={`Hapus ${col.label}`}
-                                    className="w-7 h-7 inline-flex items-center justify-center rounded-m3-sm text-m3-onSurfaceVariant hover:text-m3-error hover:bg-m3-errorContainer cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                )}
-                              </div>
-                              <span className="text-[10px] font-medium text-m3-onSurfaceVariant">
-                                {col.isPortal ? "Tugas Portal" : "Manual"}
-                              </span>
-                            </div>
-                          </th>
-                        ))}
-                        <th className="p-2.5 font-semibold text-center w-28">
-                          <div className="inline-flex items-center justify-center gap-1">
-                            <span>Rata² Tugas</span>
-                            <button
-                              type="button"
-                              onClick={handleAddTaskColumn}
-                              disabled={taskColumns.length >= 12}
-                              title="Tambah kolom tugas"
-                              aria-label="Tambah kolom tugas"
-                              className="w-6 h-6 inline-flex items-center justify-center rounded-m3-sm border border-m3-outline bg-m3-surface hover:bg-m3-outlineVariant text-m3-onSurface cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
-                            >
-                              <Plus className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                          <div className="text-[10px] font-normal">30%</div>
-                        </th>
-                        <th className="p-2.5 font-semibold text-center w-28">
-                          <div>Kehadiran</div>
-                          <div className="text-[10px] font-normal">20%</div>
-                        </th>
-                        <th className="p-2.5 font-semibold text-center w-24">
-                          <div>Adab</div>
-                          <div className="text-[10px] font-normal">10%</div>
-                        </th>
-                        <th className="p-2.5 font-semibold text-center w-32 bg-m3-surfaceContainer/60">
-                          <div>Nilai Akhir</div>
-                          <div className="text-[10px] font-normal">Rapot</div>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-m3-outlineVariant">
-                      {rows.length === 0 ? (
-                        <tr>
-                          <td
-                            colSpan={examColumns.length + taskColumns.length + 7}
-                            className="p-6 text-center text-sm text-m3-onSurfaceVariant"
-                          >
-                            Belum ada santri aktif pada {selectedClass}. Tambahkan data santri di menu Pengguna jika kelas ini seharusnya memiliki santri.
-                          </td>
-                        </tr>
+              {/* Full Mode Per-Santri Workspace */}
+              {rows.length === 0 || !activeRow ? (
+                <div className="rounded-m3-md border border-m3-outline p-6 text-center text-sm text-m3-onSurfaceVariant">
+                  Belum ada santri aktif pada {selectedClass}. Tambahkan data santri di menu Pengguna jika kelas ini seharusnya memiliki santri.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)] gap-4 items-start">
+                  {/* Mobile & Tablet Quick Student Bar (< lg) */}
+                  <div className="lg:hidden rounded-m3-md border border-m3-outline bg-m3-surfaceLow/60 p-3 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-m3-onSurface inline-flex items-center gap-1.5">
+                        <UserCheck className="w-4 h-4 text-mti-navy dark:text-blue-400" />
+                        <span>Pilih Santri</span>
+                      </span>
+                      <span className="text-m3-onSurfaceVariant tabular-nums">
+                        {savedStudentsCount}/{rows.length} tersimpan
+                      </span>
+                    </div>
+
+                    {rows.length > 8 && (
+                      <div className="relative">
+                        <Search className="w-4 h-4 text-m3-onSurfaceVariant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="search"
+                          value={studentSearch}
+                          onChange={(e) => setStudentSearch(e.target.value)}
+                          placeholder="Cari nama santri..."
+                          aria-label="Cari nama santri"
+                          className="w-full min-h-[40px] pl-9 pr-3 py-1.5 rounded-m3-md border border-m3-outline bg-m3-surface text-xs sm:text-sm text-m3-onSurface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                        />
+                      </div>
+                    )}
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleNavigateStudent(activeStudentIndex - 1)}
+                        disabled={activeStudentIndex <= 0}
+                        aria-label="Santri sebelumnya"
+                        className="w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-m3-md border border-m3-outline bg-m3-surface text-m3-onSurface disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                      >
+                        <ChevronLeft className="w-5 h-5" />
+                      </button>
+
+                      <select
+                        value={activeRow.studentId}
+                        onChange={(e) => setSelectedStudentId(e.target.value)}
+                        aria-label="Pilih santri aktif"
+                        className="flex-1 min-w-0 min-h-[44px] px-3 py-2 rounded-m3-md border border-m3-outline bg-m3-surface text-sm font-semibold text-m3-onSurface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                      >
+                        {(filteredRows.length > 0 ? filteredRows : rows.map((row, index) => ({ row, index }))).map(
+                          ({ row, index }) => {
+                            const rowUjian = calculateAverageExamScore(
+                              examColumns.map((col) => row.examScores[col.id] ?? null)
+                            );
+                            const rowTugas = computeRowTugasAvg(row, taskColumns);
+                            const rowFinal = calculateSubjectGradebookFinalScore({
+                              ujianAvg: rowUjian,
+                              tugasScore: rowTugas,
+                              kehadiranScore: row.kehadiranScore,
+                              adabScore: row.adabScore,
+                            });
+                            const isRowDirty = dirtyStudentSet.has(row.studentId);
+                            const isRowSaved = Boolean(savedEntriesMap?.[row.studentId]);
+                            const marker = isRowDirty ? " ●" : isRowSaved ? " ✓" : "";
+                            return (
+                              <option key={row.studentId} value={row.studentId}>
+                                {index + 1}. {row.studentName} — {rowFinal}
+                                {marker}
+                              </option>
+                            );
+                          }
+                        )}
+                      </select>
+
+                      <button
+                        type="button"
+                        onClick={() => handleNavigateStudent(activeStudentIndex + 1)}
+                        disabled={activeStudentIndex >= rows.length - 1}
+                        aria-label="Santri berikutnya"
+                        className="w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-m3-md border border-m3-outline bg-m3-surface text-m3-onSurface disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                      >
+                        <ChevronRight className="w-5 h-5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Desktop Sticky Student Sidebar (lg+) */}
+                  <aside
+                    aria-label="Daftar santri"
+                    className="hidden lg:flex flex-col lg:sticky lg:top-4 rounded-m3-md border border-m3-outline bg-m3-surfaceLow/60 p-3 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-m3-onSurface">Daftar Santri</span>
+                      <span className="text-m3-onSurfaceVariant tabular-nums">
+                        {savedStudentsCount}/{rows.length} tersimpan
+                      </span>
+                    </div>
+
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-m3-onSurfaceVariant absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="search"
+                        value={studentSearch}
+                        onChange={(e) => setStudentSearch(e.target.value)}
+                        placeholder="Cari santri..."
+                        aria-label="Cari santri"
+                        className="w-full min-h-[36px] pl-8 pr-2.5 py-1 rounded-m3-sm border border-m3-outline bg-m3-surface text-xs text-m3-onSurface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                      />
+                    </div>
+
+                    <div className="max-h-[540px] overflow-y-auto space-y-1 pr-0.5">
+                      {filteredRows.length === 0 ? (
+                        <div className="py-6 text-center text-xs text-m3-onSurfaceVariant">
+                          Santri tidak ditemukan.
+                        </div>
                       ) : (
-                        rows.map((row, idx) => {
-                          const ujianAvg = calculateAverageExamScore(
+                        filteredRows.map(({ row, index }) => {
+                          const active = row.studentId === activeRow.studentId;
+                          const rowUjian = calculateAverageExamScore(
                             examColumns.map((col) => row.examScores[col.id] ?? null)
                           );
-                          const tugasAvg = computeRowTugasAvg(row, taskColumns);
-                          const finalScore = calculateSubjectGradebookFinalScore({
-                            ujianAvg,
-                            tugasScore: tugasAvg,
+                          const rowTugas = computeRowTugasAvg(row, taskColumns);
+                          const rowFinal = calculateSubjectGradebookFinalScore({
+                            ujianAvg: rowUjian,
+                            tugasScore: rowTugas,
                             kehadiranScore: row.kehadiranScore,
                             adabScore: row.adabScore,
                           });
-                          const pred = getDiniyahPredicate(finalScore);
+                          const isRowDirty = dirtyStudentSet.has(row.studentId);
+                          const isRowSaved = Boolean(savedEntriesMap?.[row.studentId]);
+
                           return (
-                            <tr key={row.studentId} className="hover:bg-m3-surfaceLow/60 transition-colors">
-                              <td className="p-3 text-center text-m3-onSurfaceVariant font-medium tabular-nums">
-                                {idx + 1}.
-                              </td>
-                              <td className="p-3 font-semibold text-m3-onSurface">
-                                {row.studentName}
-                              </td>
-                              {examColumns.map((col) => {
-                                const val = row.examScores[col.id];
-                                const portalVal = row.portalExamScores[col.id];
-                                return (
-                                  <td key={col.id} className="p-2 text-center align-top">
-                                    <input
-                                      type="number"
-                                      min={0}
-                                      max={100}
-                                      step="0.01"
-                                      placeholder="-"
-                                      value={val === null || val === undefined ? "" : val}
-                                      onChange={(e) =>
-                                        handleExamScoreChange(row.studentId, col.id, e.target.value)
-                                      }
-                                      aria-label={`${col.label} - ${row.studentName}`}
-                                      className="w-20 min-h-[38px] px-2 py-1 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-center font-semibold text-m3-onSurface tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
-                                    />
-                                    {col.isPortal && (
-                                      <div className="text-[10px] text-m3-onSurfaceVariant mt-1 tabular-nums">
-                                        Portal: {portalVal !== null && portalVal !== undefined ? portalVal : "Kosong"}
-                                      </div>
-                                    )}
-                                  </td>
-                                );
-                              })}
-                              <td className="p-2.5 text-center font-bold text-m3-onSurface tabular-nums">
-                                {ujianAvg}
-                              </td>
-                              {taskColumns.map((col) => {
-                                const val = row.taskScores[col.id];
-                                const portalVal = row.portalTaskScores[col.id];
-                                return (
-                                  <td key={col.id} className="p-2 text-center align-top">
-                                    <input
-                                      type="number"
-                                      min={0}
-                                      max={100}
-                                      step="0.01"
-                                      placeholder={!col.isPortal && row.portalTugasTotal === 0 ? "100" : "-"}
-                                      value={val === null || val === undefined ? "" : val}
-                                      onChange={(e) =>
-                                        handleTaskScoreChange(row.studentId, col.id, e.target.value)
-                                      }
-                                      aria-label={`${col.label} - ${row.studentName}`}
-                                      className="w-20 min-h-[38px] px-2 py-1 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-center font-semibold text-m3-onSurface tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
-                                    />
-                                    {col.isPortal && (
-                                      <div className="text-[10px] text-m3-onSurfaceVariant mt-1 tabular-nums">
-                                        Portal: {portalVal !== null && portalVal !== undefined ? portalVal : "Kosong"}
-                                      </div>
-                                    )}
-                                  </td>
-                                );
-                              })}
-                              <td className="p-2.5 text-center font-bold text-m3-onSurface tabular-nums">
-                                {tugasAvg}
-                              </td>
-                              <td className="p-2 text-center align-top">
-                                <input
-                                  type="number"
-                                  min={0}
-                                  max={100}
-                                  step="0.01"
-                                  value={row.kehadiranScore}
-                                  onChange={(e) =>
-                                    handleComponentChange(row.studentId, "kehadiranScore", e.target.value)
-                                  }
-                                  aria-label={`Kehadiran - ${row.studentName}`}
-                                  className="w-20 min-h-[38px] px-2 py-1 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-center font-semibold text-m3-onSurface tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
-                                />
-                                <div className="text-[10px] text-m3-onSurfaceVariant mt-1 tabular-nums">
-                                  {row.portalAttendanceScore}% ({row.portalAttSummary.hadir}H · {row.portalAttSummary.izin + row.portalAttSummary.sakit}I · {row.portalAttSummary.alpa}A)
-                                </div>
-                              </td>
-                              <td className="p-2 text-center align-top">
-                                <input
-                                  type="number"
-                                  min={0}
-                                  max={100}
-                                  step="0.01"
-                                  value={row.adabScore}
-                                  onChange={(e) =>
-                                    handleComponentChange(row.studentId, "adabScore", e.target.value)
-                                  }
-                                  aria-label={`Adab - ${row.studentName}`}
-                                  className="w-20 min-h-[38px] px-2 py-1 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-center font-semibold text-m3-onSurface tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
-                                />
-                              </td>
-                              <td className="p-2.5 text-center bg-m3-surfaceContainer/40">
-                                <div
-                                  className={`inline-flex flex-col items-center px-2.5 py-1 rounded-m3-sm tabular-nums ${
-                                    finalScore < 60
-                                      ? "bg-m3-errorContainer text-m3-onErrorContainer"
-                                      : "bg-m3-secondaryContainer text-m3-onSecondaryContainer"
+                            <button
+                              key={row.studentId}
+                              type="button"
+                              onClick={() => setSelectedStudentId(row.studentId)}
+                              aria-current={active ? "true" : undefined}
+                              className={`w-full text-left px-2.5 py-2 rounded-m3-sm border transition-colors cursor-pointer flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy ${
+                                active
+                                  ? "bg-mti-navy text-white border-mti-navy"
+                                  : "bg-m3-surface text-m3-onSurface border-m3-outline/70 hover:bg-m3-surfaceContainer/60"
+                              }`}
+                            >
+                              <div className="min-w-0 flex items-center gap-1.5">
+                                <span
+                                  className={`text-[11px] font-medium tabular-nums shrink-0 ${
+                                    active ? "text-white/75" : "text-m3-onSurfaceVariant"
                                   }`}
                                 >
-                                  <span className="text-base font-bold leading-tight">{finalScore}</span>
-                                  <span className="text-[11px] font-semibold">{pred.latin}</span>
-                                </div>
-                              </td>
-                            </tr>
+                                  {index + 1}.
+                                </span>
+                                <span className="text-xs font-semibold truncate">
+                                  {row.studentName}
+                                </span>
+                              </div>
+                              <div className="shrink-0 flex items-center gap-1.5">
+                                <span
+                                  className={`text-[11px] font-bold tabular-nums px-1.5 py-0.5 rounded-m3-sm ${
+                                    active
+                                      ? "bg-white/15 text-white"
+                                      : rowFinal < 60
+                                        ? "bg-m3-errorContainer text-m3-onErrorContainer"
+                                        : "bg-m3-surfaceLow text-m3-onSurface"
+                                  }`}
+                                >
+                                  {rowFinal}
+                                </span>
+                                {isRowDirty ? (
+                                  <span
+                                    title="Ada perubahan belum disimpan"
+                                    aria-label="Belum disimpan"
+                                    className="w-2 h-2 rounded-full bg-amber-400 shrink-0"
+                                  />
+                                ) : isRowSaved ? (
+                                  <CheckCircle2
+                                    aria-label="Sudah tersimpan"
+                                    className={`w-3.5 h-3.5 shrink-0 ${
+                                      active ? "text-white" : "text-m3-secondary"
+                                    }`}
+                                  />
+                                ) : (
+                                  <span
+                                    title="Belum tersimpan ke rapot"
+                                    aria-label="Belum tersimpan"
+                                    className={`w-2 h-2 rounded-full shrink-0 ${
+                                      active ? "bg-white/40" : "bg-m3-outline"
+                                    }`}
+                                  />
+                                )}
+                              </div>
+                            </button>
                           );
                         })
                       )}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+                    </div>
+                  </aside>
 
-              {/* Mobile & Tablet Reflow Cards (< lg) */}
-              <div className="lg:hidden space-y-2.5">
-                {rows.length === 0 ? (
-                  <div className="rounded-m3-md border border-m3-outline p-5 text-center text-sm text-m3-onSurfaceVariant">
-                    Belum ada santri aktif pada {selectedClass}.
-                  </div>
-                ) : (
-                  rows.map((row, idx) => {
+                  {/* Single Focused Student Card (Desktop & Mobile) */}
+                  {(() => {
                     const ujianAvg = calculateAverageExamScore(
-                      examColumns.map((col) => row.examScores[col.id] ?? null)
+                      examColumns.map((col) => activeRow.examScores[col.id] ?? null)
                     );
-                    const tugasAvg = computeRowTugasAvg(row, taskColumns);
+                    const tugasAvg = computeRowTugasAvg(activeRow, taskColumns);
                     const finalScore = calculateSubjectGradebookFinalScore({
                       ujianAvg,
                       tugasScore: tugasAvg,
-                      kehadiranScore: row.kehadiranScore,
-                      adabScore: row.adabScore,
+                      kehadiranScore: activeRow.kehadiranScore,
+                      adabScore: activeRow.adabScore,
                     });
                     const pred = getDiniyahPredicate(finalScore);
+                    const isActiveDirty = dirtyStudentSet.has(activeRow.studentId) || columnsDirty;
+                    const isActiveSaved = Boolean(savedEntriesMap?.[activeRow.studentId]);
+                    const isLastStudent = activeStudentIndex >= rows.length - 1;
 
                     return (
                       <article
-                        key={row.studentId}
-                        className="rounded-m3-md border border-m3-outline bg-m3-surfaceLow/40 p-3.5 space-y-3 min-w-0"
+                        ref={activeCardRef}
+                        className="rounded-m3-md border border-m3-outline bg-m3-surfaceLow/35 p-3.5 sm:p-5 space-y-4 min-w-0"
                       >
-                        <div className="flex items-center justify-between gap-2.5 border-b border-m3-outlineVariant pb-2.5">
-                          <div className="min-w-0">
-                            <h3 className="font-semibold text-sm text-m3-onSurface truncate">
-                              {idx + 1}. {row.studentName}
+                        {/* Card Header */}
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-m3-outlineVariant pb-3.5">
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex flex-wrap items-center gap-2 text-xs text-m3-onSurfaceVariant">
+                              <span className="font-semibold tabular-nums">
+                                Santri {activeStudentIndex + 1} dari {rows.length}
+                              </span>
+                              {isActiveDirty ? (
+                                <span className="px-2 py-0.5 rounded-full bg-m3-tertiaryContainer text-m3-onTertiaryContainer font-semibold text-[11px]">
+                                  Belum disimpan
+                                </span>
+                              ) : isActiveSaved ? (
+                                <span className="px-2 py-0.5 rounded-full bg-m3-secondaryContainer text-m3-onSecondaryContainer font-semibold text-[11px] inline-flex items-center gap-1">
+                                  <CheckCircle2 className="w-3 h-3" />
+                                  <span>Tersimpan di Rapot SMA</span>
+                                </span>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded-full bg-m3-surfaceContainer text-m3-onSurfaceVariant font-medium text-[11px]">
+                                  Belum masuk rapot
+                                </span>
+                              )}
+                            </div>
+                            <h3 className="text-base sm:text-lg font-bold text-m3-onSurface break-words">
+                              {activeRow.studentName}
                             </h3>
-                            <p className="text-xs text-m3-onSurfaceVariant tabular-nums">
-                              Ujian {ujianAvg} · Tugas {tugasAvg}
-                            </p>
                           </div>
-                          <div
-                            className={`shrink-0 px-2.5 py-1 rounded-m3-sm text-right tabular-nums ${
-                              finalScore < 60
-                                ? "bg-m3-errorContainer text-m3-onErrorContainer"
-                                : "bg-m3-secondaryContainer text-m3-onSecondaryContainer"
-                            }`}
-                          >
-                            <div className="text-base font-bold leading-tight">{finalScore}</div>
-                            <div className="text-[11px] font-semibold">{pred.latin}</div>
+
+                          <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+                            <div className="hidden lg:flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleNavigateStudent(activeStudentIndex - 1)}
+                                disabled={activeStudentIndex <= 0}
+                                aria-label="Santri sebelumnya"
+                                title="Santri sebelumnya"
+                                className="w-9 h-9 inline-flex items-center justify-center rounded-m3-sm border border-m3-outline bg-m3-surface hover:bg-m3-outlineVariant text-m3-onSurface disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                              >
+                                <ChevronLeft className="w-4 h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleNavigateStudent(activeStudentIndex + 1)}
+                                disabled={isLastStudent}
+                                aria-label="Santri berikutnya"
+                                title="Santri berikutnya"
+                                className="w-9 h-9 inline-flex items-center justify-center rounded-m3-sm border border-m3-outline bg-m3-surface hover:bg-m3-outlineVariant text-m3-onSurface disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                              >
+                                <ChevronRight className="w-4 h-4" />
+                              </button>
+                            </div>
+
+                            <div
+                              className={`px-3 py-1.5 rounded-m3-md text-right tabular-nums ${
+                                finalScore < 60
+                                  ? "bg-m3-errorContainer text-m3-onErrorContainer"
+                                  : "bg-m3-secondaryContainer text-m3-onSecondaryContainer"
+                              }`}
+                            >
+                              <div className="text-[10px] font-semibold uppercase tracking-wide opacity-80">
+                                Nilai Akhir
+                              </div>
+                              <div className="flex items-baseline justify-end gap-1.5">
+                                <span className="text-xl font-bold leading-none">{finalScore}</span>
+                                <span className="text-xs font-semibold">{pred.latin}</span>
+                              </div>
+                            </div>
                           </div>
                         </div>
 
-                        {/* Multi-exam section */}
-                        <div className="space-y-1.5">
+                        {/* Section 1: Ujian (40%) */}
+                        <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-m3-onSurface tabular-nums">
+                            <span className="text-xs sm:text-sm font-semibold text-m3-onSurface tabular-nums">
                               Ujian (40%) · Rata² {ujianAvg}
                             </span>
                             <button
                               type="button"
                               onClick={handleAddExamColumn}
                               disabled={examColumns.length >= 12}
-                              className="min-h-[30px] px-2 py-1 rounded-m3-sm bg-m3-surface border border-m3-outline text-[11px] font-semibold text-m3-onSurface inline-flex items-center gap-1 cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                              className="min-h-[34px] px-2.5 py-1 rounded-m3-sm bg-m3-surface hover:bg-m3-outlineVariant border border-m3-outline text-xs font-semibold text-m3-onSurface inline-flex items-center gap-1 cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
                             >
-                              <Plus className="w-3 h-3" />
+                              <Plus className="w-3.5 h-3.5" />
                               <span>Ujian</span>
                             </button>
                           </div>
-                          <div className="grid grid-cols-2 gap-2">
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
                             {examColumns.map((col, colIdx) => {
-                              const val = row.examScores[col.id];
-                              const portalVal = row.portalExamScores[col.id];
+                              const val = activeRow.examScores[col.id];
+                              const portalVal = activeRow.portalExamScores[col.id];
                               return (
                                 <div
                                   key={col.id}
-                                  className={`p-2 rounded-m3-sm border border-m3-outline space-y-1 min-w-0 ${
+                                  className={`p-2.5 rounded-m3-sm border border-m3-outline space-y-2 min-w-0 ${
                                     recentlyAddedColId === col.id
                                       ? "ring-2 ring-mti-navy bg-m3-primaryContainer/30"
                                       : "bg-m3-surface"
                                   }`}
                                 >
-                                  <div className="flex items-center justify-between gap-1">
-                                    <span className="text-xs font-medium text-m3-onSurface truncate">
-                                      {col.label || `Ujian ${colIdx + 1}`}
-                                    </span>
+                                  <div className="flex items-center gap-1.5">
+                                    <input
+                                      ref={(el) => {
+                                        columnHeaderInputRefs.current[col.id] = el;
+                                      }}
+                                      type="text"
+                                      value={col.label}
+                                      aria-label={`Nama kolom ujian ${colIdx + 1}`}
+                                      onChange={(e) => handleRenameExamColumn(col.id, e.target.value)}
+                                      className="flex-1 min-w-0 min-h-[32px] px-2 py-1 rounded-m3-sm border border-m3-outline/80 bg-m3-surfaceLow text-xs font-semibold text-m3-onSurface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                    />
                                     {examColumns.length > 1 && (
                                       <button
                                         type="button"
                                         onClick={() => handleRemoveExamColumn(col.id)}
+                                        title="Hapus kolom ujian"
                                         aria-label={`Hapus ${col.label}`}
-                                        className="w-7 h-7 inline-flex items-center justify-center rounded-m3-sm text-m3-onSurfaceVariant hover:text-m3-error shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                        className="w-8 h-8 inline-flex items-center justify-center rounded-m3-sm text-m3-onSurfaceVariant hover:text-m3-error hover:bg-m3-errorContainer cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
                                       >
                                         <Trash2 className="w-3.5 h-3.5" />
                                       </button>
                                     )}
                                   </div>
+
                                   <input
                                     type="number"
                                     min={0}
@@ -1938,114 +2054,133 @@ export default function GuruInputNilaiMapelPage() {
                                     placeholder="-"
                                     value={val === null || val === undefined ? "" : val}
                                     onChange={(e) =>
-                                      handleExamScoreChange(row.studentId, col.id, e.target.value)
+                                      handleExamScoreChange(activeRow.studentId, col.id, e.target.value)
                                     }
-                                    aria-label={`${col.label} - ${row.studentName}`}
-                                    className="w-full min-h-[44px] px-2.5 py-1.5 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-base font-semibold text-m3-onSurface text-center tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                    aria-label={`${col.label} - ${activeRow.studentName}`}
+                                    className="w-full min-h-[44px] px-3 py-1.5 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-base font-bold text-m3-onSurface text-center tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
                                   />
-                                  {col.isPortal && (
-                                    <div className="text-[11px] text-m3-onSurfaceVariant tabular-nums">
-                                      Portal: {portalVal !== null && portalVal !== undefined ? portalVal : "Kosong"}
-                                    </div>
-                                  )}
+
+                                  <div className="text-[11px] text-m3-onSurfaceVariant tabular-nums">
+                                    {col.isPortal
+                                      ? `Portal: ${portalVal !== null && portalVal !== undefined ? portalVal : "Kosong"}`
+                                      : "Input manual"}
+                                  </div>
                                 </div>
                               );
                             })}
                           </div>
                         </div>
 
-                        {/* Multi-task section */}
-                        <div className="space-y-1.5">
+                        {/* Section 2: Tugas Pekanan (30%) */}
+                        <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-m3-onSurface tabular-nums">
-                              Tugas (30%) · Rata² {tugasAvg}
+                            <span className="text-xs sm:text-sm font-semibold text-m3-onSurface tabular-nums">
+                              Tugas Pekanan (30%) · Rata² {tugasAvg}
                             </span>
                             <button
                               type="button"
                               onClick={handleAddTaskColumn}
                               disabled={taskColumns.length >= 12}
-                              className="min-h-[30px] px-2 py-1 rounded-m3-sm bg-m3-surface border border-m3-outline text-[11px] font-semibold text-m3-onSurface inline-flex items-center gap-1 cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                              className="min-h-[34px] px-2.5 py-1 rounded-m3-sm bg-m3-surface hover:bg-m3-outlineVariant border border-m3-outline text-xs font-semibold text-m3-onSurface inline-flex items-center gap-1 cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
                             >
-                              <Plus className="w-3 h-3" />
+                              <Plus className="w-3.5 h-3.5" />
                               <span>Tugas</span>
                             </button>
                           </div>
-                          <div className="grid grid-cols-2 gap-2">
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
                             {taskColumns.map((col, colIdx) => {
-                              const val = row.taskScores[col.id];
-                              const portalVal = row.portalTaskScores[col.id];
+                              const val = activeRow.taskScores[col.id];
+                              const portalVal = activeRow.portalTaskScores[col.id];
                               return (
                                 <div
                                   key={col.id}
-                                  className={`p-2 rounded-m3-sm border border-m3-outline space-y-1 min-w-0 ${
+                                  className={`p-2.5 rounded-m3-sm border border-m3-outline space-y-2 min-w-0 ${
                                     recentlyAddedColId === col.id
                                       ? "ring-2 ring-mti-navy bg-m3-primaryContainer/30"
                                       : "bg-m3-surface"
                                   }`}
                                 >
-                                  <div className="flex items-center justify-between gap-1">
-                                    <span className="text-xs font-medium text-m3-onSurface truncate">
-                                      {col.label || `Tugas ${colIdx + 1}`}
-                                    </span>
+                                  <div className="flex items-center gap-1.5">
+                                    <input
+                                      ref={(el) => {
+                                        columnHeaderInputRefs.current[col.id] = el;
+                                      }}
+                                      type="text"
+                                      value={col.label}
+                                      aria-label={`Nama kolom tugas ${colIdx + 1}`}
+                                      onChange={(e) => handleRenameTaskColumn(col.id, e.target.value)}
+                                      className="flex-1 min-w-0 min-h-[32px] px-2 py-1 rounded-m3-sm border border-m3-outline/80 bg-m3-surfaceLow text-xs font-semibold text-m3-onSurface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                    />
                                     {taskColumns.length > 1 && (
                                       <button
                                         type="button"
                                         onClick={() => handleRemoveTaskColumn(col.id)}
+                                        title="Hapus kolom tugas"
                                         aria-label={`Hapus ${col.label}`}
-                                        className="w-7 h-7 inline-flex items-center justify-center rounded-m3-sm text-m3-onSurfaceVariant hover:text-m3-error shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                        className="w-8 h-8 inline-flex items-center justify-center rounded-m3-sm text-m3-onSurfaceVariant hover:text-m3-error hover:bg-m3-errorContainer cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
                                       >
                                         <Trash2 className="w-3.5 h-3.5" />
                                       </button>
                                     )}
                                   </div>
+
                                   <input
                                     type="number"
                                     min={0}
                                     max={100}
                                     step="0.01"
-                                    placeholder={!col.isPortal && row.portalTugasTotal === 0 ? "100" : "-"}
+                                    placeholder={!col.isPortal && activeRow.portalTugasTotal === 0 ? "100" : "-"}
                                     value={val === null || val === undefined ? "" : val}
                                     onChange={(e) =>
-                                      handleTaskScoreChange(row.studentId, col.id, e.target.value)
+                                      handleTaskScoreChange(activeRow.studentId, col.id, e.target.value)
                                     }
-                                    aria-label={`${col.label} - ${row.studentName}`}
-                                    className="w-full min-h-[44px] px-2.5 py-1.5 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-base font-semibold text-m3-onSurface text-center tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                                    aria-label={`${col.label} - ${activeRow.studentName}`}
+                                    className="w-full min-h-[44px] px-3 py-1.5 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-base font-bold text-m3-onSurface text-center tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
                                   />
-                                  {col.isPortal && (
-                                    <div className="text-[11px] text-m3-onSurfaceVariant tabular-nums">
-                                      Portal: {portalVal !== null && portalVal !== undefined ? portalVal : "Kosong"}
-                                    </div>
-                                  )}
+
+                                  <div className="text-[11px] text-m3-onSurfaceVariant tabular-nums">
+                                    {col.isPortal
+                                      ? `Portal: ${portalVal !== null && portalVal !== undefined ? portalVal : "Kosong"}`
+                                      : "Input manual"}
+                                  </div>
                                 </div>
                               );
                             })}
                           </div>
                         </div>
 
-                        {/* Hadir & Adab */}
-                        <div className="grid grid-cols-2 gap-2">
-                          <label className="p-2 rounded-m3-sm bg-m3-surface border border-m3-outline space-y-1 block min-w-0">
-                            <span className="block text-[11px] font-semibold text-m3-onSurface truncate">
-                              Hadir (20%)
+                        {/* Section 3: Kehadiran (20%) & Adab (10%) */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <label className="p-3 rounded-m3-sm bg-m3-surface border border-m3-outline space-y-1.5 block min-w-0">
+                            <span className="block text-xs font-semibold text-m3-onSurface">
+                              Kehadiran (20%)
                             </span>
                             <input
                               type="number"
                               min={0}
                               max={100}
                               step="0.01"
-                              value={row.kehadiranScore}
+                              value={activeRow.kehadiranScore}
                               onChange={(e) =>
-                                handleComponentChange(row.studentId, "kehadiranScore", e.target.value)
+                                handleComponentChange(
+                                  activeRow.studentId,
+                                  "kehadiranScore",
+                                  e.target.value
+                                )
                               }
-                              className="w-full min-h-[44px] px-2 py-1.5 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-base font-semibold text-m3-onSurface text-center tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                              aria-label={`Kehadiran - ${activeRow.studentName}`}
+                              className="w-full min-h-[44px] px-3 py-1.5 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-base font-bold text-m3-onSurface text-center tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
                             />
-                            <span className="block text-[10px] text-m3-onSurfaceVariant tabular-nums truncate">
-                              {row.portalAttendanceScore}% ({row.portalAttSummary.hadir}H)
+                            <span className="block text-[11px] text-m3-onSurfaceVariant tabular-nums">
+                              Portal: {activeRow.portalAttendanceScore}% ({activeRow.portalAttSummary.hadir}H ·{" "}
+                              {activeRow.portalAttSummary.izin + activeRow.portalAttSummary.sakit}I ·{" "}
+                              {activeRow.portalAttSummary.alpa}A)
                             </span>
                           </label>
 
-                          <label className="p-2 rounded-m3-sm bg-m3-surface border border-m3-outline space-y-1 block min-w-0">
-                            <span className="block text-[11px] font-semibold text-m3-onSurface truncate">
+                          <label className="p-3 rounded-m3-sm bg-m3-surface border border-m3-outline space-y-1.5 block min-w-0">
+                            <span className="block text-xs font-semibold text-m3-onSurface">
                               Adab (10%)
                             </span>
                             <input
@@ -2053,65 +2188,87 @@ export default function GuruInputNilaiMapelPage() {
                               min={0}
                               max={100}
                               step="0.01"
-                              value={row.adabScore}
+                              value={activeRow.adabScore}
                               onChange={(e) =>
-                                handleComponentChange(row.studentId, "adabScore", e.target.value)
+                                handleComponentChange(
+                                  activeRow.studentId,
+                                  "adabScore",
+                                  e.target.value
+                                )
                               }
-                              className="w-full min-h-[44px] px-2 py-1.5 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-base font-semibold text-m3-onSurface text-center tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                              aria-label={`Adab - ${activeRow.studentName}`}
+                              className="w-full min-h-[44px] px-3 py-1.5 rounded-m3-sm border border-m3-outline bg-m3-surfaceLow text-base font-bold text-m3-onSurface text-center tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
                             />
-                            <span className="block text-[10px] text-m3-onSurfaceVariant truncate">
-                              Guru mapel
+                            <span className="block text-[11px] text-m3-onSurfaceVariant">
+                              Penilaian guru mapel
                             </span>
                           </label>
                         </div>
+
+                        {/* Card Action Footer */}
+                        <div className="border-t border-m3-outlineVariant pt-3.5 flex flex-col gap-3">
+                          <p className="text-[11px] sm:text-xs text-m3-onSurfaceVariant tabular-nums">
+                            Ujian {ujianAvg}×40% + Tugas {tugasAvg}×30% + Hadir {activeRow.kehadiranScore}×20% + Adab{" "}
+                            {activeRow.adabScore}×10% ={" "}
+                            <strong className="text-m3-onSurface">{finalScore}</strong> ({pred.latin})
+                          </p>
+
+                          <div className="flex flex-wrap items-center justify-end gap-2">
+                            {dirtyStudentIds.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={handleSaveAllDirty}
+                                disabled={saving}
+                                className="min-h-[42px] px-4 py-2 rounded-m3-md border border-m3-outline bg-m3-surface hover:bg-m3-outlineVariant text-m3-onSurface font-semibold text-xs sm:text-sm inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                              >
+                                <Save className="w-4 h-4" />
+                                <span>Simpan Semua ({dirtyStudentIds.length} santri)</span>
+                              </button>
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={handleSaveActiveStudent}
+                              disabled={saving}
+                              className={`min-h-[42px] px-4 py-2 rounded-m3-md font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy ${
+                                isLastStudent
+                                  ? "bg-mti-navy hover:opacity-95 text-white"
+                                  : "bg-m3-surface hover:bg-m3-outlineVariant text-m3-onSurface border border-m3-outline"
+                              }`}
+                            >
+                              {saving ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <Save className="w-4 h-4" />
+                              )}
+                              <span>{saving ? "Menyimpan..." : "Simpan Santri Ini"}</span>
+                            </button>
+
+                            {!isLastStudent && (
+                              <button
+                                type="button"
+                                onClick={handleSaveAndNext}
+                                disabled={saving}
+                                className="min-h-[42px] px-4 py-2 rounded-m3-md bg-mti-navy hover:opacity-95 text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
+                              >
+                                {saving ? (
+                                  <Loader2 className="w-4 h-4 animate-spin" />
+                                ) : (
+                                  <>
+                                    <span>Simpan &amp; Lanjut</span>
+                                    <ChevronRight className="w-4 h-4" />
+                                  </>
+                                )}
+                              </button>
+                            )}
+                          </div>
+                        </div>
                       </article>
                     );
-                  })
-                )}
-              </div>
-            </section>
-          )}
-
-          {/* Sticky Bottom Save Action Bar */}
-          {selectedSubject && (
-            <div className="sticky bottom-16 md:bottom-4 z-30">
-              <div className="bg-m3-surface border border-m3-outline shadow-m3-2 rounded-m3-lg p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div className="text-xs sm:text-sm text-m3-onSurfaceVariant">
-                  {isDirty ? (
-                    <span className="font-semibold text-m3-tertiary">
-                      Ada perubahan nilai yang belum disimpan ke Rapot SMA.
-                    </span>
-                  ) : selectedSubject.savedDoc ? (
-                    <span className="font-medium text-m3-secondary">
-                      Nilai mapel ini sudah tersinkron dengan Rapot SMA.
-                    </span>
-                  ) : (
-                    <span>
-                      Simpan agar nilai mapel ini masuk ke Buku Rapot SMA.
-                    </span>
-                  )}
+                  })()}
                 </div>
-
-                <button
-                  type="button"
-                  onClick={handleSave}
-                  disabled={saving || rows.length === 0}
-                  className="min-h-[44px] px-5 py-2 bg-mti-navy hover:opacity-95 text-white rounded-m3-md font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mti-navy"
-                >
-                  {saving ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Menyimpan...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Save className="w-4 h-4" />
-                      <span>Simpan ke Rapot SMA</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
+              )}
+            </section>
           )}
         </>
       )}
